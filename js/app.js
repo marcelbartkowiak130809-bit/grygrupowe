@@ -3783,6 +3783,9 @@ function render(options = {}) {
     const nextOptions = pendingRenderOptions || {};
     pendingRenderOptions = null;
     renderNow(nextOptions);
+    if (document.getElementById("page-boot-loader")) {
+      document.dispatchEvent(new Event("grygrupowe:ready"));
+    }
   });
 }
 function cleanStaleRoomSnapshot(room) {

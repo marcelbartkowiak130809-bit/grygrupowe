@@ -5546,6 +5546,16 @@ body:has(.home-menu-page,.route-three-fronts) {
 .home-pick:hover,.home-pick:focus-visible { border-color:var(--library-accent); }
 .prerendered-topbar .brand { text-decoration:none; }
 .prerendered-topbar .prerendered-mobile-account { display:none; }
+.page-boot-loader[hidden] { display:none; }
+.page-boot-loader:not([hidden]) ~ #app { visibility:hidden; }
+.page-boot-loader { position:fixed; inset:0 0 auto; }
+.page-boot-loader .page-boot-title {
+  margin:.5em 0;
+  color:inherit;
+  font-size:clamp(22px,4vw,32px);
+  font-weight:900;
+  line-height:1.15;
+}
 @media(max-width:720px) {
   .prerendered-topbar.is-mobile-header .prerendered-mobile-account { display:flex; }
 }

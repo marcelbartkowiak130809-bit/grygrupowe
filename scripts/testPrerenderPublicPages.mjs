@@ -35,7 +35,10 @@ test("each sitemap page has unique metadata and readable content before JavaScri
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), `canonical for ${route}`);
     assert.ok(!canonicalUrls.has(canonical), `canonical is unique: ${canonical}`);
     canonicalUrls.add(canonical);
-    assert.doesNotMatch(html, /Ładuję stronę…|route-loading/);
+    const content = html.split("<!-- PRERENDERED_PAGE_START -->")[1]?.split("<!-- PRERENDERED_PAGE_END -->")[0];
+    assert.ok(content);
+    assert.doesNotMatch(content, /Ładuję stronę…|route-loading/);
+    assert.match(html, /id="page-boot-loader"[^>]* hidden>/);
     assert.match(html, /<h1\b[^>]*>[^<]+/);
     assert.ok(html.indexOf("<h1") < html.indexOf("<script type=\"module\""), `content precedes JavaScript for ${route}`);
   }
