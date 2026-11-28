@@ -55,6 +55,16 @@ test("category pages list the games that belong to each category", async () => {
   }
 });
 
+test("homepage has the same main sections and navigable category links before JavaScript", async () => {
+  const html = await readFile(filenameFor("/"), "utf8");
+  const sections = ["prerendered-topbar", "data-weekly-unlock", "home-music-feature", "data-home-picks", "game-discovery-tools", "library-filter-categories", "home-join", "platform-share-panel"];
+  const positions = sections.map(section => html.indexOf(section));
+  assert.ok(positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1])));
+  for (const category of libraryCategories) {
+    assert.ok(html.includes(`href="${category.path}" data-home-category="${category.id}"`));
+  }
+});
+
 test("all-games page includes descriptions and category links", async () => {
   const html = await readFile(filenameFor("/tryby-gry"), "utf8");
   const entries = [...html.matchAll(/<article id="mode-[^"]+"/g)];

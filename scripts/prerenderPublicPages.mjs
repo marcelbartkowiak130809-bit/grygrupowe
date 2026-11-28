@@ -3,10 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gamesList } from "../js/games.js?v=20261127-19";
 import { libraryCategories } from "../js/gameCategories.js?v=20261118-30";
-import { homeSeoMarkup, collectionSeoMarkup } from "../js/platform.js?v=20261129-1";
+import { homeSeoMarkup, collectionSeoMarkup } from "../js/platform.js?v=20261129-2";
 import { publicPageMarkup } from "../js/publicPages.js?v=20261127-20";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "../js/seoMetadata.js?v=20261127-1";
 import { buildCssBundle } from "./buildCssBundle.mjs";
+import { icon } from "../js/utils.js?v=20261121-8";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = "https://grygrupowe.pages.dev";
@@ -51,8 +52,8 @@ function metadataHtml({ path: routePath, title, description }) {
     <title>${safeTitle}</title>`;
 }
 
-function routeData(routePath) {
-  if (routePath === "/") return { seo: homeSeoMetadata, screen: "platform", content: homeSeoMarkup() };
+function routeData(routePath, snapshotAt) {
+  if (routePath === "/") return { seo: homeSeoMetadata, screen: "platform", content: homeSeoMarkup(snapshotAt) };
   const publicPage = Object.entries(publicSeoMetadata).find(([, item]) => item.path === routePath);
   if (publicPage) {
     const [screen, seo] = publicPage;
@@ -72,11 +73,28 @@ const sitemapRoutes = sitemapUrls.map(url => url.pathname);
 if (!sitemapRoutes.length || new Set(sitemapRoutes).size !== sitemapRoutes.length) throw new Error("Sitemap is empty or contains duplicate routes.");
 
 const template = (await readFile(templatePath, "utf8")).replace(/\r\n/g, "\n");
+const existingSnapshot = Number(template.match(/data-prerendered-at="(\d+)"/)?.[1]);
+const snapshotAt = checkOnly ? existingSnapshot : Date.now();
+if (!snapshotAt) throw new Error("Missing homepage snapshot timestamp. Regenerate the public pages.");
+const shell = `<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="topbar is-mobile-header prerendered-topbar">
+  <div class="brand-zone"><a class="brand" href="/" aria-label="Gry grupowe!">${icon("zap",20)} <span>Gry grupowe!</span></a>
+    <button class="account-button prerendered-mobile-account" id="account" type="button" inert><span class="topbar-emoji" aria-hidden="true">👤</span> Konto</button>
+  </div>
+  <nav class="top-actions" aria-label="Menu strony" inert>
+    <span class="online-count-pill"><i></i><b>1</b> online</span>
+    <button class="icon-btn changelog-button" id="open-changelog" type="button"><span class="topbar-emoji" aria-hidden="true">📜</span></button>
+    <button class="icon-btn settings-top-button" id="open-settings" aria-label="Ustawienia" type="button"><span class="topbar-emoji" aria-hidden="true">⚙️</span></button>
+    <button class="account-button" type="button"><span class="topbar-emoji" aria-hidden="true">👤</span> Konto</button>
+  </nav>
+  <button class="mobile-header-toggle" type="button" inert><span aria-hidden="true">☰</span><small>Menu</small></button>
+</header>`;
 const outputFiles = [];
 for (const routePath of sitemapRoutes) {
-  const { seo, screen, content } = routeData(routePath);
+  const { seo, screen, content } = routeData(routePath,snapshotAt);
   let html = replaceBlock(template, "<!-- SEO_PAGE_METADATA_START -->", "<!-- SEO_PAGE_METADATA_END -->", metadataHtml(seo));
-  html = replaceBlock(html, "<!-- PRERENDERED_PAGE_START -->", "<!-- PRERENDERED_PAGE_END -->", `<div class="route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} initial-route">${content}</div>`);
+  const snapshot = routePath === "/" ? ` data-prerendered-at="${snapshotAt}"` : "";
+  html = replaceBlock(html, "<!-- PRERENDERED_PAGE_START -->", "<!-- PRERENDERED_PAGE_END -->", `${shell}\n<div class="route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} soft-route" data-prerendered-view${snapshot}>${content}</div>`);
   const filename = routePath === "/" ? "index.html" : `${routePath.slice(1).replace(/\/$/, "")}.html`;
   const destination = path.join(root, filename);
   const previous = await readFile(destination, "utf8").then(html => html.replace(/\r\n/g, "\n")).catch(() => "");

@@ -5,6 +5,14 @@
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080914">
+    <script>
+      try {
+        if (localStorage.getItem("grygrupowe-theme") === "light") {
+          document.documentElement.classList.add("light-theme");
+          document.documentElement.style.colorScheme = "light";
+        }
+      } catch {}
+    </script>
     <!-- SEO_PAGE_METADATA_START -->
     <meta name="description" content="Rozwiązuj minecraftowe zagadki, buduj, szukaj przedmiotów i wyrusz na przygodę z Alex.">
     <link rel="canonical" href="https://grygrupowe.pages.dev/minecraft">
@@ -26,7 +34,7 @@
     <meta name="google-site-verification" content="hTBHbojM7wM2OlixT9Hy4hjBFmLN6LubKi7z4lSXfd4">
     <title>Gry i łamigłówki Minecraft · Gry grupowe</title>
 <!-- SEO_PAGE_METADATA_END -->
-    <link rel="stylesheet" href="./css/app.css?v=e35b5ddb5872">
+    <link rel="stylesheet" href="./css/app.css?v=77ef644507de">
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/game-icon-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="./assets/icons/game-icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/game-icon-180.png">
@@ -35,7 +43,20 @@
   <body>
     <div id="app" class="app" aria-live="polite">
       <!-- PRERENDERED_PAGE_START -->
-<div class="route-view route-minecraft-select initial-route"><main class="page platform-page collection-selection-page minecraft-selection-page enter">
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="topbar is-mobile-header prerendered-topbar">
+  <div class="brand-zone"><a class="brand" href="/" aria-label="Gry grupowe!"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg> <span>Gry grupowe!</span></a>
+    <button class="account-button prerendered-mobile-account" id="account" type="button" inert><span class="topbar-emoji" aria-hidden="true">👤</span> Konto</button>
+  </div>
+  <nav class="top-actions" aria-label="Menu strony" inert>
+    <span class="online-count-pill"><i></i><b>1</b> online</span>
+    <button class="icon-btn changelog-button" id="open-changelog" type="button"><span class="topbar-emoji" aria-hidden="true">📜</span></button>
+    <button class="icon-btn settings-top-button" id="open-settings" aria-label="Ustawienia" type="button"><span class="topbar-emoji" aria-hidden="true">⚙️</span></button>
+    <button class="account-button" type="button"><span class="topbar-emoji" aria-hidden="true">👤</span> Konto</button>
+  </nav>
+  <button class="mobile-header-toggle" type="button" inert><span aria-hidden="true">☰</span><small>Menu</small></button>
+</header>
+<div class="route-view route-minecraft-select soft-route" data-prerendered-view><main class="page platform-page collection-selection-page minecraft-selection-page enter">
     <header class="collection-selection-hero library-category-minecraft">
       <a class="collection-seo-back" href="/">← Wróć do wszystkich trybów</a>
       <div class="collection-hero-copy"><h1>Minecraft</h1><p>Buduj, rozwiązuj łamigłówki i wyrusz na poszukiwanie Alex.</p></div>
@@ -89,9 +110,9 @@
   </main></div>
 <!-- PRERENDERED_PAGE_END -->
     </div>
-    <div class="site-version" aria-label="Wersja strony">v5.15.39</div>
+    <div class="site-version" aria-label="Wersja strony">v5.15.40</div>
     <script src="./js/firebase-config.js?v=20260602-11"></script>
-    <script type="module" src="./js/app.js?v=20261129-1"></script>
+    <script type="module" src="./js/app.js?v=20261129-2"></script>
     <script>
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));

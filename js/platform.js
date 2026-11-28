@@ -53,18 +53,9 @@ export const categoryDescriptions = {
   other: categorySeoMetadata.other.description,
 };
 
-export function homeSeoMarkup() {
-  return `<main class="page platform-page home-menu-page enter">
-    ${homeMusicFeatureHtml()}
-    <section class="games-section home-seo-content" aria-labelledby="home-seo-heading">
-      <div class="section-intro"><h2 id="home-seo-heading">Gry online dla znajomych</h2></div>
-      <p>Wybierz kategorię, znajdź grę dla swojej ekipy i rozpocznij wspólną rozgrywkę w przeglądarce. Możecie spotkać się w prywatnym pokoju i zaprosić pozostałych graczy kodem.</p>
-      <nav class="library-category-grid" aria-label="Kategorie gier">${categoryTilesHtml(gamesList)}</nav>
-      <div class="seo-category-links">${libraryCategories.map(category => `<article><h3><a href="${category.path}">${escapeHtml(category.name)} online</a></h3><p>${escapeHtml(categoryDescriptions[category.id])}</p></article>`).join("")}</div>
-      <p><a href="/tryby-gry">Zobacz pełną listę gier i trybów →</a></p>
-    </section>
-    ${homeInfoHtml()}
-  </main>`;
+export function homeSeoMarkup(now = Date.now()) {
+  const picks = homeModePicks(gamesList, now, [], () => 0);
+  return platformMarkup({ mobileLayout:"compact", now, weekly:weeklyUnlockHtml(weeklyUnlockSnapshot(now)), picks:homePicksHtml(picks, true), staticPage:true }).replace(/^ +$/gm, "");
 }
 
 export function collectionSeoMarkup(categoryId) {
@@ -474,17 +465,25 @@ function syncHomePicks(root, actions, now) {
   const key = [latest?.mode.id, latest?.updated, ...recommended.map(mode => mode.id)].join("/");
   if (slot.dataset.picks === key) return;
   slot.dataset.picks = key;
-  const pick = mode => `<button class="home-pick library-category-${gameCategory(mode)}" type="button" data-play-mode="${mode.id}">
-    <span class="home-pick-icon" aria-hidden="true">${visualSymbol(mode)}</span><span>${escapeHtml(mode.name)}</span><i aria-hidden="true">↗</i>
-  </button>`;
-  slot.innerHTML = `<section aria-labelledby="home-recommended-heading">
+  slot.innerHTML = homePicksHtml({latest,recommended});
+  bindModePlayActions(slot, actions);
+}
+
+function homePicksHtml({latest, recommended}, staticPage = false) {
+  const pick = mode => {
+    const className = `home-pick library-category-${gameCategory(mode)}`;
+    const content = `<span class="home-pick-icon" aria-hidden="true">${visualSymbol(mode)}</span><span>${escapeHtml(mode.name)}</span><i aria-hidden="true">↗</i>`;
+    return staticPage
+      ? `<a class="${className}" href="/${mode.id}" data-play-mode="${mode.id}">${content}</a>`
+      : `<button class="${className}" type="button" data-play-mode="${mode.id}">${content}</button>`;
+  };
+  return `<section aria-labelledby="home-recommended-heading">
     <h2 id="home-recommended-heading">Polecane</h2>
     <div class="home-recommended-grid">${recommended.map(pick).join("")}</div>
   </section>${latest ? `<section class="home-latest" aria-labelledby="home-latest-heading">
     <h2 id="home-latest-heading">${latest.updated ? "Ostatnio ulepszone" : "Najnowszy tryb"}</h2>
     ${pick(latest.mode)}
   </section>` : ""}`;
-  bindModePlayActions(slot, actions);
 }
 
 function bindLibraryFilters(root, actions, initialActivity) {
@@ -531,27 +530,22 @@ function bindLibraryFilters(root, actions, initialActivity) {
   render();
 }
 
-export function renderPlatform(root, actions, context = {}) {
-  clearInterval(pollCountdownTimer);
-  clearTimeout(modeUnlockAnnouncementTimer);
-  const activityStats=context.activityStats||window.__activityStats||{};
-  const mobileLayout = getMobileGameLayout();
-  const currentPollState = POLLS_ENABLED ? pollState(visiblePoll(), context.voterId || "anonymous") : null;
-  root.innerHTML = `<main class="page platform-page home-menu-page enter">
-    <div data-weekly-unlock aria-live="polite"></div>
+function platformMarkup({ mobileLayout, now, weekly = "", picks = "", context = {}, currentPollState = null, staticPage = false }) {
+  return `<main class="page platform-page home-menu-page enter">
+    <div data-weekly-unlock aria-live="polite">${weekly}</div>
     ${homeMusicFeatureHtml()}
-    <div class="home-picks" data-home-picks></div>
+    <div class="home-picks" data-home-picks>${picks}</div>
      <section class="${mobileGamesSectionClass(mobileLayout)}">
        <div class="section-intro"><h2>Biblioteka gier</h2></div>
-       <div class="game-discovery-tools">
+       <div class="game-discovery-tools"${staticPage ? " inert" : ""}>
          <label class="game-search" for="game-search-input"><span aria-hidden="true">${icon("search", 16)}</span><input id="game-search-input" type="search" autocomplete="off" placeholder="Szukaj trybu…" aria-label="Szukaj trybu"></label>
          <div class="game-filters" role="group" aria-label="Filtr trybów">${filters.map(([id, label], index) => `<button class="filter-chip ${index ? "" : "active"}" type="button" data-game-filter="${id}" aria-pressed="${!index}">${label}</button>`).join("")}</div>
          <div data-library-layout hidden>${mobileGameLayoutSwitchHtml(mobileLayout)}</div>
        </div>
-       <nav class="library-category-grid library-filter-categories" aria-label="Kategorie gier">${categoryTilesHtml(gamesList)}${frontsTileHtml(context.clock?.())}</nav>
-       <div class="games-grid"></div><p class="library-empty" role="status" hidden>Brak pasujących gier.</p>
+       <nav class="library-category-grid library-filter-categories" aria-label="Kategorie gier">${categoryTilesHtml(gamesList)}${frontsTileHtml(now)}</nav>
+       <div class="games-grid" hidden></div><p class="library-empty" role="status" hidden>Brak pasujących gier.</p>
     </section>
-    <section class="home-join" aria-labelledby="home-join-heading">
+    <section class="home-join" aria-labelledby="home-join-heading"${staticPage ? " inert" : ""}>
       <h2 id="home-join-heading">Dołącz do pokoju</h2>
       <form class="home-join-form" id="platform-join-form">
         <label for="platform-room-code">Kod pokoju<input id="platform-room-code" placeholder="np. ABC123" maxlength="6" autocomplete="off"></label>
@@ -563,11 +557,23 @@ export function renderPlatform(root, actions, context = {}) {
         <button class="ghost" id="open-global-stats" type="button"><span aria-hidden="true">📊</span> Statystyki strony</button>
       </div>
     </section>
-    ${modeUnlockAnnouncementHtml()}
+    ${modeUnlockAnnouncementHtml(now)}
     ${pollPanelHtml(context, currentPollState)}
     ${sharePanelHtml()}
     ${homeInfoHtml()}
   </main>`;
+}
+
+export function renderPlatform(root, actions, context = {}) {
+  clearInterval(pollCountdownTimer);
+  clearTimeout(modeUnlockAnnouncementTimer);
+  const activityStats=context.activityStats||window.__activityStats||{};
+  const mobileLayout = getMobileGameLayout();
+  const currentPollState = POLLS_ENABLED ? pollState(visiblePoll(), context.voterId || "anonymous") : null;
+  if (context.initialRecommendations?.length) {
+    homeRecommendations.set(root, context.initialRecommendations.map(id => gamesList.find(mode => mode.id === id)).filter(Boolean));
+  }
+  root.innerHTML = platformMarkup({mobileLayout, now:context.clock?.() ?? Date.now(), context, currentPollState});
 
   const seal = root.querySelector('.home-fronts-tile.fronts-seal');
   watchFrontsLaunch(seal, context.clock || Date.now, now => {
