@@ -379,16 +379,23 @@ function sharePanelHtml() {
 
 function openGlobalStatsModal(context = {}) {
   const modal = document.createElement("div");
+  const listeners = new AbortController();
   modal.className = "modal-backdrop";
   modal.innerHTML = `<section class="modal global-stats-modal enter" role="dialog" aria-modal="true" aria-labelledby="global-stats-modal-title"><button class="icon-btn global-stats-close" data-close aria-label="Zamknij">×</button>${globalStatsHtml(window.__globalStats || context.globalStats)}</section>`;
-  const close = () => modal.remove();
+  const close = () => { listeners.abort(); modal.remove(); };
   modal.querySelector("[data-close]").addEventListener("click", close);
   modal.addEventListener("click", event => { if (event.target === modal) close(); });
+  window.addEventListener("site-stats-updated", () => {
+    modal.querySelector(".global-stats-section").outerHTML = globalStatsHtml(window.__globalStats);
+    animateGlobalStats(modal);
+  }, { signal:listeners.signal });
   document.body.append(modal);
   animateGlobalStats(modal);
+  context.startOnlineServices?.();
 }
 
 async function openPollModal(context = {}, actions) {
+  await context.startOnlineServices?.();
   const poll = visiblePoll(), state = await pollStateOnline(poll, context.voterId || "anonymous"), modal = document.createElement("div");
   modal.className = "modal-backdrop";
   if (!poll) {

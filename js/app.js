@@ -70,7 +70,7 @@ import { BoardEngine, createBoardGame, renderBoardGame, renderBoardLobbySettings
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261121-12";
 import { createRoomModal, renderLobby } from "./lobby.js?v=20261127-19";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261127-20";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261129-1";
 import {frontsLaunchState} from './fronts/launch.mjs?v=1';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';
 import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261127-20";
@@ -535,7 +535,7 @@ function connectOnlineCount() {
   stopOnlineSubscription();
   stopOnlineSubscription=subscribeOnlineCount(count=>{state.onlineCount=Math.max(1,Number(count)||1);updateOnlineCountPill();trackSiteEvent({type:"onlinePeak",eventId:`online:${Math.floor(Date.now()/30000)}:${state.currentUser||"guest"}`,value:state.onlineCount});});
   stopGlobalStatsSubscription();
-  stopGlobalStatsSubscription=subscribeSiteStats(stats=>{const next={...state.globalStats,...stats,modeCounts:{...(stats?.modeCounts||{})}},signature=stableStringify(next);if(signature===state.globalStatsSignature)return;state.globalStats=next;state.globalStatsSignature=signature;window.__globalStats=state.globalStats;});
+  stopGlobalStatsSubscription=subscribeSiteStats(stats=>{const next={...state.globalStats,...stats,modeCounts:{...(stats?.modeCounts||{})}},signature=stableStringify(next);if(signature===state.globalStatsSignature)return;state.globalStats=next;state.globalStatsSignature=signature;window.__globalStats=state.globalStats;window.dispatchEvent(new Event("site-stats-updated"));});
 }
 function updateConnectionStatus() {
   const node = document.querySelector("[data-connection-status]");
@@ -568,6 +568,9 @@ function updateOnlineCountPill() {
 }
 function bindOnlineCountTooltip(pill) {
   const controller=new AbortController(), options={signal:controller.signal};
+  pill.addEventListener("pointerenter", startOnlineServices, { ...options, once:true });
+  pill.addEventListener("focus", startOnlineServices, { ...options, once:true });
+  pill.addEventListener("click", startOnlineServices, { ...options, once:true });
   const tooltip=document.createElement("div");
   tooltip.id="online-count-tooltip";
   tooltip.className="online-count-tooltip";
@@ -2276,7 +2279,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     if (isModeLocked(mode.id)) return message(lockedModeMessage(mode), "info");
     state.selectedGameMode = gameMode;persistSession();setModeUrl(gameMode);
     if (mode.id === "quiz") { if (!profile()) { state.afterLogin = "quiz-select"; return actions.openAuth({ title:"Zaloguj się, aby zagrać w Quiz" }); } return Router.go("quiz-select"); }
-    if (mode.supportsSolo && !mode.supportsLobby) return withAdultWarning(mode,()=>Router.go("solo"),Boolean(mode.adult));
+    if (mode.supportsSolo && !mode.supportsLobby) return withAdultWarning(mode,()=>{ startOnlineServices(); Router.go("solo"); },Boolean(mode.adult));
     if (!profile()) { state.afterLogin = "lobby"; return actions.openAuth({ title: `Zaloguj się, aby zagrać w ${getGameMode(gameMode).name}` }); }
     if(await guardBan(gameMode))return;
     Router.go("lobby");
@@ -2284,6 +2287,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   selectSoloGame(gameMode = "popularnosc-solo") {
     const mode = getGameMode(gameMode);
     if (isModeLocked(mode.id)) return message(lockedModeMessage(mode), "info");
+    startOnlineServices();
     state.selectedGameMode = mode.id; persistSession(); setModeUrl(mode.id); Router.go("solo");
   },
   chooseQuizVariant(variant){state.quizVariant=variant==="competitive"?"competitive":"casual";state.selectedGameMode="quiz";session.quizVariant=state.quizVariant;persistSession();if(state.quizVariant==="competitive")return actions.findQuizMatch();Router.go("lobby");},
@@ -2291,6 +2295,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   confirmAdultSolo(onConfirm) { return withAdultWarning(getGameMode("co-wolisz"), onConfirm, true); },
   roomHasNonAdultPlayer,
   openAuth(options = {}) {
+    startOnlineServices();
     const guest = !options.existingOnly && profile()?.nickOnly ? profile() : null;
     const modal = authModal(actions, { ...options, guest }); document.body.append(modal); Audio.play("modalOpen");
   },
@@ -2463,6 +2468,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   async login(nick, password, mode, birthDate = "") {
     const clean = normalizeNick(nick || (mode==="nickOnly"?randomGuestNick():""));
     if (!clean) { message("Nick może mieć tylko litery, cyfry i _."); return false; }
+    await startOnlineServices();
     if (mode === "nickOnly") {
       try {
         const auth=await authenticateGuest(),guestId=auth.uid; state.accounts[guestId] = { ...defaultAccount(clean, "",auth), nickOnly: true, sessionMoney: 0, sessionXp:0 };
@@ -3723,7 +3729,7 @@ function renderNow(options = {}) {
   if(chartForecastSolo) return finish(renderChartForecastSolo(view,()=>actions.goLibraryCategory("knowledge")));
   if(screen==="solo" && state.selectedGameMode==="minecraft-journey") return preserveJourney ? finish() : finish(renderAlexJourney(view,{playerId:popularitySoloPlayerId()},actions));
   if(screen==="solo" && state.selectedGameMode==="minecraft-backpack") return finish(renderLastBackpack(view,{playerId:popularitySoloPlayerId()},actions));
-  if(screen==="platform") { ensureRoomPresence(null); return finish(renderPlatform(view,actions,{voterId:state.currentUser || "anonymous",globalStats:state.globalStats,clock:serverNow})); }
+  if(screen==="platform") { ensureRoomPresence(null); return finish(renderPlatform(view,actions,{voterId:state.currentUser || "anonymous",globalStats:state.globalStats,clock:serverNow,startOnlineServices})); }
   const collection = libraryCategories.find(category => category.screen === screen);
   if (collection) return finish(renderCollectionModes(view,actions,collection.id));
   if(screen==="quiz-select") return profile()?finish(renderQuizSelect(view,actions)):Router.go("platform"); if(screen==="solo") { if(state.selectedGameMode === "playlista-cup" && preserveCup) return finish(); if(state.selectedGameMode === "playlista-cup") return finish(renderPlaylistTournament(view,{playerId:popularitySoloPlayerId(),getProfile:profile},actions)); if(state.selectedGameMode === "popularnosc-solo") { refreshPopularitySoloData(); return finish(renderPopularitySolo(view,{profile:profile(),playerId:popularitySoloPlayerId(),accounts:state.accounts,leaderboard:state.popularitySoloLeaderboard,leaderboardRegion:state.popularitySoloLeaderboardRegion,leaderboardMetric:state.popularitySoloLeaderboardMetric},actions)); } if(state.selectedGameMode === "dokoncz-tekst") { refreshLyricsSoloData(); return finish(renderLyricsSolo(view,{profile:profile(),playerId:lyricsSoloPlayerId(),accounts:state.accounts,leaderboard:state.lyricsSoloLeaderboard},actions)); } if(["songspot", "songspot-solo"].includes(state.selectedGameMode)) { refreshSongSpotData(); return finish(renderSongSpotSolo(view,{profile:profile(),getProfile:profile,playerId:songSpotPlayerId(),leaderboard:state.songSpotLeaderboard,online:state.songSpotLeaderboardOnline},actions)); } return finish(renderWouldYouRather(view,{profile:profile(),playerId:popularitySoloPlayerId()},actions)); } if(screen==="lobby") { const joinedRoom=activeRoom(); if(joinedRoom) return Router.go(joinedRoom.status === "lobby" ? "room" : "game"); return profile()?finish(renderLobby(view,state,actions)):Router.go("platform"); } if(screen==="shop") return profile()?finish(renderShop(view,{profile:profile()},actions)):actions.openAuth();
@@ -3968,21 +3974,29 @@ const entryUrl = window.location.href;
 const entryMode = initialUrlRoute.mode && getGameMode(initialUrlRoute.mode);
 const launchLocalSolo = !initialUrlRoute.room && !state.activeRoomId && entryMode?.supportsSolo &&
   !entryMode.supportsLobby && !isModeLocked(entryMode.id) && (profile() || ["minecraft-journey",chartForecastSoloMode,"co-wolisz"].includes(entryMode.id));
+let onlineServicesReady;
+function startOnlineServices() {
+  onlineServicesReady ??= initFirebaseAuth().catch(() => false).then(online => {
+    const previousUser = state.currentUser;
+    if (!online) state.onlineBackend = false;
+    else {
+      restoreFirebaseSession();
+      recoverMissingRemoteProfile().catch(() => {});
+    }
+    refreshPresence();
+    connectOnlineCount();
+    connectRooms();
+    startFriendWatcher();
+    updateConnectionStatus();
+    root.querySelector('[data-journey-player]')?.dispatchEvent(new Event('alex-rank-ready'));
+    if (!launchLocalSolo && window.location.href === entryUrl && routeFromUrlIfNeeded()) return;
+    if (previousUser !== state.currentUser || Router.current === "lobby") render();
+  });
+  return onlineServicesReady;
+}
+
 if (launchLocalSolo) routeFromUrlIfNeeded();
-initFirebaseAuth().catch(() => false).then(online => {
-  const previousUser = state.currentUser;
-  if (!online) state.onlineBackend = false;
-  else {
-    restoreFirebaseSession();
-    recoverMissingRemoteProfile().catch(() => {});
-  }
-  refreshPresence();
-  connectOnlineCount();
-  connectRooms();
-  startFriendWatcher();
-  updateConnectionStatus();
-  root.querySelector('[data-journey-player]')?.dispatchEvent(new Event('alex-rank-ready'));
-  if (!launchLocalSolo && window.location.href === entryUrl && routeFromUrlIfNeeded()) return;
-  if (previousUser !== state.currentUser || Router.current === "lobby") render();
-});
+if (state.currentUser || state.activeRoomId || initialUrlRoute.mode || initialUrlRoute.room || Router.current === "three-fronts") {
+  startOnlineServices();
+}
 render();

@@ -4,12 +4,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readText = async file => (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
 
 export async function buildCssBundle(checkOnly = false) {
   const cssFiles = JSON.parse(await readFile(path.join(root, "scripts/cssBundleSources.json"), "utf8"));
   const indexPath = path.join(root, "index.html");
   const bundlePath = path.join(root, "css/app.css");
-  const index = await readFile(indexPath, "utf8");
+  const index = await readText(indexPath);
 
   if (!Array.isArray(cssFiles) || cssFiles.length < 2 || cssFiles.some(file => typeof file !== "string" || !/^[a-zA-Z0-9_-]+\.css$/.test(file))) {
     throw new Error("CSS bundle source list is invalid.");
@@ -19,7 +20,7 @@ export async function buildCssBundle(checkOnly = false) {
     const absolute = path.join(root, "css", file);
     const resolved = path.resolve(absolute);
     if (!resolved.startsWith(`${path.join(root, "css")}${path.sep}`)) throw new Error(`Invalid CSS source: ${file}`);
-    return `\n/* source: ${file} */\n${await readFile(absolute, "utf8")}`;
+    return `\n/* source: ${file} */\n${await readText(absolute)}`;
   }));
   const bundle = `${contents.join("\n")}\n`;
   const version = createHash("sha256").update(bundle).digest("hex").slice(0, 12);
@@ -38,7 +39,7 @@ export async function buildCssBundle(checkOnly = false) {
     throw new Error(`Expected ${cssFiles.length} source stylesheets or the current bundle link; found ${links.length}.`);
   }
 
-  const oldBundle = await readFile(bundlePath, "utf8").catch(() => "");
+  const oldBundle = await readText(bundlePath).catch(() => "");
   if (checkOnly) {
     if (oldBundle !== bundle || nextIndex !== index) throw new Error("CSS bundle is stale; rerun the prerender command.");
   } else {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gamesList } from "../js/games.js?v=20261127-19";
 import { libraryCategories } from "../js/gameCategories.js?v=20261118-30";
-import { homeSeoMarkup, collectionSeoMarkup } from "../js/platform.js?v=20261127-20";
+import { homeSeoMarkup, collectionSeoMarkup } from "../js/platform.js?v=20261129-1";
 import { publicPageMarkup } from "../js/publicPages.js?v=20261127-20";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "../js/seoMetadata.js?v=20261127-1";
 import { buildCssBundle } from "./buildCssBundle.mjs";
@@ -71,7 +71,7 @@ if (sitemapUrls.some(url => url.origin !== origin)) throw new Error("Sitemap con
 const sitemapRoutes = sitemapUrls.map(url => url.pathname);
 if (!sitemapRoutes.length || new Set(sitemapRoutes).size !== sitemapRoutes.length) throw new Error("Sitemap is empty or contains duplicate routes.");
 
-const template = await readFile(templatePath, "utf8");
+const template = (await readFile(templatePath, "utf8")).replace(/\r\n/g, "\n");
 const outputFiles = [];
 for (const routePath of sitemapRoutes) {
   const { seo, screen, content } = routeData(routePath);
@@ -79,7 +79,7 @@ for (const routePath of sitemapRoutes) {
   html = replaceBlock(html, "<!-- PRERENDERED_PAGE_START -->", "<!-- PRERENDERED_PAGE_END -->", `<div class="route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} initial-route">${content}</div>`);
   const filename = routePath === "/" ? "index.html" : `${routePath.slice(1).replace(/\/$/, "")}.html`;
   const destination = path.join(root, filename);
-  const previous = await readFile(destination, "utf8").catch(() => "");
+  const previous = await readFile(destination, "utf8").then(html => html.replace(/\r\n/g, "\n")).catch(() => "");
   if (checkOnly) {
     if (previous !== html) throw new Error(`Prerendered page is outdated: ${filename}`);
   } else if (previous !== html) {
