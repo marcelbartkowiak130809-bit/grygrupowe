@@ -9,6 +9,7 @@ import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chess
 import { renderChessGame } from "./chessView.js?v=20261124-2";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { renderLetterTable } from "./letterTableView.js?v=20261124-2";
+import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 
 export const boardModeDefinitions = [
   chessInfo,
@@ -286,13 +287,13 @@ function connectAction(game, uid, action, payload, settings) {
 function memoryAction(game, uid, action, payload, settings) {
   const flipped=Array.isArray(game.flipped)?game.flipped:(game.flipped=[]);
   if(action === "memory-resolve") {
-    if (game.currentUid !== uid) return "Tylko gracz wykonujący ruch może rozliczyć odkryte karty.";
     if(!game.flipLockUntil||Date.now()<Number(game.flipLockUntil)||flipped.length<2)return;
+    const player = game.currentUid;
     const [first,second]=flipped.map(id=>game.cards.find(card=>card.id===id));
     const seen=objectOrEmpty(game.memorySeen);
     [first,second].forEach(card=>{if(card?.id)seen[card.id]=card.value;});
     game.memorySeen=seen;
-    if(first?.pair===second?.pair){game.cards.forEach(card=>{if(flipped.includes(card.id))card.matched=true;});game.scores[uid]=(Number(game.scores[uid])||0)+1;game.flipped=[];game.flipLockUntil=0;if(game.cards.every(card=>card.matched))return finishGame(game,game.players.filter(player=>game.scores[player]===Math.max(...game.players.map(item=>Number(game.scores[item])||0)))) ;game.phaseEndsAt=phaseEnd(settings.turnTime);return;}
+    if(first&&second&&first.pair===second.pair){game.cards.forEach(card=>{if(flipped.includes(card.id))card.matched=true;});game.scores[player]=(Number(game.scores[player])||0)+1;game.flipped=[];game.flipLockUntil=0;if(game.cards.every(card=>card.matched))return finishGame(game,game.players.filter(uid=>game.scores[uid]===Math.max(...game.players.map(item=>Number(game.scores[item])||0)))) ;game.phaseEndsAt=phaseEnd(settings.turnTime);return;}
     game.flipped=[];game.flipLockUntil=0;startTurn(game,(Number(game.turnIndex)||0)+1,settings);return;
   }
   if(game.currentUid!==uid)return "Poczekaj na swoją kolej.";
@@ -613,7 +614,12 @@ function timeoutBoard(game, uid, settings) {
     return move ? checkersAction(game,uid,"checkers-move",`${move.id}|${move.to}`,settings)
       : finishGame(game,game.players.filter(player=>player!==uid));
   }
-  if(game.boardMode==="board-memory") { if(game.flipped?.length >= 2)return memoryAction(game,uid,"memory-resolve","",settings); game.flipped=[];game.flipLockUntil=0;return startTurn(game,(Number(game.turnIndex)||0)+1,settings); }
+  if(game.boardMode==="board-memory") {
+    if(game.flipLockUntil) return memoryAction(game,uid,"memory-resolve","",settings);
+    if(Date.now()<Number(game.phaseEndsAt)) return;
+    game.flipped=[];
+    return startTurn(game,(Number(game.turnIndex)||0)+1,settings);
+  }
   if(game.boardMode==="board-domino") {const canPlay=dominoHasMove(game,uid);if(!canPlay&&game.boneyard.length)return dominoAction(game,uid,"domino-draw","",settings);if(canPlay){const tile=(game.hands[uid]||[]).find(item=>dominoFits(item,game.chain,"left")||dominoFits(item,game.chain,"right")),side=dominoFits(tile,game.chain,"left")?"left":"right";return dominoAction(game,uid,"domino-play",`${tile?.id||""}|${side}`,settings);}return startTurn(game,(Number(game.turnIndex)||0)+1,settings);}
   startTurn(game,(Number(game.turnIndex)||0)+1,settings);
 }
@@ -682,8 +688,9 @@ export function renderBoardLobbySettings(room, isHost) {
   return `<div class="board-lobby-settings"><div class="board-setting-intro"><span>🎲</span><div><b>Planszówkowe ustawienia</b><small>Wybierz tempo, reszta zasad jest prosta i gotowa do gry.</small></div></div><label class="setting-row"><span>Czas na ruch</span><select data-board-setting="turnTime" ${isHost?"":"disabled"}>${timeOptions.map(value=>`<option value="${value}" ${Number(s.turnTime)===value?"selected":""}>${value} sekund</option>`).join("")}</select></label>${mode==="board-slowotwor"?`<label class="setting-row"><span>Rundy na gracza</span><select data-board-setting="rounds" ${isHost?"":"disabled"}>${[3,4,6,8,10,12].map(value=>`<option value="${value}" ${Number(s.rounds)===value?"selected":""}>${value}</option>`).join("")}</select></label>`:""}${mode==="board-memory"?`<label class="setting-row"><span>Liczba par kart</span><select data-board-setting="pairs" ${isHost?"":"disabled"}>${[4,6,8,10,12].map(value=>`<option value="${value}" ${Number(s.pairs)===value?"selected":""}>${value} par</option>`).join("")}</select></label>`:""}<p class="tiny">Jeśli ktoś nie wykona ruchu na czas, gra wykona bezpieczne pominięcie albo ruch awaryjny.</p></div>`;
 }
 
-let boardTimerId=0,boardTimeoutId=0;
-export function stopBoardGameTimer(){clearInterval(boardTimerId);clearTimeout(boardTimeoutId);boardTimerId=0;boardTimeoutId=0;}
+let boardTimerId=0;
+const pendingMemoryMoves = new WeakSet();
+export function stopBoardGameTimer(){clearInterval(boardTimerId);boardTimerId=0;}
 const safeName=(accounts,uid)=>escapeHtml(accounts[uid]?.nick||"Gracz");
 const boardButton=(action,payload,label,disabled=false,extra="")=>`<button class="${disabled?"ghost":"primary"} board-action-button" data-board-action="${action}" data-board-payload="${escapeHtml(String(payload ?? ""))}" ${disabled?"disabled":""} ${extra}>${label}</button>`;
 const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-Date.now())/1000))}s</b></div>`:"";
@@ -821,7 +828,43 @@ function renderMemory(game,accounts,currentUser){
   const isMine=game.currentUid===currentUser;
   const boardSkin=accounts?.[currentUser]?.selectedBoardMemorySkin==="holoMemoryBoard"?"holoMemoryBoard":"defaultMemoryBoard";
   const cards=arrayOrEmpty(game.cards),flipped=arrayOrEmpty(game.flipped);
-  return `<section class="board-stage board-memory-stage"><div class="board-stage-title"><div><p class="eyebrow">MEMORY · ${game.pairs} PAR</p><h1>Znajdź pary</h1><p class="muted">Zapamiętaj odkryte karty. Trafiona para daje punkt i dodatkową kolejkę.</p></div>${boardTimer(game)}</div><div class="memory-board board-memory-skin-${boardSkin}">${cards.map(card=>{const open=card.matched||flipped.includes(card.id);return `<button class="memory-card ${open?"is-open":""} ${card.matched?"is-matched":""}" data-board-action="memory-flip" data-board-payload="${card.id}" ${!isMine||open||Boolean(game.flipLockUntil)?"disabled":""}><span>${open?card.value:"?"}</span></button>`;}).join("")}</div><div class="board-turn-banner"><b>${isMine?"TWÓJ RUCH":"RUCH: "+safeName(accounts,game.currentUid)}</b>${boardScores(game,accounts)}</div></section>`;
+  return `<section class="board-stage board-memory-stage"><div class="board-stage-title"><div><p class="eyebrow">MEMORY · ${game.pairs} PAR</p><h1>Znajdź pary</h1><p class="muted">Zapamiętaj odkryte karty. Trafiona para daje punkt i dodatkową kolejkę.</p></div>${boardTimer(game)}</div>
+    <div class="memory-board board-memory-skin-${boardSkin}">${cards.map((card, index) => {
+      const open = card.matched || flipped.includes(card.id);
+      const label = open ? `${card.matched ? "Para" : "Odkryta karta"} ${card.value}` : `Odkryj kartę ${index + 1}`;
+      return `<button type="button" class="memory-card${open ? " is-open" : ""}${card.matched ? " is-matched" : ""}" data-board-action="memory-flip" data-board-payload="${escapeHtml(card.id)}" aria-label="${escapeHtml(label)}" ${!isMine || open || game.flipLockUntil ? "disabled" : ""}>
+        <span class="memory-card-flip" aria-hidden="true"><span class="memory-card-back">?</span><span class="memory-card-front"><span class="memory-card-symbol">${escapeHtml(card.value)}</span></span></span></button>`;
+    }).join("")}</div>
+    <div class="board-turn-banner"><b>${isMine?"TWÓJ RUCH":"RUCH: "+safeName(accounts,game.currentUid)}</b>${boardScores(game,accounts)}</div></section>`;
+}
+
+function bindMemory(root, game, actions, expected) {
+  for (const card of root.querySelectorAll("[data-board-action='memory-flip']")) {
+    card.onclick = async () => {
+      if (card.disabled || pendingMemoryMoves.has(root)) return;
+      pendingMemoryMoves.add(root);
+      try {
+        await actions.boardAction("memory-flip", card.dataset.boardPayload, expected);
+      } finally {
+        pendingMemoryMoves.delete(root);
+      }
+    };
+  }
+  const timer = root.querySelector("[data-board-timer]");
+  if (!timer) return;
+  const deadline = Number(game.phaseEndsAt);
+  const revealEndsAt = Number(game.flipLockUntil) || 0;
+  const tick = () => {
+    if (!timer.isConnected) return stopBoardGameTimer();
+    const now = Date.now();
+    const label = `${Math.max(0, Math.ceil((deadline - now) / 1000))}s`;
+    if (timer.textContent !== label) timer.textContent = label;
+    if (now < (revealEndsAt || deadline)) return;
+    stopBoardGameTimer();
+    actions.boardAction(revealEndsAt ? "memory-resolve" : "timeout", "", expected);
+  };
+  boardTimerId = window.setInterval(tick, 125);
+  tick();
 }
 
 function renderDomino(game,accounts,currentUser){
@@ -873,20 +916,34 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     return;
   }
   const boardAudio=playBoardAudioTransitions(game,room,currentUser);
+  const memory=game.boardMode==="board-memory";
   const checkers=game.boardMode==="board-warcaby";
   if(checkers){
     const key=JSON.stringify([room.roomId,currentUser,game.siteGameId||game.startedAt,game.currentUid,game.phaseEndsAt]);
     if(checkersSelection.key!==key)checkersSelection={key,piece:game.checkersChain||""};
   }
   let body=game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
-  root.innerHTML=`<main class="page board-game-page board-shell enter">${checkers?"":`${boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
+  const html=`<main class="page board-game-page board-shell enter${memory ? " memory-game-page" : ""}">${checkers?"":`${boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
+  if(memory) {
+    const key=JSON.stringify([room.roomId, currentUser, game.siteGameId || game.startedAt || game.cards?.map(card=>card.id), game.phase]);
+    patchRoomView(root,key,html);
+  } else {
+    root.innerHTML=html;
+  }
   if(checkers)bindCheckers(root,game,currentUser,actions,expected);
-  root.querySelector("#leave-room")?.addEventListener("click",actions.leaveRoom);root.querySelector("#board-lobby")?.addEventListener("click",actions.returnToRoom);root.querySelector("#board-restart")?.addEventListener("click",actions.boardRestart);
-  root.querySelectorAll("[data-board-boost]").forEach(button=>button.addEventListener("click",()=>{
+  for(const [selector,handler] of [["#leave-room",actions.leaveRoom],["#board-lobby",actions.returnToRoom],["#board-restart",actions.boardRestart]]){
+    const button=root.querySelector(selector);
+    if(button) button.onclick=handler;
+  }
+  root.querySelectorAll("[data-board-boost]").forEach(button=>{button.onclick=()=>{
     if(button.disabled||button.dataset.boardPending)return;
     button.dataset.boardPending="1";button.disabled=true;button.classList.add("is-pending");
     actions.boardUseTimeBoost(button.dataset.boardBoost);
-  }));
+  };});
+  if(memory && game.phase==="playing") {
+    bindMemory(root,game,actions,{...expected,flipLockUntil:Number(game.flipLockUntil)||0});
+    return;
+  }
   root.querySelectorAll("[data-board-action]").forEach(button=>button.addEventListener("click",()=>{
     if(button.disabled||button.dataset.boardPending)return;
     button.dataset.boardPending="1";button.disabled=true;button.classList.add("is-pending");
@@ -897,10 +954,9 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   root.querySelectorAll("[data-fleet-cell]").forEach(button=>button.addEventListener("click",()=>{const key=`${room.roomId}:${currentUser}`,draft=new Set(fleetDrafts.get(key)||game.fleets?.[currentUser]||[]),cell=Number(button.dataset.fleetCell);if(draft.has(cell))draft.delete(cell);else if(draft.size<7)draft.add(cell);fleetDrafts.set(key,[...draft]);renderBoardGame(root,{room,accounts,currentUser},actions);}));
   root.querySelector("#board-fleet-form")?.addEventListener("submit",event=>{event.preventDefault();const key=`${room.roomId}:${currentUser}`;actions.boardAction("ships-place",(fleetDrafts.get(key)||[]).join(","),expected);});
   if(game.phase==="playing"||game.phase==="placement") {
-    const timerTarget=game.boardMode==="board-memory"&&game.flipLockUntil?Number(game.flipLockUntil):Number(game.phaseEndsAt||0);
-    const tick=()=>{const node=root.querySelector("[data-board-timer]");if(node)node.textContent=`${Math.max(0,Math.ceil((timerTarget-Date.now())/1000))}s`;if(Date.now()>=timerTarget){stopBoardGameTimer();actions.boardAction(game.boardMode==="board-memory"&&game.flipLockUntil?"memory-resolve":"timeout","",expected);}};
+    const timerTarget=Number(game.phaseEndsAt||0);
+    const tick=()=>{const node=root.querySelector("[data-board-timer]");if(node)node.textContent=`${Math.max(0,Math.ceil((timerTarget-Date.now())/1000))}s`;if(Date.now()>=timerTarget){stopBoardGameTimer();actions.boardAction("timeout","",expected);}};
     boardTimerId=window.setInterval(tick,250);tick();
   }
-  if(game.boardMode==="board-memory"&&game.flipLockUntil&&Date.now()<Number(game.flipLockUntil)) { boardTimeoutId=window.setTimeout(()=>actions.boardAction("memory-resolve","",expected),Math.max(50,Number(game.flipLockUntil)-Date.now()+20)); }
   if(game.phase==="result"&&boardAudio.finished)Effects.play("boardWin",`${room.roomId}:board:${game.boardMode}:${game.finishedAt||"result"}`);
 }

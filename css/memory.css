@@ -1,0 +1,113 @@
+.memory-board button.memory-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  perspective: 700px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  box-shadow: none;
+  font-size: clamp(22px, 4vw, 38px);
+  font-weight: 900;
+}
+
+.memory-board button.memory-card:is(:hover,:disabled),
+.light-theme .memory-board button.memory-card:not(.primary):not(.danger) {
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.memory-card-flip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform .32s cubic-bezier(.33,.72,.32,1);
+}
+
+.memory-card.is-open .memory-card-flip { transform: rotateY(180deg); }
+
+.memory-card-back,
+.memory-card-front {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid;
+  border-radius: inherit;
+  backface-visibility: hidden;
+}
+
+.memory-card-back {
+  border-color: #8b74c899;
+  background: radial-gradient(ellipse at 20% 0%, #7052ac, transparent 75%), #342759;
+  color: #e5d9ff;
+  box-shadow: 0 5px 12px #150e2b62;
+}
+
+.memory-card-front {
+  border-color: #78dbf2;
+  background: radial-gradient(circle at 50% 38%, #376386, #22304c 75%);
+  box-shadow: 0 0 18px #36b9db3b;
+  transform: rotateY(180deg);
+}
+
+.memory-card.is-matched .memory-card-front {
+  border-color: #8ee9b3;
+  background: radial-gradient(circle at 50% 38%, #346a60, #1d3a42 75%);
+  box-shadow: 0 0 18px #4dedab3b;
+}
+.memory-card.is-matched .memory-card-symbol { animation: memoryPair .42s ease both; }
+
+.light-theme .board-memory-skin-defaultMemoryBoard .memory-card-back {
+  border-color: #a894cc;
+  background: linear-gradient(145deg, #eee4ff, #dedaf8);
+  color: #5a378d;
+}
+.light-theme .board-memory-skin-defaultMemoryBoard .memory-card-front {
+  border-color: #70a9c5;
+  background: linear-gradient(145deg, #e2f6ff, #c5e2f2);
+}
+.light-theme .board-memory-skin-defaultMemoryBoard .memory-card.is-matched .memory-card-front {
+  border-color: #61a882;
+  background: linear-gradient(145deg, #e2fff2, #bfe8d6);
+}
+.light-theme .memory-game-page :is(.board-game-heading h2, .board-rules summary, .board-rules p, .board-rules p b) {
+  color: #352655;
+}
+.light-theme .memory-game-page .board-memory-stage {
+  border-color: #9e92c559;
+  background: linear-gradient(145deg, #f6efff, #e7f4fc);
+}
+.light-theme .memory-game-page .board-timer {
+  border-color: #82c1d7;
+  background: #dcf3fa;
+  color: #23546e;
+}
+.light-theme .memory-game-page :is(.board-player > small, .board-score-row strong, .board-stage-title p.muted) {
+  color: #325a67;
+}
+.light-theme .memory-game-page .board-turn-banner {
+  border-color: #9e92c559;
+  background: #ede7f8;
+  color: #352655;
+}
+
+.board-memory-stage .board-timer b {
+  min-width: 3ch;
+  text-align: center;
+  animation: none;
+}
+
+@media (hover:hover) {
+  .memory-card:hover:not(:disabled) .memory-card-back { border-color: #67e8f9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-card-flip { transition: none; }
+  .memory-card.is-matched .memory-card-symbol { animation: none; }
+}
