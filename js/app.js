@@ -1,6 +1,6 @@
 import { accountModal, authModal } from "./auth.js?v=20261124-2";
 import { Audio } from "./audio.js?v=20261123-7";
-import { changelogEntries, latestChangelog } from "./changelog.js?v=20261129-5";
+import { changelogEntries, latestChangelog } from "./changelog.js?v=20261129-7";
 import {claimSoloReward} from './soloRewards.js?v=20261117-10';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js";
@@ -10,13 +10,14 @@ import { renderAlexJourney } from './alexJourney.js?v=20261121-8';
 import { gameMomentKey, roundAdvanceDeadline } from "./roomLifecycle.js";
 import { advanceMix, createMixGame, filterMixBallot, mixBallot, mixCategoryOptions, mixMinCategories, mixMode, mixRosterChanged, mixRoundRoom, settleMixRound, voteMix } from "./mixGames.js?v=20261129-5";
 import { createMixMiniGame, isMixMiniGame, mixMiniGames, renderMixMiniGame, submitMixMiniMove } from "./mixMiniGames.js?v=20261129-5";
+import { applyCityCountryAction, cityCountryDefaults, cityCountryMode, cityCountrySettings, createCityCountryGame } from "./cityCountry.js?v=20261129-7";
 
 import { GUESS_PEOPLE_MODE, reconcileGuessPeople } from "./guessPeople.js?v=20261121-8";
 import { cosmetics } from "./cosmetics.js?v=20260901-5";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261124-2";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261127-10";
 import { gameCategory, libraryCategories } from "./gameCategories.js?v=20261118-30";
-import { gamesList, getGameMode } from "./games.js?v=20261129-6";
+import { gamesList, getGameMode } from "./games.js?v=20261129-7";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261121-9";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261127-13";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261124-2";
@@ -71,14 +72,14 @@ let renderedTopBar = "";
 import { BoardEngine, createBoardGame, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261129-6";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261121-12";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261129-6";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261129-6";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261129-7";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261129-7";
 import {frontsLaunchState} from './fronts/launch.mjs?v=1';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261129-6";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261129-7";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261124-6";
-import { playerMini, renderRoom } from "./room.js?v=20261129-6";
+import { playerMini, renderRoom } from "./room.js?v=20261129-7";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261121-9";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261121-8";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261122-7";
@@ -742,7 +743,10 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
   const room=activeRoom();if(!room?.game)return false;
   const actor = state.currentUser, mode = room.gameMode, host = room.hostUid;
   const inMixRound = mode === mixMode && !mixControl;
-  const momentOf = game => inMixRound ? `${gameMomentKey(game)}:${gameMomentKey(game.roundGame)}` : gameMomentKey(game);
+  const momentOf = game => {
+    if (mode===cityCountryMode) return JSON.stringify([game.siteGameId,game.round,game.phase]);
+    return inMixRound ? `${gameMomentKey(game)}:${gameMomentKey(game.roundGame)}` : gameMomentKey(game);
+  };
   const moment = momentOf(room.game);
   let soundRoom;
   if (hasOnlineBackend() && !state.networkOnline) { message("Brak internetu. Poczekaj na połączenie, zanim wykonasz ruch.", "info"); return false; }
@@ -766,10 +770,10 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
   const remote=await mutateRemoteRoomGame(room.roomId,(game,rawRoom)=>guardedMutation(game,{...room,...rawRoom,game,settings:rawRoom.settings||room.settings,players:Array.isArray(rawRoom.players)?rawRoom.players:Object.keys(rawRoom.players||{})}),{
     // Dobieranie dodatkowego Pokémona może być powtórzone przez Firebase.
     // Poczekaj na zatwierdzenie losowania lub odsłonięcia głosów przez serwer.
-    applyLocally:mode!==mixMode && mode!=="pokemon-auction" && mode!=="board-memory" && !(mode==="quiz" && room.game.variant==="casual"),
+    applyLocally:mode!==mixMode && mode!==cityCountryMode && mode!=="pokemon-auction" && mode!=="board-memory" && !(mode==="quiz" && room.game.variant==="casual"),
   });
   if(remote?.ok){
-    const latest = mode==="pokemon-auction" || mode==="board-memory" || mode===mixMode ? state.rooms.find(item=>item.roomId===room.roomId) : null;
+    const latest = mode==="pokemon-auction" || mode==="board-memory" || mode===mixMode || mode===cityCountryMode ? state.rooms.find(item=>item.roomId===room.roomId) : null;
     const synced=latest && Number(latest.updatedAt)>Number(remote.room.updatedAt) ? latest : installRemoteRoom(remote.room);
     if(after && !inMixRound){after(synced);touchRoom(synced);}
     if(sound)typeof sound === "function" ? sound(soundRoom || synced) : Audio.play(sound);repaint();return true;
@@ -2675,7 +2679,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   },
   async createRoom({ name, password, settings, isPrivate, maxPlayers, roomType = "standard", entryFee = 0 }) {
     if(!ensureRoomSession()||!profile())return false;
-    const now = Date.now(); const mode = getGameMode(state.selectedGameMode); roomType=mode.id !== mixMode && roomType === "betting" ? "betting" : "standard"; entryFee=roomType === "betting" ? Math.max(0,Number(entryFee)||0) : 0; if (roomType === "betting" && playerMoney({playerProfiles:{[state.currentUser]:profile()}},state.currentUser) < entryFee) { message(`Potrzebujesz co najmniej ${entryFee.toLocaleString("pl-PL")}$, aby utworzyć taki pokój.`); return false; } settings = normalizeCommerceSettings(mode.id, settings || {}, defaultCommercePreferences()); if (mode.id === "quiz") settings = { ...settings, quizVariant:state.quizVariant || "casual" };
+    const now = Date.now(); const mode = getGameMode(state.selectedGameMode); roomType=mode.id !== mixMode && !mode.standardRoomOnly && roomType === "betting" ? "betting" : "standard"; entryFee=roomType === "betting" ? Math.max(0,Number(entryFee)||0) : 0; if (roomType === "betting" && playerMoney({playerProfiles:{[state.currentUser]:profile()}},state.currentUser) < entryFee) { message(`Potrzebujesz co najmniej ${entryFee.toLocaleString("pl-PL")}$, aby utworzyć taki pokój.`); return false; } settings = normalizeCommerceSettings(mode.id, settings || {}, defaultCommercePreferences()); if (mode.id === "quiz") settings = { ...settings, quizVariant:state.quizVariant || "casual" };
     if(isModeLocked(mode.id)){message(lockedModeMessage(mode),"info");return false;}
     if(await guardBan(mode.id))return false;
     maxPlayers = Math.max(mode.minPlayers, Math.min(mode.maxPlayers, Number(maxPlayers) || mode.maxPlayers));
@@ -2799,7 +2803,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     room.players = players;
     room.settings = { ...(mode.defaultSettings || {}), ...(room.settings || {}) }; if (mode.id === "quiz") room.settings.quizVariant = room.settings.quizVariant || state.quizVariant || "casual";
      room.status = "playing"; room.everStarted = true; addRoomActivity(room, "Host rozpoczął grę."); room.settings=mode.id==="impostor"?sanitizeImpostorSettings(room.settings,room.players.length):mode.id==="zatruty-cukierek"?sanitizePoisonCandySettings(room.settings,room.players.length):mode.id==="bomba"?sanitizeBombSettings(room.settings):mode.id==="dokoncz-tekst"?sanitizeLyricsSettings(room.settings):mode.id==="songspot"?sanitizeSongSpotSettings(room.settings):mode.audience==="board"?sanitizeBoardSettings(room.settings,mode.id):mode.audience==="minecraft"?sanitizeMinecraftSettings(room.settings,mode.id):room.settings;
-     room.game = mode.id === "udowodnij" ? createNewRound(room.players, room.settings.answerTime, 1, room.settings.rounds) : mode.id === "impostor" ? createImpostorGame(room.players,room.settings) : mode.id === "kim-jestem" ? createIdentityGame(room.players,room.settings,room.customWords) : mode.id === "inne-pytanie" ? createOtherQuestionGame(room.players,room.settings) : mode.id === "kto-najpredzej" ? createMostLikelyGame(room.players,room.settings) : mode.id === "test-znajomosci" ? createFriendshipTestGame(room.players,room.settings) : mode.id === "zatruty-cukierek" ? createPoisonCandyGame(room.players,room.settings) : mode.id === "bomba" ? createBombGame(room.players,room.settings) : mode.id === "najblizej-prawdy" ? createClosestTruthGame(room.players,room.settings) : mode.id === "ranking" ? createRankingGame(room.players,room.settings) : mode.id === "5-sekund" ? createFiveSecondsGame(room.players,room.settings) : mode.id === "zegar" ? createClockGame(room.players,room.settings) : mode.id === chartForecastMode ? createChartForecastGame(room.players, room.settings, serverNow()): mode.id === "wavelength" ? createWavelengthGame(room.players,room.settings) : mode.id === "quiz" ? createQuizGame(room.players,room.settings,room.settings.quizQuestionUsage) : mode.id === "mathematics" ? createMathematicsGame(room.players,room.settings) : mode.id === "marker" ? createMarkerGame(room.players,room.settings) : mode.id === "sequence" ? createSequenceGame(room.players,room.settings) : mode.id === "family" ? createFamilyGame(room.players,room.settings) : mode.id === "word-chain" ? createWordChainGame(room.players,room.settings) : mode.id === "charades" ? createCharadesGame(room.players,room.settings) : mode.id === "hangman" ? createHangmanGame(room.players,room.settings) : mode.id === "number-mystery" ? createNumberMysteryGame(room.players,room.settings) : mode.id === "unique-answer" ? createUniqueAnswerGame(room.players,room.settings,room.hostUid) : mode.id === "polacz-nas" ? createConnectGame(room.players,room.settings) : mode.id === "klamca" ? createLiarGame(room.players,room.settings) : mode.id === "pojedynek-hitow" ? createMusicDuelGame(room.players,room.settings) : mode.id === "bitwa-hitow" ? createMusicArenaGame(room.players,room.settings) : mode.id === "dokoncz-tekst" ? createLyricsGame(room.players,room.settings) : mode.id === "popularnosc-hitow" ? createPopularityGame(room.players,room.settings) : mode.id === "songspot" ? createSongSpotGame(room.players,room.settings) : mode.audience === "board" ? createBoardGame(mode.id, room.players, room.settings) : mode.audience === "pokemon" ? createPokemonGame(mode.id, room.players, room.settings) : mode.audience === "minecraft" ? createMinecraftGame(mode.id, room.players,room.settings) : {};
+     room.game = mode.id === cityCountryMode ? createCityCountryGame(room.players,room.settings,serverNow()) : mode.id === "udowodnij" ? createNewRound(room.players, room.settings.answerTime, 1, room.settings.rounds) : mode.id === "impostor" ? createImpostorGame(room.players,room.settings) : mode.id === "kim-jestem" ? createIdentityGame(room.players,room.settings,room.customWords) : mode.id === "inne-pytanie" ? createOtherQuestionGame(room.players,room.settings) : mode.id === "kto-najpredzej" ? createMostLikelyGame(room.players,room.settings) : mode.id === "test-znajomosci" ? createFriendshipTestGame(room.players,room.settings) : mode.id === "zatruty-cukierek" ? createPoisonCandyGame(room.players,room.settings) : mode.id === "bomba" ? createBombGame(room.players,room.settings) : mode.id === "najblizej-prawdy" ? createClosestTruthGame(room.players,room.settings) : mode.id === "ranking" ? createRankingGame(room.players,room.settings) : mode.id === "5-sekund" ? createFiveSecondsGame(room.players,room.settings) : mode.id === "zegar" ? createClockGame(room.players,room.settings) : mode.id === chartForecastMode ? createChartForecastGame(room.players, room.settings, serverNow()): mode.id === "wavelength" ? createWavelengthGame(room.players,room.settings) : mode.id === "quiz" ? createQuizGame(room.players,room.settings,room.settings.quizQuestionUsage) : mode.id === "mathematics" ? createMathematicsGame(room.players,room.settings) : mode.id === "marker" ? createMarkerGame(room.players,room.settings) : mode.id === "sequence" ? createSequenceGame(room.players,room.settings) : mode.id === "family" ? createFamilyGame(room.players,room.settings) : mode.id === "word-chain" ? createWordChainGame(room.players,room.settings) : mode.id === "charades" ? createCharadesGame(room.players,room.settings) : mode.id === "hangman" ? createHangmanGame(room.players,room.settings) : mode.id === "number-mystery" ? createNumberMysteryGame(room.players,room.settings) : mode.id === "unique-answer" ? createUniqueAnswerGame(room.players,room.settings,room.hostUid) : mode.id === "polacz-nas" ? createConnectGame(room.players,room.settings) : mode.id === "klamca" ? createLiarGame(room.players,room.settings) : mode.id === "pojedynek-hitow" ? createMusicDuelGame(room.players,room.settings) : mode.id === "bitwa-hitow" ? createMusicArenaGame(room.players,room.settings) : mode.id === "dokoncz-tekst" ? createLyricsGame(room.players,room.settings) : mode.id === "popularnosc-hitow" ? createPopularityGame(room.players,room.settings) : mode.id === "songspot" ? createSongSpotGame(room.players,room.settings) : mode.audience === "board" ? createBoardGame(mode.id, room.players, room.settings) : mode.audience === "pokemon" ? createPokemonGame(mode.id, room.players, room.settings) : mode.audience === "minecraft" ? createMinecraftGame(mode.id, room.players,room.settings) : {};
     if (mode.id === "falszywa-wiadomosc") room.game = createFalseMessageGame(room.players, room.settings);
     if (mode.id === priceGuessMode) room.game = createPriceGuessGame(room.players,room.settings,serverNow());
     if (mode.id === countryGuessMode) room.game = createCountryGuessGame(room.players,room.settings,serverNow());
@@ -2808,7 +2812,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     room.game.siteGameId = uid("GAME"); room.game.startedAt = serverNow();
     if(fee){room.game.entryFee=fee;room.game.betPot=fee*room.players.length;room.pendingEntryFees=Object.fromEntries(room.players.map(uid=>[uid,fee]));}
     touchRoom(room); setRoomUrl(room);
-    if (!["impostor","quiz"].includes(room.gameMode)) { Audio.play("gameStart"); Effects.play("gameStart",`${room.roomId}:game-start`); }
+    if (!["impostor","quiz",cityCountryMode].includes(room.gameMode)) { Audio.play("gameStart"); Effects.play("gameStart",`${room.roomId}:game-start`); }
     Router.go("game");
   },
   clearTypeRaceHistory() {
@@ -2845,7 +2849,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   returnToRoom() {
     const room = activeRoom();
     if (!room || (room.gameMode === chartForecastMode && room.hostUid !== state.currentUser)) return;
-    if (room.gameMode === mixMode && (!room.game?.finished || room.hostUid !== state.currentUser)) return;
+    if ([mixMode,cityCountryMode].includes(room.gameMode) && (!room.game?.finished || room.hostUid !== state.currentUser)) return;
     if (closeLonelyFinishedRoom(room,{notify:true})) return;
     keepRoomCategoryUsage(room);
     keepQuizQuestionUsage(room);
@@ -2857,6 +2861,26 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     touchRoom(room);
     setRoomUrl(room);
     Router.go("room");
+  },
+  cityNow:serverNow,
+  setCitySetting(name, value) {
+    const room=activeRoom();
+    if (room?.gameMode!==cityCountryMode || room.status!=="lobby" || room.hostUid!==state.currentUser || !Object.hasOwn(cityCountryDefaults,name)) return;
+    const settings=cityCountrySettings(room.settings);
+    if ((name==="cityLetterPool" && value.length<settings.cityRounds) ||
+        (name==="cityCategoryIds" && value.length<3) ||
+        (name==="cityRounds" && value>settings.cityLetterPool.length)) return;
+    room.settings={...room.settings,...cityCountrySettings({...settings,[name]:value})};
+    touchRoom(room);
+    render();
+  },
+  cityCountryAction(key,action,payload) {
+    if (activeRoom()?.gameMode!==cityCountryMode) return false;
+    if (action==="advance" && hasOnlineBackend() && !state.networkOnline) return false;
+    return mutateRoomGame((game,room)=>{
+      if (`${game.siteGameId}:${game.round}:${game.phase}`!==key) return "Ten etap już się skończył.";
+      return applyCityCountryAction(game,room.players,state.currentUser,action,payload,serverNow());
+    },{quietRejected:true});
   },
   chartForecastAction(action,payload,expected) {
     const room=activeGameplayRoom();
@@ -3773,11 +3797,13 @@ function renderNow(options = {}) {
   const chess = screen === "game" && markerRoom?.gameMode === "board-szachy";
   const preserveChess = softRender && chess && oldView?.querySelector("[data-chess-game]");
   const preserveMemory = softRender && screen === "game" && markerRoom?.gameMode === "board-memory" && oldView?.querySelector(".board-game-page");
+  const cityCountry = screen === "game" && markerRoom?.gameMode === cityCountryMode;
+  const preserveCityCountry = cityCountry && previousScope === scope && oldView?.querySelector(".city-page");
   const wouldYouRather = screen==="solo" && state.selectedGameMode==="co-wolisz";
   const preserveWouldYouRather = softRender && wouldYouRather && oldView?.querySelector(".wyr-page");
   const letterTable = screen === "game" && markerRoom?.gameMode === letterTableMode;
   const preserveLetterTable = softRender && letterTable && oldView?.querySelector("[data-letter-table]");
-  const drafts = previousScope === scope && !preserveRoom && !typeRace ? captureInputDrafts(root) : {fields:[]};
+  const drafts = previousScope === scope && !preserveRoom && !typeRace && !cityCountry ? captureInputDrafts(root) : {fields:[]};
   root.dataset.routeScope = scope;
   const preservedScrollY = softRender ? window.scrollY : null;
   if (!preserveRoom) root.classList.toggle("soft-render", softRender);
@@ -3790,7 +3816,7 @@ function renderNow(options = {}) {
   syncAppShell();
   renderHappyHourBanner();
   const auction = screen === "game" && markerRoom?.gameMode === "pokemon-auction" ? markerRoom.game : null;
-  if (!auction && !chess && !chartForecast && !letterTable) clearSideReactions(root);
+  if (!auction && !chess && !chartForecast && !letterTable && !cityCountry) clearSideReactions(root);
   const activeAuctionLots = ["auction","auction-reveal"].includes(auction?.phase);
   const preserveAuctionResult = softRender && auction?.phase === "result" && oldView?.querySelector("[data-auction-final]");
   const preserveAuctionBattle = softRender && auctionBattlePhases.includes(auction?.phase) && oldView?.querySelector("[data-auction-battle]");
@@ -3798,7 +3824,7 @@ function renderNow(options = {}) {
   const preservePriceGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===priceGuessMode && oldView?.querySelector("[data-price-game]");
   const preserveCountryGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===countryGuessMode && oldView?.querySelector("[data-country-game]");
   const preserveMix = softRender && screen === "game" && markerRoom?.gameMode === mixMode && oldView?.querySelector(".mix-page");
-  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preserveMemory || preserveChartForecast || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveMix ? oldView : document.createElement("div");
+  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preserveMemory || preserveCityCountry || preserveChartForecast || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveMix ? oldView : document.createElement("div");
   if (oldView !== view) {
     if (oldView) oldView.replaceWith(view);
     else root.append(view);
@@ -3821,7 +3847,7 @@ function renderNow(options = {}) {
   if (!keepsTrackAudio) Audio.stopAllTrackAudio({clearPlayback:true});
   Audio.setMusicSuppressed((screen === "game" && ["popularnosc-hitow", "pojedynek-hitow", "bitwa-hitow", "dokoncz-tekst", "songspot"].includes(activeMode)) || (screen === "solo" && ["popularnosc-solo", "dokoncz-tekst", "songspot", "songspot-solo", "playlista-cup"].includes(state.selectedGameMode)));
   if(!wouldYouRather) stopWouldYouRather();
-  if (!preserveRoom && !preserveAuctionResult && !preserveAuctionBattle && !preserveQuizCasual && !preserveTypeRace && !preserveChess && !preserveMemory && !preserveChartForecast && !preserveLetterTable && !preserveWouldYouRather) view.className = `route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} ${softRender || onPrerenderedRoute ? "soft-route" : "initial-route"}`;
+  if (!preserveRoom && !preserveAuctionResult && !preserveAuctionBattle && !preserveQuizCasual && !preserveTypeRace && !preserveChess && !preserveMemory && !preserveCityCountry && !preserveChartForecast && !preserveLetterTable && !preserveWouldYouRather) view.className = `route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} ${softRender || onPrerenderedRoute ? "soft-route" : "initial-route"}`;
   if(screen!=="game") { identityVoiceChat.stop(); stopMinecraftTimer(); stopLyricsTimer(); stopLyricsSoloTimer(); }
   if(!["platform","room","game"].includes(screen)&&!screen.startsWith("public:"))deactivatePublicAds();
   if (screen === "three-fronts") {
@@ -3905,13 +3931,13 @@ function renderNow(options = {}) {
       if(repaired&&hasOnlineBackend()&&room.players.includes(state.currentUser)){const repairSignature=stableStringify({players:room.players,settings:room.settings,game:room.game});if(repairedRoomSignatures.get(room.roomId)!==repairSignature){repairedRoomSignatures.set(room.roomId,repairSignature);touchRoom(room);}}
       settleAllResults(room); trackFinishedGame(room); recordCurrentUserGameHistory(room); scheduleRoomBot(room); lastRenderedScreenSignature=currentScreenSignature();
       const customPhaseFeedback=["impostor","quiz","udowodnij"].includes(mode.id);
-      const finalOutcome=customPhaseFeedback ? "" : finalGameOutcome(room); if (!customPhaseFeedback && !activeAuctionLots && !popularityRoom) markGamePhaseTransition(view,room); window.__gameFinalAudio=finalOutcome; window.__lastFinalEffect=false;
+      const finalOutcome=customPhaseFeedback ? "" : finalGameOutcome(room); if (!customPhaseFeedback && !activeAuctionLots && !popularityRoom && !cityCountry) markGamePhaseTransition(view,room); window.__gameFinalAudio=finalOutcome; window.__lastFinalEffect=false;
       const rendered=mode.render(view,{room,accounts:state.accounts,currentUser:state.currentUser,mode},actions);
       if(finalOutcome&&!window.__lastFinalEffect) Effects.play(finalOutcome,`${room.roomId}:final:${room.game.phase||""}:${room.game.round||0}:${room.game.finishedAt||""}`);
       window.__gameFinalAudio=""; window.__lastFinalEffect=false;
       setupRoundAdvance(view, room, actions);
       if (preserveTypeRace || preservePopularity) view.querySelectorAll(".quick-reactions-bar,.quick-reaction-bubble-layer,.quick-reaction-bubble").forEach(node => node.remove());
-      if (auction || chess || chartForecast || letterTable) renderSideReactions(root, room, state.accounts, actions);
+      if (auction || chess || chartForecast || letterTable || cityCountry) renderSideReactions(root, room, state.accounts, actions);
       else if (mode.id !== "polacz-nas") renderQuickReactions(view, room, state.accounts, actions);
       addHonorPrompt(view, room);
       identityVoiceChat.sync(room,state.currentUser);
@@ -4005,7 +4031,7 @@ function connectRooms(){
     if(claimPendingProgress(room))return render({preserveDrafts:true});
     if(room?.status==="lobby"&&room.gameMode==="quiz"&&room.settings?.quizVariant==="competitive"&&room.players.length>=2&&room.hostUid===state.currentUser)return actions.startGame();
     if(room?.status==="playing"&&room.game&&Router.current==="room"){
-      if (!["impostor","quiz"].includes(room.gameMode)) Effects.play("gameStart",`${room.roomId}:game-start`);
+      if (!["impostor","quiz",cityCountryMode].includes(room.gameMode)) Effects.play("gameStart",`${room.roomId}:game-start`);
       return Router.go("game");
     }
     if(room?.status==="lobby"&&Router.current==="game")return Router.go("room");

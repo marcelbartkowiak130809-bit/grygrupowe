@@ -1,6 +1,8 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261121-8";
-import { getGameMode } from "./games.js?v=20261129-6";
+import { getGameMode } from "./games.js?v=20261129-7";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261129-5";
+import { cityCountryMode } from "./cityCountry.js?v=20261129-7";
+import { renderCityCountrySettings } from "./cityCountryView.js?v=20261129-7";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { renderImpostorLobbySettings, bindImpostorLobbySettings } from "./impostor.js?v=20261127-13";
 import { renderIdentityLobbySettings } from "./identity.js?v=20261121-11";
@@ -35,7 +37,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261121-8";
 import { renderLiarLobbySettings } from "./liar.js?v=20261121-9";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261121-9";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261121-9";
-import { adSenseBlock } from "./publicPages.js?v=20261129-6";
+import { adSenseBlock } from "./publicPages.js?v=20261129-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261121-9";
@@ -66,6 +68,7 @@ function lobbyAgeBadge(uid, room, accounts) {
 }
 
 function settingsHtml(mode, room, isHost, actions) {
+  if (mode.id === cityCountryMode) return renderCityCountrySettings(room,isHost);
   if (mode.id === mixMode) {
     const options = actions.mixCategoryOptions(room);
     const activeCount = options.filter(category => category.enabled).length;
@@ -117,6 +120,16 @@ function settingsHtml(mode, room, isHost, actions) {
 }
 
 function bindRoomSettings(root, actions) {
+  root.querySelectorAll("[data-city-setting]").forEach(input=>{
+    input.onchange=()=>actions.setCitySetting(input.dataset.citySetting,input.type==="checkbox"?input.checked:Number(input.value));
+  });
+  root.querySelectorAll("[data-city-category]").forEach(input=>{
+    input.onchange=()=>actions.setCitySetting("cityCategoryIds",[...root.querySelectorAll("[data-city-category]:checked")].map(item=>item.dataset.cityCategory));
+  });
+  const cityLetters=root.querySelectorAll("[data-city-letter]");
+  cityLetters.forEach(button=>{
+    button.onclick=()=>actions.setCitySetting("cityLetterPool",[...cityLetters].filter(item=>(item.getAttribute("aria-pressed")==="true")!==(item===button)).map(item=>item.dataset.cityLetter));
+  });
   root.querySelectorAll("[data-mix-category]").forEach(input => {
     input.onchange = () => actions.setMixCategory(input.dataset.mixCategory, input.checked);
   });

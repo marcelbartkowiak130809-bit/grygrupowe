@@ -25,6 +25,7 @@ function buildChangelogEntries(now = Date.now()) {
       title: "Trzy Fronty",
       changes: [
         "Miks gier: losujcie tryby ze strony albo krótkie minigry na refleks i celność. Pierwszy gracz z trzema punktami wygrywa.",
+        "Państwa–miasta: dobierzcie kategorie i litery, włączcie STOP i grajcie o punkty za unikalne odpowiedzi.",
         "Nowa karcianka przy wspólnym stole. Wykładaj jednostki, dobieraj karty z talii, broń zamku i zastawiaj pułapki.",
         "Wspólna talia ma 35 jednostek i 15 taktyk. Obejrzyj wszystkie karty w katalogu przed bitwą.",
         "Szukaj rywala online bez kodu pokoju albo zagraj trening ze Strażnikiem Szlaku.",
