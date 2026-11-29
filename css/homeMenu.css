@@ -290,7 +290,7 @@ body:has(.home-menu-page,.route-three-fronts) {
 .library-category-tile:focus-visible,.library-card-origin:focus-visible,[data-card-filter]:focus-visible {
   outline:2px solid var(--library-accent,#a6f5e9); outline-offset:2px;
 }
-.library-filter-categories { margin-bottom:14px; }
+.library-filter-categories { grid-auto-rows:1fr; margin-bottom:14px; }
 .home-menu-page .home-fronts-tile {
   color:#fff1c7;
   border-color:#e4b4648c;

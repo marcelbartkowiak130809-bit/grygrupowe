@@ -41,11 +41,18 @@ import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261121-12";
 import { renderLastBackpack } from './lastBackpack.js?v=20261121-8';
+import { mixMode, renderMixGame } from "./mixGames.js?v=20261129-5";
 import { renderAlexJourney } from './alexJourney.js?v=20261121-8';
 import { charadesDefaults, renderCharadesGame } from "./charades.js?v=20261121-8";
 import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261121-8";
 
 export const gamesRegistry = {
+  [mixMode]: {
+    id:mixMode, name:"Miks gier", description:"Głosujcie na kategorię lub losujcie z całej puli. Każda wygrana gra to punkt. Kto pierwszy zdobędzie trzy?",
+    help:["Przed rundą zagłosujcie na kategorię albo wybierzcie pełne losowanie.", "Wylosowaną grę rozgrywacie w tym samym pokoju.", "Jeden zwycięzca zdobywa punkt. Przy remisie nikt go nie dostaje.", "Pierwszy gracz z trzema punktami wygrywa."],
+    players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, supportsBots:false,
+    symbol:"🎲", art:"mix-games", audience:"other", badges:["new"], render:renderMixGame, defaultSettings:{},
+  },
   udowodnij: {
     id: "udowodnij",
     name: "Udowodnij!",

@@ -1,5 +1,5 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261121-8";
-import { getGameMode } from "./games.js?v=20261129-4";
+import { getGameMode } from "./games.js?v=20261129-5";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261121-9";
 import { minecraftModeIcons } from "./minecraft.js?v=20261121-12";
@@ -337,7 +337,7 @@ export function createRoomModal(mode, actions) {
         </div><p class="tiny room-preset-help">Czas jest orientacyjny i zakłada, że gracze często kończą rundę przed limitem. Dokładne ustawienia zmienisz później w lobby.</p></fieldset>
         ${isMusicCatalogMode ? `<div class="room-create-music-region">${musicRegionPicker(musicRegion, "region", true, "room-create")}</div>` : ""}
         <label class="check room-private-row"><input id="room-private" type="checkbox"> Pokój prywatny z hasłem</label><input id="room-password" class="hidden" placeholder="hasło pokoju">
-        <fieldset class="room-type-choice"><legend>RODZAJ POKOJU</legend><div class="room-type-grid"><label class="room-type-option is-selected"><input type="radio" name="room-type" value="standard" checked><span><b>● Standard</b><small>Bez wpisowego, nagrody z banku gry.</small></span></label><label class="room-type-option"><input type="radio" name="room-type" value="betting"><span><b>◈ Zakłady</b><small>Wpisowe trafia do wspólnej puli.</small></span></label></div><label id="entry-fee-field" class="hidden">Wpisowe<select id="entry-fee">${ENTRY_FEE_OPTIONS.map(fee => `<option value="${fee}">${fee.toLocaleString("pl-PL")}$</option>`).join("")}</select></label></fieldset>
+        ${mode.id !== "miks-gier" ? `<fieldset class="room-type-choice"><legend>RODZAJ POKOJU</legend><div class="room-type-grid"><label class="room-type-option is-selected"><input type="radio" name="room-type" value="standard" checked><span><b>● Standard</b><small>Bez wpisowego, nagrody z banku gry.</small></span></label><label class="room-type-option"><input type="radio" name="room-type" value="betting"><span><b>◈ Zakłady</b><small>Wpisowe trafia do wspólnej puli.</small></span></label></div><label id="entry-fee-field" class="hidden">Wpisowe<select id="entry-fee">${ENTRY_FEE_OPTIONS.map(fee => `<option value="${fee}">${fee.toLocaleString("pl-PL")}$</option>`).join("")}</select></label></fieldset>` : ""}
       </div>
       ${commercePanel ? `<div class="room-create-aside">${commercePanel}</div>` : ""}
     </div>

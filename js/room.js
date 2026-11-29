@@ -1,5 +1,6 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261121-8";
-import { getGameMode } from "./games.js?v=20261129-4";
+import { getGameMode } from "./games.js?v=20261129-5";
+import { mixMinCategories, mixMode } from "./mixGames.js?v=20261129-5";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { renderImpostorLobbySettings, bindImpostorLobbySettings } from "./impostor.js?v=20261127-13";
 import { renderIdentityLobbySettings } from "./identity.js?v=20261121-11";
@@ -34,7 +35,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261121-8";
 import { renderLiarLobbySettings } from "./liar.js?v=20261121-9";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261121-9";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261121-9";
-import { adSenseBlock } from "./publicPages.js?v=20261129-4";
+import { adSenseBlock } from "./publicPages.js?v=20261129-5";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261121-9";
@@ -65,6 +66,15 @@ function lobbyAgeBadge(uid, room, accounts) {
 }
 
 function settingsHtml(mode, room, isHost, actions) {
+  if (mode.id === mixMode) {
+    const options = actions.mixCategoryOptions(room);
+    const activeCount = options.filter(category => category.enabled).length;
+    return `<fieldset class="mix-category-settings"><legend>Kategorie w losowaniu</legend>
+      <p class="muted">Zostaw co najmniej ${mixMinCategories}. Pełne losowanie korzysta z zaznaczonych kategorii.</p>
+      <div class="mix-category-settings-grid">${options.map(({id, name, symbol, enabled}) => `<label class="check mix-category-setting">
+        <input type="checkbox" data-mix-category="${id}" ${enabled ? "checked" : ""} ${!isHost || (enabled && activeCount <= mixMinCategories) ? "disabled" : ""}>
+        <span><span aria-hidden="true">${symbol}</span> ${escapeHtml(name)}</span></label>`).join("")}</div></fieldset>`;
+  }
   if (mode.id === chartForecastMode) return renderChartForecastLobby(room,isHost);
   if (mode.id === "udowodnij") return `<p class="tiny">Czas odpowiedzi</p><div class="time-pills">${[15,30,45,60].map(time => `<button data-room-time="${time}" ${isHost ? "" : "disabled"} class="${Number(room.settings.answerTime) === time ? "active" : ""}">${time}s</button>`).join("")}</div><p class="tiny rounds-setting-label">Liczba rund</p><div class="time-pills">${[3,5,7,10].map(rounds => `<button data-room-rounds="${rounds}" ${isHost ? "" : "disabled"} class="${Number(room.settings.rounds || 5) === rounds ? "active" : ""}">${rounds}</button>`).join("")}</div>`;
   if (mode.id === "impostor") return renderImpostorLobbySettings(room, isHost);
@@ -107,6 +117,9 @@ function settingsHtml(mode, room, isHost, actions) {
 }
 
 function bindRoomSettings(root, actions) {
+  root.querySelectorAll("[data-mix-category]").forEach(input => {
+    input.onchange = () => actions.setMixCategory(input.dataset.mixCategory, input.checked);
+  });
   root.querySelectorAll("[data-room-time]").forEach(button => { button.onclick = () => actions.setRoomTime(Number(button.dataset.roomTime)); });
   root.querySelectorAll("[data-room-rounds]").forEach(button => { button.onclick = () => actions.setModeSetting("rounds", Number(button.dataset.roomRounds)); });
   bindImpostorLobbySettings(root, actions);

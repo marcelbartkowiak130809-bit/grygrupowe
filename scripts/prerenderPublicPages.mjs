@@ -1,10 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gamesList } from "../js/games.js?v=20261129-4";
+import { gamesList } from "../js/games.js?v=20261129-5";
 import { libraryCategories } from "../js/gameCategories.js?v=20261118-30";
-import { homeSeoMarkup, collectionSeoMarkup } from "../js/platform.js?v=20261129-4";
-import { publicPageMarkup } from "../js/publicPages.js?v=20261129-4";
+import { homeSeoMarkup, collectionSeoMarkup } from "../js/platform.js?v=20261129-5";
+import { publicPageMarkup } from "../js/publicPages.js?v=20261129-5";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "../js/seoMetadata.js?v=20261127-1";
 import { buildCssBundle } from "./buildCssBundle.mjs";
 import { icon } from "../js/utils.js?v=20261121-8";
