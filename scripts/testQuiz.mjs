@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { quizQuestionRows } from "../content/quiz/questions.js";
-import { createQuizGame, questionById, quizQuestions, QuizEngine, renderQuizLobbySettings } from "../js/quiz.js";
+import { casualWorldQuestionRows } from "../content/quiz/casualWorldQuestions.js";
+import { collectQuizQuestionUsage, createQuizGame, questionById, quizQuestions, QuizEngine, renderQuizLobbySettings } from "../js/quiz.js";
 
 const players = ["a", "b"];
 const current = game => questionById(game.questionIds[game.questionIndex]);
@@ -10,6 +11,7 @@ const expire = game => {
   QuizEngine.timeout(game, players);
 };
 const canonical = value => value.toLocaleLowerCase("pl").replace(/[^\p{L}\p{N}]+/gu, "");
+const canonicalOption = value => canonical(value.replace(/[-−](?=\d)/g, "minus"));
 
 test("every new quiz question is distinct and has four unique options with the intended answer", () => {
   assert.equal(new Set(quizQuestions.map(question => canonical(question.q))).size, quizQuestions.length);
@@ -20,10 +22,48 @@ test("every new quiz question is distinct and has four unique options with the i
     for (const [index, question] of questions.entries()) {
       assert.equal(question.q, rows[index][0]);
       assert.equal(question.options.length, 4, question.q);
-      assert.equal(new Set(question.options.map(canonical)).size, 4, question.q);
+      assert.equal(new Set(question.options.map(canonicalOption)).size, 4, question.q);
       assert.equal(question.options[question.answer], rows[index][1], question.q);
     }
   }
+});
+
+test("world questions are distinct, correctly mapped, and exclusive to Casual", t => {
+  const prompts = new Set(quizQuestions.map(question => canonical(question.q)));
+  for (const [difficulty, rows] of Object.entries(casualWorldQuestionRows)) {
+    for (const [index, [prompt, correct]] of rows.entries()) {
+      assert.ok(!prompts.has(canonical(prompt)), prompt);
+      prompts.add(canonical(prompt));
+      const question = questionById(`world-${difficulty}-${index}`);
+      assert.equal(question.q, prompt);
+      assert.equal(question.difficulty, difficulty);
+      assert.equal(question.options[question.answer], correct);
+      assert.equal(new Set(question.options.map(canonicalOption)).size, 4, prompt);
+    }
+  }
+  t.mock.method(Math, "random", () => 0.999999);
+  for (const difficulty of ["easy", "hard"]) {
+    assert.match(createQuizGame(players, {difficulty}).questionIds[0], new RegExp(`^world-${difficulty}-`));
+  }
+  assert.ok(createQuizGame(players, {quizVariant:"competitive"}).questionIds.every(id => !id.startsWith("world-")));
+});
+
+test("Casual keeps used questions possible, but strongly reduces their chance in the same room", t => {
+  const random = t.mock.method(Math, "random", () => 0.0005);
+  const first = createQuizGame(players, {}).questionIds[0];
+  const settings = {quizQuestionUsage:{[first]:1}};
+  assert.notEqual(createQuizGame(players, settings).questionIds[0], first);
+  random.mock.mockImplementation(() => 0);
+  assert.equal(createQuizGame(players, settings).questionIds[0], first);
+  assert.deepEqual(settings.quizQuestionUsage, {[first]:1});
+});
+
+test("returning from an older Casual round counts the entire history exactly once", () => {
+  const first = "v2-easy-0", earlier = "v2-easy-1", last = "world-easy-0";
+  const previous = {[first]:2,[earlier]:1};
+  const game = {history:[{id:first},{id:last}],questionUsage:{[last]:1}};
+  assert.deepEqual(collectQuizQuestionUsage(game, previous), {[first]:3,[earlier]:1,[last]:1});
+  assert.deepEqual(previous, {[first]:2,[earlier]:1});
 });
 
 test("Casual draws unique questions at the selected difficulty and scores their stored answer order", () => {
@@ -103,7 +143,7 @@ test("Quiz offers exactly three filters and old medium rooms use the full pool",
   assert.deepEqual(quizQuestions.reduce((counts, q) => {
     counts[q.difficulty] = (counts[q.difficulty] || 0) + 1;
     return counts;
-  }, {}), { easy:398, hard:398 });
+  }, {}), { easy:438, hard:438 });
 });
 
 test("competitive prompts advance across turns, round boundaries, assignments and timeouts", () => {

@@ -1,4 +1,5 @@
 import { easierFormerMediumQuestions, quizQuestionRows } from "../content/quiz/questions.js?v=20261127-10";
+import { casualWorldQuestionRows } from "../content/quiz/casualWorldQuestions.js?v=20261129-1";
 import { Audio } from "./audio.js?v=20261123-7";
 import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261121-8";
 
@@ -26,9 +27,9 @@ function buildDifficultyPool(difficulty) {
 }
 const legacyQuestions = Object.keys(quizQuestionRows).flatMap(buildDifficultyPool);
 
-function newQuestion(originalDifficulty, row, index) {
+function newQuestion(originalDifficulty, row, index, prefix = "v2") {
   const [q, correct, ...wrong] = row;
-  const id = `v2-${originalDifficulty}-${index}`;
+  const id = `${prefix}-${originalDifficulty}-${index}`;
   const difficulty = originalDifficulty === "medium"
     ? (easierFormerMediumQuestions.has(index) ? "easy" : "hard")
     : originalDifficulty;
@@ -56,7 +57,10 @@ const lessPopularWriterQuestionIds = new Set([
   "v2-hard-176",  // autor Ziemi jałowej
 ]);
 const playableQuizQuestions = quizQuestions.filter(question => !lessPopularWriterQuestionIds.has(question.id));
-const questionsById = new Map([...quizQuestions, ...legacyQuestions].map(question => [question.id, question]));
+const casualWorldQuestions = Object.entries(casualWorldQuestionRows)
+  .flatMap(([difficulty, rows]) => rows.map((row, index) => newQuestion(difficulty, row, index, "world")));
+const casualQuizQuestions = [...playableQuizQuestions, ...casualWorldQuestions];
+const questionsById = new Map([...quizQuestions, ...casualWorldQuestions, ...legacyQuestions].map(question => [question.id, question]));
 export const questionById = id => questionsById.get(id) || quizQuestions[0];
 const casualRevealMs = 6000;
 const questionDurationMs = seconds => Math.max(30,Math.min(180,Number(seconds)||60))*1000;
@@ -82,7 +86,7 @@ function weightedQuestionSample(pool, count, usage = {}) {
   const remaining = [...pool];
   const selected = [];
   while (remaining.length && selected.length < count) {
-    const weights = remaining.map(question => 1 / (1 + Math.max(0,Number(usage?.[question.id]) || 0)));
+    const weights = remaining.map(question => 1 / (1 + 31 * Math.max(0, Number(usage[question.id]) || 0)));
     const total = weights.reduce((sum,weight) => sum + weight,0);
     let pick = Math.random() * total;
     let index = weights.findIndex(weight => (pick -= weight) < 0);
@@ -105,11 +109,29 @@ function ensureCompetitiveState(game, players) {
   return game;
 }
 
-export function createQuizGame(players, settings, questionUsage = {}) {
+export function createQuizGame(players, settings, questionUsage = settings.quizQuestionUsage) {
   const variant=settings.quizVariant === "competitive" ? "competitive" : "casual";
   const scores=Object.fromEntries(players.map(uid=>[uid,0]));
-  if (variant === "casual") { const count=Math.max(5,Math.min(30,Number(settings.questionCount)||10)),difficulty=quizDifficulty(settings.difficulty),pool=difficulty==="all"?playableQuizQuestions:playableQuizQuestions.filter(item=>item.difficulty===difficulty),usage=questionUsage&&typeof questionUsage==="object"&&!Array.isArray(questionUsage)?{...questionUsage}:{}; return { mode:"quiz", variant, difficulty, questionTime:Number(settings.questionTime)||60, scoreOnReveal:true, alternativeScoring:settings.alternativeScoring===true, lifelinesEnabled:settings.lifelinesEnabled===true, phase:"question", questionIndex:0, questionIds:weightedQuestionSample(pool,count,usage), questionUsage:usage, answers:{}, scores, phaseEndsAt:phaseEnd(settings.questionTime) }; }
+  if (variant === "casual") {
+    const count = Math.max(5, Math.min(30, Number(settings.questionCount) || 10));
+    const difficulty = quizDifficulty(settings.difficulty);
+    const pool = difficulty === "all" ? casualQuizQuestions : casualQuizQuestions.filter(item => item.difficulty === difficulty);
+    const usage = copyQuizQuestionUsage(questionUsage);
+    return { mode:"quiz", variant, difficulty, questionTime:Number(settings.questionTime)||60, scoreOnReveal:true, alternativeScoring:settings.alternativeScoring===true, lifelinesEnabled:settings.lifelinesEnabled===true, phase:"question", questionIndex:0, questionIds:weightedQuestionSample(pool,count,usage), answers:{}, scores, phaseEndsAt:phaseEnd(settings.questionTime) };
+  }
   return { mode:"quiz", variant, phase:"r1", round:1, questionIndex:0, questionIds:shuffle(playableQuizQuestions).map(item=>item.id), order:shuffle(players), turnIndex:0, r1Turns:0, responder:"", selectedUid:"", answers:{}, eliminated:[], hearts:Object.fromEntries(players.map(uid=>[uid,3])), scores, phaseEndsAt:phaseEnd(20) };
+}
+
+function copyQuizQuestionUsage(usage) {
+  return usage && typeof usage === "object" && !Array.isArray(usage) ? { ...usage } : {};
+}
+
+export function collectQuizQuestionUsage(game, previousUsage) {
+  const usage = copyQuizQuestionUsage(previousUsage);
+  for (const item of Array.isArray(game.history) ? game.history : []) {
+    if (questionsById.has(item?.id)) usage[item.id] = (Number(usage[item.id]) || 0) + 1;
+  }
+  return usage;
 }
 const lifelineTypes = {
   half: {
@@ -188,8 +210,6 @@ function revealCasualAnswer(game) {
     }
   }
   game.history.push(record);
-  game.questionUsage = game.questionUsage && typeof game.questionUsage === "object" && !Array.isArray(game.questionUsage) ? game.questionUsage : {};
-  game.questionUsage[question.id] = (Number(game.questionUsage[question.id]) || 0) + 1;
   game.phase = "question-reveal";
   game.phaseEndsAt = Date.now() + casualRevealMs;
 }

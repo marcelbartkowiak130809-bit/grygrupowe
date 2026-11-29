@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { gamesList } from "../js/games.js?v=20261127-19";
+import { gamesList } from "../js/games.js?v=20261129-4";
 import { libraryCategories, libraryModesFor } from "../js/gameCategories.js?v=20261118-30";
 import { homeSeoMetadata, categorySeoMetadata, publicSeoMetadata } from "../js/seoMetadata.js?v=20261127-1";
 
