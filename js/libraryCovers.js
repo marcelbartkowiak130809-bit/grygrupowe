@@ -3,15 +3,10 @@ import { journeyPerson } from "./alexJourney.js?v=20261121-8";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {
-  udowodnij:["steps","raise","#343684","#5f8fba","3","↑","5"],
   impostor:["radar","suspect","#382348","#c24961","●","◈","●"],
   "kim-jestem":["paper","flip","#563b66","#af7384","••","?","✦"],
   "inne-pytanie":["speech","offset","#463778","#aa6d9a","?","?","!"],
   "zatruty-cukierek":["stripes","roll","#672c58","#bd6a64","✧","🍬","✦"],
-  "dorysuj-wykres":["chart","trace","#254260","#5a7fb1","","↗","·"],
-  "zgadnij-cene":["receipt","tag","#614a39","#b5824f","···","29?","··"],
-  "guess-the-country":["atlas","flag","#254960","#559d8a","✦","⚑","·"],
-  "najblizej-prawdy":["target","aim","#224a58","#558d75","","◎","➤"],
   "5-sekund":["ticks","hand","#633852","#ac6c73","·","⑤","·"],
   zegar:["ticks","hand","#2c3c68","#6285ab","·","◷","·"],
   wavelength:["waves","balance","#2d4269","#7772b4","","◠","↑"],
@@ -20,11 +15,8 @@ const scenes = {
   "polacz-nas":["links","meet","#3f355e","#8d78af","A","↔","A"],
   klamca:["stage","suspect","#492c50","#9d5d89","◌","🎭","?"],
   "falszywa-wiadomosc":["speech","scan","#273e65","#557da9","···","⚠","··"],
-  quiz:["ballot","vote","#56334d","#a16f64","A","?","C"],
-  mathematics:["paper","raise","#2e4668","#629eaa","×","∑","+"],
   marker:["paper","trace","#4e385e","#a46d9a","╳","✎","◯"],
   sequence:["tech","sequence","#293968","#6f82b7","●","◆","■"],
-  family:["ballot","flip","#3b5274","#6b91b4","2","★","4"],
   "word-chain":["links","meet","#4a375d","#9c6e96","A","→","B"],
   charades:["stage","gesture","#573856","#b17783","✦","🎭","✧"],
   hangman:["paper","trace","#443777","#827cc0","_","A","_"],
@@ -179,26 +171,106 @@ const minecraftCovers = {
   </div>`,
 };
 
-function rollCoverSprite(card, selector, width, height, pool, source) {
+const chartGuesses = [
+  {line:"M106 47 L132 33 153 39 178 23 201 14", correct:true},
+  {line:"M106 47 L132 36 153 36 178 25 201 19", correct:true},
+  {line:"M106 47 L132 53 153 45 178 69 201 64", correct:false},
+  {line:"M106 47 L132 43 153 64 178 74 201 52", correct:false},
+];
+const flagCoverOptions = [["jp","Japonia"],["br","Brazylia"],["se","Szwecja"],["ca","Kanada"]];
+const flagUrl = code => `/assets/country-flags/${code}.svg`;
+const knowledgeCovers = {
+  "dorysuj-wykres": `<div class="other-cover knowledge-cover knowledge-chart" aria-hidden="true">
+    <div class="knowledge-chart-board">
+      <svg viewBox="0 0 216 96" preserveAspectRatio="none" aria-hidden="true">
+        <rect class="knowledge-chart-zone" x="106" y="8" width="101" height="76"/>
+        <path class="knowledge-chart-grid" d="M14 8 V84 H207 M14 65 H207 M14 46 H207 M14 27 H207 M39 8 V84 M63 8 V84 M86 8 V84 M132 8 V84 M157 8 V84 M182 8 V84"/>
+        <path class="knowledge-chart-divider" d="M106 8 V84"/>
+        <path class="knowledge-chart-known" d="M15 74 L39 63 63 68 86 49 106 47"/>
+        <path class="knowledge-chart-actual" data-cover-motion d="M106 47 L132 35 153 38 178 23 201 16"/>
+        <path class="knowledge-chart-line" data-cover-motion pathLength="1" d="${chartGuesses[0].line}"/>
+        <circle class="knowledge-chart-point" cx="106" cy="47" r="3.8"/>
+      </svg>
+      <i class="knowledge-chart-pencil" data-cover-motion>✏️</i><i class="knowledge-chart-result" data-cover-motion>✓</i>
+    </div>
+  </div>`,
+  "zgadnij-cene": `<div class="other-cover knowledge-cover knowledge-price" aria-hidden="true">
+    <i class="knowledge-price-item" data-cover-motion>🎧</i>
+    <i class="knowledge-price-guess" data-cover-motion>249 zł</i>
+    <div class="knowledge-price-label" data-cover-motion><b data-cover-motion>???</b><b data-cover-motion>259 zł</b></div>
+    <i class="knowledge-price-coin" data-cover-motion>🪙</i>
+  </div>`,
+  "guess-the-country": `<div class="other-cover knowledge-cover knowledge-country" aria-hidden="true">
+    <i class="knowledge-world" data-cover-motion>🌍</i>
+    <i class="knowledge-pin" data-cover-motion>📍</i>
+    <div class="knowledge-flag" data-cover-motion><img src="${flagUrl("jp")}" alt="" loading="lazy" decoding="async"></div>
+    <b class="knowledge-country-name" data-cover-motion>Japonia</b>
+  </div>`,
+  "najblizej-prawdy": `<div class="other-cover knowledge-cover knowledge-nearest" aria-hidden="true">
+    <div class="knowledge-ruler"><i class="knowledge-ruler-actual" data-cover-motion>🎯</i><i class="knowledge-ruler-guess far-guess" data-cover-motion>45</i><i class="knowledge-ruler-guess near-guess" data-cover-motion>72</i><b class="knowledge-ruler-target" data-cover-motion>75</b></div>
+  </div>`,
+  udowodnij: `<div class="other-cover knowledge-cover knowledge-prove" aria-hidden="true">
+    <i class="knowledge-bid bid-low" data-cover-motion>3</i><i class="knowledge-bid bid-high" data-cover-motion>5</i>
+    <i class="knowledge-prove-bolt" data-cover-motion>⚡</i><i class="knowledge-prove-stamp" data-cover-motion>Sprawdzam!</i>
+  </div>`,
+  quiz: `<div class="other-cover knowledge-cover knowledge-quiz" aria-hidden="true">
+    <i class="knowledge-quiz-question" data-cover-motion>❓</i>
+    <div class="knowledge-quiz-options">${["A","B","C","D"].map(letter=>`<i data-cover-motion>${letter}</i>`).join("")}</div>
+    <i class="knowledge-quiz-check" data-cover-motion>✅</i>
+  </div>`,
+  mathematics: `<div class="other-cover knowledge-cover knowledge-math" aria-hidden="true">
+    <div class="knowledge-equation"><i data-cover-motion>6</i><em>×</em><i data-cover-motion>4</i><em>=</em><i class="knowledge-math-answer" data-cover-motion><b data-cover-motion>?</b><b data-cover-motion>24</b></i></div>
+    <i class="knowledge-math-spark" data-cover-motion>✨</i>
+  </div>`,
+  family: `<div class="other-cover knowledge-cover knowledge-family" aria-hidden="true">
+    <i class="knowledge-family-buzzer" data-cover-motion>🔴</i>
+    <div class="knowledge-family-board">${["🍕","🍔","🍟"].map((food,index)=>`<div><i>${index+1}</i><i class="knowledge-family-reveal" data-cover-motion>${food}</i></div>`).join("")}</div>
+    <i class="knowledge-family-points" data-cover-motion>+35</i>
+  </div>`,
+};
+
+function rollCoverSprite(card, selector, width, height, url, onReveal) {
   const image = card.querySelector(selector);
   if (!image) return;
   const sprite = new Image(width,height);
   sprite.alt = "";
-  sprite.src = source(pool[Math.floor(Math.random()*pool.length)]);
+  sprite.src = url;
   spriteRolls.set(card,sprite);
   // Keep the last decoded sprite visible while the new one loads.
   void sprite.decode().then(()=>{
-    if (spriteRolls.get(card) === sprite && image.isConnected) image.replaceWith(sprite);
+    if (spriteRolls.get(card) !== sprite || !image.isConnected) return;
+    image.replaceWith(sprite);
+    onReveal?.();
   },()=>{});
 }
 
 export function rollLibraryCover(card) {
+  if (card.dataset.gameId === "dorysuj-wykres") {
+    const cover = card.querySelector(".knowledge-chart");
+    if (!cover) return;
+    const {line,correct} = chartGuesses[Math.floor(Math.random()*chartGuesses.length)];
+    cover.dataset.result = correct ? "hit" : "miss";
+    cover.querySelector(".knowledge-chart-line").setAttribute("d",line);
+    cover.querySelector(".knowledge-chart-result").textContent = correct ? "✓" : "×";
+    return;
+  }
+  if (card.dataset.gameId === "guess-the-country") {
+    const [code,name] = flagCoverOptions[Math.floor(Math.random()*flagCoverOptions.length)];
+    const cover = card.querySelector(".knowledge-country");
+    if (!cover) return;
+    rollCoverSprite(card,".knowledge-flag img",72,48,flagUrl(code),()=>{
+      cover.querySelector(".knowledge-country-name").textContent = name;
+    });
+    return;
+  }
   if (card.dataset.gameId === "pokemon-auction") {
-    rollCoverSprite(card,".poke-auction-lot img",96,96,auctionPokemon,spriteUrl);
+    const id = auctionPokemon[Math.floor(Math.random()*auctionPokemon.length)];
+    rollCoverSprite(card,".poke-auction-lot img",96,96,spriteUrl(id));
     return;
   }
   if (card.dataset.gameId === "minecraft-mob") {
-    rollCoverSprite(card,".mc-mob-head img",64,64,coverMobs,mobSpriteUrl);
+    const id = coverMobs[Math.floor(Math.random()*coverMobs.length)];
+    rollCoverSprite(card,".mc-mob-head img",64,64,mobSpriteUrl(id));
     return;
   }
   if (card.dataset.gameId === "co-wolisz") {
@@ -214,6 +286,7 @@ export function rollLibraryCover(card) {
 }
 
 export function libraryCover(mode) {
+  if (knowledgeCovers[mode.id]) return knowledgeCovers[mode.id];
   if (minecraftCovers[mode.id]) return minecraftCovers[mode.id];
   if (pokemonCovers[mode.id]) return pokemonCovers[mode.id];
   if (otherCovers[mode.id]) return otherCovers[mode.id];
