@@ -128,3 +128,19 @@ test("the clock-only variant runs until submitted or expired and ends after the 
   assert.deepEqual(game.winners,["ala"]);
   assert.equal(game.scores.ala,90);
 });
+
+test("large rounds leave more time to review and read category results", () => {
+  const roster = Array.from({length:8},(_,index)=>`player${index}`);
+  const ids = cityCategories.map(([id])=>id);
+  const game = createCityCountryGame(roster,{...config,cityStop:false,cityCategoryIds:ids},100,()=>0.999);
+  const start=game.phaseEndsAt;
+  const answers=Object.fromEntries(ids.map(id=>[id,"A"+id]));
+  applyCityCountryAction(game,roster,roster[0],"advance",null,start);
+  for (const uid of roster) applyCityCountryAction(game,roster,uid,"submit",answers,start+100);
+  assert.equal(game.phase,"city-review");
+  assert.equal(game.phaseEndsAt-game.phaseStartedAt,20000+(128-12)*550);
+  for (const uid of roster) applyCityCountryAction(game,roster,uid,"review",{},start+200);
+  assert.equal(game.phase,"city-summary");
+  assert.equal(game.phaseEndsAt-game.phaseStartedAt,19200);
+  assert.equal(game.scores[roster[0]],80);
+});

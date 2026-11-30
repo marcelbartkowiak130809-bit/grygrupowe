@@ -18,7 +18,6 @@ export const cityTimeOptions = [30,45,60,90];
 const drawMs = 2350;
 export const citySubmitGraceMs = 2300;
 const reviewMs = 20000;
-const summaryMs = 5500;
 
 export function cityCountrySettings(raw = {}) {
   const cityRounds = Number(raw.cityRounds), citySeconds = Number(raw.citySeconds);
@@ -79,7 +78,8 @@ function finishReview(game, players, now) {
   const letter = game.letters[game.round - 1];
   const points = Object.fromEntries(players.map(uid=>[uid,{}]));
   const rejected = Object.fromEntries(players.map(uid=>[uid,{}]));
-  for (const [category] of activeCityCategories(game)) {
+  const categories = activeCityCategories(game);
+  for (const [category] of categories) {
     const accepted = new Map();
     for (const uid of players) {
       const value = game.answers?.[uid]?.[category];
@@ -95,14 +95,18 @@ function finishReview(game, players, now) {
       game.scores[uid] = (Number(game.scores[uid])||0) + points[uid][category];
     }
   }
+  const summaryMs = Math.max(9000,categories.length*1200);
   Object.assign(game,{phase:"city-summary",phaseStartedAt:now,phaseEndsAt:now+summaryMs,points,rejected});
 }
 
 function beginReview(game, players, now) {
   const letter = game.letters[game.round - 1];
-  const hasAnswers = players.some(uid=>activeCityCategories(game).some(([category])=>cityAnswerMatches(game.answers?.[uid]?.[category],letter)));
-  if (!hasAnswers) return finishReview(game,players,now);
-  Object.assign(game,{phase:"city-review",phaseStartedAt:now,phaseEndsAt:now+reviewMs});
+  const categories = activeCityCategories(game);
+  const answerCount = players.reduce((total,uid)=>total+categories.filter(([category])=>
+    cityAnswerMatches(game.answers?.[uid]?.[category],letter)).length,0);
+  if (!answerCount) return finishReview(game,players,now);
+  const reviewDuration = reviewMs + Math.max(0,answerCount-12)*550;
+  Object.assign(game,{phase:"city-review",phaseStartedAt:now,phaseEndsAt:now+reviewDuration});
 }
 
 export function applyCityCountryAction(game, players, uid, action, payload, now) {

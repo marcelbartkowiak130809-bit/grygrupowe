@@ -1,9 +1,9 @@
 import { Audio } from "./audio.js?v=20261123-7";
-import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261130-7";
+import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261130-8";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { escapeHtml } from "./utils.js?v=20261121-8";
+import { avatarHtml, escapeHtml } from "./utils.js?v=20261121-8";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261130-7";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261130-8";
 
 export function renderCityCountrySettings(room, host) {
   const settings = cityCountrySettings(room.settings);
@@ -38,35 +38,64 @@ function answersForm(game, uid, categories) {
     <button class="primary" type="submit" ${sent?"disabled":""} data-city-submit>${sent?"Odpowiedzi zapisane":"Oddaj odpowiedzi"}</button></form>`;
 }
 
-function answerTable(game, players, uid, categories, nick) {
+function roundAnswers(game, players, uid, categories, profile, draft) {
   const review = game.phase === "city-review";
-  const reviewed = Boolean(game.reviews?.[uid]);
+  const saved = game.reviews?.[uid];
   const letter = game.letters[game.round - 1];
-  return `<form data-city-review>
-    ${review ? '<p class="city-note">Zaznacz odpowiedzi, które nie pasują do kategorii. O odrzuceniu decyduje większość pozostałych graczy. Boty wstrzymują się od głosu.</p>' : '<p class="city-note">10 pkt za unikalną odpowiedź · 5 pkt za powtórkę · 0 pkt za brak lub odrzucenie</p>'}
-    <div class="city-results-grid">${players.map(player=>`<article>
-      <h3>${nick(player)} ${!review ? `<span>+${Object.values(game.points?.[player]||{}).reduce((sum,points)=>sum+points,0)} pkt</span>` : ""}</h3>
-      <dl>${categories.map(([id,name])=>{
+  const identities = new Map(players.map(player=>{
+    const playerProfile=profile(player);
+    const avatar=isBotId(player)
+      ? '<span class="city-review-bot" aria-hidden="true">🤖</span>'
+      : avatarHtml(playerProfile,"city-review-avatar",{disableIdle:true});
+    return [player,{name:escapeHtml(playerProfile.nick||"Gracz"),avatar}];
+  }));
+  const totals = !review ? `<ul class="city-round-totals" aria-label="Zdobyte punkty w rundzie">${players.map(player=>{
+    const points=Object.values(game.points?.[player]||{}).reduce((sum,value)=>sum+value,0);
+    return `<li><span>${identities.get(player).name}</span><strong>+${points} pkt</strong></li>`;
+  }).join("")}</ul>` : "";
+  const cards = categories.map(([id,name,symbol])=>`<article class="city-category-result">
+    <h3><span aria-hidden="true">${symbol}</span> ${name} <small>na ${letter}</small></h3>
+    <ul>${players.map(player=>{
         const value=game.answers?.[player]?.[id];
         const valid=cityAnswerMatches(value,letter);
         const points=Number(game.points?.[player]?.[id])||0;
-        const rejected=game.rejected?.[player]?.[id] || (review&&value&&!valid);
-        return `<div><dt>${name}</dt><dd><span class="${rejected?"city-rejected":""}">${escapeHtml(value||"—")}</span>
-          ${review && valid && player!==uid ? `<label class="city-flag" title="Zgłoś odpowiedź"><input type="checkbox" data-city-flag="${id}" data-city-target="${escapeHtml(player)}" aria-label="Odrzuć: ${escapeHtml(value)}" ${reviewed?"disabled":""}><span aria-hidden="true">⚑</span></label>` : ""}
-          ${!review ? `<strong class="${points?"city-earned":""}">${points}</strong>` : ""}</dd></div>`;
-      }).join("")}</dl></article>`).join("")}</div>
-    ${review ? `<button class="primary" type="submit" ${reviewed?"disabled":""}>${reviewed?"Sprawdzenie zapisane":"Zatwierdź sprawdzenie"}</button>` : ""}</form>`;
+        const rejected=Boolean(value && (!valid || game.rejected?.[player]?.[id]));
+        const {name:playerName,avatar}=identities.get(player);
+        const note=!value?"Brak odpowiedzi":!valid?"Zła litera":rejected?"Odrzucona":points===5?"Powtórka":points===10?"Unikalna":"";
+        return `<li class="city-category-answer">
+          ${avatar}<div class="city-answer-details">
+            <small>${playerName}${player===uid?" · Ty":""}</small>
+            <strong class="${rejected?"city-rejected":""}">${value?escapeHtml(value):"—"}</strong>
+            ${note?`<small>${note}</small>`:""}
+          </div>
+          ${review && valid && player!==uid ? `<label class="city-flag"><input type="checkbox" data-city-flag="${id}" data-city-target="${escapeHtml(player)}" aria-label="Zgłoś odpowiedź ${escapeHtml(value)} gracza ${playerName}" ${(saved||draft)?.[player]?.[id]?"checked":""} ${saved?"disabled":""}><span>Odrzuć</span></label>` : ""}
+          ${!review ? `<strong class="city-answer-points${points===10?" is-unique":points===5?" is-repeat":""}">${points} pkt</strong>` : ""}
+        </li>`;
+      }).join("")}</ul></article>`).join("");
+  const humanPlayers=players.filter(player=>!isBotId(player));
+  return `<form class="city-round-results" data-city-review>
+    ${review ? '<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.</p>' : totals}
+    <div class="city-results-scroll" tabindex="0" role="region" aria-label="Odpowiedzi według kategorii"><div class="city-results-grid">${cards}</div></div>
+    ${review ? `<div class="city-review-footer">
+      <small aria-live="polite">${humanPlayers.filter(player=>game.reviews?.[player]).length}/${humanPlayers.length} graczy potwierdziło</small>
+      <button class="primary" type="submit" ${saved?"disabled":""}>${saved?"Sprawdzenie zapisane":"Potwierdź sprawdzenie"}</button>
+    </div>` : ""}</form>`;
 }
 
 export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const {game, players} = room;
   const categories = activeCityCategories(game);
-  const nick = uid => escapeHtml(accounts[uid]?.nick || room.playerProfiles?.[uid]?.nick || "Gracz");
+  const profile = uid => ({...room.playerProfiles?.[uid],...accounts[uid]});
+  const nick = uid => escapeHtml(profile(uid).nick || "Gracz");
   const letter = game.letters[game.round - 1];
   const key = `${game.siteGameId}:${game.round}:${game.phase}`;
   const writing = game.phase === "city-write";
   const drawing = game.phase === "city-draw";
   const finished = game.finished;
+  const reviewing = game.phase==="city-review";
+  const summarizing = game.phase==="city-summary";
+  const previous=views.get(root);
+  const state=previous?.key===key ? previous : {key,pending:false};
   const sent = Boolean(game.answers?.[currentUser]);
   const accelerated = cityClock(game,actions.cityNow()).accelerated;
   const submittedCount = players.filter(uid=>game.answers?.[uid]).length;
@@ -74,21 +103,19 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     : writing ? answersForm(game,currentUser,categories)
     : finished ? `<div class="city-finale"><span aria-hidden="true">🏆</span><h2>${game.winners?.length ? game.winners.map(nick).join(", ") + (game.winners.length===1?" wygrywa!":" remisują!") : "Koniec gry"}</h2>
       ${room.hostUid===currentUser?'<button type="button" class="primary" data-city-lobby>Wróć do pokoju</button>':'<p class="city-note">Host może wrócić do pokoju.</p>'}</div>`
-    : answerTable(game,players,currentUser,categories,nick);
-  patchRoomView(root,game.phase==="city-review"?JSON.stringify([key,players]):key,`<main class="page city-page">
+    : roundAnswers(game,players,currentUser,categories,profile,state.reviewDraft);
+  patchRoomView(root,reviewing?JSON.stringify([key,players]):key,`<main class="page city-page${reviewing||summarizing?" city-review-page":""}">
     <header class="city-header"><div><p class="eyebrow">RUNDA ${game.round} / ${game.totalRounds}</p><h1>Państwa–miasta</h1></div><button type="button" class="ghost" data-city-exit>Wyjdź</button>
-      <div class="city-roster">${[...players].sort((a,b)=>Number(game.scores[b])-Number(game.scores[a])).map(uid=>`<div class="${uid===currentUser?"is-you":""}"><b>${nick(uid)}</b><strong>${Number(game.scores[uid])||0} pkt</strong>${writing&&isBotId(uid)?`<small data-city-bot="${escapeHtml(uid)}"></small>`:""}</div>`).join("")}</div></header>
-    <section class="city-stage${accelerated?" is-stop-rush":""}">
+      ${reviewing||summarizing?"":`<div class="city-roster">${[...players].sort((a,b)=>Number(game.scores[b])-Number(game.scores[a])).map(uid=>`<div class="${uid===currentUser?"is-you":""}"><b>${nick(uid)}</b><strong>${Number(game.scores[uid])||0} pkt</strong>${writing&&isBotId(uid)?`<small data-city-bot="${escapeHtml(uid)}"></small>`:""}</div>`).join("")}</div>`}</header>
+    <section class="city-stage${accelerated?" is-stop-rush":""}${summarizing?" is-round-summary":""}">
       <div class="city-stage-head">${!drawing&&!finished?`<span class="city-letter">${letter}</span>`:""}
-        <div><h2>${stageName[game.phase]}</h2><p class="city-note">${writing ? (game.stoppedBy ? `STOP · ${nick(game.stoppedBy)} oddaje komplet · ${submittedCount}/${players.length}` : `Oddane odpowiedzi ${submittedCount}/${players.length}`) : game.phase==="city-summary"&&!finished ? "Za chwilę kolejny etap." : ""}</p></div>
+        <div><h2>${stageName[game.phase]}</h2><p class="city-note">${writing ? (game.stoppedBy ? `STOP · ${nick(game.stoppedBy)} oddaje komplet · ${submittedCount}/${players.length}` : `Oddane odpowiedzi ${submittedCount}/${players.length}`) : summarizing ? (game.round===game.totalRounds?"Do wyników końcowych":"Do następnej rundy") : ""}</p></div>
         ${finished?"":`<div class="city-clock"><b data-city-clock>–</b>${accelerated?'<small aria-label="Dwa razy szybciej">×2</small>':""}<i aria-hidden="true" data-city-progress></i></div>`}</div>
       ${body}</section></main>`);
   root.querySelector("[data-city-exit]").onclick=()=>actions.leaveRoom("platform");
   const lobby=root.querySelector("[data-city-lobby]");
   if (lobby) lobby.onclick=actions.returnToRoom;
 
-  const previous=views.get(root);
-  const state=previous?.key===key ? previous : {key,pending:false};
   views.set(root,state);
   if (previous!==state) {
     clearInterval(previous?.timer);
@@ -122,15 +149,22 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
       if (next) {event.preventDefault();next.focus();}
     };
   }
-  const review=root.querySelector("[data-city-review]");
-  if (game.phase==="city-review") review.onsubmit=event=>{
-    event.preventDefault();
-    const flags={};
-    for (const input of review.querySelectorAll("[data-city-flag]:checked")) {
-      (flags[input.dataset.cityTarget]??={})[input.dataset.cityFlag]=true;
-    }
-    void send("review",flags);
-  };
+  if (reviewing) {
+    const review=root.querySelector("[data-city-review]");
+    const readFlags=()=>{
+      const flags=Object.create(null);
+      for (const input of review.querySelectorAll("[data-city-flag]:checked")) {
+        (flags[input.dataset.cityTarget]??={})[input.dataset.cityFlag]=true;
+      }
+      return flags;
+    };
+    review.onchange=()=>{state.reviewDraft=readFlags();};
+    review.onsubmit=event=>{
+      event.preventDefault();
+      if (game.reviews?.[currentUser] || actions.cityNow()>=game.phaseEndsAt) return;
+      void send("review",readFlags());
+    };
+  }
   async function send(action,payload) {
     const now=actions.cityNow();
     if (state.pending || (action==="advance" && now<(state.retryAt||0))) return;
