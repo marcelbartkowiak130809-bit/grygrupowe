@@ -1,4 +1,6 @@
 import { botDelay, botDifficulty, botIds, botShouldBeCorrect, isBotId } from "./bots.js?v=20261121-8";
+import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261130-3";
+import { nextCityBotMove } from "./cityCountryBot.js?v=20261130-3";
 import { categories } from "./categories.js?v=20261127-10";
 import { normalizeAnswer } from "./utils.js?v=20261121-8";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
@@ -831,6 +833,21 @@ export function botMutation(room) {
 
 export function scheduleBot(room, { mutate, onDone }) {
   if (!room?.game || !botsOf(room).length) return false;
+  if (room.gameMode===cityCountryMode) {
+    const now=serverNow(), next=nextCityBotMove(room,now);
+    if (!next) return false;
+    const moment=gameMomentKey(room.game), host=room.hostUid;
+    return {
+      key:JSON.stringify([room.roomId,host,moment,next.uid,next.dueAt]),
+      delay:Math.max(60,next.dueAt-now),
+      run:()=>Promise.resolve().then(()=>mutate((game,currentRoom=room)=>{
+        if (currentRoom.hostUid!==host || currentRoom.gameMode!==cityCountryMode || gameMomentKey(game)!==moment) return "Etap się zmienił.";
+        const time=serverNow(), move=nextCityBotMove({...currentRoom,game},time);
+        if (!move || move.uid!==next.uid || time<move.dueAt) return "Bot nadal myśli.";
+        return applyCityCountryAction(game,currentRoom.players,move.uid,move.action,move.payload,time);
+      })).finally(()=>onDone?.()),
+    };
+  }
   const chart = room.gameMode === chartForecastMode;
   const chess = room.gameMode === chessMode;
   const bidding = room.gameMode === "pokemon-auction" && room.game.phase === "auction";

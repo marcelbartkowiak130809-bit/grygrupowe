@@ -1,3 +1,5 @@
+import { isBotId } from "./bots.js?v=20261121-8";
+
 export const cityCountryMode = "panstwa-miasta";
 export const cityLetters = [..."ABCDEFGHIJKLMNOPRSTUWZ"];
 export const cityCategories = [
@@ -70,8 +72,9 @@ function finishReview(game, players, now) {
     const accepted = new Map();
     for (const uid of players) {
       const value = game.answers?.[uid]?.[category];
-      const votes = players.filter(reviewer=>reviewer!==uid && game.reviews?.[reviewer]?.[uid]?.[category]===true).length;
-      if (cityAnswerMatches(value,letter) && votes <= (players.length - 1) / 2) accepted.set(uid,normalized(value));
+      const judges = players.filter(reviewer=>reviewer!==uid && !isBotId(reviewer));
+      const votes = judges.filter(reviewer=>game.reviews?.[reviewer]?.[uid]?.[category]===true).length;
+      if (cityAnswerMatches(value,letter) && votes <= judges.length / 2) accepted.set(uid,normalized(value));
       else if (value) rejected[uid][category] = true;
     }
     const counts = new Map();

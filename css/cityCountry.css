@@ -36,10 +36,11 @@
 .city-header h1 { font-size: clamp(1.65rem, 5vw, 2.8rem); }
 .city-header .eyebrow { margin-bottom: 4px; color: var(--city-accent); }
 .city-roster { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,135px),1fr)); gap: 6px; }
-.city-roster > div { display: flex; gap: 8px; justify-content: space-between; min-width: 0; padding: 6px 9px; border: 1px solid var(--city-line); border-radius: 9px; background: var(--city-tile); }
+.city-roster > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; min-width: 0; padding: 6px 9px; border: 1px solid var(--city-line); border-radius: 9px; background: var(--city-tile); }
 .city-roster > .is-you { border-color: #34ae9c; }
 .city-roster b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .city-roster strong { white-space: nowrap; color: var(--city-accent); font-size: .88rem; }
+.city-roster small { grid-column: 1 / -1; min-height: 1.2em; color: var(--city-muted); font-size: .73rem; }
 .city-stage { margin-top: 12px; }
 .city-stage-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .city-stage-head > div:first-of-type { flex: 1; min-width: 0; }

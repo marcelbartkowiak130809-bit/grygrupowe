@@ -1,10 +1,64 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyCityCountryAction, cityCountrySettings, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
+import { applyCityCountryAction, cityAnswerMatches, cityCategories, cityCountrySettings, cityLetters, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
+import { cityBotMove, cityBotWriting } from "../js/cityCountryBot.js";
+import { cityBotWords } from "../content/cityCountryBotWords.js";
 
 const players = ["ala","bartek","celina"];
 const config = {cityRounds:3,citySeconds:30,cityLetterPool:["A","B","C"],cityCategoryIds:["country","city","animal"]};
 const run = (game, uid, action, value, at) => applyCityCountryAction(game,players,uid,action,value,at);
+
+test("higher difficulties recall more valid answers and type faster across a fixed sample", () => {
+  const levels=["easy","normal","hard","expert"];
+  const totals=levels.map(level=>{
+    let valid=0, wrong=0, typing=0, count=0;
+    for (let index=0;index<440;index++) {
+      const letter=cityLetters[index%cityLetters.length];
+      const game={...createCityCountryGame(players,config,100),letters:[letter],siteGameId:`test-${index}`};
+      for (const step of cityBotWriting(game,"bot:1",level).steps) {
+        if (step.doneAt>game.phaseStartedAt+30000) continue;
+        if (cityAnswerMatches(step.answer,letter)) valid++;
+        else wrong++;
+        typing+=(step.doneAt-step.startTyping)/step.answer.length;
+        count++;
+      }
+    }
+    return {valid,wrongRate:wrong/count,typing:typing/count};
+  });
+  for (let i=1;i<totals.length;i++) {
+    assert.ok(totals[i].valid>totals[i-1].valid);
+    assert.ok(totals[i].wrongRate<totals[i-1].wrongRate);
+    assert.ok(totals[i].typing<totals[i-1].typing);
+  }
+  assert.ok(totals.at(-1).wrongRate>0);
+  assert.deepEqual(Object.keys(cityBotWords),cityCategories.map(([id])=>id));
+});
+
+test("a STOP submits only work completed before the shortened deadline", () => {
+  const uid="bot:1", roster=["ala",uid];
+  const game={...createCityCountryGame(roster,config,100,()=>0.999),siteGameId:"STOP"};
+  applyCityCountryAction(game,roster,"ala","advance",null,game.phaseEndsAt);
+  const room={game,players:roster,playerProfiles:{[uid]:{botDifficulty:"hard"}}};
+  const original=cityBotWriting(game,uid,"hard");
+  assert.ok(original.steps.length>0);
+  game.phaseEndsAt=original.steps[0].doneAt-1;
+  assert.deepEqual(cityBotWriting(game,uid,"hard"),original);
+  const move=cityBotMove(room,uid,game.phaseEndsAt+500);
+  assert.equal(move.dueAt,game.phaseEndsAt);
+  assert.deepEqual(move.payload,{});
+});
+
+test("bots can acknowledge review but cannot outvote the only human",()=>{
+  const actors=["ala","bot:1","bot:2"];
+  const game=createCityCountryGame(actors,config,100,()=>0.999);
+  const writeAt=game.phaseEndsAt;
+  applyCityCountryAction(game,actors,"ala","advance",null,writeAt);
+  for (const uid of actors) applyCityCountryAction(game,actors,uid,"submit",{city:"Ananas"},writeAt);
+  const reviewAt=game.phaseStartedAt;
+  applyCityCountryAction(game,actors,"ala","review",{"bot:1":{city:true},"bot:2":{city:true}},reviewAt);
+  for (const uid of actors.slice(1)) applyCityCountryAction(game,actors,uid,"review",{ala:{city:true}},reviewAt);
+  assert.deepEqual(game.scores,{ala:10,"bot:1":0,"bot:2":0});
+});
 
 test("new optional categories work without changing existing room choices", () => {
   const categories = ["sport","profession","game","movie","song","instrument"];
