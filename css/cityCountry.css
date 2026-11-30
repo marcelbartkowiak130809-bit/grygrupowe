@@ -78,7 +78,6 @@
 .city-finale { text-align: center; padding: 14px 0; }
 .city-finale > span { display: block; font-size: 3.25rem; }
 .city-finale > button { margin-top: 12px; }
-.game-visual.game-visual-city-country { background: radial-gradient(circle at 78% 20%,#fce58f80,transparent 42%),linear-gradient(135deg,#6144aa,#157d82); }
 
 .city-settings { display: grid; gap: 14px; }
 .city-settings fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }

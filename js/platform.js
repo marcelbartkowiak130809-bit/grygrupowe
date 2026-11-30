@@ -243,6 +243,10 @@ function gameCardArtwork(mode, showArtwork) {
   if (!showArtwork) return '<span aria-hidden="true">???</span>';
   if (mode.art === "board-letter-table") return `<div class="cover-letter-grid" aria-hidden="true"></div>
     <span class="cover-letters" aria-hidden="true"><i>G<small>3</small></i><i>R<small>1</small></i><i>A<small>1</small></i></span>`;
+  if (mode.art === "board-memory") return `<div class="cover-memory-grid" aria-hidden="true"></div>
+    <div class="cover-memory" aria-hidden="true"><i class="cover-memory-hidden">?</i><i class="cover-memory-pair">✦</i><i class="cover-memory-pair">✦</i></div>`;
+  if (mode.art === "city-country") return `<div class="cover-city-map" aria-hidden="true"></div>
+    <div class="cover-city" aria-hidden="true"><i class="cover-city-pin"></i><i class="cover-city-letter">M</i><i class="cover-city-pin"></i></div>`;
   if (mode.art === "bomb") return `<span class="cover-bomb" aria-hidden="true"><i class="cover-bomb-body"></i><i class="cover-bomb-fuse"></i><i class="cover-bomb-spark"></i><i class="cover-bomb-burst"></i></span>`;
   return `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
 }
