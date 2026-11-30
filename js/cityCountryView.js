@@ -1,9 +1,9 @@
 import { Audio } from "./audio.js?v=20261123-7";
-import { activeCityCategories, cityAnswerMatches, cityCategories, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261130-3";
+import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261130-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml } from "./utils.js?v=20261121-8";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261130-3";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261130-7";
 
 export function renderCityCountrySettings(room, host) {
   const settings = cityCountrySettings(room.settings);
@@ -20,7 +20,7 @@ export function renderCityCountrySettings(room, host) {
       return `<button type="button" class="ghost" data-city-letter="${letter}" aria-pressed="${selected}" ${!host||(selected&&cityLetterPool.length<=cityRounds)?"disabled":""}>${letter}</button>`;
     }).join("")}</div></fieldset>
     <div class="city-setting-speed">${select("Liczba rund","cityRounds",cityRoundOptions,cityRounds,"")}${select("Czas na rundę","citySeconds",cityTimeOptions,citySeconds," s")}</div>
-    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityStop" ${cityStop?"checked":""} ${host?"":"disabled"}><span><b>Przycisk STOP</b><small>Pierwszy kompletny zestaw skraca czas pozostałym do 7 sekund.</small></span></label>
+    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityStop" ${cityStop?"checked":""} ${host?"":"disabled"}><span><b>Przycisk STOP</b><small>Po oddaniu pierwszego kompletu licznik odlicza pozostały czas dwa razy szybciej.</small></span></label>
   </div>`;
 }
 
@@ -68,6 +68,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const drawing = game.phase === "city-draw";
   const finished = game.finished;
   const sent = Boolean(game.answers?.[currentUser]);
+  const accelerated = cityClock(game,actions.cityNow()).accelerated;
   const submittedCount = players.filter(uid=>game.answers?.[uid]).length;
   const body = drawing ? '<div class="city-draw-board" aria-label="Losowanie litery"><div class="city-draw-halo"></div><strong data-city-reel></strong></div>'
     : writing ? answersForm(game,currentUser,categories)
@@ -77,10 +78,10 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   patchRoomView(root,game.phase==="city-review"?JSON.stringify([key,players]):key,`<main class="page city-page">
     <header class="city-header"><div><p class="eyebrow">RUNDA ${game.round} / ${game.totalRounds}</p><h1>Państwa–miasta</h1></div><button type="button" class="ghost" data-city-exit>Wyjdź</button>
       <div class="city-roster">${[...players].sort((a,b)=>Number(game.scores[b])-Number(game.scores[a])).map(uid=>`<div class="${uid===currentUser?"is-you":""}"><b>${nick(uid)}</b><strong>${Number(game.scores[uid])||0} pkt</strong>${writing&&isBotId(uid)?`<small data-city-bot="${escapeHtml(uid)}"></small>`:""}</div>`).join("")}</div></header>
-    <section class="city-stage">
+    <section class="city-stage${accelerated?" is-stop-rush":""}">
       <div class="city-stage-head">${!drawing&&!finished?`<span class="city-letter">${letter}</span>`:""}
         <div><h2>${stageName[game.phase]}</h2><p class="city-note">${writing ? (game.stoppedBy ? `STOP · ${nick(game.stoppedBy)} oddaje komplet · ${submittedCount}/${players.length}` : `Oddane odpowiedzi ${submittedCount}/${players.length}`) : game.phase==="city-summary"&&!finished ? "Za chwilę kolejny etap." : ""}</p></div>
-        ${finished?"":'<div class="city-clock"><b data-city-clock>–</b><i aria-hidden="true" data-city-progress></i></div>'}</div>
+        ${finished?"":`<div class="city-clock"><b data-city-clock>–</b>${accelerated?'<small aria-label="Dwa razy szybciej">×2</small>':""}<i aria-hidden="true" data-city-progress></i></div>`}</div>
       ${body}</section></main>`);
   root.querySelector("[data-city-exit]").onclick=()=>actions.leaveRoom("platform");
   const lobby=root.querySelector("[data-city-lobby]");
@@ -150,13 +151,20 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const botSteps = writing ? new Map(botIds(room).filter(uid=>!game.answers?.[uid])
     .map(uid=>[uid,cityBotWriting(game,uid,botDifficulty(room,uid).id).steps])) : new Map();
   const botLabels = [...root.querySelectorAll("[data-city-bot]")];
-  state.tick=()=>{
+  const stage=root.querySelector(".city-stage");
+  const clockSpan=root.querySelector("[data-city-clock]");
+  const progress=root.querySelector("[data-city-progress]");
+  const progressDuration=Math.max(1,(accelerated?game.citySeconds*1000:game.phaseEndsAt-game.phaseStartedAt));
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const tick=()=>{
     if (!root.isConnected) return clearInterval(state.timer);
-    const now=actions.cityNow(), clock=root.querySelector("[data-city-clock]");
-    if (!clock) return;
-    const left=Math.max(0,game.phaseEndsAt-now);
-    clock.textContent=`${secs(left)} s`;
-    root.querySelector("[data-city-progress]").style.transform=`scaleX(${Math.min(1,left/Math.max(1,game.phaseEndsAt-game.phaseStartedAt))})`;
+    const now=actions.cityNow();
+    if (!clockSpan) return;
+    const { remaining:left,shown,pressure } = cityClock(game,now);
+    const label=`${secs(shown)} s`;
+    if(clockSpan.textContent!==label) clockSpan.textContent=label;
+    progress.style.transform=`scaleX(${Math.min(1,shown/progressDuration)})`;
+    if(accelerated) stage.style.setProperty("--city-rush",reducedMotion.matches?".48":String(.42+.58*pressure));
     for (const node of botLabels) {
       const uid=node.dataset.cityBot;
       const label=game.answers?.[uid]?"Oddał odpowiedzi"
@@ -165,7 +173,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     }
     if (drawing) {
       const reel=root.querySelector("[data-city-reel]");
-      const locked=left<=580 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const locked=left<=580 || reducedMotion.matches;
       const glyph=locked?letter:cityLetters[Math.floor(Math.max(0,now-game.phaseStartedAt)/120)%cityLetters.length];
       if (reel.textContent!==glyph) {
         reel.textContent=glyph;
@@ -179,6 +187,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     }
     if (!left && (!writing || now>=game.phaseEndsAt+citySubmitGraceMs)) void send("advance");
   };
+  state.tick=tick;
   if (previous!==state) state.timer=setInterval(()=>state.tick(),120);
   updateForm();
   state.tick();

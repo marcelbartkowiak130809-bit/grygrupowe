@@ -42,8 +42,8 @@ import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261121-12";
 import { renderLastBackpack } from './lastBackpack.js?v=20261121-8';
 import { mixMode, renderMixGame } from "./mixGames.js?v=20261129-5";
-import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261130-3";
-import { renderCityCountry } from "./cityCountryView.js?v=20261130-3";
+import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261130-7";
+import { renderCityCountry } from "./cityCountryView.js?v=20261130-7";
 import { renderAlexJourney } from './alexJourney.js?v=20261121-8';
 import { charadesDefaults, renderCharadesGame } from "./charades.js?v=20261121-8";
 import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261121-8";
@@ -454,7 +454,7 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
   },
   [cityCountryMode]: {
     id:cityCountryMode, name:"Państwa–miasta", description:"Wylosujcie literę i wpiszcie państwa, miasta oraz inne hasła. Najwięcej punktów dają odpowiedzi, których nikt nie powtórzył.",
-    help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pełny zestaw daje pozostałym maksymalnie 7 sekund na dokończenie.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
+    help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pierwszy pełny zestaw przyspiesza odliczanie do ×2, skracając pozostały czas o połowę.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, supportsBots:true, standardRoomOnly:true,
     symbol:"🔠", art:"city-country", audience:"board", badges:["new"], render:renderCityCountry, defaultSettings:cityCountryDefaults,
   },

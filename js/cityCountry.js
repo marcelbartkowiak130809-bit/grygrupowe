@@ -16,7 +16,6 @@ export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStop:true
 export const cityRoundOptions = [3,5,7,10];
 export const cityTimeOptions = [30,45,60,90];
 const drawMs = 2350;
-const stopMs = 7000;
 export const citySubmitGraceMs = 2300;
 const reviewMs = 20000;
 const summaryMs = 5500;
@@ -37,7 +36,7 @@ export function cityCountrySettings(raw = {}) {
 function beginDraw(game, now) {
   Object.assign(game, {
     phase:"city-draw", phaseStartedAt:now, phaseEndsAt:now + drawMs,
-    answers:{}, reviews:{}, points:{}, rejected:{}, stoppedBy:"",
+    answers:{}, reviews:{}, points:{}, rejected:{}, stoppedBy:"", cityStopStartedAt:0,
   });
 }
 
@@ -56,6 +55,18 @@ export function createCityCountryGame(players, settings, now, rng = Math.random)
 
 export function cityAnswerMatches(value, letter) {
   return typeof value === "string" && value.normalize("NFC").trim().toLocaleUpperCase("pl-PL").startsWith(letter);
+}
+
+export function cityClock(game, now) {
+  const remaining = Math.max(0,game.phaseEndsAt-now);
+  const accelerated = game.phase==="city-write" && Boolean(game.stoppedBy) && game.cityStopStartedAt>0;
+  const stopDuration = accelerated ? game.phaseEndsAt-game.cityStopStartedAt : 0;
+  return {
+    remaining,
+    shown:remaining*(accelerated ? 2 : 1),
+    accelerated,
+    pressure:stopDuration>0 ? 1-Math.min(1,remaining/stopDuration) : 0,
+  };
 }
 
 const normalized = value => value.normalize("NFC").toLocaleLowerCase("pl-PL")
@@ -104,7 +115,8 @@ export function applyCityCountryAction(game, players, uid, action, payload, now)
     if (submitted(game,players)) return beginReview(game,players,now);
     const letter = game.letters[game.round - 1];
     if (game.cityStop && !game.stoppedBy && now < game.phaseEndsAt && categories.every(([id])=>cityAnswerMatches(answers[id],letter))) {
-      Object.assign(game,{stoppedBy:uid,phaseEndsAt:Math.min(game.phaseEndsAt,now+stopMs)});
+      const remaining=game.phaseEndsAt-now;
+      Object.assign(game,{stoppedBy:uid,cityStopStartedAt:now,phaseEndsAt:now+Math.ceil(remaining/2)});
     }
     return;
   }

@@ -7817,6 +7817,39 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 .city-letter { display: grid; place-items: center; width: 53px; aspect-ratio: 1; flex-shrink: 0; border-radius: 12px; border: 1px solid #a993e5; background: var(--city-tile); color: var(--city-accent); font-size: 1.7rem; font-weight: 950; }
 .city-clock { min-width: 62px; overflow: hidden; position: relative; text-align: center; padding: 9px 7px 12px; border: 1px solid var(--city-line); border-radius: 10px; background: var(--city-tile); font-variant-numeric: tabular-nums; }
 .city-clock i { position: absolute; inset: auto 0 0; height: 4px; background: var(--city-accent); transform-origin: left; }
+.city-stage.is-stop-rush {
+  --city-rush-edge: #f973727d;
+  --city-rush-flame: #ee493952;
+  --city-rush-ember: #ff9a503b;
+  position: relative;
+  isolation: isolate;
+  border-color: var(--city-rush-edge);
+}
+.light-theme .city-stage.is-stop-rush {
+  --city-rush-edge: #b83b4a80;
+  --city-rush-flame: #f36c6647;
+  --city-rush-ember: #ffb27266;
+}
+.city-stage.is-stop-rush::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 14% 105%,var(--city-rush-ember),transparent 48%),
+    radial-gradient(ellipse at 95% 100%,var(--city-rush-flame),transparent 60%),
+    linear-gradient(0deg,var(--city-rush-flame),transparent 85%);
+  opacity: var(--city-rush,.42);
+  transition: opacity .24s linear;
+}
+.city-stage.is-stop-rush :is(.city-clock,.city-letter) { border-color: var(--city-rush-edge); color: var(--city-bad); }
+.city-stage.is-stop-rush .city-clock i { background: linear-gradient(90deg,#ff9a50,#ec4657); }
+.city-clock small { margin-inline-start: 5px; font-size: .7em; font-weight: 850; }
+@media (prefers-reduced-motion: reduce) {
+  .city-stage.is-stop-rush::before { transition: none; }
+}
 .city-draw-board { display: grid; place-items: center; position: relative; height: clamp(150px, 32vh, 255px); isolation: isolate; overflow: hidden; }
 .city-draw-halo { width: 146px; aspect-ratio: 1; position: absolute; z-index: -1; border: 1px dashed #a48afa; border-radius: 50%; animation: city-orbit 5s linear infinite; box-shadow: 0 0 45px #825def54; }
 .city-draw-board strong { width: 104px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 24px; border: 1px solid #ad95f2; font-size: 3.3rem; background: var(--city-tile); color: var(--city-ink); }

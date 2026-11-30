@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyCityCountryAction, cityAnswerMatches, cityCategories, cityCountrySettings, cityLetters, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
+import { applyCityCountryAction, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
 import { cityBotMove, cityBotWriting } from "../js/cityCountryBot.js";
 import { cityBotWords } from "../content/cityCountryBotWords.js";
 
@@ -84,12 +84,18 @@ test("host settings produce a shared draw without repeating letters", () => {
 });
 
 test("STOP shortens time, late writes close, and verification resolves duplicates", () => {
-  const game = createCityCountryGame(players,config,100,()=>0.999);
+  const game = createCityCountryGame(players,{...config,citySeconds:45},100,()=>0.999);
   const start = game.phaseEndsAt;
   run(game,"ala","advance",null,start);
-  run(game,"ala","submit",{country:"Austria",city:"Aix-les-Bains",animal:"Alpaka"},start+100);
-  assert.equal(game.phaseEndsAt,start+7100);
-  assert.ok(run(game,"ala","submit",{},start+200));
+  const stopAt = start+7000;
+  assert.equal(cityClock(game,stopAt).shown,38000);
+  run(game,"ala","submit",{country:"Austria",city:"Aix-les-Bains",animal:"Alpaka"},stopAt);
+  assert.equal(game.phaseEndsAt,stopAt+19000);
+  assert.deepEqual(cityClock(game,stopAt),{remaining:19000,shown:38000,accelerated:true,pressure:0});
+  assert.equal(cityClock(game,stopAt+1000).shown,36000);
+  assert.equal(cityClock(game,game.phaseEndsAt).pressure,1);
+  assert.equal(cityClock({...game,cityStopStartedAt:undefined},stopAt).shown,19000);
+  assert.ok(run(game,"ala","submit",{},stopAt+100));
   run(game,"bartek","submit",{country:" Australia ",city:"Aix les Bains",animal:"Lis"},game.phaseEndsAt);
   assert.ok(run(game,"celina","submit",{},game.phaseEndsAt+citySubmitGraceMs));
   run(game,"celina","advance",null,game.phaseEndsAt+citySubmitGraceMs);
