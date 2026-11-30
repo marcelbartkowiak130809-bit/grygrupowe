@@ -6,9 +6,6 @@ const scenes = {
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
   "minecraft-crafting":["craft","craft","#604930","#a78655","▦","", "▣"],
   "minecraft-biome":["terrain","evolve","#326057","#81a76f","▾","","✧"],
-  "board-warcaby":["checker","slide","#59383f","#ba876c","●","⛀","●"],
-  "board-cztery":["connect","drop","#2b466f","#597cbc","●","●","●"],
-  "board-domino":["table","domino","#34465b","#74978a","⠿","⠶","⠇"],
   "playlista-cup":["bracket","raise","#57405b","#ae8663","♪","♛","♫"],
 };
 
@@ -376,6 +373,8 @@ export function rollLibraryCover(card) {
   cover.querySelector(".mix-cover-pick").textContent = icon;
 }
 
+const dominoTile = (left,right,incoming=false) =>
+  `<i class="bc-domino-tile${incoming?" bc-domino-incoming":""}"${incoming?" data-cover-motion":""}><b class="bc-pips bc-pips-${left}"></b><b class="bc-pips bc-pips-${right}"></b></i>`;
 const boardCovers = {
   "kim-jestem": `<div class="other-cover board-cover bc-identity" aria-hidden="true">
     <i class="bc-note" data-cover-motion><b data-cover-motion>?</b><b data-cover-motion>🐱</b></i>
@@ -439,6 +438,23 @@ const boardCovers = {
       <i><b class="bc-disc bc-disc-drop" data-cover-motion></b></i>
     </div>
     <i class="bc-chip bc-reversi-score" data-cover-motion>+2 pola</i>
+  </div>`,
+  "board-warcaby": `<div class="other-cover board-cover bc-checkers" aria-hidden="true">
+    <div class="bc-checker-board">
+      <i class="bc-checker-piece bc-checker-captured" data-cover-motion></i>
+      <i class="bc-checker-piece bc-checker-jump" data-cover-motion><b data-cover-motion>♛</b></i>
+    </div>
+    <i class="bc-chip bc-checker-result" data-cover-motion>👑 Damka</i>
+  </div>`,
+  "board-cztery": `<div class="other-cover board-cover bc-connect-four" aria-hidden="true">
+    <div class="bc-four-drop" data-cover-motion></div>
+    <div class="bc-four-board">${["","","","","","","y","","","y","r","r","r","win","y"].map(cell=>
+      `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
+    <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
+  </div>`,
+  "board-domino": `<div class="other-cover board-cover bc-domino" aria-hidden="true">
+    <div class="bc-domino-row">${dominoTile(1,3)}${dominoTile(3,2)}${dominoTile(2,4,true)}</div>
+    <i class="bc-domino-join" data-cover-motion></i><i class="bc-domino-spark" data-cover-motion>✨</i>
   </div>`,
 };
 
