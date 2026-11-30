@@ -6,13 +6,7 @@ const scenes = {
   "kim-jestem":["paper","flip","#563b66","#af7384","••","?","✦"],
   "5-sekund":["ticks","hand","#633852","#ac6c73","·","⑤","·"],
   wavelength:["waves","balance","#2d4269","#7772b4","","◠","↑"],
-  "polacz-nas":["links","meet","#3f355e","#8d78af","A","↔","A"],
-  klamca:["stage","suspect","#492c50","#9d5d89","◌","🎭","?"],
-  "falszywa-wiadomosc":["speech","scan","#273e65","#557da9","···","⚠","··"],
-  marker:["paper","trace","#4e385e","#a46d9a","╳","✎","◯"],
-  sequence:["tech","sequence","#293968","#6f82b7","●","◆","■"],
   "word-chain":["links","meet","#4a375d","#9c6e96","A","→","B"],
-  charades:["stage","gesture","#573856","#b17783","✦","🎭","✧"],
   hangman:["paper","trace","#443777","#827cc0","_","A","_"],
   "tajna-zasada":["tech","scan","#303958","#7068a3","●","◇","●"],
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
@@ -257,6 +251,45 @@ const tiktokCovers = {
       <i class="tt-duplicate" data-cover-motion>🍎<b data-cover-motion>💔</b></i>
     </div>
     <i class="tt-answer-link" data-cover-motion></i>
+  </div>`,
+  "polacz-nas": `<div class="other-cover tiktok-cover tt-connect" aria-hidden="true">
+    <i class="tt-connect-word tt-connect-left" data-cover-motion>☀️<b>Słońce</b></i>
+    <i class="tt-connect-word tt-connect-right" data-cover-motion>🏖️<b>Plaża</b></i>
+    <i class="tt-connect-link" data-cover-motion>🔗</i>
+    <i class="tt-connect-match" data-cover-motion>🌴 Lato</i>
+  </div>`,
+  klamca: `<div class="other-cover tiktok-cover tt-liar" aria-hidden="true">
+    <i class="tt-liar-question">Lubisz ananasa?</i>
+    <i class="tt-liar-reply tt-liar-left" data-cover-motion>😄 Tak</i>
+    <i class="tt-liar-reply tt-liar-right" data-cover-motion>😇 Tak<b data-cover-motion>🤥 Tak</b></i>
+    <i class="tt-liar-vote" data-cover-motion>👆</i>
+  </div>`,
+  "falszywa-wiadomosc": `<div class="other-cover tiktok-cover tt-message" aria-hidden="true">
+    <div class="tt-phone" data-cover-motion><i>💬</i><b>•••</b></div>
+    <i class="tt-message-away" data-cover-motion>„Jadę!”</i>
+    <i class="tt-message-pick" data-cover-motion>„Już prawie 😅”</i>
+    <i class="tt-message-star" data-cover-motion>⭐</i>
+  </div>`,
+  marker: `<div class="other-cover tiktok-cover tt-marker" aria-hidden="true">
+    <div class="tt-marker-paper">
+      <i>×</i><i>×</i><i>×</i><i>×</i><i>×</i><i class="tt-marker-cross"><b data-cover-motion></b><b data-cover-motion></b></i>
+    </div>
+    <i class="tt-marker-pen" data-cover-motion>🖍️</i>
+    <i class="tt-marker-target" data-cover-motion>17<b data-cover-motion>✓</b></i>
+  </div>`,
+  sequence: `<div class="other-cover tiktok-cover tt-sequence" aria-hidden="true">
+    <div class="tt-code-board">
+      <div class="tt-code-row"><i></i><i></i><i></i></div>
+      <div class="tt-code-row"><i data-cover-motion></i><i data-cover-motion></i><i data-cover-motion></i></div>
+    </div>
+    <i class="tt-code-lock" data-cover-motion><span data-cover-motion>🔒</span><b data-cover-motion>🔓</b></i>
+    <i class="tt-code-result" data-cover-motion>3 / 3</i>
+  </div>`,
+  charades: `<div class="other-cover tiktok-cover tt-charades" aria-hidden="true">
+    <i class="tt-stage-light" data-cover-motion></i><i class="tt-stage-floor"></i>
+    <i class="tt-stage-actor" data-cover-motion>🏊</i>
+    <i class="tt-stage-ripple" data-cover-motion></i>
+    <i class="tt-stage-guess" data-cover-motion>Pływanie! ✓</i>
   </div>`,
 };
 
