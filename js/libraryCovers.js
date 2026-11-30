@@ -3,15 +3,9 @@ import { journeyPerson } from "./alexJourney.js?v=20261121-8";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {
-  impostor:["radar","suspect","#382348","#c24961","●","◈","●"],
   "kim-jestem":["paper","flip","#563b66","#af7384","••","?","✦"],
-  "inne-pytanie":["speech","offset","#463778","#aa6d9a","?","?","!"],
-  "zatruty-cukierek":["stripes","roll","#672c58","#bd6a64","✧","🍬","✦"],
   "5-sekund":["ticks","hand","#633852","#ac6c73","·","⑤","·"],
-  zegar:["ticks","hand","#2c3c68","#6285ab","·","◷","·"],
   wavelength:["waves","balance","#2d4269","#7772b4","","◠","↑"],
-  "number-mystery":["ballot","flip","#483b74","#8d77b3","1","?","9"],
-  "unique-answer":["sprinkle","offset","#3c3f6a","#80699d","◆","●","★"],
   "polacz-nas":["links","meet","#3f355e","#8d78af","A","↔","A"],
   klamca:["stage","suspect","#492c50","#9d5d89","◌","🎭","?"],
   "falszywa-wiadomosc":["speech","scan","#273e65","#557da9","···","⚠","··"],
@@ -229,6 +223,43 @@ const knowledgeCovers = {
   </div>`,
 };
 
+const tiktokCovers = {
+  impostor: `<div class="other-cover tiktok-cover tt-impostor" aria-hidden="true">
+    <i class="tt-radar" data-cover-motion></i>
+    <div class="tt-lineup">
+      <i>😎</i><i class="tt-suspect" data-cover-motion>😇<em data-cover-motion>😈</em></i><i>🤔</i>
+    </div>
+    <i class="tt-lens" data-cover-motion>🔍</i><i class="tt-alert" data-cover-motion>🚨</i>
+  </div>`,
+  "inne-pytanie": `<div class="other-cover tiktok-cover tt-question" aria-hidden="true">
+    <i class="tt-question-card tt-question-left" data-cover-motion>Na plażę?</i>
+    <i class="tt-question-card tt-question-right" data-cover-motion><b>Na plażę?</b><b data-cover-motion>Na pizzę?</b></i>
+    <i class="tt-question-reply" data-cover-motion>🍍</i><i class="tt-question-look" data-cover-motion>👀</i>
+  </div>`,
+  "zatruty-cukierek": `<div class="other-cover tiktok-cover tt-candy" aria-hidden="true">
+    <i class="tt-candy-plate"></i><i class="tt-candy-piece candy-left" data-cover-motion>🍬</i>
+    <i class="tt-candy-piece candy-right">🍭</i><i class="tt-candy-piece candy-center" data-cover-motion>🍬</i>
+    <i class="tt-candy-hand" data-cover-motion>👆</i><i class="tt-candy-cloud" data-cover-motion></i><i class="tt-candy-skull" data-cover-motion>💀</i>
+  </div>`,
+  zegar: `<div class="other-cover tiktok-cover tt-clock" aria-hidden="true">
+    <i class="tt-clock-goal">🎯 7 s</i>
+    <i class="tt-clock-face" data-cover-motion><b data-cover-motion></b></i>
+    <i class="tt-clock-stop" data-cover-motion>STOP</i><i class="tt-clock-result" data-cover-motion>7,1 s ✓</i>
+  </div>`,
+  "number-mystery": `<div class="other-cover tiktok-cover tt-number" aria-hidden="true">
+    <i class="tt-number-card" data-cover-motion><b>?</b><b data-cover-motion>42</b></i>
+    <i class="tt-number-clue" data-cover-motion>Parzysta?</i><i class="tt-number-check" data-cover-motion>✅</i>
+  </div>`,
+  "unique-answer": `<div class="other-cover tiktok-cover tt-unique" aria-hidden="true">
+    <div class="tt-answer-row">
+      <i class="tt-duplicate" data-cover-motion>🍎<b data-cover-motion>💔</b></i>
+      <i class="tt-original" data-cover-motion>🍍<b data-cover-motion>✅</b></i>
+      <i class="tt-duplicate" data-cover-motion>🍎<b data-cover-motion>💔</b></i>
+    </div>
+    <i class="tt-answer-link" data-cover-motion></i>
+  </div>`,
+};
+
 function rollCoverSprite(card, selector, width, height, url, onReveal) {
   const image = card.querySelector(selector);
   if (!image) return;
@@ -286,6 +317,7 @@ export function rollLibraryCover(card) {
 }
 
 export function libraryCover(mode) {
+  if (tiktokCovers[mode.id]) return tiktokCovers[mode.id];
   if (knowledgeCovers[mode.id]) return knowledgeCovers[mode.id];
   if (minecraftCovers[mode.id]) return minecraftCovers[mode.id];
   if (pokemonCovers[mode.id]) return pokemonCovers[mode.id];
