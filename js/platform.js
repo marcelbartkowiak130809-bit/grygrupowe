@@ -1,4 +1,5 @@
 import { gamesList } from "./games.js?v=20261130-5";
+import { libraryCover } from "./libraryCovers.js?v=20261130-6";
 import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';
@@ -248,7 +249,7 @@ function gameCardArtwork(mode, showArtwork) {
   if (mode.art === "city-country") return `<div class="cover-city-map" aria-hidden="true"></div>
     <div class="cover-city" aria-hidden="true"><i class="cover-city-pin"></i><i class="cover-city-letter">M</i><i class="cover-city-pin"></i></div>`;
   if (mode.art === "bomb") return `<span class="cover-bomb" aria-hidden="true"><i class="cover-bomb-body"></i><i class="cover-bomb-fuse"></i><i class="cover-bomb-spark"></i><i class="cover-bomb-burst"></i></span>`;
-  return `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
+  return libraryCover(mode) || `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
 }
 
 function gameCard(mode, now = Date.now(), context = "") {
@@ -267,7 +268,7 @@ function gameCard(mode, now = Date.now(), context = "") {
     : `<button class="${locked ? "ghost locked-play-button" : "primary"}" data-play-mode="${mode.id}">${locked ? icon("lock", 17) + " Niedostepne" : icon("play", 17) + " Zagraj"}</button>`;
   return `<article class="game-card ${mode.featured ? "featured-game" : ""} ${locked ? "locked-game-card coming-soon-card" : ""} ${revealName ? "unlock-day-card" : ""} ${unlock.celebrating ? "weekly-release-highlight" : ""}" data-game-id="${mode.id}" data-library-context="${context}" ${locked ? `data-mode-locked="true" title="${escapeHtml(lockedModeTitle(mode, unlock))}"` : ""}>
     <div class="game-visual ${locked && !revealName ? "" : `game-visual-${mode.art}`}">
-      <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
+      ${mode.art === "board-chess" && !locked ? '<div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>' : ""}
       ${gameCardArtwork(mode, !locked || revealName)}
       ${locked ? `<div class="coming-lock ${revealName ? "is-revealed" : ""}">${revealName ? `<small>DZIŚ O ${escapeHtml(formatUnlockTime(unlock.unlockAt))}</small>` : icon("lock", 50)}<b>${revealName ? "WKRÓTCE" : "???"}</b></div>` : ""}
       ${originLink}

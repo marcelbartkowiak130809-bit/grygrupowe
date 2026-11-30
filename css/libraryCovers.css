@@ -1,0 +1,164 @@
+.initial-route .games-grid > .game-card,
+.home-menu-page .games-grid > .game-card,
+.collection-selection-page .games-grid > .game-card { animation: none; }
+.game-card > .game-visual { container-type: inline-size; }
+.game-card > .game-visual .cover-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 56% 16%,color-mix(in srgb,var(--cover-accent) 82%,transparent),transparent 77%),var(--cover-base);
+}
+.cover-scene .cover-pattern {
+  position: absolute;
+  inset: -28%;
+  z-index: -1;
+  background: var(--pattern);
+  background-size: var(--pattern-size,auto);
+  transform: var(--pattern-transform,none);
+  opacity: .68;
+  pointer-events: none;
+}
+.cover-objects { display: flex; align-items: center; justify-content: center; gap: clamp(5px,3cqi,12px); perspective: 320px; }
+.cover-scene .cover-piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--piece-ink,#fff2d4);
+  font: 900 var(--piece-font,clamp(18px,9cqi,44px))/1 system-ui;
+  font-style: normal;
+}
+.cover-scene .cover-center { z-index: 1; }
+.cover-scene .cover-side { font-size: clamp(13px,6.1cqi,27px); }
+.cover-scene .cover-piece img { display: block; height: clamp(24px,14cqi,60px); width: auto; object-fit: contain; image-rendering: pixelated; }
+.cover-scene :is(.cover-center,.cover-side) { text-shadow: 0 3px 10px #170f3466; }
+.cover-scene .cover-left { transform: translateY(6px) rotate(-10deg); }
+.cover-scene .cover-right { transform: translateY(-5px) rotate(10deg); }
+
+.cover-pattern-sprinkle { --pattern: radial-gradient(circle,#ffd3f175 1px,transparent 2px),radial-gradient(circle,#f6d88b74 1px,transparent 2px); --pattern-size:25px 25px,37px 33px; }
+.cover-pattern-steps { --pattern: linear-gradient(90deg,#fff2 1px,transparent 1px),linear-gradient(180deg,transparent 66%,#ffdf9d22 67%); --pattern-size:44px 100%,auto; }
+.cover-pattern-radar { --pattern: repeating-radial-gradient(circle at center,transparent 0 20px,#fbe2ff43 21px 22px),conic-gradient(from -15deg,transparent,#fbd3bf4c 36deg,transparent 37deg); }
+.cover-pattern-paper { --pattern: repeating-linear-gradient(0deg,transparent 0 18px,#fff4 18px 19px),linear-gradient(90deg,transparent 35%,#f7cca84d 35% 35.5%,transparent 36%); --pattern-transform:rotate(-12deg); }
+.cover-pattern-speech { --pattern: radial-gradient(ellipse at 27% 63%,#ffe3ed59 0 14%,transparent 14.7%),radial-gradient(ellipse at 75% 38%,#ffeed946 0 13%,transparent 13.8%); }
+.cover-pattern-split { --pattern: linear-gradient(125deg,#61bcf85e 49.7%,#f5dceb91 50%,#f272b34f 50.6%); }
+.cover-pattern-ballot { --pattern: repeating-linear-gradient(0deg,transparent 0 24px,#f5ddc551 25px 26px),linear-gradient(90deg,transparent 24%,#f5ddc569 24.4% 25%,transparent 25.4%); --pattern-transform:rotate(-7deg); }
+.cover-pattern-hearts { --pattern: radial-gradient(ellipse at 40% 50%,#fce1ed4d 0 12%,transparent 13%),radial-gradient(ellipse at 57% 50%,#fce1ed48 0 11%,transparent 12%),repeating-radial-gradient(ellipse,transparent 0 26px,#ffd9f02e 27px 28px); }
+.cover-pattern-stripes { --pattern: repeating-linear-gradient(45deg,transparent 0 18px,#ffc6cc46 19px 25px,transparent 26px 36px); }
+.cover-pattern-chart { --pattern: linear-gradient(#dcf6ff46 1px,transparent 1px),linear-gradient(90deg,#dcf6ff3f 1px,transparent 1px),linear-gradient(165deg,transparent 69%,#a1faff4d 70% 71%,transparent 72%); --pattern-size:23px 23px,23px 23px,auto; }
+.cover-pattern-receipt { --pattern: repeating-linear-gradient(0deg,transparent 0 15px,#ffe4a745 15.5px 17px,transparent 17.5px 26px),linear-gradient(90deg,transparent 26%,#f9e9b14d 26% 74%,transparent 74%); --pattern-transform:rotate(10deg); }
+.cover-pattern-atlas { --pattern: repeating-radial-gradient(ellipse at 61% 0,transparent 0 15px,#dbffd43d 16px 17px),linear-gradient(110deg,transparent 51%,#6cdbed82 51.5% 55%,transparent 55.5%); }
+.cover-pattern-target,.cover-pattern-ticks { --pattern: repeating-radial-gradient(circle at 50% 50%,transparent 0 17px,#fef1bf50 18px 19px); }
+.cover-pattern-ticks::after { content:"";position:absolute;inset:0;background:repeating-conic-gradient(#ffefc746 0deg 1deg,transparent 1deg 30deg);mask-image:radial-gradient(circle,transparent 0 35px,#000 36px 64px,transparent 65px); }
+.cover-pattern-tech,.cover-pattern-circuit { --pattern: linear-gradient(90deg,#fdd2b259 1px,transparent 1px),linear-gradient(#fdd2b259 1px,transparent 1px),radial-gradient(circle,#ffe3a453 2px,transparent 3px); --pattern-size:28px 28px; }
+.cover-pattern-circuit { --pattern-transform:rotate(-16deg); }
+.cover-pattern-energy,.cover-pattern-prism { --pattern: conic-gradient(from 30deg,#e9dfff20 0deg 25deg,transparent 26deg 110deg,#eacaff35 112deg 155deg,transparent 157deg 250deg,#88eaff33 252deg 310deg,transparent 312deg); }
+.cover-pattern-auction { --pattern: repeating-linear-gradient(90deg,transparent 0 50px,#f8cfac47 51px 52px),linear-gradient(175deg,transparent 58%,#793e5263 59% 67%,transparent 68%); }
+.cover-pattern-waves { --pattern: repeating-radial-gradient(ellipse at 22% 85%,transparent 0 9px,#b4e9ff43 10px 11px,transparent 12px 21px); }
+.cover-pattern-links { --pattern: linear-gradient(28deg,transparent 46%,#ffdff157 47% 50%,transparent 51%),linear-gradient(152deg,transparent 46%,#ffdff150 47% 50%,transparent 51%); --pattern-size:45px 44px; }
+.cover-pattern-stage { --pattern: conic-gradient(from -25deg at 50% 8%,#f9d8c84d 0deg 50deg,transparent 51deg),repeating-linear-gradient(90deg,#f4dfff20 0 4px,transparent 5px 38px); }
+.cover-pattern-blocks,.cover-pattern-craft,.cover-pattern-ludo,.cover-pattern-reversi { --pattern: linear-gradient(90deg,#fff3 1px,transparent 1px),linear-gradient(#fff3 1px,transparent 1px),conic-gradient(from 90deg,#0002 90deg,transparent 91deg 180deg,#0002 181deg 270deg,transparent 271deg); --pattern-size:24px 24px,24px 24px,48px 48px; --pattern-transform:rotate(-12deg); }
+.cover-pattern-reversi,.cover-pattern-ludo { --pattern-transform:rotate(14deg); }
+.cover-pattern-terrain,.cover-pattern-cave { --pattern: linear-gradient(155deg,transparent 38%,#1834477a 39% 53%,transparent 54%),linear-gradient(206deg,transparent 49%,#d0ffc73b 50% 65%,#204d4d83 66%); }
+.cover-pattern-cave { --pattern: radial-gradient(ellipse at center,#9c91bb34 0 17%,#1b203ca6 36%,#1313264d 56%),repeating-linear-gradient(90deg,#20335133 0 13px,transparent 14px 35px); }
+.cover-pattern-sea { --pattern: repeating-linear-gradient(-8deg,transparent 0 14px,#afefff46 15px 16px),repeating-linear-gradient(90deg,transparent 0 19px,#b3f0ff1f 20px 21px); }
+.cover-pattern-checker { --pattern: conic-gradient(from 90deg,#ffffff2e 90deg,#351c363e 0 180deg,#ffffff2e 0 270deg,#351c363e 0); --pattern-size:42px 42px; }
+.cover-pattern-connect { --pattern: radial-gradient(circle,#142847a1 0 7px,#d0e8ff3d 7.5px 8px,transparent 9px); --pattern-size:25px 25px; --pattern-transform:rotate(-8deg); }
+.cover-pattern-table { --pattern: repeating-linear-gradient(17deg,transparent 0 5px,#b9efd322 6px 7px); }
+.cover-pattern-vinyl { --pattern: repeating-radial-gradient(circle at 50% 50%,#ebc5ff38 0 1px,transparent 2px 9px); }
+.cover-pattern-equalizer { --pattern: repeating-linear-gradient(90deg,transparent 0 12px,#ffcef245 13px 15px,transparent 16px 22px); mask-image:linear-gradient(0deg,#000 33%,transparent 67%); }
+.cover-pattern-score { --pattern: repeating-linear-gradient(0deg,transparent 0 9px,#ffdfff46 9px 10px,transparent 11px 14px); --pattern-transform:rotate(-9deg); }
+.cover-pattern-bracket { --pattern: linear-gradient(90deg,transparent 29%,#faf1c758 30% 31%,transparent 32% 68%,#faf1c758 69% 70%,transparent 71%),repeating-linear-gradient(0deg,transparent 0 32px,#ffe9b83d 33px 34px); }
+
+.cover-pattern-paper .cover-piece,.cover-pattern-ballot .cover-piece,.cover-pattern-split .cover-side,.cover-pattern-receipt .cover-center,.cover-pattern-table .cover-piece {
+  min-width: 1.36em;
+  min-height: 1.42em;
+  padding: .1em .16em;
+  border-radius: .17em;
+  border: 1px solid #fff6e495;
+  color: #49304d;
+  background: linear-gradient(145deg,#fff3df,#e9bdca);
+  box-shadow: 0 .095em #704d70,0 .18em .32em #25193766;
+  text-shadow: none;
+}
+.cover-pattern-receipt .cover-center { color:#4d3921;background:linear-gradient(140deg,#fff1ba,#e5bd7f); border-radius: .1em .36em .36em .1em; rotate:-10deg; }
+.cover-pattern-paper .cover-center { rotate:-6deg; }
+.cover-pattern-table .cover-piece { color:#22413e;background:linear-gradient(145deg,#eeffe9,#afd2c0); box-shadow:0 .095em #426967,0 .18em .32em #182e4266; }
+.cover-pattern-vinyl .cover-center,.cover-pattern-ticks .cover-center,.cover-pattern-target .cover-center,.cover-pattern-ludo .cover-center {
+  width: 1.46em; aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,#30506e 54%,#23344e 55% 60%,#20233d 61%);
+  border: 1px solid #f9e9d780;
+  box-shadow: 0 .12em .28em #1c153e60;
+}
+.cover-pattern-vinyl .cover-center { color:#efd5ff;background:repeating-radial-gradient(circle,#292238 0 1px,#40324b 2px 3px); }
+.cover-pattern-waves .cover-center { --piece-font:clamp(23px,12cqi,53px); }
+.cover-pattern-radar .cover-center { --piece-font:clamp(23px,12cqi,51px); color:#ffdfca; }
+.cover-pattern-ludo .cover-center { border-radius:.22em;background:#e3f2d9;color:#35565c; }
+.cover-pattern-checker .cover-center { --piece-font:clamp(24px,13cqi,61px); color:#ffebcf; text-shadow:0 4px 0 #482c36,0 8px 12px #2215237a; }
+.cover-pattern-reversi .cover-piece,.cover-pattern-connect .cover-piece { padding:.16em; border-radius:50%; background:#254b62; color:#e8f7dd; box-shadow:0 .1em #203f528c; }
+.cover-pattern-connect .cover-left { background:#bc4f72; color:#ffc4e4; }
+.cover-pattern-connect .cover-right { background:#a67330; color:#ffe2a7; }
+.cover-pattern-chart .cover-center { color:#b3ffd8; transform:scaleX(1.32); }
+.cover-pattern-chart .cover-objects::before {
+  content:"";
+  position:absolute;
+  inset: 30% -25% -12%;
+  background:linear-gradient(#9ef1d76b,transparent);
+  clip-path:polygon(0 80%,18% 55%,32% 66%,47% 35%,61% 49%,80% 12%,100% 1%,100% 100%,0 100%);
+}
+.cover-pattern-circuit .cover-left,.cover-pattern-circuit .cover-right { color:#ffb99a; filter:drop-shadow(0 0 6px #ff7454); }
+.cover-pattern-hearts .cover-center { color:#ffd2e3; filter:drop-shadow(0 3px 8px #592543); }
+.cover-pattern-steps .cover-side {
+  align-self: flex-end; padding:.35em .4em .24em; border-radius:.16em .16em 0 0;
+  background:linear-gradient(#ffe9b43e,#392a504f); border-top:1px solid #ffe9b472;
+}
+.cover-pattern-ticks .cover-center { font-variant-numeric:tabular-nums; }
+.cover-pattern-sea .cover-center { text-decoration:underline double #a6dcff; text-underline-offset: .13em; }
+.cover-pattern-atlas .cover-center,.cover-pattern-auction .cover-center { color:#ffe9a8; }
+.cover-pattern-ballot .cover-center,.cover-pattern-checker .cover-left { translate:0 -3px; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .game-card:focus-within:has(:focus-visible) .cover-scene .cover-center { animation:var(--cover-motion,none) .72s ease-in-out; }
+  .game-card:focus-within:has(:focus-visible) .cover-memory-pair:last-child { animation:cover-pair-turn .72s ease-in-out; }
+  .game-card:focus-within:has(:focus-visible) .cover-city-pin:last-child { animation:cover-city-pin .72s ease-in-out; }
+  .game-card:focus-within:has(:focus-visible) .cover-letters > i:nth-child(2) { animation:cover-letter-fit .72s ease-in-out; }
+  .game-card:focus-within:has(:focus-visible) .cover-bomb-spark { animation:cover-fuse-flicker .72s ease-in-out; }
+  .game-card:focus-within:has(:focus-visible) .cover-bomb-burst { animation:cover-burst .72s ease-out; }
+  .game-card:focus-within:has(:focus-visible) .game-visual-board-chess > .cover-symbol { animation:cover-knight .72s ease-in-out; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .game-card:hover .cover-scene .cover-center { animation:var(--cover-motion,none) .72s ease-in-out; }
+  .game-card:hover .cover-memory-pair:last-child { animation:cover-pair-turn .72s ease-in-out; }
+  .game-card:hover .cover-city-pin:last-child { animation:cover-city-pin .72s ease-in-out; }
+  .game-card:hover .cover-letters > i:nth-child(2) { animation:cover-letter-fit .72s ease-in-out; }
+  .game-card:hover .cover-bomb-spark { animation:cover-fuse-flicker .72s ease-in-out; }
+  .game-card:hover .cover-bomb-burst { animation:cover-burst .72s ease-out; }
+  .game-card:hover .game-visual-board-chess > .cover-symbol { animation:cover-knight .72s ease-in-out; }
+}
+.cover-motion-shuffle { --cover-motion:cover-shuffle; }
+.cover-motion-raise,.cover-motion-bid,.cover-motion-vote { --cover-motion:cover-raise; }
+.cover-motion-suspect,.cover-motion-scan,.cover-motion-peek { --cover-motion:cover-peek; }
+.cover-motion-flip,.cover-motion-domino { --cover-motion:cover-flip; }
+.cover-motion-offset,.cover-motion-slide,.cover-motion-meet { --cover-motion:cover-slide; }
+.cover-motion-balance,.cover-motion-gesture { --cover-motion:cover-lever; }
+.cover-motion-trace,.cover-motion-aim { --cover-motion:cover-trace; }
+.cover-motion-tag,.cover-motion-flag { --cover-motion:cover-sway; }
+.cover-motion-hand,.cover-motion-roll,.cover-motion-spin,.cover-motion-orbit { --cover-motion:cover-turn; }
+.cover-motion-evolve,.cover-motion-sequence,.cover-motion-volume,.cover-motion-listen { --cover-motion:cover-pulse; }
+.cover-motion-mine,.cover-motion-craft { --cover-motion:cover-tap; }
+.cover-motion-drop { --cover-motion:cover-drop; }
+@keyframes cover-shuffle { 32% { translate:-14px -6px; rotate:-12deg } 68% { translate:12px -4px; rotate:10deg } }
+@keyframes cover-raise { 37%,62% { translate:0 -9px } }
+@keyframes cover-peek { 43% { translate:6px 2px; scale:1.08 } }
+@keyframes cover-flip { 48% { transform:rotateY(67deg) } }
+@keyframes cover-slide { 46% { translate:10px 0 } }
+@keyframes cover-lever { 28% { rotate:-13deg } 65% { rotate:9deg } }
+@keyframes cover-trace { 34% { translate:5px -4px } 67% { translate:12px -8px } }
+@keyframes cover-sway { 30% { rotate:-10deg } 64% { rotate:9deg } }
+@keyframes cover-turn { 55% { rotate:32deg } }
+@keyframes cover-pulse { 45% { scale:1.12; filter:brightness(1.18) } }
+@keyframes cover-tap { 38% { rotate:-18deg; translate:0 -5px } 64% { rotate:9deg; translate:0 3px } }
+@keyframes cover-knight { 32% { translate:0 -9px } 56% { translate:11px -9px } 74% { translate:11px 0 } }
+@keyframes cover-drop { 28% { translate:0 -9px } 58% { translate:0 7px } 73% { translate:0 2px } }
