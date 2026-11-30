@@ -2,20 +2,15 @@ import { escapeHtml } from "./utils.js?v=20261121-8";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {
-  "miks-gier":["sprinkle","shuffle","#463380","#b16bad","★","⚄","♫"],
   udowodnij:["steps","raise","#343684","#5f8fba","3","↑","5"],
   impostor:["radar","suspect","#382348","#c24961","●","◈","●"],
   "kim-jestem":["paper","flip","#563b66","#af7384","••","?","✦"],
   "inne-pytanie":["speech","offset","#463778","#aa6d9a","?","?","!"],
-  "co-wolisz":["split","balance","#273b6d","#b76b97","A","⚖","B"],
-  "kto-najpredzej":["ballot","vote","#602e48","#b65c58","▢","✓","▢"],
-  "test-znajomosci":["hearts","meet","#74385e","#ce7691","♡","♥","♡"],
   "zatruty-cukierek":["stripes","roll","#672c58","#bd6a64","✧","🍬","✦"],
   "dorysuj-wykres":["chart","trace","#254260","#5a7fb1","","↗","·"],
   "zgadnij-cene":["receipt","tag","#614a39","#b5824f","···","29?","··"],
   "guess-the-country":["atlas","flag","#254960","#559d8a","✦","⚑","·"],
   "najblizej-prawdy":["target","aim","#224a58","#558d75","","◎","➤"],
-  ranking:["steps","raise","#573e5a","#ae8450","2","♛","3"],
   "5-sekund":["ticks","hand","#633852","#ac6c73","·","⑤","·"],
   zegar:["ticks","hand","#2c3c68","#6285ab","·","◷","·"],
   "pokemon-dex":["tech","scan","#663448","#a75469","▤","◉","✚"],
@@ -72,7 +67,57 @@ const pixelArt = {
   "minecraft-redstone":"backpack/redstone.png",
 };
 
+const mixCoverOptions = [
+  ["🎵","#b0449a"], ["🧩","#207f83"], ["💡","#aa641a"], ["🎮","#474faa"], ["⛏️","#438052"],
+];
+
+const otherCovers = {
+  "miks-gier": `<div class="other-cover mix-cover" aria-hidden="true">
+    <i class="mix-cover-wave" data-cover-motion></i>
+    <div class="mix-cover-icons" data-cover-motion>${mixCoverOptions.map(([icon,color],index)=>
+      `<i style="--mix-index:${index};--mix-color:${color}">${icon}</i>`).join("")}</div>
+    <i class="mix-cover-cup" data-cover-motion></i>
+    <i class="mix-cover-die mix-cover-die-first" data-cover-motion>🎲</i>
+    <i class="mix-cover-die mix-cover-die-second" data-cover-motion>🎲</i>
+    <i class="mix-cover-pick" data-cover-motion>${mixCoverOptions[0][0]}</i>
+  </div>`,
+  "co-wolisz": `<div class="other-cover choice-cover" aria-hidden="true">
+    <i class="choice-cover-wipe" data-cover-motion></i>
+    <i class="choice-cover-a" data-cover-motion>A</i><i class="choice-cover-b" data-cover-motion>B</i>
+    <i class="choice-cover-scale" data-cover-motion>⚖️</i>
+  </div>`,
+  "kto-najpredzej": `<div class="other-cover vote-cover" aria-hidden="true">
+    <div class="vote-cover-line">
+      <i>😎</i><i class="vote-cover-chosen" data-cover-motion>😇</i><i>😅</i>
+    </div>
+    <i class="vote-cover-hand" data-cover-motion>👆</i><i class="vote-cover-tick" data-cover-motion>✅</i>
+  </div>`,
+  "test-znajomosci": `<div class="other-cover friendship-cover" aria-hidden="true">
+    <i class="friendship-cover-face friendship-cover-left" data-cover-motion>😄</i>
+    <i class="friendship-cover-face friendship-cover-right" data-cover-motion>😉</i>
+    <i class="friendship-cover-heart" data-cover-motion>💖</i>
+    <i class="friendship-cover-spark friendship-cover-spark-left" data-cover-motion>✨</i>
+    <i class="friendship-cover-spark friendship-cover-spark-right" data-cover-motion>✨</i>
+  </div>`,
+  ranking: `<div class="other-cover ranking-cover" aria-hidden="true">
+    <div class="ranking-cover-podium" data-cover-motion><i></i><i></i><i></i></div>
+    <i class="ranking-cover-number ranking-cover-second" data-cover-motion>2</i>
+    <i class="ranking-cover-number ranking-cover-first" data-cover-motion>1</i>
+    <i class="ranking-cover-number ranking-cover-third" data-cover-motion>3</i>
+    <i class="ranking-cover-cup" data-cover-motion>🏆</i>
+  </div>`,
+};
+
+export function shuffleMixCover(card) {
+  const cover = card.querySelector(".mix-cover");
+  if (!cover) return;
+  const [icon,color] = mixCoverOptions[Math.floor(Math.random()*mixCoverOptions.length)];
+  cover.style.setProperty("--mix-winner-color",color);
+  cover.querySelector(".mix-cover-pick").textContent = icon;
+}
+
 export function libraryCover(mode) {
+  if (otherCovers[mode.id]) return otherCovers[mode.id];
   const scene = scenes[mode.id];
   if (!scene) return null;
   const [pattern,motion,base,accent,left,center,right] = scene;
