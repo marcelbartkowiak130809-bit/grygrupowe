@@ -34,7 +34,7 @@ import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=2026
 import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261123-7";
 import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261123-7";
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261124-1";
-import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261121-8";
+import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261130-21";
 
 import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261129-6";
 import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";

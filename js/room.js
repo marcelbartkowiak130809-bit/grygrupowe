@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261121-8";
-import { getGameMode } from "./games.js?v=20261130-8";
+import { getGameMode } from "./games.js?v=20261130-21";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261129-5";
 import { cityCountryMode } from "./cityCountry.js?v=20261130-8";
 import { renderCityCountrySettings } from "./cityCountryView.js?v=20261130-8";
@@ -37,14 +37,14 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261121-8";
 import { renderLiarLobbySettings } from "./liar.js?v=20261121-9";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261121-9";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261121-9";
-import { adSenseBlock } from "./publicPages.js?v=20261130-8";
+import { adSenseBlock } from "./publicPages.js?v=20261130-21";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261121-9";
 import { renderMusicDuelLobbySettings, renderMusicArenaLobbySettings } from "./music.js?v=20261123-7";
 import { renderLyricsLobbySettings } from "./lyrics.js?v=20261123-7";
 import { renderPopularityLobbySettings } from "./popularity.js?v=20261124-1";
-import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261121-8";
+import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261130-21";
 import { renderBoardLobbySettings } from "./boardGames.js?v=20261129-6";
 import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261121-12";
 

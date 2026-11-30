@@ -1266,7 +1266,7 @@ function groupSummary(game, accounts) {
 
 export function renderSongSpotLobbySettings(room, isHost) {
   const s = sanitizeSongSpotSettings(room?.settings);
-  return `<div class="songspot-lobby-settings">${musicRegionPicker(s.region, "region", isHost, "songspot")}<label class="setting-row"><span>Liczba rund</span><select data-songspot-setting="rounds" ${isHost ? "" : "disabled"}>${[3, 5, 7, 10, 15, 20].map(value => `<option value="${value}" ${s.rounds === value ? "selected" : ""}>${value}</option>`).join("")}</select></label><label class="setting-row"><span>Czas na wpisanie odpowiedzi</span><select data-songspot-setting="answerTime" ${isHost ? "" : "disabled"}>${[10, 15, 20, 30, 45, 60].map(value => `<option value="${value}" ${s.answerTime === value ? "selected" : ""}>${value}s</option>`).join("")}</select></label><fieldset class="songspot-time-settings"><legend>STAŁA SEKWENCJA ODSŁUCHU I PUNKTACJI</legend><p class="tiny">Każdy utwór zawsze zaczyna się od pierwszego progu. Skip przechodzi do dłuższego fragmentu tego samego utworu i kontynuuje od bieżącej pozycji.</p><div class="songspot-time-options">${songSpotDifficulties.map(item => `<div class="songspot-time-option"><span><b>${formatSeconds(item.seconds)}</b><small>${songSpotPoints.get(item.seconds)} pkt za poprawną odpowiedź na tym etapie</small></span></div>`).join("")}</div></fieldset><p class="tiny">Skip nie zmienia piosenki — przechodzi kolejno przez wszystkie progi. Dopiero Skip po 15 s kończy odsłuch rundy.</p></div>`;
+  return `<div class="songspot-lobby-settings">${musicRegionPicker(s.region, "region", isHost, "songspot")}<label class="setting-row"><span>Liczba rund</span><select data-songspot-setting="rounds" ${isHost ? "" : "disabled"}>${[3, 5, 7, 10, 15, 20].map(value => `<option value="${value}" ${s.rounds === value ? "selected" : ""}>${value}</option>`).join("")}</select></label><label class="setting-row"><span>Czas na wpisanie odpowiedzi</span><select data-songspot-setting="answerTime" ${isHost ? "" : "disabled"}>${[10, 15, 20, 30, 45, 60].map(value => `<option value="${value}" ${s.answerTime === value ? "selected" : ""}>${value}s</option>`).join("")}</select></label><section class="songspot-time-settings" aria-label="Odsłuch i punktacja"><h3>Odsłuch i punktacja</h3><div class="songspot-time-options">${songSpotTimes.map(seconds => `<div><span>${formatSeconds(seconds)}</span><b>${songSpotPoints.get(seconds)} pkt</b></div>`).join("")}</div><p>Skip wydłuża fragment tego samego utworu. Po 15 s kolejny Skip kończy odsłuch.</p></section></div>`;
 }
 
 function bindSongSpotGameTimer(root, game, actions) {
@@ -1284,8 +1284,9 @@ function bindSongSpotGameTimer(root, game, actions) {
       const votes = Object.keys(game.skipVotes || {}).length;
       const times = groupTimes(game), currentIndex = groupStageIndex(game);
       const nextLabel = currentIndex < times.length - 1 ? `Skip · ${formatSeconds(times[currentIndex + 1])}` : "Poddaj się";
-      skip.disabled = skip.dataset.songspotSkipVoted === "1";
-      skip.textContent = skip.dataset.songspotSkipVoted === "1" ? `✓ ${votes}/${array(game.players).length}` : `${nextLabel} (${votes}/${array(game.players).length})`;
+      skip.disabled = skip.dataset.songspotSkipVoted === "1" || skip.dataset.submitting === "1";
+      const label = skip.dataset.songspotSkipVoted === "1" ? `✓ ${votes}/${array(game.players).length}` : `${nextLabel} (${votes}/${array(game.players).length})`;
+      if (skip.textContent !== label) skip.textContent = label;
     }
     if (left <= 0) {
       songSpotGameTimer = window.setTimeout(() => { if (songSpotGameTimerKey === key) actions.songSpotGroupTimeout?.(expected); }, 55);
@@ -1296,52 +1297,83 @@ function bindSongSpotGameTimer(root, game, actions) {
   update();
 }
 
+const groupAudioViews = new WeakMap();
+
 function bindSongSpotGameAudio(root, game) {
   const audio = root.querySelector("[data-songspot-game-audio]"), button = root.querySelector("[data-songspot-group-play]");
-  if (!audio || !button || !game.track?.previewUrl) return;
-  const key = audio.dataset.trackKey;
-  const stageSeconds = groupCurrentSeconds(game);
+  if (!audio || !button) return;
+  const existing = groupAudioViews.get(audio);
+  if (existing) { existing.update(game); return; }
+
+  const status = root.querySelector("[data-songspot-group-audio-state]");
+  const progress = root.querySelector("[data-songspot-progress]");
+  let limit = groupCurrentSeconds(game);
+  const maxSeconds = groupMaxSeconds(game);
+  let deadline = Number(game.phaseEndsAt);
+  let stoppedAtLimit = false;
+  let request = 0;
+  let retry = false;
   bindSongSpotPlaybackButton(audio, button);
-  const setPlaybackUi = () => {
-    button.disabled = false;
-  };
-  const playback = Audio.getTrackPlayback(key);
-  const pauseAtEnd = () => { try { audio.pause(); } catch {} };
-  const scheduleStageStop = () => {
+  Audio.bindTrackAudio(audio, audio.dataset.trackKey);
+
+  const tick = () => {
     window.clearTimeout(songSpotGameAudioTimer);
-    const tick = () => {
-      if (!["preview", "answering"].includes(game.phase)) return;
-      const progress = root.querySelector("[data-songspot-progress]");
-      if (progress) progress.style.width = `${Math.min(100, (Math.min(stageSeconds, Number(audio.currentTime) || 0) / groupMaxSeconds(game)) * 100)}%`;
-      if (Number(audio.currentTime) >= stageSeconds - 0.005 || Date.now() >= Number(game.phaseEndsAt || 0)) { pauseAtEnd(); return; }
-      songSpotGameAudioTimer = window.setTimeout(tick, 40);
-    };
-    tick();
-  };
-  const shouldResume = ["preview", "answering"].includes(game.phase) && Boolean(playback?.playing) && Number(playback?.time || 0) < stageSeconds - 0.005;
-  Audio.bindTrackAudio(audio, key, { autoplay: shouldResume });
-  audio.addEventListener("timeupdate", () => { if (!["preview", "answering"].includes(game.phase) || Number(audio.currentTime) >= stageSeconds || Date.now() >= Number(game.phaseEndsAt || 0)) pauseAtEnd(); });
-  audio.addEventListener("play", () => { setPlaybackUi(); scheduleStageStop(); });
-  audio.addEventListener("pause", () => { if (audio.paused) window.clearTimeout(songSpotGameAudioTimer); });
-  button.addEventListener("click", () => {
-    if (!["preview", "answering"].includes(game.phase)) return;
-    if (!audio.paused) { audio.pause(); return; }
-    if (Number(audio.currentTime) > 0 && Number(audio.currentTime) < stageSeconds - 0.005) {
-      const playing = audio.play();
-      if (playing?.catch) playing.catch(() => { const status = root.querySelector('[data-songspot-group-audio-state]'); if (status) status.textContent = "Nie udało się wznowić fragmentu."; });
-      return;
+    if (!audio.isConnected) return;
+    const position = Number(audio.currentTime) || 0;
+    if (progress) progress.style.width = `${Math.min(position,limit) / maxSeconds * 100}%`;
+    if (position >= limit - .005 || Date.now() >= deadline) {
+      if (!audio.paused) stoppedAtLimit = position >= limit - .005;
+      audio.pause();
+    } else if (!audio.paused && !audio.ended) {
+      songSpotGameAudioTimer = window.setTimeout(tick,20);
     }
-    window.clearTimeout(songSpotGameAudioTimer);
-    try { audio.pause(); } catch {}
-    try { audio.currentTime = 0; } catch {}
-    Audio.bindTrackAudio(audio, key, { autoplay: false });
-    try { audio.currentTime = 0; } catch {}
-    setPlaybackUi();
-    const result = audio.play();
-    if (result?.catch) result.catch(() => { const status = root.querySelector('[data-songspot-group-audio-state]'); if (status) status.textContent = "Nie udało się odtworzyć fragmentu."; });
+  };
+
+  function failed() {
+    retry = true;
+    audio.pause();
+    status.textContent = "Nie udało się załadować fragmentu. Kliknij ▶, żeby spróbować ponownie.";
+  }
+
+  function play() {
+    const attempt = ++request;
+    status.textContent = "";
+    audio.play()?.catch(error => {
+      if (attempt !== request || !audio.isConnected || error.name === "AbortError") return;
+      if (error.name === "NotAllowedError") {
+        status.textContent = "Kliknij ▶, żeby kontynuować odsłuch.";
+        return;
+      }
+      failed();
+    });
+  }
+
+  groupAudioViews.set(audio, {
+    update(next) {
+      const nextLimit = groupCurrentSeconds(next);
+      const extend = stoppedAtLimit && nextLimit > limit;
+      limit = nextLimit;
+      deadline = Number(next.phaseEndsAt);
+      if (extend && !audio.ended && Date.now() < deadline) {
+        stoppedAtLimit = false;
+        play();
+      }
+      tick();
+    },
   });
-  if (!["preview", "answering"].includes(game.phase)) pauseAtEnd();
-  window.clearTimeout(songSpotGameAudioTimer);
+  audio.addEventListener("playing", () => { status.textContent = ""; tick(); });
+  audio.addEventListener("timeupdate", tick);
+  audio.addEventListener("pause", () => { if (audio.paused) window.clearTimeout(songSpotGameAudioTimer); });
+  audio.addEventListener("error", failed);
+  button.onclick = () => {
+    if (Date.now() >= deadline) return;
+    if (!audio.paused) { request++; audio.pause(); return; }
+    if (retry || audio.error) { retry = false; audio.load(); }
+    else if (audio.ended || audio.currentTime >= limit - .005) audio.currentTime = 0;
+    stoppedAtLimit = false;
+    play();
+  };
+  if (audio.error) failed();
 }
 
 function songSpotGameViewKey(game, currentUser) {
@@ -1365,12 +1397,13 @@ function songSpotGameViewKey(game, currentUser) {
 }
 
 export function renderSongSpotGame(root, { room, accounts, currentUser }, actions, { quiet = false } = {}) {
-  const game = room.game, phase = game.phase, expected = { phase, phaseEndsAt: game.phaseEndsAt, round: game.round };
+  const game = room.game, phase = game.phase;
+  const active = phase === "preview" || phase === "answering";
   const viewKey = songSpotGameViewKey(game, currentUser);
   const currentPage = root.querySelector(".songspot-group-page");
   if (currentPage?.dataset.songspotViewKey === viewKey) return;
-  const sceneKey = JSON.stringify([currentUser, phase, game.phaseEndsAt, game.round, game.totalRounds, game.timeIndex, game.track?.id]);
-  if (quiet && ["preview", "answering"].includes(phase) && currentPage?.dataset.songspotSceneKey === sceneKey) {
+  const sceneKey = JSON.stringify([room.roomId, game.siteGameId, currentUser, game.round, game.track?.id, game.track?.previewUrl]);
+  if (active && currentPage?.dataset.songspotSceneKey === sceneKey) {
     // Votes/other players' answers do not create a new audio session or erase
     // the local draft. Update only the changing multiplayer indicators.
     const status = currentPage.querySelector(".songspot-player-status");
@@ -1383,54 +1416,70 @@ export function renderSongSpotGame(root, { room, accounts, currentUser }, action
       if (hint && ownAnswer) hint.textContent = ownAnswer.correct ? `+${Number(ownAnswer.points || 0)} pkt` : "0 pkt";
     }
     const skip = currentPage.querySelector("[data-songspot-group-skip]");
-    if (skip) skip.dataset.songspotSkipVoted = game.skipVotes?.[currentUser] ? "1" : "0";
+    skip.hidden = phase !== "preview";
+    skip.dataset.songspotSkipVoted = game.skipVotes?.[currentUser] ? "1" : "0";
+    currentPage.querySelectorAll(".songspot-group-timeline-track > span").forEach((marker,index) =>
+      marker.classList.toggle("is-selected",index === groupStageIndex(game)));
+    bindSongSpotGroupActions(currentPage, game, actions);
+    bindSongSpotGameAudio(root, game);
     currentPage.dataset.songspotViewKey = viewKey;
     window.clearTimeout(songSpotGameTimer);
     bindSongSpotGameTimer(root, game, actions);
     return;
   }
-  const previousInput = currentPage?.querySelector("[data-songspot-answer-input]");
-  const previousTrackKey = currentPage?.querySelector("[data-songspot-game-audio]")?.dataset.trackKey;
-  const draft = previousInput && !previousInput.disabled ? { value: previousInput.value, focused: document.activeElement === previousInput, start: previousInput.selectionStart, end: previousInput.selectionEnd } : null;
-  Audio.prepareTrackRerender();
+  Audio.stopTrackAudio(currentPage?.querySelector("[data-songspot-game-audio]"));
   stopSongSpotGameTimer();
   const settings = sanitizeSongSpotSettings({ ...room.settings, enabledTimes: game.enabledTimes, region: game.region, answerTime: game.answerTime, rounds: game.totalRounds });
-  const times = groupTimes(game, settings), currentTimeIndex = groupStageIndex(game, settings), currentSeconds = times[currentTimeIndex] || times[0] || 0.1;
+  const times = groupTimes(game, settings), currentTimeIndex = groupStageIndex(game, settings);
   const skipVotes = Object.keys(game.skipVotes || {}).length;
   const skipVoted = Boolean(game.skipVotes?.[currentUser]);
   const nextTimeLabel = currentTimeIndex < times.length - 1 ? `Skip · ${formatSeconds(times[currentTimeIndex + 1])}` : "Poddaj się";
   let content = `<p class="eyebrow">RUNDA ${Math.min(Number(game.round || 1), Number(game.totalRounds || 1))}/${Number(game.totalRounds || 1)}</p><div class="songspot-game-title-row"><div><h1>Zgadnij utwór</h1></div><div class="songspot-game-round-clock"><small>CZAS</small><b data-songspot-countdown></b></div></div>`;
   if (phase === "preview" || phase === "answering") {
     const answer = game.answers?.[currentUser], audio = game.track?.previewUrl ? `<audio data-songspot-game-audio data-track-audio preload="auto" data-track-key="songspot:room:${escapeHtml(room.roomId)}:${Number(game.round)}:${escapeHtml(game.track.id)}" src="${escapeHtml(game.track.previewUrl)}"></audio>` : "";
-    content += `<section class="songspot-group-round">${groupTimeline(game)}<div class="songspot-group-play-row">${audio}<button class="songspot-play-button" type="button" data-songspot-group-play aria-label="Odtwórz fragment od początku">▶</button><small data-songspot-group-audio-state aria-live="polite"></small></div>${phase === "preview" ? `<button class="ghost songspot-group-skip" type="button" data-songspot-group-skip data-songspot-skip-voted="${skipVoted ? "1" : "0"}" title="Wspólny Skip wymaga zgody wszystkich graczy" ${skipVoted ? "disabled" : ""}>${skipVoted ? `✓ ${skipVotes}/${array(game.players).length}` : `${nextTimeLabel} (${skipVotes}/${array(game.players).length})`}</button>` : ""}${Audio.trackVolumeControlHtml({ compact:true })}<form class="songspot-group-answer-form" data-songspot-group-answer><div><span class="songspot-answer-input-wrap"><input id="songspot-group-answer" data-songspot-answer-input maxlength="140" autocomplete="off" aria-label="Nazwa utworu" placeholder="Nazwa utworu…" ${answer ? "disabled" : ""} required><span class="songspot-suggestions" data-songspot-suggestions role="listbox"></span></span><button class="primary" type="submit" ${answer ? "disabled" : ""}>${answer ? "Zapisano" : "Sprawdź"}</button></div><small>${answer ? `${answer.correct ? "+" : ""}${Number(answer.points || 0)} pkt` : ""}</small></form>${groupAnswerStatus(game, accounts, currentUser)}</section>`;
+    content += `<section class="songspot-group-round">${groupTimeline(game)}<div class="songspot-group-play-row">${audio}<button class="songspot-play-button" type="button" data-songspot-group-play ${audio ? "" : "disabled"} aria-label="Odtwórz fragment">▶</button><small data-songspot-group-audio-state aria-live="polite">${audio ? "" : "Brak dostępnego fragmentu."}</small></div><button ${phase === "preview" ? "" : "hidden"} class="ghost songspot-group-skip" type="button" data-songspot-group-skip data-songspot-skip-voted="${skipVoted ? "1" : "0"}" title="Wspólny Skip wymaga zgody wszystkich graczy" ${skipVoted ? "disabled" : ""}>${skipVoted ? `✓ ${skipVotes}/${array(game.players).length}` : `${nextTimeLabel} (${skipVotes}/${array(game.players).length})`}</button>${Audio.trackVolumeControlHtml({ compact:true })}<form class="songspot-group-answer-form" data-songspot-group-answer><div><span class="songspot-answer-input-wrap"><input id="songspot-group-answer" data-songspot-answer-input maxlength="140" autocomplete="off" aria-label="Nazwa utworu" placeholder="Nazwa utworu…" ${answer ? "disabled" : ""} required><span class="songspot-suggestions" data-songspot-suggestions role="listbox"></span></span><button class="primary" type="submit" ${answer ? "disabled" : ""}>${answer ? "Zapisano" : "Sprawdź"}</button></div><small>${answer ? `${answer.correct ? "+" : ""}${Number(answer.points || 0)} pkt` : ""}</small></form>${groupAnswerStatus(game, accounts, currentUser)}</section>`;
   } else if (phase === "roundResult") content += groupRoundResult(game, accounts);
   else content += groupSummary(game, accounts);
   root.innerHTML = `<main class="page music-page songspot-group-page${quiet ? " songspot-quiet-update" : " enter"}" data-songspot-view-key="${escapeHtml(viewKey)}"><section class="panel music-panel songspot-group-panel">${content}</section><button id="songspot-group-leave" class="ghost">Wyjdź z pokoju</button></main>`;
-  root.querySelector(".songspot-group-page").dataset.songspotSceneKey = sceneKey;
-  root.querySelector("[data-songspot-group-answer]")?.addEventListener("submit", async event => {
-    event.preventDefault();
-    const form = event.currentTarget, input = form.querySelector("input"), submit = form.querySelector('button[type="submit"]');
-    if (!input?.value.trim() || form.dataset.submitting) return;
-    form.dataset.submitting = "1";
-    if (submit) { submit.disabled = true; submit.textContent = "…"; }
-    root.querySelector("[data-songspot-game-audio]")?.pause();
-    try { await actions.songSpotGroupAnswer?.(input.value, expected); }
-    finally { delete form.dataset.submitting; if (submit?.isConnected) { submit.disabled = Boolean(input.disabled); submit.textContent = input.disabled ? "Zapisano" : "Sprawdź"; } }
-  });
-  root.querySelector("[data-songspot-group-skip]")?.addEventListener("click", event => { event.currentTarget.disabled = true; actions.songSpotGroupSkip?.(expected); });
+  const page = root.querySelector(".songspot-group-page");
+  if (active) {
+    page.dataset.songspotSceneKey = sceneKey;
+    bindSongSpotGroupActions(page, game, actions);
+  }
   root.querySelector("#songspot-next")?.addEventListener("click", actions.songSpotGroupNext);
   root.querySelector("#songspot-lobby")?.addEventListener("click", actions.returnToRoom);
   root.querySelector("#songspot-group-leave")?.addEventListener("click", () => actions.leaveRoom("music-select"));
-  const replayButton = root.querySelector("[data-songspot-group-play]");
-  if (replayButton) {
-    replayButton.disabled = false;
-  }
   Audio.bindTrackVolumeControls(root);
   bindSongSpotAnswerSuggestions(root, settings.region);
-  const nextInput = root.querySelector("[data-songspot-answer-input]");
-  if (draft && nextInput && !nextInput.disabled && previousTrackKey === root.querySelector("[data-songspot-game-audio]")?.dataset.trackKey) {
-    nextInput.value = draft.value;
-    if (draft.focused) { nextInput.focus({ preventScroll: true }); nextInput.setSelectionRange(draft.start, draft.end); }
-  }
-  if (phase === "preview" || phase === "answering") { bindSongSpotGameAudio(root, game); bindSongSpotGameTimer(root, game, actions); }
+  if (active) { bindSongSpotGameAudio(root, game); bindSongSpotGameTimer(root, game, actions); }
+}
+
+function bindSongSpotGroupActions(page, game, actions) {
+  const expected = { phase:game.phase, phaseEndsAt:game.phaseEndsAt, round:game.round, timeIndex:groupStageIndex(game) };
+  const form = page.querySelector("[data-songspot-group-answer]");
+  const skip = page.querySelector("[data-songspot-group-skip]");
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const input = form.querySelector("input"), submit = form.querySelector('button[type="submit"]');
+    if (input.disabled || !input.value.trim() || form.dataset.submitting) return;
+    form.dataset.submitting = "1";
+    submit.disabled = true;
+    submit.textContent = "…";
+    page.querySelector("[data-songspot-game-audio]")?.pause();
+    try { await actions.songSpotGroupAnswer?.(input.value,expected); }
+    finally {
+      delete form.dataset.submitting;
+      submit.disabled = input.disabled;
+      submit.textContent = input.disabled ? "Zapisano" : "Sprawdź";
+    }
+  };
+  skip.onclick = async () => {
+    skip.dataset.submitting = "1";
+    skip.disabled = true;
+    try { await actions.songSpotGroupSkip?.(expected); }
+    finally {
+      delete skip.dataset.submitting;
+      skip.disabled = skip.dataset.songspotSkipVoted === "1";
+    }
+  };
 }

@@ -3166,6 +3166,26 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
   .songspot-page .songspot-play-area{margin:2px auto 4px}
 }
 @media(prefers-reduced-motion:reduce){.songspot-mobile-toggle i{transition:none}}
+.songspot-time-settings {
+  margin-top:12px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:linear-gradient(135deg,#8274ef12,#2bd9d909);
+}
+.songspot-time-settings h3 { margin:0 0 9px; font-size:.94rem; }
+.songspot-time-options { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.songspot-time-options > div {
+  display:grid; justify-items:center; gap:4px;
+  padding:6px 2px; border:1px solid var(--line); border-radius:9px;
+  background:#848afa15; text-align:center;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.songspot-time-options span { color:var(--muted); font-size:.72rem; }
+.songspot-time-options b { color:#9fe9ed; font-size:.78rem; }
+.light-theme .songspot-time-options b { color:#185c73; }
+.songspot-time-settings p { margin:9px 0 0; color:var(--muted); font-size:.74rem; }
+.songspot-group-page .songspot-group-skip[hidden] { display:none; }
 
 
 /* source: honor.css */
