@@ -138,12 +138,14 @@ const minecraftCovers = {
   </div>`,
 };
 
+const chartStart = [106,47];
 const chartGuesses = [
-  {line:"M106 47 L132 33 153 39 178 23 201 14", correct:true},
-  {line:"M106 47 L132 36 153 36 178 25 201 19", correct:true},
-  {line:"M106 47 L132 53 153 45 178 69 201 64", correct:false},
-  {line:"M106 47 L132 43 153 64 178 74 201 52", correct:false},
+  {points:[[132,33],[153,39],[178,23],[201,14]], correct:true},
+  {points:[[132,36],[153,36],[178,25],[201,19]], correct:true},
+  {points:[[132,53],[153,45],[178,69],[201,64]], correct:false},
+  {points:[[132,43],[153,64],[178,74],[201,52]], correct:false},
 ];
+const chartFrames = new WeakMap();
 const flagCoverOptions = [["jp","Japonia"],["br","Brazylia"],["se","Szwecja"],["ca","Kanada"]];
 const flagUrl = code => `/assets/country-flags/${code}.svg`;
 const knowledgeCovers = {
@@ -155,10 +157,18 @@ const knowledgeCovers = {
         <path class="knowledge-chart-divider" d="M106 8 V84"/>
         <path class="knowledge-chart-known" d="M15 74 L39 63 63 68 86 49 106 47"/>
         <path class="knowledge-chart-actual" data-cover-motion d="M106 47 L132 35 153 38 178 23 201 16"/>
-        <path class="knowledge-chart-line" data-cover-motion pathLength="1" d="${chartGuesses[0].line}"/>
+        <path class="knowledge-chart-line" data-cover-motion d="M${chartStart.join(" ")}"/>
         <circle class="knowledge-chart-point" cx="106" cy="47" r="3.8"/>
+        <g transform="translate(${chartStart.join(" ")})">
+          <g class="knowledge-chart-pencil" data-cover-motion>
+            <path d="M0 0 L1 -7 L12 -18 L17 -13 L6 -2 Z" fill="#ffb258" stroke="#92516a" stroke-width=".75"/>
+            <path d="M12 -18 L15 -21 Q17 -23 19 -21 L21 -19 Q23 -17 21 -15 L17 -13 Z" fill="#ee7895"/>
+            <path d="M12 -18 L17 -13 L15 -11 L10 -16 Z" fill="#f3d9db"/>
+            <path d="M0 0 L1 -7 L6 -2 Z" fill="#ffe2a9"/><path d="M0 0 L.45 -3 L2.8 -1 Z" fill="#493552"/>
+          </g>
+        </g>
       </svg>
-      <i class="knowledge-chart-pencil" data-cover-motion>✏️</i><i class="knowledge-chart-result" data-cover-motion>✓</i>
+      <i class="knowledge-chart-result" data-cover-motion>✓</i>
     </div>
   </div>`,
   "zgadnij-cene": `<div class="other-cover knowledge-cover knowledge-price" aria-hidden="true">
@@ -177,8 +187,14 @@ const knowledgeCovers = {
     <div class="knowledge-ruler"><i class="knowledge-ruler-actual" data-cover-motion>🎯</i><i class="knowledge-ruler-guess far-guess" data-cover-motion>45</i><i class="knowledge-ruler-guess near-guess" data-cover-motion>72</i><b class="knowledge-ruler-target" data-cover-motion>75</b></div>
   </div>`,
   udowodnij: `<div class="other-cover knowledge-cover knowledge-prove" aria-hidden="true">
-    <i class="knowledge-bid bid-low" data-cover-motion>3</i><i class="knowledge-bid bid-high" data-cover-motion>5</i>
-    <i class="knowledge-prove-bolt" data-cover-motion>⚡</i><i class="knowledge-prove-stamp" data-cover-motion>Sprawdzam!</i>
+    <div class="knowledge-prove-table">
+      <div class="knowledge-prove-topic"><i>🐾</i><b>Zwierzęta</b></div>
+      <div class="knowledge-prove-answers">${["🐱","🦊","🐸"].map(animal=>`<i><b data-cover-motion>${animal}</b></i>`).join("")}</div>
+      <i class="knowledge-prove-bid" data-cover-motion>Dam 2!</i>
+      <i class="knowledge-prove-bid knowledge-prove-raise" data-cover-motion>Dam 3!</i>
+      <i class="knowledge-prove-stamp" data-cover-motion>Sprawdzam!</i>
+      <i class="knowledge-prove-grade" data-cover-motion>3/3 ✓</i>
+    </div>
   </div>`,
   quiz: `<div class="other-cover knowledge-cover knowledge-quiz" aria-hidden="true">
     <i class="knowledge-quiz-question" data-cover-motion>❓</i>
@@ -333,6 +349,43 @@ function rollCoverSprite(card, selector, width, height, url, onReveal) {
   },()=>{});
 }
 
+function animateChartCover(card, cover) {
+  const {points,correct} = chartGuesses[Math.floor(Math.random()*chartGuesses.length)];
+  const line = cover.querySelector(".knowledge-chart-line");
+  const pencil = cover.querySelector(".knowledge-chart-pencil");
+  const [startX,startY] = chartStart;
+  const endX = points.at(-1)[0];
+  const startPath = `M${startX} ${startY}`;
+  const startTime = performance.now();
+  cancelAnimationFrame(chartFrames.get(cover));
+  cover.dataset.result = correct ? "hit" : "miss";
+  cover.querySelector(".knowledge-chart-result").textContent = correct ? "✓" : "×";
+  line.setAttribute("d",startPath);
+  pencil.style.removeProperty("--chart-pencil-position");
+
+  const draw = now => {
+    if (!cover.isConnected || !card.matches(":hover, :has(:focus-visible)")) return;
+    const progress = Math.max(0,Math.min(1,(now-startTime-90)/950));
+    const x = startX+(endX-startX)*progress;
+    let path = startPath;
+    let [lastX,lastY] = chartStart;
+    let y = startY;
+    for (const [nextX,nextY] of points) {
+      if (x <= nextX) {
+        y = lastY+(nextY-lastY)*(x-lastX)/(nextX-lastX);
+        path += ` L${x.toFixed(2)} ${y.toFixed(2)}`;
+        break;
+      }
+      path += ` L${nextX} ${nextY}`;
+      [lastX,lastY] = [nextX,nextY];
+    }
+    line.setAttribute("d",path);
+    pencil.style.setProperty("--chart-pencil-position",`translate(${x-startX}px,${y-startY}px)`);
+    if (progress < 1) chartFrames.set(cover,requestAnimationFrame(draw));
+  };
+  chartFrames.set(cover,requestAnimationFrame(draw));
+}
+
 export function rollLibraryCover(card) {
   if (card.dataset.gameId === "songspot") {
     const title = card.querySelector(".tt-song-found b");
@@ -341,11 +394,7 @@ export function rollLibraryCover(card) {
   }
   if (card.dataset.gameId === "dorysuj-wykres") {
     const cover = card.querySelector(".knowledge-chart");
-    if (!cover) return;
-    const {line,correct} = chartGuesses[Math.floor(Math.random()*chartGuesses.length)];
-    cover.dataset.result = correct ? "hit" : "miss";
-    cover.querySelector(".knowledge-chart-line").setAttribute("d",line);
-    cover.querySelector(".knowledge-chart-result").textContent = correct ? "✓" : "×";
+    if (cover) animateChartCover(card,cover);
     return;
   }
   if (card.dataset.gameId === "guess-the-country") {
