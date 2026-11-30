@@ -8,11 +8,9 @@ const scenes = {
   wavelength:["waves","balance","#2d4269","#7772b4","","◠","↑"],
   "word-chain":["links","meet","#4a375d","#9c6e96","A","→","B"],
   hangman:["paper","trace","#443777","#827cc0","_","A","_"],
-  "tajna-zasada":["tech","scan","#303958","#7068a3","●","◇","●"],
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
   "minecraft-crafting":["craft","craft","#604930","#a78655","▦","", "▣"],
   "minecraft-biome":["terrain","evolve","#326057","#81a76f","▾","","✧"],
-  "minecraft-truth":["blocks","vote","#4d5363","#7b9b85","✓","","✕"],
   "board-zgadnij-kto":["paper","flip","#524974","#ae83a7","••","🔎","?"],
   "board-chinczyk":["ludo","roll","#36496a","#659d8d","●","⚄","●"],
   "board-slowotwor":["paper","offset","#365855","#89a87a","S","Ł","O"],
@@ -21,11 +19,6 @@ const scenes = {
   "board-warcaby":["checker","slide","#59383f","#ba876c","●","⛀","●"],
   "board-cztery":["connect","drop","#2b466f","#597cbc","●","●","●"],
   "board-domino":["table","domino","#34465b","#74978a","⠿","⠶","⠇"],
-  "pojedynek-hitow":["vinyl","spin","#41366f","#9a6aa8","♪","◉","♪"],
-  "bitwa-hitow":["equalizer","volume","#44345e","#a477a6","▃","♫","▆"],
-  "popularnosc-hitow":["chart","trace","#2c4d66","#698dac","♪","↗","♪"],
-  "dokoncz-tekst":["score","offset","#4b386a","#a37eae","♪","✎","…"],
-  songspot:["waves","listen","#23435b","#669aaa","·","🎧","·"],
   "playlista-cup":["bracket","raise","#57405b","#ae8663","♪","♛","♫"],
 };
 
@@ -290,6 +283,50 @@ const tiktokCovers = {
     <i class="tt-stage-actor" data-cover-motion>🏊</i>
     <i class="tt-stage-ripple" data-cover-motion></i>
     <i class="tt-stage-guess" data-cover-motion>Pływanie! ✓</i>
+  </div>`,
+  "tajna-zasada": `<div class="other-cover tiktok-cover tt-rule" aria-hidden="true">
+    <div class="tt-rule-cards">
+      <i>🍓<b data-cover-motion>✓</b></i><i>🍌<b data-cover-motion>×</b></i><i>🍒<b data-cover-motion>✓</b></i>
+    </div>
+    <i class="tt-cover-result tt-rule-result" data-cover-motion>🔓 Czerwone</i>
+  </div>`,
+  "minecraft-truth": `<div class="other-cover tiktok-cover tt-mc-truth" aria-hidden="true">
+    <i class="tt-mc-ground"></i><div class="tt-creeper" data-cover-motion><img src="${mobSpriteUrl("creeper")}" alt="" loading="lazy" decoding="async"></div>
+    <i class="tt-mc-question">Creeper wybucha?</i>
+    <i class="tt-mc-choice tt-mc-yes" data-cover-motion>Tak</i><i class="tt-mc-choice tt-mc-no" data-cover-motion>Nie</i>
+    <i class="tt-mc-pop" data-cover-motion>💥</i>
+  </div>`,
+  "pojedynek-hitow": `<div class="other-cover tiktok-cover tt-duel" aria-hidden="true">
+    <div class="tt-disc-slot tt-disc-left"><i class="tt-disc" data-cover-motion></i><i class="tt-sleeve">🎵</i></div>
+    <div class="tt-disc-slot tt-disc-right"><i class="tt-disc" data-cover-motion></i><i class="tt-sleeve">🎶</i></div>
+    <i class="tt-duel-needle" data-cover-motion></i>
+    <div class="tt-duel-votes"><i data-cover-motion></i><i data-cover-motion></i><i data-cover-motion></i></div>
+    <i class="tt-duel-crown" data-cover-motion>👑</i>
+  </div>`,
+  "bitwa-hitow": `<div class="other-cover tiktok-cover tt-arena" aria-hidden="true">
+    <i class="tt-arena-light" data-cover-motion></i>
+    <div class="tt-arena-artists"><i data-cover-motion>🎸</i><i data-cover-motion>🎤</i></div>
+    <div class="tt-arena-crowd"><i data-cover-motion>🟣</i><i data-cover-motion>🟣</i><i data-cover-motion>🟠</i><i data-cover-motion>🟣</i><i data-cover-motion>🟠</i></div>
+    <i class="tt-arena-winner" data-cover-motion>🏆</i>
+  </div>`,
+  "popularnosc-hitow": `<div class="other-cover tiktok-cover tt-streams" aria-hidden="true">
+    <div class="tt-stream-pair">
+      <i class="tt-stream-winner" data-cover-motion>🌆<b><span data-cover-motion>?</span><em data-cover-motion>128 mln</em></b></i>
+      <i>🌌<b><span data-cover-motion>?</span><em data-cover-motion>92 mln</em></b></i>
+    </div>
+    <i class="tt-stream-check" data-cover-motion>✅</i>
+  </div>`,
+  "dokoncz-tekst": `<div class="other-cover tiktok-cover tt-karaoke" aria-hidden="true">
+    <i class="tt-karaoke-mic" data-cover-motion>🎙️</i>
+    <i class="tt-karaoke-verse">Miasto zasypia<b data-cover-motion>Miasto zasypia</b></i>
+    <div class="tt-karaoke-blanks">${[..."RYTM"].map(letter=>`<i><b data-cover-motion>${letter}</b></i>`).join("")}</div>
+    <i class="tt-karaoke-stop" data-cover-motion>⏸</i>
+  </div>`,
+  songspot: `<div class="other-cover tiktok-cover tt-songspot" aria-hidden="true">
+    <i class="tt-song-play" data-cover-motion>▶</i>
+    <div class="tt-song-wave">${[20,56,37,84,51,100,69,38,65,24].map(height=>`<i data-cover-motion style="--wave-size:${height}%"></i>`).join("")}</div>
+    <i class="tt-song-time"><b data-cover-motion>0,1 s</b><b data-cover-motion>0,5 s</b></i>
+    <i class="tt-cover-result tt-song-found" data-cover-motion>🎵 Neonowy sen ✓</i>
   </div>`,
 };
 
