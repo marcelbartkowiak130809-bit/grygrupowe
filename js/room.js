@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261121-8";
-import { getGameMode } from "./games.js?v=20261130-3";
+import { getGameMode } from "./games.js?v=20261130-5";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261129-5";
 import { cityCountryMode } from "./cityCountry.js?v=20261130-3";
 import { renderCityCountrySettings } from "./cityCountryView.js?v=20261130-3";
@@ -37,7 +37,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261121-8";
 import { renderLiarLobbySettings } from "./liar.js?v=20261121-9";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261121-9";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261121-9";
-import { adSenseBlock } from "./publicPages.js?v=20261130-3";
+import { adSenseBlock } from "./publicPages.js?v=20261130-5";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261121-9";
