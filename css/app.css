@@ -8755,3 +8755,218 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 @keyframes poke-draw-water { 62% { scale:.77; } 79% { scale:1.17; } }
 @keyframes poke-draw-ice { 68% { scale:.77; } 87% { scale:1.17; } }
 
+.mc-cover {
+  --mc-tile: clamp(23px,11cqi,49px);
+  --mc-center: clamp(38px,21cqi,78px);
+  --mc-character: clamp(32px,20cqi,76px);
+  color: #fff6de;
+  image-rendering: pixelated;
+}
+.mc-cover img { display:block; width:100%; height:100%; object-fit:contain; }
+.mc-pack-cover {
+  background:
+    linear-gradient(#172f2b2a 1px,transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg,#172f2b2a 1px,transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(ellipse at 52% 76%,#8d7551,#46604e 56%,#294952);
+}
+.mc-cover-backpack {
+  z-index: 1;
+  left:50%; top:56%; translate:-50% -50%; rotate:-7deg;
+  font-size:clamp(32px,17cqi,64px);
+  filter:drop-shadow(0 5px 4px #161f24a6);
+  --other-motion:mc-pack-bounce 1.55s cubic-bezier(.25,.71,.26,1) both;
+}
+.mc-pack-item {
+  left:50%; top:52%; width:calc(var(--mc-tile)*.76); aspect-ratio:1;
+  translate:var(--pack-start); rotate:var(--pack-tilt);
+  padding:calc(var(--mc-tile)*.10);
+  border:1px solid #e1f5b87d; border-radius:.16em;
+  background:linear-gradient(145deg,#9fac7c,#4b685b);
+  box-shadow:0 .085em #314239,0 .14em .25em #172d2c80;
+  --other-motion:mc-pack-toss 1.55s ease both;
+}
+.pack-pick { --pack-start:-221% -59%; --pack-end:-235% -77%; --pack-tilt:-12deg; }
+.pack-diamond { --pack-start:-134% -109%; --pack-end:-126% -137%; --pack-tilt:-9deg; }
+.pack-compass { --pack-start:38% -103%; --pack-end:39% -129%; --pack-tilt:8deg; }
+.pack-torch { --pack-start:129% -46%; --pack-end:137% -69%; --pack-tilt:17deg; }
+.mc-pack-glow {
+  left:50%; top:46%; width:65%; aspect-ratio:2; translate:-50% -50%;
+  background:radial-gradient(ellipse,#fff5a891,transparent 70%);
+  opacity:0; --other-motion:mc-pack-glow 1.55s ease-out both;
+}
+@keyframes mc-pack-bounce {
+  15% { rotate:11deg; } 25% { rotate:-13deg; }
+  42% { rotate:3deg; translate:-50% -34%; scale:1.06 .89; }
+  64% { translate:-50% -57%; scale:.95 1.09; }
+  88%,100% { translate:-50% -50%; rotate:-4deg; scale:1; }
+}
+@keyframes mc-pack-toss {
+  29%,37% { translate:-50% -21%; rotate:0deg; scale:.48; opacity:.14; }
+  65% { translate:var(--pack-end); scale:1.06; opacity:1; }
+  90%,100% { translate:var(--pack-start); scale:1; opacity:1; }
+}
+@keyframes mc-pack-glow { 37% { opacity:0; scale:.54; } 55% { opacity:1; } 100% { opacity:0; scale:1.2; } }
+
+.mc-journey-cover { background:linear-gradient(155deg,#448ea2,#7ab8aa 62%,#e2c883); }
+.mc-cover-sun {
+  right:16%; top:14%; width:calc(var(--mc-tile)*.65); aspect-ratio:1;
+  background:#fff1b7; box-shadow:0 0 18px #ffe3a6a8;
+}
+.mc-cover-cloud {
+  left:12%; top:22%; width:18%; height:12%;
+  background:#dff4d9a1;
+  clip-path:polygon(0 45%,22% 45%,22% 17%,40% 17%,40% 0,86% 0,86% 27%,100% 27%,100% 65%,84% 65%,84% 100%,0 100%);
+}
+.mc-cover-hills {
+  inset:38% 0 19%; background:linear-gradient(#518678,#3f7164);
+  clip-path:polygon(0 45%,8% 45%,8% 29%,19% 29%,19% 8%,30% 8%,30% 27%,43% 27%,43% 55%,52% 55%,52% 38%,66% 38%,66% 15%,78% 15%,78% 35%,92% 35%,92% 56%,100% 56%,100% 100%,0 100%);
+}
+.mc-cover-ground {
+  inset:auto 0 0; height:20%;
+  background:url("/assets/minecraft/backpack/grass_block_side.png") repeat-x top left / var(--mc-tile) var(--mc-tile);
+}
+.mc-cover-tree {
+  bottom:20%; left:49%; width:calc(var(--mc-tile)*.31); height:47%;
+  background:url("/assets/minecraft/backpack/oak_log.png") center / var(--mc-tile);
+}
+.mc-cover-tree::before {
+  content:""; position:absolute; top:-12%; left:50%; translate:-50%;
+  width:calc(var(--mc-tile)*1.52); height:62%;
+  background:#589233 url("/assets/minecraft/backpack/oak_leaves.png") center / calc(var(--mc-tile)*.85);
+  background-blend-mode:multiply;
+  clip-path:polygon(16% 28%,34% 28%,34% 0,66% 0,66% 20%,86% 20%,86% 40%,100% 40%,100% 88%,0 88%,0 40%,16% 40%);
+}
+.mc-cover-steve,.mc-cover-alex {
+  bottom:20%; left:24%; height:var(--mc-character); aspect-ratio:.5;
+  translate:-50%; z-index:1; filter:drop-shadow(1px 2px 1px #25443b70);
+}
+.mc-cover-steve { --other-motion:mc-steve-walk 1.9s linear both; }
+.mc-cover-alex { left:77%; }
+.mc-cover :is(.mc-cover-steve,.mc-cover-alex) > svg { display:block; width:100%; height:100%; }
+.mc-cover-log {
+  left:56%; bottom:20%; width:calc(var(--mc-tile)*.97); height:calc(var(--mc-tile)*.39);
+  translate:-50% -180%; rotate:80deg; opacity:0; z-index:2;
+  background:url("/assets/minecraft/backpack/oak_log.png") center / auto 100%;
+  border:1px solid #4d3c2a;
+  box-shadow:2px 3px #253e3780;
+  --other-motion:mc-log-drop 1.9s cubic-bezier(.4,0,.3,1) both;
+}
+.mc-cover-log-dust {
+  left:56%; bottom:19%; width:calc(var(--mc-tile)*1.75); aspect-ratio:3.6; translate:-50% 0;
+  opacity:0; z-index:3;
+  background:
+    linear-gradient(#f0ca90 0 0) 22% 50% / 5px 5px no-repeat,
+    linear-gradient(#e3b278 0 0) 38% 35% / 4px 4px no-repeat,
+    linear-gradient(#f4d89b 0 0) 65% 15% / 4px 4px no-repeat,
+    linear-gradient(#d6a56d 0 0) 80% 58% / 5px 5px no-repeat;
+  --other-motion:mc-log-dust 1.9s ease both;
+}
+.mc-cover-bubble {
+  z-index:3;
+  width:1.62em; aspect-ratio:1.14;
+  border:1px solid #ffffffc2; border-radius:.36em;
+  box-shadow:0 3px 6px #20203956;
+  background:#f7f1df;
+  color:#4a3950; font-size:clamp(10px,5.3cqi,21px);
+}
+.mc-cover-bubble::after {
+  content:""; position:absolute; bottom:-17%; right:24%; width:30%; height:24%;
+  background:inherit; clip-path:polygon(0 0,100% 0,12% 100%);
+}
+.mc-steve-bubble {
+  left: 43%;
+  bottom:calc(26% + var(--mc-character)*.86);
+  translate:-50%; opacity:0;
+  --other-motion:mc-steve-react 1.9s ease both;
+}
+@keyframes mc-steve-walk {
+  14% { translate:calc(4cqi - 50%) -4%; } 24% { translate:calc(7cqi - 50%) 0; }
+  36% { translate:calc(11cqi - 50%) -4%; } 49% { translate:calc(15cqi - 50%) 0; }
+  61% { translate:calc(21cqi - 50%) -3%; }
+  71% { translate:calc(17cqi - 50%) 0; rotate:-8deg; }
+  84%,100% { translate:calc(19cqi - 50%) 0; rotate:0deg; }
+}
+@keyframes mc-log-drop {
+  43% { opacity:0; } 49% { opacity:1; translate:-50% -400%; rotate:66deg; }
+  69% { opacity:1; translate:-50% 0; rotate:-6deg; }
+  76%,100% { opacity:1; translate:-50% 0; rotate:0deg; }
+}
+@keyframes mc-log-dust { 65% { opacity:0; scale:.5; } 73% { opacity:1; } 91%,100% { opacity:0; scale:1.7; } }
+@keyframes mc-steve-react { 68% { opacity:0; scale:.65; } 82% { opacity:1; scale:1.16; } 93%,100% { opacity:1; scale:1; } }
+
+.mc-mob-cover {
+  background:
+    linear-gradient(#ad9cdc1e 1px,transparent 1px) 0 0 / 25px 25px,
+    linear-gradient(90deg,#ad9cdc1e 1px,transparent 1px) 0 0 / 25px 25px,
+    radial-gradient(ellipse at 50% 41%,#685084,#3b355e 49%,#23293f);
+}
+.mc-mob-head {
+  z-index:1; left:50%; top:44%; translate:-50% -50%; width:var(--mc-center); aspect-ratio:1;
+  filter:drop-shadow(0 5px 4px #18152570);
+  --other-motion:mc-mob-roll 2.05s ease both;
+}
+.mc-mob-head img { padding:8%; }
+.mc-mob-pedestal {
+  left:50%; bottom:13%; width:calc(var(--mc-center)*1.25); height:21%; translate:-50%;
+  background:radial-gradient(ellipse,#cfbdff76,#6a59ac54 55%,transparent 71%);
+  border-radius:50%;
+}
+.mc-mob-guess { top:57%; translate:-50%; }
+.guess-right { left:71%; --other-motion:mc-guess-right 2.05s ease both; }
+.guess-left { left:29%; opacity:.7; --other-motion:mc-guess-left 2.05s ease both; }
+.guess-left::after { right:auto; left:24%; scale:-1 1; }
+.mc-mob-guess em { grid-area:1 / 1; font-style:normal; }
+.mc-mob-guess em:last-child { opacity:0; }
+.mc-mob-cover .guess-right em { --other-motion:mc-guess-wrong 2.05s linear both; }
+.mc-mob-cover .guess-left em { --other-motion:mc-guess-correct 2.05s linear both; }
+.mc-mob-sparks {
+  left:20%; top:38%; width:12%; color:#baf397; opacity:0;
+  filter:drop-shadow(0 0 6px #a7f76b80); font-size:.53em;
+  --other-motion:mc-guess-sparks 2.05s ease both;
+}
+@keyframes mc-mob-roll {
+  10% { scale:.5; filter:brightness(.43) blur(2px); rotate:-14deg; }
+  25% { scale:1.11; rotate:6deg; }
+  42% { scale:1; rotate:0deg; }
+  81% { translate:-50% -57%; }
+}
+@keyframes mc-guess-right { 25% { opacity:.5; scale:.88; } 36%,49% { opacity:1; scale:1.13; } 61%,100% { opacity:.55; scale:1; } }
+@keyframes mc-guess-left { 45% { opacity:.46; scale:.85; } 64% { opacity:1; scale:1.13; } 84% { background:#d7ffc8; scale:1.18; } 100% { background:#d7ffc8; opacity:1; scale:1; } }
+@keyframes mc-guess-wrong { 0%,39% { opacity:var(--guess-before,1); } 42%,100% { opacity:var(--guess-after,0); } }
+@keyframes mc-guess-correct { 0%,70% { opacity:var(--guess-before,1); } 74%,100% { opacity:var(--guess-after,0); } }
+.mc-mob-guess em:last-child { --guess-before:0; --guess-after:1; }
+@keyframes mc-guess-sparks { 70% { opacity:0; translate:0 45%; scale:.5; } 78% { opacity:1; scale:1.13; } 100% { opacity:0; translate:0 -35%; scale:1; } }
+
+.mc-redstone-cover {
+  background:
+    linear-gradient(#f4a09121 1px,transparent 1px) 0 0 / 23px 23px,
+    linear-gradient(90deg,#f4a09121 1px,transparent 1px) 0 0 / 23px 23px,
+    radial-gradient(ellipse at 57% 48%,#814143,#4e2b3f 57%,#2c2638);
+}
+.mc-circuit-wire,.mc-circuit-power {
+  top:48%; left:26%; right:26%; height:7%;
+  clip-path:polygon(0 5%,36% 5%,36% 37%,62% 37%,62% 5%,100% 5%,100% 65%,66% 65%,66% 96%,32% 96%,32% 65%,0 65%);
+}
+.mc-circuit-wire { background:linear-gradient(90deg,#883936 0 43%,transparent 43% 57%,#883936 57%); }
+.mc-circuit-power { background:linear-gradient(#ff6347 0 0) left / 0% 100% no-repeat; --other-motion:mc-circuit-flow 1.65s ease both; }
+.mc-circuit-lever,.mc-circuit-lamp,.mc-circuit-dust {
+  z-index:1; top:50%; left:25%; translate:-50% -50%; width:var(--mc-tile); aspect-ratio:1;
+  filter:drop-shadow(0 4px 3px #271c29ab);
+}
+.mc-circuit-lever { --other-motion:mc-circuit-toggle 1.65s ease both; }
+.mc-circuit-dust {
+  left:50%; top:30%; width:calc(var(--mc-tile)*.62); z-index:2;
+  --other-motion:mc-circuit-bridge 1.65s ease both;
+}
+.mc-circuit-lamp { left:75%; }
+.mc-circuit-lamp b { position:absolute; inset:0; opacity:0; --other-motion:mc-circuit-light 1.65s ease both; }
+.mc-circuit-glow {
+  z-index:0; left:75%; top:50%; translate:-50% -50%; width:calc(var(--mc-center)*1.9); aspect-ratio:1;
+  background:radial-gradient(circle,#ffc772b8,transparent 62%);
+  opacity:0; --other-motion:mc-circuit-light 1.65s ease both;
+}
+@keyframes mc-circuit-toggle { 31% { rotate:-18deg; } 51%,100% { rotate:14deg; } }
+@keyframes mc-circuit-bridge { 22% { scale:.82; } 53%,100% { top:51%; scale:1; } }
+@keyframes mc-circuit-flow { 47% { background-size:0% 100%; } 76%,100% { background-size:100% 100%; } }
+@keyframes mc-circuit-light { 66% { opacity:0; } 78%,100% { opacity:1; } }
+

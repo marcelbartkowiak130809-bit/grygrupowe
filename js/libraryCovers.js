@@ -1,4 +1,5 @@
 import { escapeHtml } from "./utils.js?v=20261121-8";
+import { journeyPerson } from "./alexJourney.js?v=20261121-8";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {
@@ -29,13 +30,9 @@ const scenes = {
   hangman:["paper","trace","#443777","#827cc0","_","A","_"],
   "tajna-zasada":["tech","scan","#303958","#7068a3","●","◇","●"],
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
-  "minecraft-backpack":["blocks","raise","#594d43","#90805b","▪","🎒","◆"],
-  "minecraft-journey":["terrain","offset","#344956","#769372","◆","⌂","✦"],
   "minecraft-crafting":["craft","craft","#604930","#a78655","▦","", "▣"],
-  "minecraft-mob":["cave","peek","#333e5e","#6b7596","▪","","▪"],
   "minecraft-biome":["terrain","evolve","#326057","#81a76f","▾","","✧"],
   "minecraft-truth":["blocks","vote","#4d5363","#7b9b85","✓","","✕"],
-  "minecraft-redstone":["circuit","sequence","#52313a","#a16066","▪","","◆"],
   "board-zgadnij-kto":["paper","flip","#524974","#ae83a7","••","🔎","?"],
   "board-chinczyk":["ludo","roll","#36496a","#659d8d","●","⚄","●"],
   "board-slowotwor":["paper","offset","#365855","#89a87a","S","Ł","O"],
@@ -55,9 +52,7 @@ const scenes = {
 const pixelArt = {
   "minecraft-sprint":"backpack/iron_pickaxe.png",
   "minecraft-crafting":"backpack/wooden_pickaxe.png",
-  "minecraft-mob":"mob-heads/creeper.png",
   "minecraft-biome":"backpack/grass_block_side.png",
-  "minecraft-redstone":"backpack/redstone.png",
 };
 
 const mixCoverOptions = [
@@ -102,7 +97,7 @@ const otherCovers = {
 };
 
 const auctionPokemon = [384,150,249,250,382,383,483,484,487,493];
-const auctionRolls = new WeakMap();
+const spriteRolls = new WeakMap();
 const spriteUrl = id => `/assets/pokemon/cover-sprites/${id}.png`;
 const coverSprite = id => `<img src="${spriteUrl(id)}" alt="" loading="lazy" decoding="async" width="96" height="96">`;
 const typeChip = (type,icon) => `<i class="poke-type-chip poke-type-${type}" data-cover-motion>${icon}</i>`;
@@ -148,18 +143,62 @@ const pokemonCovers = {
   </div>`,
 };
 
+const coverMobs = ["creeper","axolotl","bee","enderman","warden","fox","piglin","slime"];
+const mobSpriteUrl = id => `/assets/minecraft/mob-heads/${id}.png`;
+const minecraftSprite = id => `<img src="/assets/minecraft/backpack/${id}.png" alt="" loading="lazy" decoding="async">`;
+const minecraftCovers = {
+  "minecraft-backpack": `<div class="other-cover mc-cover mc-pack-cover" aria-hidden="true">
+    <i class="mc-pack-glow" data-cover-motion></i>
+    <i class="mc-pack-item pack-pick" data-cover-motion>${minecraftSprite("iron_pickaxe")}</i>
+    <i class="mc-pack-item pack-diamond" data-cover-motion>${minecraftSprite("diamond")}</i>
+    <i class="mc-pack-item pack-compass" data-cover-motion>${minecraftSprite("compass")}</i>
+    <i class="mc-pack-item pack-torch" data-cover-motion>${minecraftSprite("torch")}</i>
+    <i class="mc-cover-backpack" data-cover-motion>🎒</i>
+  </div>`,
+  "minecraft-journey": `<div class="other-cover mc-cover mc-journey-cover" aria-hidden="true">
+    <i class="mc-cover-sun"></i><i class="mc-cover-cloud"></i><i class="mc-cover-hills"></i>
+    <i class="mc-cover-tree"></i><i class="mc-cover-ground"></i>
+    <div class="mc-cover-steve" data-cover-motion>${journeyPerson("steve")}</div>
+    <div class="mc-cover-alex">${journeyPerson("alex")}</div>
+    <i class="mc-cover-log-dust" data-cover-motion></i>
+    <i class="mc-cover-log" data-cover-motion></i>
+    <i class="mc-cover-bubble mc-steve-bubble" data-cover-motion>😢</i>
+  </div>`,
+  "minecraft-mob": `<div class="other-cover mc-cover mc-mob-cover" aria-hidden="true">
+    <i class="mc-mob-pedestal"></i><i class="mc-mob-sparks" data-cover-motion>✦</i>
+    <div class="mc-mob-head" data-cover-motion><img src="${mobSpriteUrl(coverMobs[0])}" alt="" loading="lazy" decoding="async"></div>
+    <i class="mc-cover-bubble mc-mob-guess guess-right" data-cover-motion><em data-cover-motion>!</em><em data-cover-motion>❌</em></i>
+    <i class="mc-cover-bubble mc-mob-guess guess-left" data-cover-motion><em data-cover-motion>!</em><em data-cover-motion>✅</em></i>
+  </div>`,
+  "minecraft-redstone": `<div class="other-cover mc-cover mc-redstone-cover" aria-hidden="true">
+    <i class="mc-circuit-wire"></i><i class="mc-circuit-power" data-cover-motion></i>
+    <i class="mc-circuit-lever" data-cover-motion>${minecraftSprite("lever")}</i>
+    <i class="mc-circuit-dust" data-cover-motion>${minecraftSprite("redstone")}</i>
+    <i class="mc-circuit-lamp">${minecraftSprite("redstone_lamp")}<b data-cover-motion>${minecraftSprite("redstone_lamp_on")}</b></i>
+    <i class="mc-circuit-glow" data-cover-motion></i>
+  </div>`,
+};
+
+function rollCoverSprite(card, selector, width, height, pool, source) {
+  const image = card.querySelector(selector);
+  if (!image) return;
+  const sprite = new Image(width,height);
+  sprite.alt = "";
+  sprite.src = source(pool[Math.floor(Math.random()*pool.length)]);
+  spriteRolls.set(card,sprite);
+  // Keep the last decoded sprite visible while the new one loads.
+  void sprite.decode().then(()=>{
+    if (spriteRolls.get(card) === sprite && image.isConnected) image.replaceWith(sprite);
+  },()=>{});
+}
+
 export function rollLibraryCover(card) {
   if (card.dataset.gameId === "pokemon-auction") {
-    const image = card.querySelector(".poke-auction-lot img");
-    if (!image) return;
-    const sprite = new Image(96,96);
-    sprite.alt = "";
-    sprite.src = spriteUrl(auctionPokemon[Math.floor(Math.random()*auctionPokemon.length)]);
-    auctionRolls.set(card,sprite);
-    // Keep the last decoded sprite visible while the new one loads.
-    void sprite.decode().then(()=>{
-      if (auctionRolls.get(card) === sprite && image.isConnected) image.replaceWith(sprite);
-    },()=>{});
+    rollCoverSprite(card,".poke-auction-lot img",96,96,auctionPokemon,spriteUrl);
+    return;
+  }
+  if (card.dataset.gameId === "minecraft-mob") {
+    rollCoverSprite(card,".mc-mob-head img",64,64,coverMobs,mobSpriteUrl);
     return;
   }
   if (card.dataset.gameId === "co-wolisz") {
@@ -175,6 +214,7 @@ export function rollLibraryCover(card) {
 }
 
 export function libraryCover(mode) {
+  if (minecraftCovers[mode.id]) return minecraftCovers[mode.id];
   if (pokemonCovers[mode.id]) return pokemonCovers[mode.id];
   if (otherCovers[mode.id]) return otherCovers[mode.id];
   const scene = scenes[mode.id];
