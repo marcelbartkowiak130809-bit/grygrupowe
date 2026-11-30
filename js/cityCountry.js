@@ -5,6 +5,9 @@ export const cityCategories = [
   ["plant","Roślina","🌿"], ["name","Imię","✍️"], ["thing","Rzecz","📦"],
   ["food","Jedzenie","🍲"], ["produce","Owoc lub warzywo","🍐"],
   ["car","Marka samochodu","🚘"], ["person","Znana osoba","⭐"],
+  ["sport","Sport","🏅"], ["profession","Zawód","🛠️"],
+  ["game","Gra wideo","🎮"], ["movie","Film lub serial","🎬"],
+  ["song","Piosenka","🎵"], ["instrument","Instrument","🎸"],
 ];
 export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStop:true,
   cityLetterPool:cityLetters, cityCategoryIds:cityCategories.slice(0,6).map(([id])=>id) };

@@ -1,5 +1,5 @@
 import { Audio } from "./audio.js?v=20261123-7";
-import { activeCityCategories, cityAnswerMatches, cityCategories, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261129-7";
+import { activeCityCategories, cityAnswerMatches, cityCategories, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261130-2";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml } from "./utils.js?v=20261121-8";
 

@@ -6,6 +6,19 @@ const players = ["ala","bartek","celina"];
 const config = {cityRounds:3,citySeconds:30,cityLetterPool:["A","B","C"],cityCategoryIds:["country","city","animal"]};
 const run = (game, uid, action, value, at) => applyCityCountryAction(game,players,uid,action,value,at);
 
+test("new optional categories work without changing existing room choices", () => {
+  const categories = ["sport","profession","game","movie","song","instrument"];
+  assert.deepEqual(cityCountrySettings(config).cityCategoryIds,config.cityCategoryIds);
+  const game = createCityCountryGame(players,{...config,cityCategoryIds:categories},100,()=>0.999);
+  run(game,"ala","advance",null,game.phaseEndsAt);
+  run(game,"ala","submit",{sport:"Akrobatyka",game:"Among Us",city:"Amsterdam"},game.phaseStartedAt);
+  assert.equal(game.answers.ala.city,undefined);
+  assert.equal(game.answers.ala.game,"Among Us");
+  run(game,"celina","advance",null,game.phaseEndsAt+citySubmitGraceMs);
+  run(game,"celina","advance",null,game.phaseEndsAt);
+  assert.equal(game.scores.ala,20);
+});
+
 test("host settings produce a shared draw without repeating letters", () => {
   const game = createCityCountryGame(players,config,100,()=>0.999);
   assert.deepEqual(game.letters,["A","B","C"]);
