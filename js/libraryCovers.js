@@ -3,15 +3,9 @@ import { journeyPerson } from "./alexJourney.js?v=20261121-8";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {
-  hangman:["paper","trace","#443777","#827cc0","_","A","_"],
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
   "minecraft-crafting":["craft","craft","#604930","#a78655","▦","", "▣"],
   "minecraft-biome":["terrain","evolve","#326057","#81a76f","▾","","✧"],
-  "board-zgadnij-kto":["paper","flip","#524974","#ae83a7","••","🔎","?"],
-  "board-chinczyk":["ludo","roll","#36496a","#659d8d","●","⚄","●"],
-  "board-slowotwor":["paper","offset","#365855","#89a87a","S","Ł","O"],
-  "board-statki":["sea","aim","#23455f","#547aa3","×","▰","◯"],
-  "board-reversi":["reversi","flip","#294c48","#639079","○","◐","●"],
   "board-warcaby":["checker","slide","#59383f","#ba876c","●","⛀","●"],
   "board-cztery":["connect","drop","#2b466f","#597cbc","●","●","●"],
   "board-domino":["table","domino","#34465b","#74978a","⠿","⠶","⠇"],
@@ -414,6 +408,37 @@ const boardCovers = {
       <em data-cover-motion>›</em><i data-cover-motion><b>R</b>ak</i>
     </div>
     <i class="bc-chain-check" data-cover-motion>🔗</i>
+  </div>`,
+  hangman: `<div class="other-cover board-cover bc-hangman" aria-hidden="true">
+    <i class="bc-rope" data-cover-motion>🪢</i>
+    <div class="bc-hangman-word"><i>K</i><i><b data-cover-motion>O</b></i><i>T</i></div>
+    <i class="bc-hangman-key" data-cover-motion>O</i><i class="bc-hangman-check" data-cover-motion>✅</i>
+  </div>`,
+  "board-zgadnij-kto": `<div class="other-cover board-cover bc-guess-who" aria-hidden="true">
+    <i class="bc-chip bc-who-question">Ma okulary?</i>
+    <div class="bc-who-cards"><i data-cover-motion>🧑‍🦰</i><i data-cover-motion>🤓</i><i data-cover-motion>👩‍🦱</i></div>
+    <i class="bc-who-check" data-cover-motion>✅</i>
+  </div>`,
+  "board-chinczyk": `<div class="other-cover board-cover bc-ludo" aria-hidden="true">
+    <div class="bc-ludo-track"><i></i><i></i><i></i><i></i><i></i></div>
+    <i class="bc-ludo-pawn bc-ludo-idle"></i><i class="bc-ludo-pawn bc-ludo-runner" data-cover-motion></i>
+    <i class="bc-ludo-die" data-cover-motion><b data-cover-motion>⚂</b><b data-cover-motion>⚅</b></i>
+    <i class="bc-ludo-star" data-cover-motion>✨</i>
+  </div>`,
+  "board-slowotwor": `<div class="other-cover board-cover bc-wordcraft" aria-hidden="true">
+    <div class="bc-wordcraft-rack">${[..."KAJAK"].map(letter=>`<i data-cover-motion>${letter}</i>`).join("")}</div>
+    <i class="bc-chip bc-wordcraft-score" data-cover-motion>+9 pkt</i>
+  </div>`,
+  "board-statki": `<div class="other-cover board-cover bc-ships" aria-hidden="true">
+    <div class="bc-naval-grid"><i class="bc-naval-miss" data-cover-motion>○</i><i class="bc-naval-ship" data-cover-motion>🚢</i>
+    <i class="bc-naval-cursor" data-cover-motion></i><i class="bc-naval-hit" data-cover-motion>💥</i></div>
+  </div>`,
+  "board-reversi": `<div class="other-cover board-cover bc-reversi" aria-hidden="true">
+    <div class="bc-reversi-board">
+      <i><b class="bc-disc"></b></i><i><b class="bc-disc bc-flip" data-cover-motion></b></i><i><b class="bc-disc bc-flip" data-cover-motion></b></i>
+      <i><b class="bc-disc bc-disc-drop" data-cover-motion></b></i>
+    </div>
+    <i class="bc-chip bc-reversi-score" data-cover-motion>+2 pola</i>
   </div>`,
 };
 
