@@ -524,15 +524,28 @@
 }
 .tt-song-time b { grid-area:1 / 1; color:inherit; --other-motion:tt-stream-mask 1.25s ease both; }
 .tt-song-time b:last-child { opacity:0; --other-motion:tt-reveal 1.25s ease both; }
-.tt-songspot .tt-song-found {
+.tt-songspot :is(.tt-song-mystery,.tt-song-found) {
   display:block; bottom:10%; width:max-content; max-width:94%;
-  padding:.34em .55em; text-align:center; white-space:normal;
-  font-size:clamp(7px,3.1cqi,13px); line-height:1.15;
-  --other-motion:tt-pop 1.51s ease both;
+  padding:.37em .55em; text-align:center; white-space:normal;
+  font-size:clamp(7.5px,3.55cqi,14.5px); line-height:1.15;
+}
+.tt-songspot .tt-song-mystery {
+  min-width:5.7em; color:#e7f8ff; background:#34597e;
+  border-color:#a9d8ee91; opacity:1;
+  --other-motion:tt-song-guess-hide 1.51s linear both;
+}
+.tt-songspot .tt-song-found {
+  --other-motion:tt-song-guess-reveal 1.51s ease both;
 }
 .tt-song-found b { color:inherit; }
 @keyframes tt-song-play { 24% { scale:.88; } 51% { scale:1.08; } }
 @keyframes tt-wave-pulse { 19% { scale:1 .29; } 44% { scale:1 1; } 63% { scale:1 .5; } 83%,100% { scale:1 .91; } }
+@keyframes tt-song-guess-hide { 58% { opacity:1; } 66%,100% { opacity:0; } }
+@keyframes tt-song-guess-reveal {
+  58% { opacity:0; scale:.9; }
+  75% { opacity:1; scale:1.07; }
+  90%,100% { opacity:1; scale:1; }
+}
 
 .tt-tournament {
   --tt-glow:#886eb2; --tt-bg:#35305e;

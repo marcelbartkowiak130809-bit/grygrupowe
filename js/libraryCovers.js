@@ -330,6 +330,7 @@ const tiktokCovers = {
     <i class="tt-song-play" data-cover-motion>▶</i>
     <div class="tt-song-wave">${[20,56,37,84,51,100,69,38,65,24].map(height=>`<i data-cover-motion style="--wave-size:${height}%"></i>`).join("")}</div>
     <i class="tt-song-time"><b data-cover-motion>0,1 s</b><b data-cover-motion>0,5 s</b></i>
+    <i class="tt-cover-result tt-song-mystery" data-cover-motion>🎵 ???</i>
     <i class="tt-cover-result tt-song-found" data-cover-motion>🎵 <b>${songCoverTitles[0]}</b> ✓</i>
   </div>`,
 };
