@@ -375,7 +375,7 @@ export function createRoomModal(mode, actions) {
   backdrop.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", close));
   $("#room-private", backdrop).addEventListener("change", event => $("#room-password", backdrop).classList.toggle("hidden", !event.target.checked));
   backdrop.querySelectorAll("[name='room-type']").forEach(input => input.addEventListener("change", () => { roomType=input.value; backdrop.querySelectorAll(".room-type-option").forEach(item=>item.classList.toggle("is-selected",item.querySelector("input")?.checked)); backdrop.querySelector("#entry-fee-field").classList.toggle("hidden",roomType!=="betting"); }));
-  backdrop.querySelector("#entry-fee").addEventListener("change", event => { entryFee=Number(event.target.value)||ENTRY_FEE_OPTIONS[0]; });
+  backdrop.querySelector("#entry-fee")?.addEventListener("change", event => { entryFee=Number(event.target.value)||ENTRY_FEE_OPTIONS[0]; });
   const updateMaxPlayers = event => { const next = Number(event.target.value); if (!Number.isFinite(next)) return; maxPlayers=Math.max(mode.minPlayers, Math.min(mode.maxPlayers, next)); localStorage.setItem(`grygrupowe-capacity-${mode.id}`, String(maxPlayers)); updatePresetTimes(); };
   backdrop.querySelector("#room-max-players")?.addEventListener("input", updateMaxPlayers);
   backdrop.querySelector("#room-max-players")?.addEventListener("change", updateMaxPlayers);
