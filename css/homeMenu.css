@@ -566,45 +566,6 @@ body:has(.home-menu-page,.route-three-fronts) {
   48% { transform:translateY(-22px) rotate(-41deg); }
 }
 
-.game-visual > .cover-bomb { width:1.17em; height:1.17em; }
-.cover-bomb > i { position:absolute; display:block; }
-.cover-bomb-body {
-  left:.09em; bottom:.04em; width:.89em; height:.89em; border-radius:50%;
-  background:radial-gradient(circle at 27% 24%,#9fa8bd 0%,#49536e 18%,#242b42 48%,#14182d 73%);
-  box-shadow:inset -2px -2px 0 #0d0e1b,0 .12em .22em #210f304d;
-}
-.cover-bomb-body::before {
-  position:absolute; top:-.04em; right:.1em; width:.23em; height:.15em;
-  border-radius:.05em; background:#74778d; rotate:40deg; content:"";
-}
-.cover-bomb-fuse {
-  top:.07em; right:.02em; width:.36em; height:.26em;
-  border-top:.055em solid #efc489; border-left:.055em solid #efc489;
-  border-radius:65% 0 0 0; rotate:-23deg;
-}
-.cover-bomb-spark {
-  top:-.036em; right:-.016em; width:.16em; aspect-ratio:1;
-  background:#ffd17b; clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%);
-}
-.cover-bomb-burst {
-  inset:4%; border:.04em solid #ffcf8c; border-radius:50%;
-  opacity:0;
-}
-.cover-bomb-burst::before {
-  position:absolute; top:9%; left:9%; width:.06em; aspect-ratio:1;
-  border-radius:50%; background:#ffdca6; content:"";
-  box-shadow:.84em .07em #ffdca6,.8em .81em #ffab65,.07em .83em #ffab65;
-}
-@keyframes cover-fuse-flicker {
-  0%, 100% { rotate:0deg; }
-  35% { rotate:38deg; scale:1.3; }
-  63% { rotate:-15deg; scale:.8; }
-}
-@keyframes cover-burst {
-  0%, 42% { opacity:0; scale:.72; }
-  58% { opacity:.6; }
-  100% { opacity:0; scale:1.6; }
-}
 .home-menu-page .platform-share-panel:has(.share-qr) {
   grid-template-columns: auto minmax(0, 1fr);
 }

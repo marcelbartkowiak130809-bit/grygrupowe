@@ -128,8 +128,6 @@
   .game-card:focus-within:has(:focus-visible) .cover-memory-pair:last-child { animation:cover-pair-turn .72s ease-in-out; }
   .game-card:focus-within:has(:focus-visible) .cover-city-pin:last-child { animation:cover-city-pin .72s ease-in-out; }
   .game-card:focus-within:has(:focus-visible) .cover-letters > i:nth-child(2) { animation:cover-letter-fit .72s ease-in-out; }
-  .game-card:focus-within:has(:focus-visible) .cover-bomb-spark { animation:cover-fuse-flicker .72s ease-in-out; }
-  .game-card:focus-within:has(:focus-visible) .cover-bomb-burst { animation:cover-burst .72s ease-out; }
   .game-card:focus-within:has(:focus-visible) .game-visual-board-chess > .cover-symbol { animation:cover-knight .72s ease-in-out; }
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
@@ -137,8 +135,6 @@
   .game-card:hover .cover-memory-pair:last-child { animation:cover-pair-turn .72s ease-in-out; }
   .game-card:hover .cover-city-pin:last-child { animation:cover-city-pin .72s ease-in-out; }
   .game-card:hover .cover-letters > i:nth-child(2) { animation:cover-letter-fit .72s ease-in-out; }
-  .game-card:hover .cover-bomb-spark { animation:cover-fuse-flicker .72s ease-in-out; }
-  .game-card:hover .cover-bomb-burst { animation:cover-burst .72s ease-out; }
   .game-card:hover .game-visual-board-chess > .cover-symbol { animation:cover-knight .72s ease-in-out; }
 }
 .cover-motion-raise,.cover-motion-bid,.cover-motion-vote { --cover-motion:cover-raise; }

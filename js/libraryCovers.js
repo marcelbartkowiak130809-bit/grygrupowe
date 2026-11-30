@@ -3,10 +3,6 @@ import { journeyPerson } from "./alexJourney.js?v=20261121-8";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {
-  "kim-jestem":["paper","flip","#563b66","#af7384","••","?","✦"],
-  "5-sekund":["ticks","hand","#633852","#ac6c73","·","⑤","·"],
-  wavelength:["waves","balance","#2d4269","#7772b4","","◠","↑"],
-  "word-chain":["links","meet","#4a375d","#9c6e96","A","→","B"],
   hangman:["paper","trace","#443777","#827cc0","_","A","_"],
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
   "minecraft-crafting":["craft","craft","#604930","#a78655","▦","", "▣"],
@@ -386,7 +382,50 @@ export function rollLibraryCover(card) {
   cover.querySelector(".mix-cover-pick").textContent = icon;
 }
 
-export function libraryCover(mode) {
+const boardCovers = {
+  "kim-jestem": `<div class="other-cover board-cover bc-identity" aria-hidden="true">
+    <i class="bc-note" data-cover-motion><b data-cover-motion>?</b><b data-cover-motion>🐱</b></i>
+    <i class="bc-person" data-cover-motion>🤔</i>
+    <i class="bc-chip bc-identity-question">Mam wąsy?</i>
+    <i class="bc-chip bc-identity-yes" data-cover-motion>Tak ✓</i>
+  </div>`,
+  bomba: `<div class="other-cover board-cover bc-bomb" aria-hidden="true">
+    <i class="bc-bomb-player bc-bomb-left" data-cover-motion>😄</i>
+    <i class="bc-bomb-player bc-bomb-right" data-cover-motion>😬</i>
+    <i class="bc-bomb-pass" data-cover-motion>💣</i>
+    <i class="bc-chip bc-bomb-word" data-cover-motion>Kot ✓</i>
+    <i class="bc-bomb-burst" data-cover-motion>💥</i>
+  </div>`,
+  "5-sekund": `<div class="other-cover board-cover bc-five" aria-hidden="true">
+    <div class="bc-five-clock"><i data-cover-motion></i><b data-cover-motion>5</b><b data-cover-motion>0</b></div>
+    <i class="bc-chip bc-five-prompt">3 zwierzęta</i>
+    <div class="bc-five-answers"><i data-cover-motion>🐶</i><i data-cover-motion>🦊</i><i data-cover-motion>🐸</i></div>
+    <i class="bc-chip bc-five-score" data-cover-motion>+3 pkt</i>
+  </div>`,
+  wavelength: `<div class="other-cover board-cover bc-wavelength" aria-hidden="true">
+    <div class="bc-dial"><i class="bc-dial-target" data-cover-motion></i><i class="bc-dial-hand" data-cover-motion></i></div>
+    <i class="bc-dial-icon bc-dial-cold">❄️</i><i class="bc-dial-icon bc-dial-hot">🔥</i>
+    <i class="bc-chip bc-dial-clue" data-cover-motion>Herbata ☕</i>
+    <i class="bc-dial-score" data-cover-motion>🎯</i>
+  </div>`,
+  "word-chain": `<div class="other-cover board-cover bc-chain" aria-hidden="true">
+    <div class="bc-chain-row">
+      <i>Ko<b>t</b></i><em data-cover-motion>›</em><i data-cover-motion><b>T</b>o<b>r</b></i>
+      <em data-cover-motion>›</em><i data-cover-motion><b>R</b>ak</i>
+    </div>
+    <i class="bc-chain-check" data-cover-motion>🔗</i>
+  </div>`,
+};
+
+const boardCharadesCover = `<div class="other-cover board-cover bc-charades" aria-hidden="true">
+  <i class="bc-spotlight" data-cover-motion></i>
+  <div class="bc-mime" data-cover-motion><i>😄</i><b></b><em data-cover-motion></em><em data-cover-motion></em></div>
+  <i class="bc-chip bc-mime-guess" data-cover-motion>Pingwin! ✓</i><i class="bc-mime-penguin" data-cover-motion>🐧</i>
+</div>`;
+
+export function libraryCover(mode, context) {
+  if (mode.id === "charades" && context === "board") return boardCharadesCover;
+  if (boardCovers[mode.id]) return boardCovers[mode.id];
   if (tiktokCovers[mode.id]) return tiktokCovers[mode.id];
   if (knowledgeCovers[mode.id]) return knowledgeCovers[mode.id];
   if (minecraftCovers[mode.id]) return minecraftCovers[mode.id];

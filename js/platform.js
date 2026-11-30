@@ -1,5 +1,5 @@
 import { gamesList } from "./games.js?v=20261130-8";
-import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261130-16";
+import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261130-17";
 import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';
@@ -249,7 +249,7 @@ function visualSymbol(mode) {
   return item ? `<img src="${item.sprite}" alt="${escapeHtml(item.name)}" onerror="this.onerror=null;this.src='${item.spriteFallback}'">` : mode.symbol;
 }
 
-function gameCardArtwork(mode, showArtwork) {
+function gameCardArtwork(mode, showArtwork, context) {
   if (!showArtwork) return '<span aria-hidden="true">???</span>';
   if (mode.art === "board-letter-table") return `<div class="cover-letter-grid" aria-hidden="true"></div>
     <span class="cover-letters" aria-hidden="true"><i>G<small>3</small></i><i>R<small>1</small></i><i>A<small>1</small></i></span>`;
@@ -257,8 +257,7 @@ function gameCardArtwork(mode, showArtwork) {
     <div class="cover-memory" aria-hidden="true"><i class="cover-memory-hidden">?</i><i class="cover-memory-pair">✦</i><i class="cover-memory-pair">✦</i></div>`;
   if (mode.art === "city-country") return `<div class="cover-city-map" aria-hidden="true"></div>
     <div class="cover-city" aria-hidden="true"><i class="cover-city-pin"></i><i class="cover-city-letter">M</i><i class="cover-city-pin"></i></div>`;
-  if (mode.art === "bomb") return `<span class="cover-bomb" aria-hidden="true"><i class="cover-bomb-body"></i><i class="cover-bomb-fuse"></i><i class="cover-bomb-spark"></i><i class="cover-bomb-burst"></i></span>`;
-  return libraryCover(mode) || `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
+  return libraryCover(mode, context) || `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
 }
 
 function gameCard(mode, now = Date.now(), context = "") {
@@ -278,7 +277,7 @@ function gameCard(mode, now = Date.now(), context = "") {
   return `<article class="game-card ${mode.featured ? "featured-game" : ""} ${locked ? "locked-game-card coming-soon-card" : ""} ${revealName ? "unlock-day-card" : ""} ${unlock.celebrating ? "weekly-release-highlight" : ""}" data-game-id="${mode.id}" data-library-context="${context}" ${locked ? `data-mode-locked="true" title="${escapeHtml(lockedModeTitle(mode, unlock))}"` : ""}>
     <div class="game-visual ${locked && !revealName ? "" : `game-visual-${mode.art}`}">
       ${mode.art === "board-chess" && !locked ? '<div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>' : ""}
-      ${gameCardArtwork(mode, !locked || revealName)}
+      ${gameCardArtwork(mode, !locked || revealName, context)}
       ${locked ? `<div class="coming-lock ${revealName ? "is-revealed" : ""}">${revealName ? `<small>DZIŚ O ${escapeHtml(formatUnlockTime(unlock.unlockAt))}</small>` : icon("lock", 50)}<b>${revealName ? "WKRÓTCE" : "???"}</b></div>` : ""}
       ${originLink}
     </div>
