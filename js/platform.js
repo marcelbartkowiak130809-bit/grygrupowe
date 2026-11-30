@@ -1,5 +1,5 @@
 import { gamesList } from "./games.js?v=20261130-21";
-import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261130-23";
+import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261130-24";
 import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';

@@ -188,10 +188,14 @@ const knowledgeCovers = {
   </div>`,
   udowodnij: `<div class="other-cover knowledge-cover knowledge-prove" aria-hidden="true">
     <div class="knowledge-prove-table">
-      <div class="knowledge-prove-topic"><i>🐾</i><b>Zwierzęta</b></div>
-      <div class="knowledge-prove-answers">${["🐱","🦊","🐸"].map(animal=>`<i><b data-cover-motion>${animal}</b></i>`).join("")}</div>
-      <i class="knowledge-prove-bid" data-cover-motion>Dam 2!</i>
-      <i class="knowledge-prove-bid knowledge-prove-raise" data-cover-motion>Dam 3!</i>
+      <div class="knowledge-prove-topic"><i>🌍</i><b>Stolice Europy</b></div>
+      <div class="knowledge-prove-answers">${["Rzym","Paryż","Berlin"].map((city,index)=>`<i><em>${index+1}</em><b data-cover-motion>${city}</b></i>`).join("")}</div>
+      <div class="knowledge-prove-player knowledge-prove-player-left">
+        <i>😎</i><b data-cover-motion>Dam 2!</b>
+      </div>
+      <div class="knowledge-prove-player knowledge-prove-player-right">
+        <i>😏</i><b data-cover-motion>Dam 3!</b>
+      </div>
       <i class="knowledge-prove-stamp" data-cover-motion>Sprawdzam!</i>
       <i class="knowledge-prove-grade" data-cover-motion>3/3 ✓</i>
     </div>

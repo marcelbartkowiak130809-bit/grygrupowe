@@ -9093,62 +9093,79 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
   background:radial-gradient(circle,#ffe8aa55 1px,transparent 1.5px) 0 0 / 22px 22px;
 }
 .knowledge-prove-table {
-  left:50%; top:50%; translate:-50% -50%;
-  width:clamp(115px,70%,310px); height:90%;
-  display:grid; justify-items:center; align-content:center; gap:clamp(3px,1.3cqi,9px);
+  inset:8% 5%;
+  display:grid; grid-template-columns:1fr minmax(0,3fr) 1fr;
+  grid-template-rows:1fr auto 1fr; align-items:center; justify-items:center;
+  gap:clamp(2px,1.1cqi,9px);
+  --prove-duration:2.9s;
 }
-.knowledge-prove-topic,.knowledge-prove-bid,.knowledge-prove-stamp,.knowledge-prove-grade {
-  padding:.37em .54em; border:1px solid #fff9; border-radius:.42em;
-  font-size:clamp(7px,3.8cqi,15px); line-height:1.05; white-space:nowrap;
+.knowledge-prove-topic,.knowledge-prove-player b,.knowledge-prove-stamp,.knowledge-prove-grade {
+  padding:.38em .6em; border:1px solid #fff9; border-radius:.42em;
+  font-size:clamp(7px,3cqi,15px); line-height:1.05; white-space:nowrap;
   box-shadow:0 3px #3a254a7a;
 }
 .knowledge-prove-topic {
-  display:flex; gap:.3em; align-items:center;
+  grid-area:1 / 2; display:flex; gap:.3em; align-items:center;
   background:#4a335e; color:#ffebbe;
 }
 .knowledge-prove-topic b { color:inherit; }
-.knowledge-prove-answers { display:flex; gap:.13em; }
+.knowledge-prove-answers {
+  grid-area:2 / 2; width:100%;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(2px,1.1cqi,9px);
+}
 .knowledge-prove-answers i {
-  width:clamp(15px,12cqi,43px); aspect-ratio:1;
-  border:1px solid #e2bcf59f; border-radius:.28em;
-  background:linear-gradient(155deg,#ffc89a,#e5ade5);
-  box-shadow:0 3px #63426b,0 5px 9px #24183364;
+  position:relative; height:clamp(19px,10cqi,44px);
+  border:1px solid #e2bcf59f; border-radius:clamp(4px,1.8cqi,10px);
+  background:#644975; color:#ecdcf4;
+  box-shadow:0 3px #492e5e,0 5px 9px #24183364;
+  font-size:clamp(7px,2.7cqi,17px);
 }
-.knowledge-prove-answers i::before {
-  content:""; grid-area:1 / 1; width:42%; height:2px; border-radius:4px; background:#6b42715c;
-}
+.knowledge-prove-answers em { font-style:normal; opacity:.72; }
 .knowledge-prove-answers b {
-  grid-area:1 / 1; font-size:clamp(10px,6.6cqi,26px);
-  opacity:0; --other-motion:knowledge-prove-answer 1s .59s ease-out both;
+  position:absolute; inset:0; display:grid; place-items:center;
+  border-radius:inherit; background:#e9dfbc; color:#44324f;
+  opacity:0;
+  --other-motion:knowledge-prove-answer var(--prove-duration) var(--prove-answer-delay,0s) ease-out both;
 }
-.knowledge-prove-answers i:nth-child(2) b { --other-motion:knowledge-prove-answer .87s .72s ease-out both; }
-.knowledge-prove-answers i:nth-child(3) b { --other-motion:knowledge-prove-answer .74s .85s ease-out both; }
-.knowledge-prove-bid,.knowledge-prove-stamp,.knowledge-prove-grade { position:absolute; }
-.knowledge-prove-bid {
-  left:0; top:39%; rotate:-12deg; color:#553357; background:#ffdfaa;
-  --other-motion:knowledge-prove-bid 1.59s ease both;
+.knowledge-prove-answers i:nth-child(2) b { --prove-answer-delay:.33s; }
+.knowledge-prove-answers i:nth-child(3) b { --prove-answer-delay:.66s; }
+.knowledge-prove-player {
+  position:relative; grid-row:1 / 4; width:100%;
+  display:grid; justify-items:center; gap:clamp(3px,1.2cqi,8px);
 }
-.knowledge-prove-raise {
-  left:auto; right:0; rotate:10deg; color:#503575; background:#efd5ff;
-  --other-motion:knowledge-prove-bid 1.37s .22s ease both;
+.knowledge-prove-player-left { grid-column:1; }
+.knowledge-prove-player-right { grid-column:3; }
+.knowledge-prove-player i {
+  width:clamp(16px,10cqi,47px); aspect-ratio:1;
+  border:1px solid #fff7; border-radius:26%; background:#735283;
+  font-size:clamp(10px,6.8cqi,30px);
 }
+.knowledge-prove-player b {
+  background:#ffdfaa; color:#553357;
+  --other-motion:knowledge-prove-left var(--prove-duration) ease both;
+}
+.knowledge-prove-player-right b {
+  background:#efd5ff; color:#503575;
+  --other-motion:knowledge-prove-right var(--prove-duration) ease both;
+}
+.knowledge-prove-stamp,.knowledge-prove-grade { grid-area:3 / 2; opacity:0; }
 .knowledge-prove-stamp {
-  left:50%; bottom:5%; translate:-50%; rotate:-5deg;
-  background:#f6cb68; color:#51364b; opacity:0;
-  --other-motion:knowledge-prove-stamp 1.59s ease both;
+  rotate:-4deg; background:#f6cb68; color:#51364b;
+  --other-motion:knowledge-prove-stamp var(--prove-duration) ease both;
 }
 .knowledge-prove-grade {
-  left:50%; bottom:5%; translate:-50%; font-variant-numeric:tabular-nums;
-  background:#d2f9cd; color:#284e3d; opacity:0;
-  --other-motion:knowledge-prove-grade 1.59s ease both;
+  font-variant-numeric:tabular-nums; background:#d2f9cd; color:#284e3d;
+  --other-motion:knowledge-prove-grade var(--prove-duration) ease both;
 }
-@keyframes knowledge-prove-bid { 19% { scale:1.13; } 39% { opacity:1; } 56%,100% { opacity:0; scale:.8; } }
-@keyframes knowledge-prove-stamp { 31% { opacity:0; scale:1.25; } 45%,59% { opacity:1; scale:1; } 67%,100% { opacity:0; } }
-@keyframes knowledge-prove-answer { 0%,25% { opacity:0; scale:.65; } 57% { opacity:1; scale:1.16; } 77%,100% { opacity:1; scale:1; } }
-@keyframes knowledge-prove-grade { 76% { opacity:0; scale:.65; } 91% { opacity:1; scale:1.15; } 100% { opacity:1; scale:1; } }
+@keyframes knowledge-prove-left { 12% { scale:1.13; } 26%,100% { opacity:.62; scale:1; } }
+@keyframes knowledge-prove-right { 23% { scale:1; } 32% { scale:1.13; } 43%,100% { scale:1; } }
+@keyframes knowledge-prove-stamp { 35% { opacity:0; scale:.9; } 42%,55% { opacity:1; scale:1; } 63%,100% { opacity:0; } }
+@keyframes knowledge-prove-answer { 46% { opacity:0; translate:0 18%; } 54%,100% { opacity:1; translate:0 0; } }
+@keyframes knowledge-prove-grade { 82% { opacity:0; scale:.86; } 92%,100% { opacity:1; scale:1; } }
 @container (max-width:210px) {
-  .knowledge-prove-table { align-content:start; padding-top:2px; }
-  .knowledge-prove-bid { top:auto; bottom:4%; }
+  .knowledge-prove-table { inset:5% 2%; gap:2px; grid-template-columns:auto minmax(0,1fr) auto; }
+  .knowledge-prove-player b { padding:.28em .21em; font-size:6px; }
+  .knowledge-prove-answers i { font-size:clamp(5px,3.8cqi,8px); }
 }
 
 .knowledge-quiz { --knowledge-light:#9d6368; --knowledge-base:#502746; }
