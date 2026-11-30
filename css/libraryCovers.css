@@ -1,7 +1,13 @@
 .initial-route .games-grid > .game-card,
 .home-menu-page .games-grid > .game-card,
 .collection-selection-page .games-grid > .game-card { animation: none; }
-.game-card > .game-visual { container-type: inline-size; }
+.game-card > .game-visual {
+  container-type: inline-size;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.game-card > .game-visual > * { pointer-events: none; }
 .game-card > .game-visual .cover-scene {
   position: absolute;
   inset: 0;
@@ -292,6 +298,13 @@
   clip-path: polygon(0 0,0 0,0 100%,0 100%);
   --other-motion: choice-cover-fill 1.45s cubic-bezier(.28,.74,.32,1) both;
 }
+.choice-cover[data-winner="b"] .choice-cover-wipe {
+  scale: -1 1;
+  background:
+    radial-gradient(ellipse at 52% 14%,#ffc0d86b,transparent 65%),
+    repeating-linear-gradient(145deg,#ffd9ed20 0 1px,transparent 1px 21px),
+    linear-gradient(135deg,#b74873,#74376e);
+}
 .choice-cover :is(.choice-cover-a,.choice-cover-b) {
   top: 50%;
   left: 50%;
@@ -302,10 +315,27 @@
   color: #153851;
   background: linear-gradient(145deg,#e0fff7,#8ce9df);
   box-shadow: 0 .13em #337081,0 .2em .45em #21314d80;
+  translate: var(--choice-start);
+  rotate: var(--choice-tilt);
 }
-.choice-cover-a { translate:-179% -42%; rotate:-11deg; z-index:1; --other-motion:choice-cover-win 1.45s cubic-bezier(.2,.7,.27,1) both; }
-.choice-cover .choice-cover-b { translate:80% -54%; rotate:13deg; color:#6d2248; background:linear-gradient(145deg,#fff0ec,#f5a5c8); box-shadow:0 .13em #9e416f,0 .2em .45em #30132b80; --other-motion:choice-cover-away 1.45s ease both; }
+.choice-cover-a { --choice-start:-179% -42%; --choice-tilt:-11deg; --choice-exit:-360%; }
+.choice-cover .choice-cover-b {
+  --choice-start:80% -54%;
+  --choice-tilt:13deg;
+  --choice-exit:260%;
+  color:#6d2248;
+  background:linear-gradient(145deg,#fff0ec,#f5a5c8);
+  box-shadow:0 .13em #9e416f,0 .2em .45em #30132b80;
+}
+.choice-cover:not([data-winner="b"]) .choice-cover-a,.choice-cover[data-winner="b"] .choice-cover-b {
+  z-index: 1;
+  --other-motion: choice-cover-win 1.45s cubic-bezier(.2,.7,.27,1) both;
+}
+.choice-cover:not([data-winner="b"]) .choice-cover-b,.choice-cover[data-winner="b"] .choice-cover-a {
+  --other-motion: choice-cover-away 1.45s ease both;
+}
 .choice-cover-scale {
+  --choice-direction: 1;
   top: 50%;
   left: 50%;
   translate: -50% -50%;
@@ -313,22 +343,23 @@
   filter: drop-shadow(0 5px 6px #32264094);
   --other-motion: choice-cover-hesitate 1.45s ease both;
 }
+.choice-cover[data-winner="b"] .choice-cover-scale { --choice-direction: -1; }
 @keyframes choice-cover-hesitate {
-  15%,36% { rotate:-14deg; }
-  25% { rotate:11deg; }
-  50% { rotate:21deg; opacity:1; }
-  67%,100% { rotate:30deg; opacity:0; translate:-5% -25%; }
+  15%,36% { rotate:calc(-14deg * var(--choice-direction)); }
+  25% { rotate:calc(11deg * var(--choice-direction)); }
+  50% { rotate:calc(21deg * var(--choice-direction)); opacity:1; }
+  67%,100% { rotate:calc(30deg * var(--choice-direction)); opacity:0; translate:calc(-50% + 45% * var(--choice-direction)) -25%; }
 }
 @keyframes choice-cover-fill {
   48% { clip-path:polygon(0 0,45% 0,33% 100%,0 100%); }
   80%,100% { clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
 }
 @keyframes choice-cover-win {
-  45% { translate:-179% -42%; rotate:-11deg; }
+  45% { translate:var(--choice-start); rotate:var(--choice-tilt); }
   73% { translate:-50% -76%; scale:1.16; rotate:3deg; }
   87%,100% { translate:-50% -50%; scale:1.05; rotate:0deg; }
 }
-@keyframes choice-cover-away { 47% { opacity:1; } 81%,100% { translate:260% -35%; opacity:0; } }
+@keyframes choice-cover-away { 47% { opacity:1; } 81%,100% { translate:var(--choice-exit) -35%; opacity:0; } }
 
 .vote-cover {
   background:

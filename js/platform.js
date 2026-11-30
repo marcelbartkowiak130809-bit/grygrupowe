@@ -1,5 +1,5 @@
 import { gamesList } from "./games.js?v=20261130-8";
-import { libraryCover, shuffleMixCover } from "./libraryCovers.js?v=20261130-9";
+import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261130-10";
 import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';
@@ -203,11 +203,11 @@ function bindGameCardInteractions(root) {
   if (root.dataset.gameCardInteractionsBound === "true") return;
   root.dataset.gameCardInteractionsBound = "true";
   const rollCover = event => {
-    const card = event.target.closest?.('[data-game-id="miks-gier"]');
+    const card = event.target.closest?.('[data-game-id="miks-gier"],[data-game-id="co-wolisz"]');
     if (!card || card.contains(event.relatedTarget) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (event.type === "focusin" ? event.target.matches(":focus-visible") && !(canHover && card.matches(":hover")) :
-      canHover && !card.matches(":has(:focus-visible)")) shuffleMixCover(card);
+      canHover && !card.matches(":has(:focus-visible)")) rollLibraryCover(card);
   };
   root.addEventListener("pointerover",rollCover);
   root.addEventListener("focusin",rollCover);

@@ -108,7 +108,12 @@ const otherCovers = {
   </div>`,
 };
 
-export function shuffleMixCover(card) {
+export function rollLibraryCover(card) {
+  if (card.dataset.gameId === "co-wolisz") {
+    const cover = card.querySelector(".choice-cover");
+    if (cover) cover.dataset.winner = Math.random() < 0.5 ? "a" : "b";
+    return;
+  }
   const cover = card.querySelector(".mix-cover");
   if (!cover) return;
   const [icon,color] = mixCoverOptions[Math.floor(Math.random()*mixCoverOptions.length)];
