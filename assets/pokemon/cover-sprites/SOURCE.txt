@@ -1,0 +1,2 @@
+Pokémon Black and White sprites from PokéAPI's sprite archive. Pokémon artwork belongs to its respective rights holders.
+https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/versions/generation-v/black-white

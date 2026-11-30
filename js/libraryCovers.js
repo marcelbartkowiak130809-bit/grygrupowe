@@ -13,13 +13,6 @@ const scenes = {
   "najblizej-prawdy":["target","aim","#224a58","#558d75","","◎","➤"],
   "5-sekund":["ticks","hand","#633852","#ac6c73","·","⑤","·"],
   zegar:["ticks","hand","#2c3c68","#6285ab","·","◷","·"],
-  "pokemon-dex":["tech","scan","#663448","#a75469","▤","◉","✚"],
-  "pokemon-last-letter":["paper","offset","#383f75","#7472a6","A","↪","Z"],
-  "pokemon-evolution":["energy","evolve","#373d73","#7a69b0","◦","✧","✦"],
-  "pokemon-auction":["auction","bid","#583d45","#a97a62","1","⚒","3"],
-  "pokemon-types":["energy","orbit","#365076","#7e78a5","🔥","◈","💧"],
-  "pokemon-match-type":["split","meet","#333f65","#9b6a8a","⚡","×","💧"],
-  "pokemon-type-draw":["prism","roll","#4c3b74","#8576b9","❄","⚄","⚡"],
   wavelength:["waves","balance","#2d4269","#7772b4","","◠","↑"],
   "number-mystery":["ballot","flip","#483b74","#8d77b3","1","?","9"],
   "unique-answer":["sprinkle","offset","#3c3f6a","#80699d","◆","●","★"],
@@ -108,7 +101,67 @@ const otherCovers = {
   </div>`,
 };
 
+const auctionPokemon = [384,150,249,250,382,383,483,484,487,493];
+const auctionRolls = new WeakMap();
+const spriteUrl = id => `/assets/pokemon/cover-sprites/${id}.png`;
+const coverSprite = id => `<img src="${spriteUrl(id)}" alt="" loading="lazy" decoding="async" width="96" height="96">`;
+const typeChip = (type,icon) => `<i class="poke-type-chip poke-type-${type}" data-cover-motion>${icon}</i>`;
+const pokemonCovers = {
+  "pokemon-auction": `<div class="other-cover poke-cover poke-auction-cover" aria-hidden="true">
+    <i class="poke-auction-shock" data-cover-motion></i>
+    <div class="poke-auction-coins" data-cover-motion>${Array.from({length:7},()=>"<i>$</i>").join("")}</div>
+    <div class="poke-auction-lot" data-cover-motion>${coverSprite(auctionPokemon[0])}</div>
+    <i class="poke-auction-bid bid-first" data-cover-motion>$8</i>
+    <i class="poke-auction-bid bid-second" data-cover-motion>$16</i>
+    <i class="poke-auction-bid bid-top" data-cover-motion>$24</i>
+    <i class="poke-auction-gavel" data-cover-motion></i>
+    <b class="poke-auction-sold" data-cover-motion>SOLD</b>
+  </div>`,
+  "pokemon-dex": `<div class="other-cover poke-cover poke-dex-cover" aria-hidden="true">
+    <div class="poke-dex-device"><i class="poke-dex-lens"></i><div class="poke-dex-screen">${coverSprite(25)}<i class="poke-dex-scan" data-cover-motion></i></div></div>
+    <i class="poke-dex-number" data-cover-motion>#025</i><i class="poke-dex-marker" data-cover-motion>🎯</i>
+  </div>`,
+  "pokemon-last-letter": `<div class="other-cover poke-cover poke-letter-cover" aria-hidden="true">
+    <div class="poke-letter-card">${coverSprite(133)}<b>Eeve<em class="poke-letter-mark" data-cover-motion>e</em></b></div>
+    <i class="poke-letter-arrow" data-cover-motion>➜</i>
+    <div class="poke-letter-card">${coverSprite(23)}<b><em class="poke-letter-mark poke-letter-next" data-cover-motion>E</em>kans</b></div>
+  </div>`,
+  "pokemon-evolution": `<div class="other-cover poke-cover poke-evolve-cover" aria-hidden="true">
+    <i class="poke-evolve-pulse" data-cover-motion></i>
+    <div class="poke-evolve-line">
+      ${[147,148,149].map(id=>`<i class="poke-evolve-step" data-cover-motion>${coverSprite(id)}</i>`).join("<b>›</b>")}
+    </div>
+  </div>`,
+  "pokemon-types": `<div class="other-cover poke-cover poke-types-cover" aria-hidden="true">
+    <i class="poke-type-burst" data-cover-motion></i>
+    <div class="poke-type-figure" data-cover-motion>${coverSprite(6)}</div>
+    ${typeChip("fire","🔥")}${typeChip("flying","🪽")}
+  </div>`,
+  "pokemon-match-type": `<div class="other-cover poke-cover poke-match-cover" aria-hidden="true">
+    <div class="poke-match-figure" data-cover-motion>${coverSprite(94)}</div>
+    ${typeChip("ghost","👻")}${typeChip("poison","🧪")}<i class="poke-match-tick" data-cover-motion>✓</i>
+  </div>`,
+  "pokemon-type-draw": `<div class="other-cover poke-cover poke-draw-cover" aria-hidden="true">
+    <i class="poke-draw-wheel" data-cover-motion></i><i class="poke-draw-pointer" data-cover-motion></i>
+    <div class="poke-draw-figure" data-cover-motion>${coverSprite(131)}</div>
+    ${typeChip("water","💧")}${typeChip("ice","❄️")}
+  </div>`,
+};
+
 export function rollLibraryCover(card) {
+  if (card.dataset.gameId === "pokemon-auction") {
+    const image = card.querySelector(".poke-auction-lot img");
+    if (!image) return;
+    const sprite = new Image(96,96);
+    sprite.alt = "";
+    sprite.src = spriteUrl(auctionPokemon[Math.floor(Math.random()*auctionPokemon.length)]);
+    auctionRolls.set(card,sprite);
+    // Keep the last decoded sprite visible while the new one loads.
+    void sprite.decode().then(()=>{
+      if (auctionRolls.get(card) === sprite && image.isConnected) image.replaceWith(sprite);
+    },()=>{});
+    return;
+  }
   if (card.dataset.gameId === "co-wolisz") {
     const cover = card.querySelector(".choice-cover");
     if (cover) cover.dataset.winner = Math.random() < 0.5 ? "a" : "b";
@@ -122,6 +175,7 @@ export function rollLibraryCover(card) {
 }
 
 export function libraryCover(mode) {
+  if (pokemonCovers[mode.id]) return pokemonCovers[mode.id];
   if (otherCovers[mode.id]) return otherCovers[mode.id];
   const scene = scenes[mode.id];
   if (!scene) return null;
