@@ -6,7 +6,6 @@ const scenes = {
   "minecraft-sprint":["blocks","mine","#354e4e","#6d9868","▪","", "◆"],
   "minecraft-crafting":["craft","craft","#604930","#a78655","▦","", "▣"],
   "minecraft-biome":["terrain","evolve","#326057","#81a76f","▾","","✧"],
-  "playlista-cup":["bracket","raise","#57405b","#ae8663","♪","♛","♫"],
 };
 
 const pixelArt = {
@@ -197,6 +196,8 @@ const knowledgeCovers = {
   </div>`,
 };
 
+const songCoverTitles = ["Gnarly","Agora Hills","Nicole Kidman","SaWaDiKa","Shake it off","7 rings","Sports Car","like JENNIE","Dracula","Only Girl (In The World)"];
+
 const tiktokCovers = {
   impostor: `<div class="other-cover tiktok-cover tt-impostor" aria-hidden="true">
     <i class="tt-radar" data-cover-motion></i>
@@ -313,7 +314,7 @@ const tiktokCovers = {
     <i class="tt-song-play" data-cover-motion>▶</i>
     <div class="tt-song-wave">${[20,56,37,84,51,100,69,38,65,24].map(height=>`<i data-cover-motion style="--wave-size:${height}%"></i>`).join("")}</div>
     <i class="tt-song-time"><b data-cover-motion>0,1 s</b><b data-cover-motion>0,5 s</b></i>
-    <i class="tt-cover-result tt-song-found" data-cover-motion>🎵 Neonowy sen ✓</i>
+    <i class="tt-cover-result tt-song-found" data-cover-motion>🎵 <b>${songCoverTitles[0]}</b> ✓</i>
   </div>`,
 };
 
@@ -333,6 +334,11 @@ function rollCoverSprite(card, selector, width, height, url, onReveal) {
 }
 
 export function rollLibraryCover(card) {
+  if (card.dataset.gameId === "songspot") {
+    const title = card.querySelector(".tt-song-found b");
+    if (title) title.textContent = songCoverTitles[Math.floor(Math.random()*songCoverTitles.length)];
+    return;
+  }
   if (card.dataset.gameId === "dorysuj-wykres") {
     const cover = card.querySelector(".knowledge-chart");
     if (!cover) return;
@@ -464,7 +470,23 @@ const boardCharadesCover = `<div class="other-cover board-cover bc-charades" ari
   <i class="bc-chip bc-mime-guess" data-cover-motion>Pingwin! ✓</i><i class="bc-mime-penguin" data-cover-motion>🐧</i>
 </div>`;
 
+const tournamentCover = `<div class="other-cover tiktok-cover tt-tournament" aria-hidden="true">
+  <div class="tt-tournament-bracket">
+    <svg viewBox="0 0 200 100" preserveAspectRatio="none">
+      <path d="M25 25 H54 V50 H88 M25 75 H54 V50 M175 25 H146 V50 H112 M175 75 H146 V50"/>
+      <path class="tt-bracket-route" data-cover-motion pathLength="1" d="M25 25 H54 V50 H100 M175 75 H146 V50 H100"/>
+    </svg>
+    <i class="tt-bracket-album bc-music-left-top" data-cover-motion>🌆</i>
+    <i class="tt-bracket-album bc-music-left-bottom" data-cover-motion>🌴</i>
+    <i class="tt-bracket-album bc-music-right-top" data-cover-motion>🌙</i>
+    <i class="tt-bracket-album bc-music-right-bottom" data-cover-motion>🌊</i>
+    <i class="tt-bracket-final" data-cover-motion>🎵</i>
+    <i class="tt-bracket-trophy" data-cover-motion>🏆</i>
+  </div>
+</div>`;
+
 export function libraryCover(mode, context) {
+  if (mode.id === "playlista-cup") return tournamentCover;
   if (mode.id === "charades" && context === "board") return boardCharadesCover;
   if (boardCovers[mode.id]) return boardCovers[mode.id];
   if (tiktokCovers[mode.id]) return tiktokCovers[mode.id];

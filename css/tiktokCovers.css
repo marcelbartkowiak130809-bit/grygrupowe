@@ -524,6 +524,55 @@
 }
 .tt-song-time b { grid-area:1 / 1; color:inherit; --other-motion:tt-stream-mask 1.25s ease both; }
 .tt-song-time b:last-child { opacity:0; --other-motion:tt-reveal 1.25s ease both; }
-.tt-song-found { --other-motion:tt-pop 1.51s ease both; }
+.tt-song-found {
+  width:max-content; max-width:94%; text-align:center; white-space:normal; display:block;
+  font-size:clamp(7px,3.8cqi,16px);
+  --other-motion:tt-pop 1.51s ease both;
+}
+.tt-song-found b { color:inherit; }
 @keyframes tt-song-play { 24% { scale:.88; } 51% { scale:1.08; } }
 @keyframes tt-wave-pulse { 19% { scale:1 .29; } 44% { scale:1 1; } 63% { scale:1 .5; } 83%,100% { scale:1 .91; } }
+
+.tt-tournament {
+  --tt-glow:#886eb2; --tt-bg:#35305e;
+  --tt-pattern:radial-gradient(circle,#ffe1b44d 1px,transparent 1.5px) 0 0 / 23px 23px;
+}
+.tt-tournament-bracket {
+  left:50%; top:50%; translate:-50% -50%;
+  width:min(80%,240px); height:86%; max-height:120px;
+}
+.tt-tournament-bracket svg { position:absolute; inset:0; width:100%; height:100%; }
+.tt-tournament-bracket path {
+  fill:none; stroke:#e3c9f793; stroke-width:2; stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.tt-tournament-bracket .tt-bracket-route {
+  stroke:#ffe195; stroke-width:2.5;
+  vector-effect:none; stroke-dasharray:1; stroke-dashoffset:1;
+  --other-motion:tt-bracket-draw 1.8s ease-out both;
+}
+.tt-bracket-album,.tt-bracket-final,.tt-bracket-trophy {
+  position:absolute; translate:-50% -50%;
+}
+.tt-bracket-album,.tt-bracket-final {
+  width:1.55em; aspect-ratio:1; border:1px solid #fff9; border-radius:.28em;
+  box-shadow:0 3px #3a2b61,0 5px 9px #251d4d70;
+  font-size:clamp(9px,5.6cqi,23px); background:var(--album-bg);
+}
+.bc-music-left-top { left:12.5%; top:25%; --album-bg:#ad85de; --other-motion:tt-bracket-winner 1.8s ease both; }
+.bc-music-left-bottom { left:12.5%; top:75%; --album-bg:#69bdb1; --other-motion:tt-bracket-fade 1.8s ease both; }
+.bc-music-right-top { left:87.5%; top:25%; --album-bg:#a2a3e4; --other-motion:tt-bracket-fade 1.8s ease both; }
+.bc-music-right-bottom { left:87.5%; top:75%; --album-bg:#6ba9ce; --other-motion:tt-bracket-finalist 1.8s ease both; }
+.tt-bracket-final {
+  left:50%; top:50%; --album-bg:#b78fc8;
+  color:#34274d; --other-motion:tt-bracket-final 1.8s ease both;
+}
+.tt-bracket-trophy {
+  left:50%; top:17%; opacity:0;
+  --other-motion:tt-pop 1.8s .17s ease both;
+}
+@keyframes tt-bracket-draw { 16% { stroke-dashoffset:1; } 64%,100% { stroke-dashoffset:0; } }
+@keyframes tt-bracket-fade { 22% { opacity:1; } 46%,100% { opacity:.45; scale:.9; } }
+@keyframes tt-bracket-finalist { 34% { left:73%; top:50%; } 55% { left:65%; top:50%; } 76%,100% { left:74%; top:63%; opacity:.49; scale:.78; } }
+@keyframes tt-bracket-winner { 34% { left:27%; top:50%; } 57% { left:38%; top:50%; } 78%,100% { left:50%; top:54%; scale:1.19; } }
+@keyframes tt-bracket-final { 45% { opacity:1; } 66%,100% { opacity:0; scale:.72; } }
