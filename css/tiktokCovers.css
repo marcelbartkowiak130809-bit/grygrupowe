@@ -503,13 +503,13 @@
   --tt-pattern:radial-gradient(circle,#d6f5ff4b 1px,transparent 1.5px) 0 0 / 20px 20px;
 }
 .tt-song-play {
-  right:calc(50% + var(--tt-unit)*1.27); top:34%;
+  right:calc(50% + var(--tt-unit)*1.27); top:39%; translate:0 -50%;
   width:1.53em; aspect-ratio:1; border-radius:.39em;
   border:1px solid #d1edffb5; background:#80ccdf; color:#22465e;
   box-shadow:0 4px #395879; font-size:.71em; --other-motion:tt-song-play 1.51s ease both;
 }
 .tt-song-wave {
-  left:50%; top:45%; translate:-50% -50%; display:flex; align-items:center; gap:clamp(2px,1cqi,5px);
+  left:50%; top:39%; translate:-50% -50%; display:flex; align-items:center; gap:clamp(2px,1cqi,5px);
   height:calc(var(--tt-unit)*1.1);
 }
 .tt-song-wave i {
@@ -519,14 +519,15 @@
 }
 .tt-song-wave i:nth-child(even) { --other-motion:tt-wave-pulse 1.35s .16s ease both; }
 .tt-song-time {
-  top:37%; left:calc(50% + var(--tt-unit)*1.29);
+  top:39%; translate:0 -50%; left:calc(50% + var(--tt-unit)*1.29);
   padding:.44em .49em; border-radius:.38em; background:#304d77; color:#e0ffff; font-size:.43em; white-space:nowrap;
 }
 .tt-song-time b { grid-area:1 / 1; color:inherit; --other-motion:tt-stream-mask 1.25s ease both; }
 .tt-song-time b:last-child { opacity:0; --other-motion:tt-reveal 1.25s ease both; }
-.tt-song-found {
-  width:max-content; max-width:94%; text-align:center; white-space:normal; display:block;
-  font-size:clamp(7px,3.8cqi,16px);
+.tt-songspot .tt-song-found {
+  display:block; bottom:10%; width:max-content; max-width:94%;
+  padding:.34em .55em; text-align:center; white-space:normal;
+  font-size:clamp(7px,3.1cqi,13px); line-height:1.15;
   --other-motion:tt-pop 1.51s ease both;
 }
 .tt-song-found b { color:inherit; }
