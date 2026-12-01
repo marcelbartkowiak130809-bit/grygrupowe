@@ -3861,20 +3861,29 @@ function renderNow(options = {}) {
     stopFronts = () => {};
     frontsView = view;
     const clock = serverNow();
-    if (!frontsLaunchState(clock).open) {
-      view.innerHTML = frontsTeaserHtml(clock);
+    const beforeOpening = !frontsLaunchState(clock).open;
+    const preview = beforeOpening ? /^#test=([a-f0-9]{64})$/.exec(location.hash)?.[1] : '';
+    const showFrontsTeaser = () => {
+      view.innerHTML = frontsTeaserHtml(serverNow());
       stopFronts = watchFrontsLaunch(view.querySelector('.fronts-teaser'),serverNow,()=>{
         frontsView = null;
         render();
       });
+    };
+    if (beforeOpening && !preview) {
+      showFrontsTeaser();
       return finish();
     }
     const accountId = profile() ? state.currentUser : null;
     view.innerHTML = '<main class="page route-loading"><section class="panel"><h1>Trzy Fronty</h1><p role="status">Wczytuję karciankę…</p></section></main>';
-    return finish(import("./fronts/page.mjs?v=13").then(({mountFronts}) => {
-      if (frontsView !== view || !view.isConnected || Router.current !== screen) return;
+    const stillHere = () => frontsView === view && view.isConnected && Router.current === screen;
+    return finish(import("./fronts/page.mjs?v=14").then(async ({mountFronts,verifyFrontsPreview}) => {
+      const allowed = !preview || await verifyFrontsPreview(preview);
+      if (!stillHere()) return;
+      if (!allowed) return showFrontsTeaser();
       stopFronts = mountFronts(view, {
         accountId,
+        preview,
         getNick: () => state.accounts[accountId]?.nick,
         openAuth: () => actions.openAuth({title:"Zaloguj się, aby zagrać w Trzy Fronty"}),
         playSound: url => Audio.playSfxSample(url, () => view.isConnected && Router.current === screen),

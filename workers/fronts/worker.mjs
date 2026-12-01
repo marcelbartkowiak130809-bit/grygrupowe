@@ -2,7 +2,7 @@ import {DurableObject} from 'cloudflare:workers';
 import {needsUpdate,statusFor,updatePool} from '../../js/fronts/queue.mjs';
 import {frontsLaunchState,frontsOpeningAt} from '../../js/fronts/launch.mjs';
 
-const kinds = ['join','cancel','act','status'];
+const kinds = ['join','cancel','act','status','preview'];
 const identity = /^Bearer ([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i;
 
 export default {
@@ -16,9 +16,6 @@ export default {
     if (new URL(request.url).pathname !== '/match') return respond('Route',404);
     if (request.method === 'OPTIONS') return new Response(null,{status:204,headers});
     if (request.method !== 'POST') return respond('Method',405);
-    if (!frontsLaunchState().open) {
-      return Response.json({error:'Opening',openingAt:frontsOpeningAt},{status:423,headers});
-    }
     const token = identity.exec(request.headers.get('Authorization') || '')?.[1];
     if (!token) return respond('Session',401);
     const reader = request.body?.getReader();
@@ -38,7 +35,15 @@ export default {
     let input;
     try { input = JSON.parse(payload+decoder.decode()); } catch { return respond('JSON',400); }
     if (!kinds.includes(input?.kind)) return respond('Action',400);
-    const namespace = env.MATCHMAKER.getByName('three-fronts-v1');
+    const open = frontsLaunchState().open;
+    const preview = !open && Boolean(env.FRONTS_PREVIEW_CODE) &&
+      typeof input.preview === 'string' && input.preview === env.FRONTS_PREVIEW_CODE;
+    if (!open && !preview) {
+      return Response.json({error:'Opening',openingAt:frontsOpeningAt},{status:423,headers});
+    }
+    if (input.kind === 'preview') return new Response(null,{status:204,headers});
+    delete input.preview;
+    const namespace = env.MATCHMAKER.getByName(preview?'three-fronts-preview':'three-fronts-v1');
     const match = await namespace.fetch('https://internal/match',{
       method:'POST',body:JSON.stringify({uid:token.toLowerCase(),input})
     });

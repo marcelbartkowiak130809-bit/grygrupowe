@@ -9,7 +9,25 @@ import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,str
 // The former standalone HTML can still be cached at the address ending in a slash.
 if (document.getElementById('fronts-dialog')) location.replace('/trzy-fronty');
 
-export function mountFronts(container, {accountId, getNick, openAuth, playSound}) {
+async function onlineEndpoint() {
+  if (['localhost','127.0.0.1'].includes(location.hostname)) return 'http://127.0.0.1:8789/match';
+  const config = await fetch('/assets/fronts/live.json',{cache:'no-store',signal:AbortSignal.timeout(6500)});
+  return config.ok ? (await config.json()).matchmaker : '';
+}
+
+export async function verifyFrontsPreview(preview) {
+  const endpoint = await onlineEndpoint();
+  if (!endpoint) return false;
+  const response = await fetch(endpoint,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+crypto.randomUUID()},
+    body:JSON.stringify({kind:'preview',preview}),
+    signal:AbortSignal.timeout(8000)
+  });
+  return response.status===204;
+}
+
+export function mountFronts(container, {accountId, getNick, openAuth, playSound, preview=''}) {
   const scope = document.createElement('div');
   scope.className = 'fronts';
   const root = document.createElement('div');
@@ -18,7 +36,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   scope.append(root, dialog);
   container.replaceChildren(scope);
   const listeners = new AbortController();
-  const storageKey = key => `fronts-v2-${accountId}-${key}`;
+  const storageKey = key => `fronts-v2-${accountId}-${preview && key==='online'?'preview-online':key}`;
   const storage = {
     get(key) { try { return accountId ? localStorage.getItem(storageKey(key)) : null; } catch { return null; } },
     set(key,value) { try { if (accountId) value === null ? localStorage.removeItem(storageKey(key)) : localStorage.setItem(storageKey(key),value); } catch {} },
@@ -448,16 +466,9 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     }
   }
 
-  const localHost = ['localhost','127.0.0.1'].includes(location.hostname);
   let endpoint;
   async function request(input) {
-    if (!endpoint) {
-      if (localHost) endpoint = 'http://127.0.0.1:8789/match';
-      else {
-        const config = await fetch('/assets/fronts/live.json',{cache:'no-store',signal:AbortSignal.timeout(6500)}).then(result=>result.ok ? result.json() : null);
-        endpoint = config?.matchmaker || '';
-      }
-    }
+    endpoint ||= await onlineEndpoint();
     if (!endpoint) throw new Error('Nie udało się połączyć. Spróbuj ponownie albo zagraj z botem.');
     let token = storage.get('token');
     if (!token) {
@@ -467,7 +478,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     const result = await fetch(endpoint,{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-      body:JSON.stringify({name:getNick(),...input}),
+      body:JSON.stringify({name:getNick(),...input,...(preview?{preview}:{})}),
       signal:AbortSignal.timeout(8000)
     });
     if (!result.ok) throw new Error('Połączenie z pojedynkiem nie odpowiada.');
