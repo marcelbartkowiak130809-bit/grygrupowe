@@ -6078,6 +6078,8 @@ body:has(.home-menu-page,.route-three-fronts) {
 .tf-wordmark{font:700 1.13rem var(--display);color:var(--ink)}
 .tf-wordmark i{color:var(--gold);font-style:normal}
 .tf-battle-room{
+  position:relative;
+  isolation:isolate;
   max-width:1512px;
   margin-inline:auto;
   padding:clamp(10px,2.4vw,36px) clamp(8px,2.5vw,36px) 0;
@@ -6088,6 +6090,62 @@ body:has(.home-menu-page,.route-three-fronts) {
     url('/assets/fronts/guild-hall.webp') center 43%/cover no-repeat #141015;
   box-shadow:inset 0 0 70px #100a0c7d,0 24px 80px #04060985;
 }
+.tf-room-light,.tf-room-reaction{
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+}
+.tf-room-light{
+  --critical-color:transparent;
+  background:
+    radial-gradient(ellipse at 50% var(--critical-position,50%),var(--critical-color),transparent 59%),
+    radial-gradient(ellipse at 50% 30%,transparent 48%,#38141482);
+  opacity:.22;
+  transition:opacity .55s ease;
+}
+.tf-battle-room[data-critical="own"] .tf-room-light{--critical-color:#99311892;--critical-position:77%;opacity:.84}
+.tf-battle-room[data-critical="rival"] .tf-room-light{--critical-color:#99311892;--critical-position:10%;opacity:.84}
+.tf-battle-room.tf-pressure .tf-room-light{background-color:#5b252b44;opacity:1}
+.tf-battle-room[data-outcome="win"] .tf-room-light{--critical-color:#c9953e8c;--critical-position:30%;opacity:1}
+.tf-battle-room[data-outcome="loss"] .tf-room-light{background-color:#241320a8;opacity:1}
+.tf-battle-room.tf-pressure .tf-clock{color:#ffb6a2;text-shadow:0 0 10px #df58398c}
+.tf-room-reaction{
+  background:
+    radial-gradient(ellipse at 4% var(--reaction-origin),var(--reaction-color),transparent 43%),
+    radial-gradient(ellipse at 96% var(--reaction-origin),var(--reaction-color),transparent 43%);
+  opacity:0;
+  animation:tf-room-wash 1.15s var(--reaction-delay) ease-out both;
+}
+.tf-room-reaction::after{content:"";position:absolute;inset:0;pointer-events:none}
+.tf-room-reaction[data-theme="mist"]::after{
+  background:radial-gradient(ellipse at 25% 35%,#d1e9ed9c,transparent 58%),radial-gradient(ellipse at 75% 64%,#d1e9ed86,transparent 56%);
+  animation:tf-room-drift 1.35s var(--reaction-delay) ease-out both;
+}
+.tf-room-reaction:is([data-theme="rain"],[data-theme="hail"])::after{
+  background:repeating-linear-gradient(110deg,transparent 0 16px,#d9f9ff55 17px 18px,transparent 19px 32px);
+  mask-image:radial-gradient(ellipse at center,transparent 26%,#000 85%);
+  animation:tf-room-drift .8s var(--reaction-delay) linear both;
+}
+.tf-room-reaction[data-theme="hail"]::after{
+  background:radial-gradient(circle,#d9f9ff8c 0 1.5px,transparent 2.5px) 0 0/19px 27px,
+    radial-gradient(circle,#d9f9ff57 0 1px,transparent 2px) 6px 9px/23px 15px;
+}
+.tf-room-reaction[data-theme="ember"]::after{
+  background:radial-gradient(ellipse at 50% 90%,#ff7b369e,transparent 62%),radial-gradient(ellipse at 50% 27%,#f8b36862,transparent 43%);
+  animation:tf-room-drift 1.1s var(--reaction-delay) ease-out both;
+}
+.tf-room-reaction[data-theme="lightning"]{animation-duration:.58s}
+.tf-room-reaction ~ .tf-arena .tf-arena-clearing::after{animation:tf-felt-light .72s var(--reaction-delay) ease-out both}
+.tf-room-reaction:is([data-theme="tremor"],[data-theme="breach"]) ~ .tf-arena .tf-arena-clearing{
+  animation:tf-table-tremor .39s var(--reaction-delay) ease-out both;
+}
+@keyframes tf-room-wash{0%,100%{opacity:0}20%{opacity:.33}58%{opacity:.17}}
+@keyframes tf-room-drift{from{transform:translate(1%,-5%)}to{transform:translate(-3%,7%)}}
+@keyframes tf-felt-light{0%,100%{box-shadow:inset 0 0 26px transparent}32%{box-shadow:inset 0 0 30px color-mix(in srgb,var(--reaction-color) 45%,transparent)}}
+@keyframes tf-table-tremor{22%{translate:-3px 1px}42%{translate:2px -1px}64%{translate:-1px 0}}
 .tf-battle-top{padding:9px 16px;max-width:1056px;background:#1a1718de;border:1px solid #a87d4c50;border-radius:12px}
 .tf-battle-top .tf-quiet{font-size:.76rem;padding:7px 10px}
 .tf-arena{max-width:1100px;margin:auto;padding:0 14px 9px}
@@ -6113,6 +6171,8 @@ body:has(.home-menu-page,.route-three-fronts) {
 .tf-own .tf-castle{grid-column:2}
 .fronts .tf-castle{display:flex;align-items:center;gap:9px;padding:4px 9px;border:1px solid #d5ae6f70;border-radius:12px;justify-self:center;background:#191e23ed;color:var(--ink);box-shadow:0 4px 10px #0005}
 .fronts .tf-castle.tf-active{background:#193a34;border-color:#9fdbb7;box-shadow:0 0 15px #8ef0cf44,0 4px 10px #0005}
+.fronts .tf-castle-critical{border-color:#e88464;background:#3a2326;box-shadow:0 0 16px #f0633a52,0 4px 10px #0005}
+.fronts .tf-castle-critical.tf-active{border-color:#ffb488;background:#3a2326}
 .tf-castle-label{display:grid;min-width:2.5rem;line-height:1.12;max-width:14ch;text-align:left}
 .tf-castle-label strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.77rem}
 .tf-fort{display:block;position:relative;width:29px;height:31px;flex:none;filter:drop-shadow(4px 3px 2px #0009);color:#f5cc80}
@@ -6136,10 +6196,32 @@ body:has(.home-menu-page,.route-three-fronts) {
 .tf-table-cards{min-width:0}
 .tf-table-row{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(3px,1.5vw,18px);min-height:clamp(94px,17svh,154px);padding:5px}
 .tf-table-rival{margin-bottom:7px}
+.tf-table-row[data-field]:not([data-field=""])::before{
+  content:"";
+  position:absolute;
+  inset:5px 0;
+  border-radius:15px;
+  pointer-events:none;
+  background:var(--field-mist,linear-gradient(transparent,transparent)),var(--field-thorns,linear-gradient(transparent,transparent)),var(--field-boulder,linear-gradient(transparent,transparent));
+}
+.tf-table-row[data-field~="fog"]{--field-mist:radial-gradient(ellipse at 41% 65%,#c9e6da55,transparent 70%)}
+.tf-table-row[data-field~="thorns"]{--field-thorns:repeating-linear-gradient(138deg,transparent 0 24px,#99d76c30 28px 30px,transparent 33px 43px)}
+.tf-table-row[data-field~="boulder"]{--field-boulder:radial-gradient(ellipse at bottom,#bc8f673e,transparent 72%)}
 .fronts .tf-slot{position:relative;flex:0 1 auto;width:clamp(73px,14vw,101px);min-width:0;aspect-ratio: .74;padding:0;background:none;border:0;border-radius:9px;transform:translateY(var(--lift,0px)) rotate(var(--tilt,0deg));box-shadow:0 7px 9px #0007}
 .fronts .tf-slot:hover{transform:translateY(-5px) rotate(0deg);z-index:2}
 .tf-slot .tf-card{width:100%;height:100%;box-shadow:none;padding:3px;gap:2px;min-height:0}
 .tf-slot .tf-artwork{flex:1;min-height:0;aspect-ratio:auto}
+.tf-slot[data-conditions~="shield"] .tf-card{border-color:#a6e9f9}
+.tf-slot[data-conditions~="poison"]{--poison-edge:inset 0 0 10px #ac6af9}
+.tf-slot[data-conditions~="frost"]{--ice-glaze:linear-gradient(148deg,#a8e8ff80,transparent 44% 73%,#d0f4ff85)}
+.tf-slot:is([data-conditions~="poison"],[data-conditions~="frost"]) .tf-artwork::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ice-glaze,transparent);box-shadow:var(--poison-edge,none);
+}
+.tf-slot[data-feedback],.tf-castle[data-feedback]{animation:tf-receive-glow .52s var(--feedback-delay) ease-out both}
+.tf-slot[data-feedback="hit"],.tf-castle[data-feedback="base-hit"]{animation-name:tf-receive-hit}
+@keyframes tf-receive-glow{25%{filter:drop-shadow(0 0 7px var(--feedback-color))}}
+@keyframes tf-receive-hit{22%{translate:0 3px;scale:.96;filter:drop-shadow(0 0 8px var(--feedback-color))}55%{translate:0 -1px;scale:1.02}}
 .tf-slot .tf-card-name{min-height:1.1em;font-size:clamp(.68rem,1.45vw,.83rem)}
 .tf-slot .tf-card-stats{font-size:.7rem}
 .tf-slot .tf-cost{display:none}
@@ -6213,19 +6295,24 @@ body:has(.home-menu-page,.route-three-fronts) {
 .tf-spell-art:is([data-spell="bolt"],[data-spell="meteor"],[data-spell="fire"]){border-radius:36% 64% 66% 34%;animation:tf-comet .62s ease-out both}
 .tf-spell-art:is([data-spell="hail"],[data-spell="rain"],[data-spell="cleanse"]){animation:tf-weather .72s ease-out both}
 .tf-spell-art:is([data-spell="gust"],[data-spell="portal"],[data-spell="wind"]){animation:tf-vortex .65s ease-out both}
+.tf-fallen-art{
+  position:fixed;left:var(--x);top:var(--y);translate:-50% -50%;
+  width:clamp(35px,8vw,64px);aspect-ratio:2/3;object-fit:cover;
+  border:1px solid #d5b994;border-radius:6px;opacity:0;
+  animation:tf-fallen .48s var(--delay,0ms) ease-in both;
+}
+@keyframes tf-fallen{0%{opacity:.78}100%{opacity:0;transform:translateY(25px) rotate(13deg) scale(.8)}}
 .tf-in-flight{opacity:0!important}
 .tf-card-flight{position:fixed;z-index:1;transform-origin:center;perspective:480px;will-change:transform}
 .tf-flight-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .tf-flight-inner>*{position:absolute;inset:0;backface-visibility:hidden}
 .tf-flight-face{transform:rotateY(180deg);display:grid;place-items:center;border:1px solid #ffc969;border-radius:7px;background:#172c2a;overflow:hidden}
 .tf-flight-face img{width:100%;height:100%;object-fit:contain}
-.tf-table-impact::after{animation:tf-table-impact .49s ease-out both}
 .tf-banner-fx{position:fixed;z-index:4;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;align-items:center;justify-content:center;gap:12px;min-width:min(42vw,270px);max-width:85vw;padding:10px 30px;border-block:1px solid var(--banner-color);background:linear-gradient(90deg,transparent,#071b1ded 19%,#102920f5 52%,#071b1ded 81%,transparent);color:var(--banner-color);text-align:center;font:700 clamp(1rem,3.2vw,1.8rem)/1.15 'Fronts Display',Georgia,serif;font-style:normal;text-shadow:0 2px 7px #000,0 0 20px var(--banner-color);animation:tf-banner-fade .78s ease-out both}
 .tf-banner-legend{padding-block:8px;color:#ffefc8}
 .tf-banner-legend img{width:45px;height:61px;object-fit:cover;border-radius:5px;border:1px solid var(--banner-color);box-shadow:0 0 13px var(--banner-color)}
 .tf-lunge{animation:tf-lunge .46s ease-in-out}
 @keyframes tf-lunge{20%{translate:calc(var(--lunge-x) * -.25) calc(var(--lunge-y) * -.25);scale:.96}52%{translate:var(--lunge-x) var(--lunge-y);scale:1.17}}
-@keyframes tf-table-impact{0%,24%,100%{background:transparent}48%{background:radial-gradient(ellipse at center,transparent 16%,color-mix(in srgb,var(--strike-color) 28%,transparent));box-shadow:inset 0 0 30px var(--strike-color)}}
 @keyframes tf-banner-fade{0%{opacity:0;transform:translateY(9px) scale(.87)}24%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.04)}}
 @keyframes tf-fly{from{scale:.68;opacity:.8}75%{opacity:1}to{left:var(--to-x);top:var(--to-y);scale:1.13;opacity:0}}
 @keyframes tf-spell{0%,100%{opacity:0;scale:.45}35%{opacity:.92;scale:1}}

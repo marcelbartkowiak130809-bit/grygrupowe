@@ -1,8 +1,8 @@
 import {cardById} from './cards.mjs?v=5';
 import {applyAction,attackPlays,cardPlays,createMatch,effectiveCost,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=6';
 import {botMove} from './bot.mjs?v=6';
-import {art,back,battle,cardFace,catalogBody,landing} from './view.mjs?v=7';
-import {burst,cardEffect,soundUrl,strike} from './effects.mjs?v=2';
+import {art,back,battle,cardFace,catalogBody,landing} from './view.mjs?v=8';
+import {burst,cardEffect,reactRoom,soundUrl,strike} from './effects.mjs?v=3';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
 if (document.getElementById('fronts-dialog')) location.replace('/trzy-fronty');
@@ -158,12 +158,14 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   }
 
   function flyDraw(destination,card,delay=0) {
-    const start = point(root.querySelector('[data-deck]'));
+    const deck = root.querySelector('[data-deck]');
+    const start = point(deck);
     const end = point(destination);
     sound('draw',delay);
     if (reduced.matches || !start || !end || !destination || !destination.animate) return;
-    const from = root.querySelector('[data-deck]').getBoundingClientRect();
+    const from = deck.getBoundingClientRect();
     const to = destination.getBoundingClientRect();
+    deck.animate?.([{translate:'0 0'},{translate:'-2px -3px',offset:.27},{translate:'0 0'}],{duration:245,delay});
     const width = Math.min(from.width,72);
     const height = width*1.45;
     const sprite = document.createElement('div');
@@ -217,6 +219,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   function animate(effects,origin,oldAnchors) {
     const attacking = effects.some(effect=>effect.type==='attack');
     const castDelay = attacking ? 230 : 65;
+    reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,attacking);
     const heard = new Set();
     const followUp = name => {
       if (heard.has(name)) return;
@@ -245,9 +248,6 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
         const end = point(anchor(1-side,to)) || oldAnchors.get(`${1-side}:${to}`);
         if (reduced.matches || !target || !end) continue;
         strike(effectsRoot,target,end,style);
-        const table = root.querySelector('[data-table]');
-        table?.style.setProperty('--strike-color',style.color);
-        table?.classList.add('tf-table-impact');
         const attacker = cell?.querySelector('.tf-card');
         if (attacker) {
           attacker.style.setProperty('--lunge-x',Math.round((end.x-target.x)*.19)+'px');
@@ -295,6 +295,11 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       if (!feedback) continue;
       const [cue,label,color] = feedback;
       followUp(cue);
+      if (cell) {
+        cell.dataset.feedback = type;
+        cell.style.setProperty('--feedback-color',color);
+        cell.style.setProperty('--feedback-delay',castDelay+'ms');
+      }
       if (reduced.matches || !target) continue;
       const impact = particle('tf-impact',target,label);
       impact.style.setProperty('--spell',color);
@@ -302,6 +307,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       if (type==='shield' || type==='heal' || type==='base-hit') {
         const style = cardEffect(type==='shield'?'barrier':type==='heal'?'rain':'quake');
         burst(effectsRoot,target,style,'impact',castDelay);
+      }
+      if (type==='fall' && cardById[card]) {
+        const remnant = particle('tf-fallen-art',target,'',art(cardById[card]));
+        remnant.style.setProperty('--delay',castDelay+'ms');
       }
     }
   }
@@ -659,6 +668,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (!clock || !view) return;
     const remaining=Math.max(0,Math.ceil((view.deadline-now())/1000));
     clock.textContent=remaining+' s';
+    clock.closest('.tf-battle-room')?.classList.toggle('tf-pressure',remaining<=8);
     if (!remaining && mode==='practice') applyPractice(view.active,{type:'timeout'});
   },250);
 

@@ -38,7 +38,7 @@ function castle(state,side,now,targets) {
   const player = state.players[side];
   const own = side === state.you;
   const energy = Array.from({length:6},(_,i) => `<i class="${i<player.energy?'lit':i<player.maxEnergy?'spent':''}"></i>`).join('');
-  return `<button type="button" class="tf-castle ${state.active === side?'tf-active':''} ${targets.has(`${side}:-1`)?'tf-target':''}" data-anchor="${side}:-1" data-do="target" data-side="${side}" data-key="-1" aria-label="${own?'Twój zamek':'Zamek rywala'} · ${player.hp} HP">
+  return `<button type="button" class="tf-castle ${state.active === side?'tf-active':''} ${player.hp<=7?'tf-castle-critical':''} ${targets.has(`${side}:-1`)?'tf-target':''}" data-anchor="${side}:-1" data-do="target" data-side="${side}" data-key="-1" aria-label="${own?'Twój zamek':'Zamek rywala'} · ${player.hp} HP">
     <span class="tf-fort ${player.hp<=7?'tf-fort-damaged':''}" aria-hidden="true"><i></i></span>
     <div class="tf-castle-label"><strong>${own?'Ty':escape(player.name)}</strong><span title="Życie zamku" class="tf-hp">♥ <b>${player.hp}</b><small>/20</small></span><span class="tf-hp-track" style="--health:${player.hp*5}%" aria-hidden="true"></span></div>
     <div class="tf-energy" title="Energia ${player.energy} z ${player.maxEnergy}" aria-label="Energia ${player.energy} z ${player.maxEnergy}">${energy}</div>
@@ -56,8 +56,9 @@ function tableCard(state,side,key,targets,canAttack,selected) {
   const target = targets.has(`${side}:${key}`);
   const selectedUnit = own && selected?.type==='attack' && selected.from===key;
   const shields = (unit.shield || 0)+(unit.temporaryShield || 0);
+  const conditions = [shields && 'shield', unit.poison && 'poison', unit.freezeUntil>state.turn && 'frost'].filter(Boolean).join(' ');
   return `<button type="button" class="tf-slot tf-occupied ${ready?'tf-ready':''} ${target?'tf-target':''} ${selectedUnit?'tf-selected':''}"
-    style="--tilt:${tilts[key%tilts.length]}deg;--lift:${key%3*4}px" data-anchor="${side}:${key}" data-side="${side}" data-key="${key}" data-do="target"
+    style="--tilt:${tilts[key%tilts.length]}deg;--lift:${key%3*4}px" data-anchor="${side}:${key}" data-side="${side}" data-key="${key}" data-do="target" data-conditions="${conditions}"
     aria-label="${card.name}, atak ${card.attack}, życie ${unit.hp}" aria-pressed="${selectedUnit}">
     <span class="tf-card tf-r${card.rarity}">${cardFace(card,{hp:unit.hp,compact:true})}</span>
     <span class="tf-unit-conditions">${shields?`<i title="Tarcza ${shields}">◈ ${shields}</i>`:''}${unit.poison?'<i title="Trucizna">☠</i>':''}${unit.freezeUntil>state.turn?'<i title="Zamrożenie">❄</i>':''}${unit.mark||unit.exposedUntil>state.turn?'<i title="Oznaczenie">◎</i>':''}${unit.readyAt>state.turn?'<i title="Odpoczywa">zZ</i>':''}</span>
@@ -68,7 +69,8 @@ function tabletop(state,side,targets,canAttack,selected) {
   const player = state.players[side];
   const own = side === state.you;
   const label = own?'Twoje jednostki':'Jednostki rywala';
-  return `<div class="tf-table-row ${own?'tf-table-own':'tf-table-rival'}" aria-label="${label}">
+  const field = [player.fogUntil>state.turn && 'fog',player.thornsUntil>state.turn && 'thorns',player.barrierUntil>state.turn && 'boulder'].filter(Boolean).join(' ');
+  return `<div class="tf-table-row ${own?'tf-table-own':'tf-table-rival'}" data-field="${field}" aria-label="${label}">
     ${Object.keys(player.board).map(key=>tableCard(state,side,Number(key),targets,canAttack,selected)).join('')}
     ${targets.has(`${side}:-2`)?`<button type="button" class="tf-drop" data-do="target" data-side="${side}" data-key="-2">↓ Wyłóż kartę</button>`:''}
   </div>`;
@@ -85,8 +87,10 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
   const yours = state.players[you];
   const active = state.active === you;
   const done = state.phase === 'finished';
+  const underPressure = !done && state.deadline-now<=8000;
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
-  return `<div class="tf-battle-room">
+  return `<div class="tf-battle-room${underPressure?' tf-pressure':''}" data-critical="${yours.hp<=7?'own':rival.hp<=7?'rival':''}" data-outcome="${done?(state.winner===-1?'draw':state.winner===you?'win':'loss'):''}">
+    <div class="tf-room-light" aria-hidden="true"></div>
     <header class="tf-top tf-battle-top"><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
       <div><button type="button" class="tf-quiet" data-do="rules" aria-label="Jak grać?" title="Jak grać?">?</button> <button type="button" class="tf-quiet" data-do="catalog">Karty</button> <button type="button" class="tf-quiet" data-do="leave">${done?'Menu':'Wyjdź'}</button></div></header>
     <main class="tf-arena" aria-label="Stół do gry" aria-busy="${busy}">

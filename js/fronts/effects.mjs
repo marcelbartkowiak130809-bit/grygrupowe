@@ -48,6 +48,42 @@ export function cardEffect(id,element) {
 
 export const soundUrl = name => `/assets/fronts/sfx/${name}.wav`;
 
+const spellAtmospheres = {
+  hail:'hail', rain:'rain', cleanse:'rain', fog:'mist', gust:'mist',
+  meteor:'ember', camp:'ember', bolt:'lightning', quake:'tremor', boulder:'tremor',
+  portal:'ripple', barrier:'ripple', thorns:'ripple',
+};
+const motionAtmospheres = {
+  comet:'ember', surge:'ember', shards:'hail', spark:'lightning',
+  haze:'mist', spiral:'ripple', ward:'ripple', crack:'tremor',
+};
+
+export function reactRoom(room,effects,ownSide,attacking) {
+  if (!room) return;
+  const cast = effects.find(effect=>effect.type==='spell');
+  const breach = effects.find(effect=>effect.type==='base-hit');
+  const attack = effects.find(effect=>effect.type==='attack');
+  const summon = effects.find(effect=>effect.type==='summon');
+  const trap = effects.find(effect=>effect.type==='trap-set');
+  const source = breach || cast || attack || summon || trap;
+  if (!source) return;
+
+  const kind = source.type;
+  const style = cardEffect(kind==='base-hit'?'quake':source.card || 'trap',source.element);
+  const theme = breach ? 'breach' : cast ?
+    spellAtmospheres[cast.card] || motionAtmospheres[style.motion] || 'ripple' :
+    attack ? motionAtmospheres[style.motion] || 'strike' : 'arrival';
+  const cue = document.createElement('span');
+  cue.className = 'tf-room-reaction';
+  cue.dataset.theme = theme;
+  cue.setAttribute('aria-hidden','true');
+  room.style.setProperty('--reaction-color',breach?'#ff8b67':style.color);
+  room.style.setProperty('--reaction-origin',source.side===ownSide?'72%':'26%');
+  room.style.setProperty('--reaction-delay',(attacking?230:kind==='summon'?190:70)+'ms');
+  room.prepend(cue);
+  setTimeout(()=>cue.remove(),1700);
+}
+
 function place(node,point) {
   node.style.left = point.x+'px';
   node.style.top = point.y+'px';
