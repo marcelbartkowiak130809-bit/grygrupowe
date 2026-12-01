@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {cardEffect,soundUrl} from '../js/fronts/effects.mjs';
-import {cards,cardById} from '../js/fronts/cards.mjs';
-import {applyAction,attackPlays,cardPlays,createMatch,legalActions,matchView,occupied,tableLimit,turnMs} from '../js/fronts/engine.mjs';
+import {cards,cardById,factions} from '../js/fronts/cards.mjs';
+import {activeTactics,applyAction,attackPlays,cardPlays,createMatch,disruptPlays,fieldAttack,legalActions,matchView,occupied,tableLimit,turnMs} from '../js/fronts/engine.mjs';
 import {botMove} from '../js/fronts/bot.mjs';
 import {needsUpdate,statusFor,updatePool} from '../js/fronts/queue.mjs';
 
@@ -45,6 +45,73 @@ test('każdą z 50 kart można zagrać zgodnie z jej celowaniem',()=>{
     const actions=cardPlays(state,0,0);
     assert.ok(actions.length,card.id);
     for (const action of actions) assert.ok(play(state,0,action).effects.length,card.id);
+  }
+});
+
+test('kategorie jednostek sterują taktykami wspólnymi i jednostronnymi',()=>{
+  assert.ok(cards.filter(card=>card.type==='unit').every(card=>factions[card.faction]));
+  let state=setup(['camp','hail']);
+  state.players[0].board={1:unit('knight',1),2:unit('wolf',2)};
+  state.players[1].board={3:unit('duelist',3),4:unit('mammoth',4)};
+  state=play(state,0,{type:'play',index:0,target:-1});
+  state=play(state,0,{type:'play',index:0,target:-1});
+  assert.equal(fieldAttack(state,0,state.players[0].board[1]),2);
+  assert.equal(fieldAttack(state,1,state.players[1].board[3]),3);
+  assert.equal(fieldAttack(state,0,state.players[0].board[2]),1);
+  assert.equal(fieldAttack(state,1,state.players[1].board[4]),3);
+  assert.equal(state.players[1].board[4].hp,5);
+  assert.deepEqual(activeTactics(state).map(entry=>entry.card),['camp','hail']);
+  for (const side of [0,1,0,1]) state=play(state,side,{type:'end'});
+  assert.equal(activeTactics(state).length,0);
+  assert.deepEqual(state.discard,['camp','hail']);
+  assert.equal(fieldAttack(state,0,state.players[0].board[1]),1);
+});
+
+test('kontra zdejmuje wrogą taktykę, odblokowuje jednostki i zużywa atak',()=>{
+  let state=setup(['boulder'],['sapper','wolf']);
+  state.players[1].board={3:unit('golem',3),4:unit('witch',4)};
+  state=play(state,0,{type:'play',index:0,target:-1});
+  state=play(state,0,{type:'end'});
+  assert.equal(cardPlays(state,1,0).length,0);
+  assert.equal(disruptPlays(state,1,4).length,0);
+  assert.equal(applyAction(state,1,{type:'disrupt',from:4,tactic:'boulder'},1),null);
+  const [disrupt]=disruptPlays(state,1,3);
+  state=play(state,1,disrupt);
+  assert.equal(activeTactics(state).length,0);
+  assert.deepEqual(state.discard,['boulder']);
+  assert.equal(attackPlays(state,1,3).length,0);
+  assert.equal(cardPlays(state,1,0).length,1);
+});
+
+test('zakryta pułapka trafia na odłożone dopiero po uruchomieniu, kartę z ręki można poświęcić raz',()=>{
+  let state=setup(['trap','sapper','fog']);
+  state.players[0].maxEnergy=6;
+  state.players[1].board={3:unit('duelist',3)};
+  state=play(state,0,{type:'play',index:0,target:-1});
+  assert.deepEqual(state.discard,[]);
+  state=play(state,0,{type:'reserve',index:0});
+  assert.equal(state.players[0].energy,5);
+  assert.deepEqual(state.discard,['sapper']);
+  assert.equal(applyAction(state,0,{type:'reserve',index:0},1),null);
+  state=play(state,0,{type:'end'});
+  state=play(state,1,{type:'attack',from:3,to:-1});
+  assert.deepEqual(matchView(state,1).discard,['sapper','trap','duelist']);
+  assert.equal(state.players[0].hp,20);
+});
+
+test('starsze partie zachowują zasady, a nowsze klienty wspólnie włączają kategorie',()=>{
+  const legacy=setup(['quake']);
+  delete legacy.rulesVersion;
+  delete legacy.tactics;
+  delete legacy.discard;
+  legacy.players[0].board={1:unit('golem')};
+  assert.equal(play(legacy,0,{type:'play',index:0,target:-1}).players[0].board[1].hp,6);
+  assert.equal(play({...legacy,rulesVersion:2},0,{type:'play',index:0,target:-1}).players[0].board[1].hp,7);
+  const random=()=>.58;
+  for (const version of [undefined,2]) {
+    let pool=updatePool({},'a',{kind:'join',rulesVersion:version},100,random,'battle');
+    pool=updatePool(pool,'b',{kind:'join',rulesVersion:2},101,random,'battle');
+    assert.equal(statusFor(pool,'b',102).match.rulesVersion,version || 1);
   }
 });
 

@@ -1,7 +1,7 @@
-import {cardById} from './cards.mjs?v=5';
-import {applyAction,attackPlays,cardPlays,createMatch,effectiveCost,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=6';
-import {botMove} from './bot.mjs?v=6';
-import {art,back,battle,cardFace,catalogBody,landing} from './view.mjs?v=8';
+import {cardById,cardText,factions} from './cards.mjs?v=6';
+import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,effectiveCost,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=7';
+import {botMove} from './bot.mjs?v=7';
+import {art,back,battle,cardFace,catalogBody,landing,tacticDetails} from './view.mjs?v=9';
 import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=4';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
@@ -77,7 +77,8 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
 
   function getStatus() {
     if (!isMyTurn()) return view.phase==='finished' ? '' : 'Rywal planuje ruch.';
-    if (selection?.type==='attack') return 'Wybierz podświetlony cel.';
+    if (selection?.type==='attack') return selection.counters.length ?
+      'Wybierz cel albo kliknij podświetloną taktykę, by ją rozproszyć.' : 'Wybierz podświetlony cel.';
     if (view.players[view.you].pendingDraw) return 'Talia rozdaje kartę…';
     if (options.length) return selection ? cardById[view.players[view.you].hand[selection.index]].name : '';
     if (selection?.type==='card') return targets.has(`${view.you}:-2`) ? 'Wyłóż kartę przed sobą.' : 'Wybierz podświetlony cel.';
@@ -86,7 +87,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     const canAttack = actions.some(action=>action.type==='attack');
     if (canPlay && canAttack) return 'Zagraj kartę z ręki albo wybierz gotową jednostkę do ataku.';
     if (canPlay) return 'Wybierz kartę z podświetloną obwódką.';
-    if (canAttack) return 'Wybierz gotową jednostkę, aby zaatakować.';
+    if (canAttack || actions.some(action=>action.type==='disrupt')) return 'Wybierz gotową jednostkę.';
     return 'Brak dostępnych ruchów. Zakończ turę.';
   }
 
@@ -104,7 +105,9 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       root.innerHTML = battle(view,{
         now:now(),targets,
         playable:new Set(isMyTurn() ? legalActions(view,view.you).filter(action=>action.type==='play').map(action=>action.index) : []),
-        canAttack:isMyTurn() ? occupied(view,view.you).filter(key => attackPlays(view,view.you,key).length) : [],
+        canAttack:isMyTurn() ? occupied(view,view.you).filter(key => attackPlays(view,view.you,key).length || disruptPlays(view,view.you,key).length) : [],
+        counterable:new Set((selection?.counters || []).map(action=>action.tactic)),
+        canReserve:selection?.type==='card' && isMyTurn() && canReserveCard(view,view.you,selection.index),
         selected:selection,status:getStatus(),choices:options,error,busy
       });
       root.querySelector('.tf-hand').scrollLeft = scroll;
@@ -146,7 +149,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     },delay);
   }
 
-  function particle(className,{x,y},text='',fromArt='') {
+  function particle(className,{x,y},text='',fromArt='',lifetime=1000) {
     const element = document.createElement(fromArt?'img':'i');
     element.className = className;
     element.style.setProperty('--x',x+'px');
@@ -154,7 +157,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (fromArt) element.src = fromArt;
     else element.textContent = text;
     effectsRoot.appendChild(element);
-    setTimeout(()=>element.remove(),1000);
+    setTimeout(()=>element.remove(),lifetime);
     return element;
   }
 
@@ -168,6 +171,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     const sprite = document.createElement('div');
     sprite.className = 'tf-card-flight';
     if (destination.matches('.tf-slot')) sprite.classList.add('tf-flight-table');
+    if (destination.closest('.tf-shelf-slot')) sprite.classList.add('tf-flight-shelf');
     sprite.style.cssText = `left:${start.x-to.width/2}px;top:${start.y-to.height/2}px;width:${to.width}px;height:${to.height}px`;
     const face = destination.matches('.tf-card') ? destination : destination.querySelector('.tf-card');
     const visual = face ? `<span class="${face.className} tf-flight-face">${face.innerHTML}</span>` : '';
@@ -218,12 +222,18 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     opposing.forEach((card,index)=>flyDraw(card,false,index*125));
   }
 
-  function announce(text,color,portrait) {
-    if (reduced.matches) return;
-    const center = point(root.querySelector('[data-scene]'));
+  function announce(text,color,portrait,detail='') {
+    if (reduced.matches && !detail) return;
+    const center = point(root.querySelector(detail?'[data-battle-heading]':'[data-scene]'));
     if (!center) return;
-    const splash = particle('tf-banner-fx',center,text);
+    const splash = particle('tf-banner-fx',center,text,'',detail?1900:1000);
     splash.style.setProperty('--banner-color',color);
+    if (detail) {
+      splash.classList.add('tf-banner-tactic');
+      const description = document.createElement('small');
+      description.textContent = detail;
+      splash.append(description);
+    }
     if (portrait) {
       splash.classList.add('tf-banner-legend');
       const face = document.createElement('img');
@@ -253,6 +263,17 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       const cell = anchor(side,key);
       const old = oldAnchors.get(`${side}:${key}`);
       const target = type==='spell' && key===-1 ? point(root.querySelector('[data-scene]')) : point(cell) || (old && centerOf(old.bounds));
+      if (type==='tactic-break') {
+        sound('shield');
+        announce(`Rozproszono: ${cardById[card].name}`,'#d7f0ff',null,'Jednostka wykorzystała atak na zdjęcie taktyki.');
+        if (!reduced.matches && target) burst(effectsRoot,target,cardEffect('barrier'),'impact');
+        continue;
+      }
+      if (type==='reserve') {
+        sound('place');
+        announce(`Odłożono: ${cardById[card].name}`,'#ffdea6',null,`${side===view.you?'Odzyskujesz':'Rywal odzyskuje'} 1 energii.`);
+        continue;
+      }
       if (type==='draw') {
         const own = side===view.you;
         const drawn = effect.accepted && root.querySelector(own ? '.tf-hand .tf-card:last-child' : '.tf-hidden-hand .tf-card-back:last-child');
@@ -282,15 +303,29 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       }
       if (type==='summon' || type==='spell' || type==='trap-set') {
         if (type==='trap-set') {
-          if (side===view.you) sound('trap-set',85);
+          if (side===view.you) {
+            sound('trap-set',85);
+            if (factionRules(view)) announce(cardById.trap.name,'#ffd899',null,'Pułapka leży zakryta przy stole.');
+          }
           if (!reduced.matches && target) burst(effectsRoot,target,cardEffect('trap'),'place',75);
           continue;
         }
         const style = cardEffect(card,element);
         sound(element ? 'element-'+element : 'play-'+card,type==='summon'?placementImpactMs:castDelay);
-        if (reduced.matches || !target) continue;
         const definition = cardById[card];
-        if (!element && !attacking && definition.rarity===3 && card!=='egg') {
+        if (type==='spell' && definition.type==='tactic' && factionRules(view)) {
+          const entry = activeTactics(view).find(entry=>entry.card===card);
+          const field = definition.advanced?.field;
+          announce(definition.name,style.color,null,entry ?
+            field.attack ? `${factions[field.faction].name} ${field.attack>0?'+':'−'}${Math.abs(field.attack)} ataku · ${field.shared?'obie strony':entry.owner===view.you?'twoje jednostki':'jednostki rywala'}` :
+              'Aktywna taktyka · szczegóły na karcie przy stole' : cardText(definition,true));
+          if (entry && entry.owner===view.you && origin) {
+            const slot = root.querySelector(`[data-do="tactic-info"][data-key="${card}"] .tf-card`);
+            flyCard(origin,slot);
+          }
+        }
+        if (reduced.matches || !target) continue;
+        if (!element && !attacking && definition.rarity===3 && definition.type==='unit' && card!=='egg') {
           announce(definition.name,style.color,definition);
         }
         if (type==='summon') {
@@ -402,7 +437,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   }
 
   function queueRequest(input) {
-    const pending = request(input);
+    const pending = request({...input,rulesVersion:2});
     queuedRequest = pending;
     return pending.finally(()=>{
       if (queuedRequest===pending) queuedRequest=undefined;
@@ -592,10 +627,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (!card) return;
     dismissChoice();
     if (!plays.length) {
+      selection={type:'card',index,card};
       const player = view.players[view.you];
       const cost = effectiveCost(view,view.you,card);
       error = cost > player.energy ? `Ta karta potrzebuje ${cost} energii. Masz ${player.energy}.` :
-        card.type==='unit' ? (occupied(view,view.you).length>=tableLimit ? 'Masz już pięć jednostek na stole.' : 'Lawina blokuje wykładanie jednostek w tej turze.') :
+        card.type==='unit' ? (occupied(view,view.you).length>=tableLimit ? 'Masz już pięć jednostek na stole.' :
+          blockedByBoulder(view,view.you,card) ? 'Lawina blokuje wykładanie tej jednostki.' : 'Tej jednostki nie można teraz wyłożyć.') :
         card.id==='trap' && player.trapped ? 'Pułapka już czeka na stole.' : 'Ta karta nie ma teraz celu.';
       return render();
     }
@@ -626,9 +663,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     }
     if (side===ownSide() && isMyTurn() && !busy) {
       const attacks=attackPlays(view,view.you,key);
-      if (attacks.length && !(selection?.type==='attack' && selection.from===key)) {
+      const counters=disruptPlays(view,view.you,key);
+      if ((attacks.length || counters.length) && !(selection?.type==='attack' && selection.from===key)) {
         dismissChoice();
-        selection={type:'attack',from:key};
+        selection={type:'attack',from:key,counters};
         for (const action of attacks) targets.set(`${1-side}:${action.to}`,[action]);
         error='';
         return render();
@@ -638,13 +676,20 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (unit) {
       const card=cardById[unit.card];
       popup(`<header class="tf-dialog-header"><h2>${card.name}</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header>
-        <div class="tf-card tf-r${card.rarity}" style="max-width:180px;margin:auto">${cardFace(card,{hp:unit.hp})}</div>`);
+        <div class="tf-card tf-r${card.rarity}" style="max-width:180px;margin:auto">${cardFace(card,{hp:unit.hp,attack:fieldAttack(view,side,unit),advanced:factionRules(view)})}</div>`);
     }
   }
 
   function refreshCatalog(focusType) {
-    popup(catalogBody(filter,rarity));
+    popup(catalogBody(filter,rarity,!view || factionRules(view)));
     if (focusType) dialog.querySelector(focusType)?.focus({preventScroll:true});
+  }
+
+  function showCard(card,detail='',counter=null) {
+    popup(`<header class="tf-dialog-header"><h2>${card.name}</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header>
+      <div class="tf-preview"><div class="tf-card tf-r${card.rarity}">${cardFace(card,{advanced:!view || factionRules(view)})}</div>
+      ${detail?`<p>${detail}</p>`:''}
+      ${counter?`<button class="tf-primary" data-do="disrupt" data-key="${card.id}">Rozprosz zamiast ataku</button>`:''}</div>`);
   }
 
   dialog.addEventListener('change',event=>{
@@ -673,8 +718,33 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
         <ol class="tf-rules"><li>Na początku tury talia automatycznie dobiera ci kartę. Kliknij podświetloną kartę, a potem „Wyłóż kartę”, „Zagraj” lub jej cel.</li>
         <li>Wyłóż do pięciu jednostek. Gotową jednostką atakujesz dowolnego wroga. Gdy rywal nie ma jednostek, możesz uderzyć w zamek.</li>
         <li>Zagrywaj taktyki, by leczyć, osłaniać, zamrażać albo zastawiać pułapki.</li>
+        ${!view || factionRules(view)?'<li>Jednostki należą do Gwardii, Kniei, Bestii, Arkanów lub Żywiołów. Taktyka może działać na wybraną kategorię, po jednej stronie lub po obu.</li><li>Taktyki, które trwają dłużej, leżą przy stole. Kliknij kartę, aby sprawdzić zasięg i czas. Gotowa jednostka odpowiedniej kategorii może rozproszyć wrogą taktykę, zużywając swój atak.</li><li>Raz na turę możesz odłożyć kartę z ręki, aby odzyskać 1 wydaną energię. Karta zostaje na wspólnym stosie odłożonych. Pułapka pozostaje zakryta do uruchomienia.</li>':''}
         <li>Wygrywasz, gdy zamek rywala straci 20 HP. Gdy zabraknie kart, dobieranie rani zamek.</li></ol>`);
       case 'catalog': filter='all'; rarity='all'; return refreshCatalog();
+      case 'tactic-info': {
+        const entry = view && activeTactics(view).find(item=>item.card===key);
+        if (!entry) return;
+        const counter = cardById[key].advanced.field.counter;
+        return showCard(cardById[key],tacticDetails(view,entry) + (counter?`. Rozprasza ją gotowa jednostka rywala z kategorii ${factions[counter].name}.`:''),
+          selection?.counters?.find(action=>action.tactic===key));
+      }
+      case 'disrupt': {
+        const counter = selection?.counters?.find(action=>action.tactic===key);
+        if (counter) { dialog.close(); return act(counter); }
+        return;
+      }
+      case 'trap-info':
+        return Number(side)===view?.you ? showCard(cardById.trap,'Zakryta przed rywalem do uruchomienia.') :
+          popup('<header class="tf-dialog-header"><h2>Zakryta karta rywala</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header><p>Odsłoni się, kiedy zadziała.</p>');
+      case 'discard':
+        return popup(`<header class="tf-dialog-header"><h2>Karty odłożone</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header>
+          <div class="tf-catalog">${[...(view?.discard || [])].reverse().map(id=>{
+            const card = cardById[id];
+            return card ? `<div class="tf-card tf-r${card.rarity}">${cardFace(card)}</div>` : '';
+          }).join('')}</div>`);
+      case 'hand-info': return selection?.card && showCard(selection.card);
+      case 'reserve':
+        return selection?.type==='card' && canReserveCard(view,view.you,selection.index) && act({type:'reserve',index:selection.index});
       case 'close': return dialog.close();
       case 'menu': storage.set('online',null); return toMenu();
       case 'again':

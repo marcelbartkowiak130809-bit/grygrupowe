@@ -54,11 +54,46 @@ const tactics = [
   ['bolt','Piorun',2,1,'bolt','Zadaj 2 wybranej wrogiej jednostce.','enemy'],
 ];
 
+export const factions = {
+  guard: {name:'Gwardia',glyph:'⚔'},
+  grove: {name:'Knieja',glyph:'❧'},
+  beast: {name:'Bestie',glyph:'✶'},
+  arcane: {name:'Arkana',glyph:'✧'},
+  elemental: {name:'Żywioły',glyph:'◈'},
+};
+
+const factionByUnit = Object.fromEntries(Object.entries({
+  guard:['knight','lancer','duelist','guard','runner','sapper','marshal','paladin','dwarf'],
+  grove:['archer','ranger','mushroom','fox','squirrel','ent'],
+  beast:['griffin','wolf','wyvern','spider','mammoth','turtle','unicorn'],
+  arcane:['witch','frost','ember','elemental','bubble','owl','otter'],
+  elemental:['slime','golem','phoenix','sprite','ghost','spirit','mini','egg'],
+}).flatMap(([faction,ids])=>ids.map(id=>[id,faction])));
+
+const advancedTactics = {
+  hail:{text:'Zadaj 1 wszystkim wrogom (2 Bestiom). Przez najbliższe 3 tury Bestie obu stron mają −1 ataku.',field:{turns:3,faction:'beast',attack:-1,shared:true,counter:'arcane'}},
+  quake:{text:'Zadaj 1 wszystkim jednostkom obu stron. Gwardia otrzymuje 2, a Żywiołom nic się nie dzieje.'},
+  rain:{text:'Wylecz sojusznika o 3 HP (4 HP, jeśli należy do Kniei). Przez najbliższe 2 tury twoja Knieja ma +1 ataku.',field:{turns:2,faction:'grove',attack:1,counter:'elemental'}},
+  fog:{text:'Do początku twojej następnej tury udaremnia jeden atak. Arkana przechodzą przez mgłę i jej nie zużywają.',field:{turns:1,status:'fogUntil'}},
+  gust:{text:'Wybrany wróg nie zaatakuje w swojej najbliższej turze. Kamienny Golem jest odporny.'},
+  cleanse:{text:'Zmyj truciznę z całego stołu. Przez najbliższe 2 tury żadna jednostka nie może zostać otruta.',field:{turns:2,shared:true,preventsPoison:true,counter:'grove'}},
+  portal:{text:'Usuń lód i truciznę z sojusznika. Daj mu 2 tarczy, a jeśli należy do Arkanów, daj mu 3.'},
+  camp:{text:'Wylecz zamek o 3 HP. Przez najbliższe 3 tury twoja Gwardia ma +1 ataku.',field:{turns:3,faction:'guard',attack:1,counter:'grove'}},
+  thorns:{text:'Do początku twojej następnej tury pierwszy wróg, który atakuje, dostaje 2 obrażenia (3 dla Bestii).',field:{turns:1,status:'thornsUntil'}},
+  meteor:{text:'Zadaj 4 wybranemu wrogowi (5, jeśli jest Żywiołem).'},
+  barrier:{text:'Zapewnij sojusznikowi 3 tarczy do początku twojej następnej tury. Karta odpada, gdy tarcza pęknie.',field:{turns:1,attached:true}},
+  boulder:{text:'W najbliższej turze rywala Lawina blokuje wykładanie Gwardii i Żywiołów.',field:{turns:1,status:'barrierUntil',enemy:true,counter:'elemental'}},
+  bolt:{text:'Zadaj 2 wybranemu wrogowi (3, jeśli należy do Arkanów).'},
+};
+
 export const cards = [
-  ...units.map(([id,name,cost,attack,hp,rarity,ability,text], art) => ({id,name,cost,attack,hp,rarity,ability,text,art,type:'unit'})),
-  ...tactics.map(([id,name,cost,rarity,ability,text,target], i) => ({id,name,cost,rarity,ability,text,target,art:35+i,type:'tactic'})),
+  ...units.map(([id,name,cost,attack,hp,rarity,ability,text], art) => ({id,name,cost,attack,hp,rarity,ability,text,art,type:'unit',faction:factionByUnit[id]})),
+  ...tactics.map(([id,name,cost,rarity,ability,text,target], i) => ({
+    id,name,cost,rarity,ability,text,target,art:35+i,type:'tactic',advanced:advancedTactics[id],
+  })),
 ];
 export const cardById = Object.fromEntries(cards.map(card => [card.id, card]));
-cardById.mini = {id:'mini',name:'Mały Glut',attack:1,hp:1,type:'unit',rarity:0,art:50,text:'Mały, ale waleczny.'};
-cardById.egg = {id:'egg',name:'Jajko Feniksa',attack:0,hp:2,type:'unit',rarity:3,art:51,text:'W następnej turze wykluje się feniks.'};
+cardById.mini = {id:'mini',name:'Mały Glut',attack:1,hp:1,type:'unit',rarity:0,art:50,faction:factionByUnit.mini,text:'Mały, ale waleczny.'};
+cardById.egg = {id:'egg',name:'Jajko Feniksa',attack:0,hp:2,type:'unit',rarity:3,art:51,faction:factionByUnit.egg,text:'W następnej turze wykluje się feniks.'};
 export const rarities = ['Zwykła','Rzadka','Epicka','Legendarna'];
+export const cardText = (card,advanced) => (advanced && card.advanced?.text) || card.text;

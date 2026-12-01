@@ -1,4 +1,4 @@
-import {cards, cardById} from './cards.mjs?v=5';
+import {cards, cardById} from './cards.mjs?v=6';
 
 export const tableLimit = 5;
 export const turnMs = 45000;
@@ -10,6 +10,39 @@ const expires = state => state.turn+2;
 const isActive = (state, property) => (property || 0) > state.turn;
 export const occupied = (state, side) => Object.keys(unitsOf(state,side)).map(Number);
 const hasAura = (state, side, ability) => Object.values(unitsOf(state,side)).some(unit => definition(unit)?.ability === ability);
+export const factionRules = state => state.rulesVersion === 2;
+
+function isTacticActive(state,entry) {
+  const field = cardById[entry.card]?.advanced?.field;
+  if (!field || entry.until <= state.turn) return false;
+  if (field.status) return isActive(state,state.players[entry.side][field.status]);
+  if (field.attached) return (unitAt(state,entry.side,entry.target)?.temporaryShield || 0) > 0;
+  return true;
+}
+
+export function activeTactics(state) {
+  return factionRules(state) ? (state.tactics || []).filter(entry=>isTacticActive(state,entry)) : [];
+}
+
+export function fieldAttack(state,side,unit) {
+  const card = definition(unit);
+  const bonus = activeTactics(state).reduce((total,entry)=>{
+    const field = cardById[entry.card].advanced.field;
+    return total+((field.shared || entry.owner===side) && field.faction===card.faction ? field.attack || 0 : 0);
+  },0);
+  return Math.max(0,card.attack+bonus);
+}
+
+function discard(state,card) {
+  if (factionRules(state)) state.discard.push(card);
+}
+
+function clearTactic(state,entry) {
+  const {status} = cardById[entry.card].advanced.field;
+  if (status) delete state.players[entry.side][status];
+  state.tactics = state.tactics.filter(active=>active!==entry);
+  discard(state,entry.card);
+}
 
 function emit(state, type, side, key, options = {}) {
   state.effects.push({type, side, key, ...options});
@@ -50,6 +83,7 @@ function draw(state, side) {
   }
   const accepted = player.hand.length < 8;
   if (accepted) player.hand.push(next);
+  else discard(state,next);
   emit(state,'draw',side,-1,{accepted});
 }
 
@@ -64,10 +98,13 @@ function place(state,side,card,{ready=false,reborn=false,hp=cardById[card].hp} =
 
 function remove(state, side, key) {
   const unit = unitAt(state,side,key);
+  const {ability} = definition(unit);
   delete unitsOf(state,side)[key];
+  if (unit.card === 'egg') discard(state,'phoenix');
+  else if (unit.card !== 'mini' && !(ability === 'rebirth' && !unit.reborn)) discard(state,unit.card);
   emit(state,'fall',side,key,{card:unit.card});
   const enemy = opponent(side);
-  switch (definition(unit).ability) {
+  switch (ability) {
     case 'bomb': {
       const target = occupied(state,enemy)[0];
       if (target !== undefined) hit(state,enemy,target,2);
@@ -171,6 +208,7 @@ function tacticPower(state,side,card,target) {
   const enemy = opponent(side);
   const rival = state.players[enemy];
   const unit = unitAt(state,side,target);
+  const advanced = factionRules(state);
   if (card.id === 'trap') {
     player.trapped = true;
     emit(state,'trap-set',side,-1);
@@ -178,11 +216,16 @@ function tacticPower(state,side,card,target) {
   }
   emit(state,'spell',card.target === 'ally' || ['camp','fog','thorns'].includes(card.id) ? side : enemy,target,{card:card.id});
   switch (card.id) {
-    case 'hail': for (const key of occupied(state,enemy)) hit(state,enemy,key,1); break;
-    case 'quake': for (const owner of [enemy,side]) {
-      for (const key of occupied(state,owner)) hit(state,owner,key,1);
+    case 'hail': for (const key of occupied(state,enemy)) {
+      hit(state,enemy,key,advanced && definition(unitAt(state,enemy,key))?.faction==='beast' ? 2 : 1);
     } break;
-    case 'rain': heal(state,side,target,3); break;
+    case 'quake': for (const owner of [enemy,side]) {
+      for (const key of occupied(state,owner)) {
+        const faction = definition(unitAt(state,owner,key))?.faction;
+        hit(state,owner,key,advanced ? {guard:2,elemental:0}[faction] ?? 1 : 1);
+      }
+    } break;
+    case 'rain': heal(state,side,target,advanced && definition(unit).faction==='grove' ? 4 : 3); break;
     case 'fog': player.fogUntil = expires(state); break;
     case 'gust': exhaust(state,enemy,target); break;
     case 'cleanse': for (const owner of state.players) {
@@ -195,20 +238,27 @@ function tacticPower(state,side,card,target) {
       rallyUnit(state,side,target);
       break;
     case 'portal':
-      unit.shield = (unit.shield || 0)+2;
+      unit.shield = (unit.shield || 0)+(advanced && definition(unit).faction==='arcane' ? 3 : 2);
       delete unit.poison;
       delete unit.freezeUntil;
       rallyUnit(state,side,target);
       break;
     case 'camp': healBase(state,side,3); break;
     case 'thorns': player.thornsUntil = expires(state); break;
-    case 'meteor': hit(state,enemy,target,4); break;
+    case 'meteor': hit(state,enemy,target,advanced && definition(unitAt(state,enemy,target))?.faction==='elemental' ? 5 : 4); break;
     case 'barrier':
       unit.temporaryShield = 3;
       unit.shieldUntil = expires(state);
       break;
     case 'boulder': rival.barrierUntil = expires(state); break;
-    case 'bolt': hit(state,enemy,target,2); break;
+    case 'bolt': hit(state,enemy,target,advanced && definition(unitAt(state,enemy,target))?.faction==='arcane' ? 3 : 2); break;
+  }
+  if (!advanced) return;
+  const field = card.advanced?.field;
+  if (field) {
+    state.tactics.push({card:card.id,owner:side,side:field.enemy ? enemy : side,target,until:state.turn+field.turns+1});
+  } else {
+    discard(state,card.id);
   }
 }
 
@@ -222,22 +272,23 @@ function attack(state,side,from,to) {
   emit(state,'attack',side,from,{to,card:card.id});
   if (isActive(state,rival.thornsUntil)) {
     delete rival.thornsUntil;
-    hit(state,side,from,2);
+    hit(state,side,from,factionRules(state) && card.faction==='beast' ? 3 : 2);
     if (unitAt(state,side,from) !== unit) return;
   }
   if (!defend && rival.trapped) {
     delete rival.trapped;
+    discard(state,'trap');
     emit(state,'spell',side,from,{card:'trap'});
     hit(state,side,from,3);
     return;
   }
-  if (isActive(state,rival.fogUntil)) {
+  if (isActive(state,rival.fogUntil) && (!factionRules(state) || card.faction!=='arcane')) {
     delete rival.fogUntil;
     emit(state,'shield',enemy,to,{amount:1});
     return;
   }
 
-  let damage = card.attack;
+  let damage = fieldAttack(state,side,unit);
   if (card.ability === 'pack' && occupied(state,side).length > 1) damage++;
   if (card.ability === 'crusher' && (defend?.shield || defend?.temporaryShield)) damage += 2;
   if (card.ability === 'range' && to === -1) damage++;
@@ -251,7 +302,8 @@ function attack(state,side,from,to) {
     const target = unitAt(state,enemy,result.key ?? to);
     const originalSurvived = target && !result.dead;
     if (originalSurvived && card.ability === 'mark') target.mark = true;
-    if (originalSurvived && card.ability === 'poison') target.poison = true;
+    if (originalSurvived && card.ability === 'poison' &&
+      !activeTactics(state).some(entry=>cardById[entry.card].advanced.field.preventsPoison)) target.poison = true;
     if (originalSurvived && card.ability === 'freeze' && !unit.used) {
       freeze(state,enemy,result.key ?? to);
       unit.used = true;
@@ -316,6 +368,7 @@ function nextTurn(state,now,timeout) {
   incoming.maxEnergy = Math.min(6,2+Math.floor((state.turn-1)/2));
   incoming.energy = incoming.maxEnergy;
   delete incoming.tacticPlayed;
+  delete incoming.reserved;
   for (const key of occupied(state,state.active)) {
     const unit = unitAt(state,state.active,key);
     if (unit.shieldUntil && !isActive(state,unit.shieldUntil)) {
@@ -331,7 +384,7 @@ function nextTurn(state,now,timeout) {
   draw(state,state.active);
 }
 
-export function createMatch(names,now,random=Math.random) {
+export function createMatch(names,now,random=Math.random,rulesVersion=2) {
   const deck = cards.map(card => card.id);
   for (let i=deck.length-1;i>0;i--) {
     const j = Math.floor(random()*(i+1));
@@ -342,7 +395,7 @@ export function createMatch(names,now,random=Math.random) {
     return {name,hp:20,energy:2,maxEnergy:2,hand:deck.splice(cheap,1),board:{}};
   });
   for (let i=0;i<3;i++) for (const player of players) player.hand.push(deck.shift());
-  return {players,deck,turn:1,active:0,phase:'battle',deadline:now+turnMs,tableVersion:2,unitSerial:0,revision:0,effects:[]};
+  return {players,deck,turn:1,active:0,phase:'battle',deadline:now+turnMs,tableVersion:2,rulesVersion,tactics:[],discard:[],unitSerial:0,revision:0,effects:[]};
 }
 
 // Realtime Database omits empty containers. Restore them before applying moves.
@@ -350,6 +403,10 @@ export function hydrateMatch(match) {
   const state = structuredClone(match);
   state.effects ||= [];
   state.deck ||= [];
+  if (factionRules(state)) {
+    state.tactics = Object.values(state.tactics || {}).filter(Boolean);
+    state.discard = Object.values(state.discard || {}).filter(Boolean);
+  }
   if (!state.tableVersion) {
     for (const player of state.players) {
       if (Object.keys(player.traps || {}).length) player.trapped = true;
@@ -375,6 +432,11 @@ export function effectiveCost(state,side,card) {
   return Math.max(0, card.cost-(card.type === 'tactic' && !state.players[side].tacticPlayed && hasAura(state,side,'archive') ? 1 : 0));
 }
 
+export function blockedByBoulder(state,side,card) {
+  return isActive(state,state.players[side].barrierUntil) &&
+    (!factionRules(state) || ['guard','elemental'].includes(card.faction));
+}
+
 export function cardPlays(state,side,index) {
   const player = state.players[side];
   const card = cardById[player.hand[index]];
@@ -383,7 +445,7 @@ export function cardPlays(state,side,index) {
   const play = (target=-1,extra={}) => ({type:'play',index,target,...extra});
   const rivals = occupied(state,enemy);
   if (card.type === 'unit') {
-    if (occupied(state,side).length >= tableLimit || isActive(state,player.barrierUntil)) return [];
+    if (occupied(state,side).length >= tableLimit || blockedByBoulder(state,side,card)) return [];
     if (card.ability !== 'element' || !rivals.length) return [play()];
     return rivals.flatMap(target => ['fire','ice','wind'].map(element => play(target,{element})));
   }
@@ -403,18 +465,34 @@ export function attackPlays(state,side,from) {
   return targets.map(to => ({type:'attack',from,to}));
 }
 
+export function disruptPlays(state,side,from) {
+  const unit = unitAt(state,side,from);
+  const card = definition(unit);
+  if (!factionRules(state) || state.players[side].pendingDraw || !card?.attack ||
+      unit.readyAt > state.turn || unit.attacked === state.turn || isActive(state,unit.freezeUntil)) return [];
+  return activeTactics(state).filter(entry=>entry.owner!==side && cardById[entry.card].advanced.field.counter===card.faction)
+    .map(entry=>({type:'disrupt',from,tactic:entry.card}));
+}
+
+export function canReserveCard(state,side,index) {
+  const player = state.players[side];
+  return factionRules(state) && !player.pendingDraw && !player.reserved &&
+    player.energy < player.maxEnergy && Boolean(cardById[player.hand[index]]);
+}
+
 export function legalActions(state,side) {
   if (state.phase !== 'battle' || side !== state.active) return [];
   if (state.players[side].pendingDraw) return [{type:'draw'}];
   return [
     ...state.players[side].hand.flatMap((_,index) => cardPlays(state,side,index)),
-    ...occupied(state,side).flatMap(from => attackPlays(state,side,from)),
+    ...state.players[side].hand.flatMap((_,index) => canReserveCard(state,side,index) ? [{type:'reserve',index}] : []),
+    ...occupied(state,side).flatMap(from => [...attackPlays(state,side,from),...disruptPlays(state,side,from)]),
     {type:'end'}
   ];
 }
 
 function matches(action, legal) {
-  return ['type','index','target','from','to','element'].every(key => (action[key] ?? null) === (legal[key] ?? null));
+  return ['type','index','target','from','to','element','tactic'].every(key => (action[key] ?? null) === (legal[key] ?? null));
 }
 
 export function applyAction(match,side,action,now) {
@@ -445,9 +523,23 @@ export function applyAction(match,side,action,now) {
       draw(state,side);
     } else if (action.type === 'attack') {
       attack(state,side,action.from,to);
+    } else if (action.type === 'disrupt') {
+      unitAt(state,side,action.from).attacked = state.turn;
+      const entry = state.tactics.find(active=>active.card===action.tactic);
+      clearTactic(state,entry);
+      emit(state,'tactic-break',side,action.from,{card:entry.card});
+    } else if (action.type === 'reserve') {
+      const [card] = player.hand.splice(index,1);
+      player.reserved = true;
+      player.energy++;
+      discard(state,card);
+      emit(state,'reserve',side,-1,{card});
     } else {
       nextTurn(state,now,false);
     }
+  }
+  if (factionRules(state)) {
+    for (const entry of state.tactics) if (!isTacticActive(state,entry)) clearTactic(state,entry);
   }
   if (state.phase === 'battle') checkBases(state);
   state.revision++;

@@ -38,18 +38,20 @@ export function updatePool(previous, uid, request, now, random, newId) {
     const rival = Object.entries(pool.queue).filter(([user]) => user !== uid)
       .sort(([,a],[,b]) => a.since-b.since)[0];
     const name = typeof request.name === 'string' ? request.name.trim().slice(0,22) || 'Wędrowiec' : 'Wędrowiec';
+    const rulesVersion = request.rulesVersion === 2 ? 2 : 1;
     if (rival) {
       const participants = [[rival[0],rival[1].name],[uid,name]];
       if (random() < .5) participants.reverse();
       const players = participants.map(([user]) => user);
-      const state = createMatch(participants.map(([,nick]) => nick),now,random);
+      const state = createMatch(participants.map(([,nick]) => nick),now,random,
+        Math.min(rulesVersion,rival[1].rulesVersion || 1));
       pool.matches[newId] = {players,state,changed:now};
       for (const user of players) {
         pool.active[user] = newId;
         delete pool.queue[user];
       }
     } else {
-      pool.queue[uid] = {name,since:pool.queue[uid]?.since || now,expires:now+queueLife};
+      pool.queue[uid] = {name,rulesVersion,since:pool.queue[uid]?.since || now,expires:now+queueLife};
     }
   } else if (request.kind === 'cancel') {
     delete pool.queue[uid];

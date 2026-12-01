@@ -1,19 +1,22 @@
-import {cards, cardById, rarities} from './cards.mjs?v=5';
-import {effectiveCost} from './engine.mjs?v=6';
+import {cards, cardById, cardText, factions, rarities} from './cards.mjs?v=6';
+import {activeTactics, effectiveCost, factionRules, fieldAttack} from './engine.mjs?v=7';
 
 export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export const art = card => `/assets/fronts/${card.art}.webp?v=3`;
 const logo = '/assets/icons/game-icon-180.png';
 export const back = `<span class="tf-card-back" aria-hidden="true"><img src="${logo}" alt=""></span>`;
 
-export function cardFace(card,{cost=card.cost, hp=card.hp, compact=false} = {}) {
+export function cardFace(card,{cost=card.cost, hp=card.hp, attack=card.attack, compact=false, advanced=true} = {}) {
+  const faction = advanced && factions[card.faction];
+  const powerClass = attack>card.attack?'tf-attack-up':attack<card.attack?'tf-attack-down':'';
   return `<span class="tf-card-name">${card.name}</span>
     <span class="tf-artwork" style="--illustration:url('${art(card)}')">
       <img class="tf-card-image" src="${art(card)}" alt="" ${compact?'':'loading="lazy"'} draggable="false">
       ${cost === undefined ? '' : `<i class="tf-cost" aria-label="Koszt ${cost}">${cost}</i>`}
+      ${faction?`<span class="tf-faction" data-faction="${card.faction}" title="${faction.name}">${faction.glyph}<span>${faction.name}</span></span>`:''}
     </span>
-    ${card.type === 'unit' ? `<span class="tf-card-stats"><b title="Atak">⚔ ${card.attack}</b><b title="Życie">♥ ${hp}</b></span>` : '<span class="tf-card-stats tf-tactic-stat">✦ Taktyka</span>'}
-    ${compact ? '' : `<span class="tf-card-text">${card.text}</span>`}`;
+    ${card.type === 'unit' ? `<span class="tf-card-stats"><b class="${powerClass}" title="Atak">⚔ ${attack}</b><b title="Życie">♥ ${hp}</b></span>` : `<span class="tf-card-stats tf-tactic-stat">✦ ${advanced && card.advanced?.field?'Trwała taktyka':'Taktyka'}</span>`}
+    ${compact ? '' : `<span class="tf-card-text">${cardText(card,advanced)}</span>`}`;
 }
 
 export function landing(status,error,canResume=false) {
@@ -51,6 +54,8 @@ const tilts = [-4, 2, -1, 4, -3];
 function tableCard(state,side,key,targets,canAttack,selected) {
   const unit = state.players[side].board[key];
   const card = cardById[unit.card];
+  const advanced = factionRules(state);
+  const attack = fieldAttack(state,side,unit);
   const own = side === state.you;
   const ready = own && canAttack.includes(key);
   const target = targets.has(`${side}:${key}`);
@@ -59,8 +64,8 @@ function tableCard(state,side,key,targets,canAttack,selected) {
   const conditions = [shields && 'shield', unit.poison && 'poison', unit.freezeUntil>state.turn && 'frost'].filter(Boolean).join(' ');
   return `<button type="button" class="tf-slot tf-occupied ${ready?'tf-ready':''} ${target?'tf-target':''} ${selectedUnit?'tf-selected':''}"
     style="--tilt:${tilts[key%tilts.length]}deg;--lift:${key%3*4}px" data-anchor="${side}:${key}" data-side="${side}" data-key="${key}" data-do="target" data-conditions="${conditions}"
-    aria-label="${card.name}, atak ${card.attack}, życie ${unit.hp}" aria-pressed="${selectedUnit}">
-    <span class="tf-card tf-r${card.rarity}">${cardFace(card,{hp:unit.hp,compact:true})}</span>
+    aria-label="${card.name}${advanced?', '+factions[card.faction].name:''}, atak ${attack}, życie ${unit.hp}" aria-pressed="${selectedUnit}">
+    <span class="tf-card tf-r${card.rarity}">${cardFace(card,{hp:unit.hp,attack,compact:true,advanced})}</span>
     <span class="tf-unit-conditions">${shields?`<i title="Tarcza ${shields}">◈ ${shields}</i>`:''}${unit.poison?'<i title="Trucizna">☠</i>':''}${unit.freezeUntil>state.turn?'<i title="Zamrożenie">❄</i>':''}${unit.mark||unit.exposedUntil>state.turn?'<i title="Oznaczenie">◎</i>':''}${unit.readyAt>state.turn?'<i title="Odpoczywa">zZ</i>':''}</span>
   </button>`;
 }
@@ -81,17 +86,53 @@ function tableMarkers(player,turn) {
   return `<span class="tf-table-markers">${player.trapped?`<span class="tf-trap-mark" title="Zakryta pułapka">${back}</span>`:''}${markers.filter(([, ,active])=>active).map(([icon,label])=>`<i title="${label}" aria-label="${label}">${icon}</i>`).join('')}</span>`;
 }
 
-export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy}){
+export function tacticDetails(state,entry) {
+  const field = cardById[entry.card].advanced.field;
+  const remaining = entry.until-state.turn-1;
+  const owner = entry.owner===state.you?'Twoja taktyka':'Taktyka rywala';
+  const territory = field.attached?'Wybrana jednostka':field.shared?'Obie strony stołu':field.enemy?'Strona przeciwnika':'Strona właściciela';
+  return `${owner} · ${territory} · ${remaining?`Tury po bieżącej: ${remaining}`:'Wygasa po tej turze'}`;
+}
+
+function cardShelf(state,counterable) {
+  const tactics = activeTactics(state);
+  const discard = state.discard || [];
+  const last = cardById[discard.at(-1)];
+  return `<aside class="tf-card-shelf" aria-label="Karty przy stole">
+    <div class="tf-shelf-header"><strong>Taktyki na stole</strong><span>${tactics.length + state.players.filter(player=>player.trapped).length}</span></div>
+    <div class="tf-shelf-slots">
+      ${tactics.map(entry=>{
+        const card = cardById[entry.card];
+        const canDisrupt = counterable.has(card.id);
+        return `<button class="tf-shelf-slot ${canDisrupt?'tf-can-disrupt':''}" type="button" data-do="tactic-info" data-key="${card.id}"
+          aria-label="${card.name}. ${tacticDetails(state,entry)}${canDisrupt?' · Możesz rozproszyć':''}">
+          <span class="tf-card tf-r${card.rarity}"><img src="${art(card)}" alt=""><b>${card.name}</b></span>
+          <small>${entry.owner===state.you?'Twoja':'Rywala'} · ${entry.until-state.turn===1?'ostatnia':`${entry.until-state.turn} tur.`}</small>
+        </button>`;
+      }).join('')}
+      ${[state.you,1-state.you].filter(side=>state.players[side].trapped).map(side=>`<button type="button" class="tf-shelf-slot tf-shelf-trap" data-do="trap-info" data-side="${side}"
+        aria-label="${side===state.you?'Twoja zakryta karta':'Zakryta karta rywala'}">${back}<small>${side===state.you?'Twoja':'Rywala'}</small></button>`).join('')}
+      ${!tactics.length && !state.players.some(player=>player.trapped)?'<span class="tf-shelf-empty" aria-hidden="true"></span>':''}
+    </div>
+    <button class="tf-discard" type="button" data-do="discard" ${last?'':'disabled'} aria-label="Karty odłożone, ${discard.length}">
+      <span class="tf-discard-stack">${last?`<img src="${art(last)}" alt="">`:''}</span>
+      <span>Odłożone <b>${discard.length}</b></span>
+    </button>
+  </aside>`;
+}
+
+export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,counterable=new Set()}){
   const you = state.you;
   const rival = state.players[1-you];
   const yours = state.players[you];
   const active = state.active === you;
   const done = state.phase === 'finished';
+  const advanced = factionRules(state);
   const underPressure = !done && state.deadline-now<=8000;
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
   return `<div class="tf-battle-room${underPressure?' tf-pressure':''}" data-critical="${yours.hp<=7?'own':rival.hp<=7?'rival':''}" data-outcome="${done?(state.winner===-1?'draw':state.winner===you?'win':'loss'):''}">
     <div class="tf-room-light" aria-hidden="true"></div>
-    <header class="tf-top tf-battle-top"><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
+    <header class="tf-top tf-battle-top" data-battle-heading><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
       <div><button type="button" class="tf-quiet" data-do="rules" aria-label="Jak grać?" title="Jak grać?">?</button> <button type="button" class="tf-quiet" data-do="catalog">Karty</button> <button type="button" class="tf-quiet" data-do="leave">${done?'Menu':'Wyjdź'}</button></div></header>
     <main class="tf-arena" aria-label="Stół do gry" aria-busy="${busy}">
         <div class="tf-rival">
@@ -114,6 +155,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
           </div>
         </div>
         </div>
+        ${advanced?cardShelf(state,counterable):''}
         </div>
         <div class="tf-own">${tableMarkers(yours,state.turn)}${castle(state,you,now,targets)}
           <button type="button" class="tf-end" data-do="end" ${!active||done||busy||yours.pendingDraw?'disabled':''}>Zakończ turę <span aria-hidden="true">→</span></button>
@@ -123,25 +165,27 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         <span class="tf-energy-text">❖ <b>${yours.energy}/${yours.maxEnergy}</b> energii</span>
         <span>${escape(error || status)}</span>
         ${choices.map(({label,index})=>`<button type="button" class="tf-end tf-confirm-card" data-do="choice" data-index="${index}">${label}</button>`).join('')}
+        ${selected?.type==='card'?'<button type="button" class="tf-quiet" data-do="hand-info">Powiększ kartę</button>':''}
+        ${canReserve?'<button type="button" class="tf-quiet" data-do="reserve">Odłóż · +1 energii</button>':''}
         ${selected ? '<button type="button" class="tf-clear" data-do="clear" aria-label="Anuluj wybór">×</button>' : ''}
       </div>
       <div class="tf-hand" aria-label="Twoje karty">${yours.hand.map((id,index)=>{
         const card = cardById[id];
         const cost = effectiveCost(state,you,card);
-        return `<button type="button" data-do="hand" data-index="${index}" style="--tilt:${(index-(yours.hand.length-1)/2)*2}deg;--lift:${Math.abs(index-(yours.hand.length-1)/2)*2.7}px" class="tf-card tf-r${card.rarity} ${playable.has(index)?'tf-affordable':''} ${selected?.index===index?'tf-selected':''}" aria-pressed="${selected?.index===index}" aria-label="${card.name}, koszt ${cost}. ${card.text}">${cardFace(card,{cost})}</button>`;
+        return `<button type="button" data-do="hand" data-index="${index}" style="--tilt:${(index-(yours.hand.length-1)/2)*2}deg;--lift:${Math.abs(index-(yours.hand.length-1)/2)*2.7}px" class="tf-card tf-r${card.rarity} ${playable.has(index)?'tf-affordable':''} ${selected?.index===index?'tf-selected':''}" aria-pressed="${selected?.index===index}" aria-label="${card.name}, koszt ${cost}. ${cardText(card,advanced)}">${cardFace(card,{cost,advanced})}</button>`;
       }).join('')}</div>
     </main>
     </div>`;
 }
 
-export function catalogBody(filter='all',rarity='all') {
-  const filtered = cards.filter(card=>(filter==='all'||card.type===filter) && (rarity==='all'||card.rarity===Number(rarity)));
+export function catalogBody(filter='all',rarity='all',advanced=true) {
+  const filtered = cards.filter(card=>(filter==='all'||card.type===filter||card.faction===filter) && (rarity==='all'||card.rarity===Number(rarity)));
   return `<header class="tf-dialog-header"><h2>Katalog kart</h2><button type="button" class="tf-quiet" data-do="close" aria-label="Zamknij katalog">×</button></header>
     <div class="tf-filters">
-      <label>Rodzaj <select data-filter><option value="all" ${filter==='all'?'selected':''}>Wszystkie</option><option value="unit" ${filter==='unit'?'selected':''}>Jednostki</option><option value="tactic" ${filter==='tactic'?'selected':''}>Taktyki</option></select></label>
+      <label>Rodzaj <select data-filter><option value="all" ${filter==='all'?'selected':''}>Wszystkie</option><option value="unit" ${filter==='unit'?'selected':''}>Jednostki</option><option value="tactic" ${filter==='tactic'?'selected':''}>Taktyki</option>${advanced?Object.entries(factions).map(([id,faction])=>`<option value="${id}" ${filter===id?'selected':''}>${faction.name}</option>`).join(''):''}</select></label>
       <label>Rzadkość <select data-rarity><option value="all">Wszystkie</option>${rarities.map((item,i)=>`<option value="${i}" ${rarity===String(i)?'selected':''}>${item}</option>`).join('')}</select></label>
       <b>${filtered.length} / 50</b>
     </div>
     <div class="tf-catalog">${filtered.map(card=>`<article class="tf-catalog-entry">
-      <div class="tf-card tf-r${card.rarity}" data-card="${card.id}">${cardFace(card)}</div><span>${rarities[card.rarity]}</span></article>`).join('')}</div>`;
+      <div class="tf-card tf-r${card.rarity}" data-card="${card.id}">${cardFace(card,{advanced})}</div><span>${rarities[card.rarity]}</span></article>`).join('')}</div>`;
 }
