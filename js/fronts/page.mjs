@@ -1,7 +1,7 @@
 import {cardById} from './cards.mjs?v=5';
 import {applyAction,attackPlays,cardPlays,createMatch,effectiveCost,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=6';
 import {botMove} from './bot.mjs?v=6';
-import {art,back,battle,cardFace,catalogBody,landing} from './view.mjs?v=6';
+import {art,back,battle,cardFace,catalogBody,landing} from './view.mjs?v=7';
 import {burst,cardEffect,soundUrl,strike} from './effects.mjs?v=2';
 
 // The former standalone HTML can still be cached at the address ending in a slash.

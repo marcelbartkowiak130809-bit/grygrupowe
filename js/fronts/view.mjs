@@ -86,7 +86,8 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
   const active = state.active === you;
   const done = state.phase === 'finished';
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
-  return `<header class="tf-top tf-battle-top"><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
+  return `<div class="tf-battle-room">
+    <header class="tf-top tf-battle-top"><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
       <div><button type="button" class="tf-quiet" data-do="rules" aria-label="Jak grać?" title="Jak grać?">?</button> <button type="button" class="tf-quiet" data-do="catalog">Karty</button> <button type="button" class="tf-quiet" data-do="leave">${done?'Menu':'Wyjdź'}</button></div></header>
     <main class="tf-arena" aria-label="Stół do gry" aria-busy="${busy}">
         <div class="tf-rival">
@@ -96,6 +97,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         </div>
         <div class="tf-stage">
         <div class="tf-arena-clearing" data-table>
+        <div class="tf-table-fittings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="tf-field" data-scene>
           <div class="tf-inlay" aria-hidden="true"><span>♜</span></div>
           <div class="tf-table-cards">
@@ -124,7 +126,8 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         const cost = effectiveCost(state,you,card);
         return `<button type="button" data-do="hand" data-index="${index}" style="--tilt:${(index-(yours.hand.length-1)/2)*2}deg;--lift:${Math.abs(index-(yours.hand.length-1)/2)*2.7}px" class="tf-card tf-r${card.rarity} ${playable.has(index)?'tf-affordable':''} ${selected?.index===index?'tf-selected':''}" aria-pressed="${selected?.index===index}" aria-label="${card.name}, koszt ${cost}. ${card.text}">${cardFace(card,{cost})}</button>`;
       }).join('')}</div>
-    </main>`;
+    </main>
+    </div>`;
 }
 
 export function catalogBody(filter='all',rarity='all') {
