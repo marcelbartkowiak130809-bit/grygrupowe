@@ -2,7 +2,7 @@ import {cardById,cardText,factions} from './cards.mjs?v=7';
 import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 import {botMove} from './bot.mjs?v=10';
-import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=12';
+import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=13';
 import {replayFrames} from './replay.mjs?v=2';
 import {bindCardDrag} from './cardDrag.mjs?v=1';
 import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=4';
@@ -91,6 +91,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   let rarity = 'all';
   let terrainStartedAt = 0;
   let quakeTransition;
+  let thornsTransitions = [];
   const openingSelection = new Set();
   let replay, replayIndex=0;
   let resumeAvailable = Boolean(practice?.phase==='battle');
@@ -143,6 +144,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       root.innerHTML = battle(state,{
         now:frame ? state.deadline-turnMs : now(),targets,replay:replayControls,openingSelection,
         quakeTransition:frame ? undefined : quakeTransition,
+        thornsTransitions:frame ? undefined : thornsTransitions,
         terrainAge:terrainStartedAt ? performance.now()-terrainStartedAt : Infinity,
         playable:new Set(actions.filter(action=>action.type==='play').map(action=>action.index)),
         canAttack:isMyTurn() ? occupied(view,view.you).filter(key => attackPlays(view,view.you,key).length || disruptPlays(view,view.you,key).length) : [],
@@ -448,6 +450,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     const hasQuake = state => activeTactics(state).some(entry=>entry.card==='quake');
     if (!previous) quakeTransition = undefined;
     else if (hasQuake(previous)!==hasQuake(next)) quakeTransition = performance.now();
+    thornsTransitions = previous ? next.players.map((player,side)=>{
+      const active = player.thornsUntil > next.turn;
+      const wasActive = previous.players[side].thornsUntil > previous.turn;
+      if (active===wasActive) return thornsTransitions[side];
+      return {at:performance.now(),strike:wasActive && next.effects.some(effect=>effect.type==='attack' && effect.side!==side)};
+    }) : [];
     view = next;
     error = '';
     dismissChoice();

@@ -3877,7 +3877,7 @@ function renderNow(options = {}) {
     const accountId = profile() ? state.currentUser : null;
     view.innerHTML = '<main class="page route-loading"><section class="panel"><h1>Trzy Fronty</h1><p role="status">Wczytuję karciankę…</p></section></main>';
     const stillHere = () => frontsView === view && view.isConnected && Router.current === screen;
-    return finish(import("./fronts/page.mjs?v=15").then(async ({mountFronts,verifyFrontsPreview}) => {
+    return finish(import("./fronts/page.mjs?v=16").then(async ({mountFronts,verifyFrontsPreview}) => {
       const allowed = !preview || await verifyFrontsPreview(preview);
       if (!stillHere()) return;
       if (!allowed) return showFrontsTeaser();

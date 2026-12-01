@@ -366,10 +366,43 @@
   inset:5px 0;
   border-radius:15px;
   pointer-events:none;
-  background:var(--field-mist,linear-gradient(transparent,transparent)),var(--field-thorns,linear-gradient(transparent,transparent)),var(--field-boulder,linear-gradient(transparent,transparent));
+  background:var(--field-mist,linear-gradient(transparent,transparent)),var(--field-boulder,linear-gradient(transparent,transparent));
 }
 .tf-table-row[data-field~="fog"]{--field-mist:radial-gradient(ellipse at 41% 65%,#c9e6da55,transparent 70%)}
-.tf-table-row[data-field~="thorns"]{--field-thorns:repeating-linear-gradient(138deg,transparent 0 24px,#99d76c30 28px 30px,transparent 33px 43px)}
+.tf-thorns{
+  position:absolute;pointer-events:none;inset:auto 2% 2px;height:83%;
+  transform-origin:50% 100%;transform:scaleY(var(--hedge-direction,1));
+  filter:drop-shadow(0 5px 3px #08130dbd);
+}
+.tf-table-rival .tf-thorns{--hedge-direction:-1;inset:2px 2% auto;transform-origin:center}
+.tf-thorns i{
+  position:absolute;inset:0;transform-origin:50% 94%;
+  background:url('/assets/fronts/thorn-hedge.webp') center bottom/100% 100% no-repeat;
+}
+.tf-thorns-grow i{animation:tf-thorns-grow .86s var(--thorns-seek) cubic-bezier(.15,.64,.31,1) both}
+.tf-thorns-wither i{animation:tf-thorns-wither .76s var(--thorns-seek) ease-in both}
+.tf-thorns-strike i{animation:tf-thorns-strike 1s var(--thorns-seek) ease-in-out both}
+@keyframes tf-thorns-grow{
+  0%{opacity:0;transform:scale(.37,.21);clip-path:inset(60% 42% 0)}
+  46%{opacity:1;transform:scale(.84,.72);clip-path:inset(19% 10% 0)}
+  80%{transform:scale(1.015,1.08);clip-path:inset(0)}
+  100%{opacity:1;transform:none;clip-path:inset(0)}
+}
+@keyframes tf-thorns-wither{
+  0%{opacity:1;transform:none}
+  45%{opacity:.94;transform:scale(.89,.68)}
+  100%{opacity:0;transform:scale(.61,.11)}
+}
+@keyframes tf-thorns-strike{
+  0%,13%{opacity:1;transform:none}
+  26%{opacity:1;transform:skewX(-7deg) scale(1.025,1.26);filter:brightness(1.28)}
+  44%{opacity:1;transform:skewX(4deg) scale(.97,.91)}
+  100%{opacity:0;transform:scale(.57,.11)}
+}
+@media(prefers-reduced-motion:reduce){
+  .tf-thorns-grow i{animation:none}
+  :is(.tf-thorns-wither,.tf-thorns-strike){visibility:hidden}
+}
 .tf-table-row[data-field~="boulder"]{--field-boulder:radial-gradient(ellipse at bottom,#bc8f673e,transparent 72%)}
 .fronts .tf-slot{position:relative;flex:0 1 auto;width:clamp(73px,14vw,101px);min-width:0;aspect-ratio: .74;padding:0;background:none;border:0;border-radius:9px;transform:translateY(var(--lift,0px)) rotate(var(--tilt,0deg));box-shadow:0 7px 9px #0007}
 .fronts .tf-slot:hover{transform:translateY(-5px) rotate(0deg);z-index:2}

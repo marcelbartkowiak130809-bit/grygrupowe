@@ -71,12 +71,17 @@ function tableCard(state,side,key,targets,canAttack,selected) {
   </button>`;
 }
 
-function tabletop(state,side,targets,canAttack,selected) {
+function tabletop(state,side,targets,canAttack,selected,thornsTransition) {
   const player = state.players[side];
   const own = side === state.you;
   const label = own?'Twoje jednostki':'Jednostki rywala';
-  const field = [player.fogUntil>state.turn && 'fog',player.thornsUntil>state.turn && 'thorns',player.barrierUntil>state.turn && 'boulder'].filter(Boolean).join(' ');
+  const field = [player.fogUntil>state.turn && 'fog',player.barrierUntil>state.turn && 'boulder'].filter(Boolean).join(' ');
+  const thorns = player.thornsUntil>state.turn;
+  const age = thornsTransition ? Math.max(0,performance.now()-thornsTransition.at) : Infinity;
+  const moving = age<1050;
+  const motion = !moving ? '' : thorns ? 'tf-thorns-grow' : thornsTransition.strike ? 'tf-thorns-strike' : 'tf-thorns-wither';
   return `<div class="tf-table-row ${own?'tf-table-own':'tf-table-rival'}" data-field="${field}" aria-label="${label}">
+    ${thorns || moving ? `<div class="tf-thorns ${motion}" aria-hidden="true"${moving?` style="--thorns-seek:-${Math.round(age)}ms"`:''}><i></i></div>` : ''}
     ${Object.keys(player.board).map(key=>tableCard(state,side,Number(key),targets,canAttack,selected)).join('')}
     ${targets.has(`${side}:-2`)?`<button type="button" class="tf-drop" data-do="target" data-side="${side}" data-key="-2">↓ Wyłóż kartę</button>`:''}
   </div>`;
@@ -133,7 +138,7 @@ function cardShelf(state,counterable) {
   </aside>`;
 }
 
-export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,canClue,canRecall,openingSelection=new Set(),replay,terrainAge=Infinity,quakeTransition,counterable=new Set()}){
+export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,canClue,canRecall,openingSelection=new Set(),replay,terrainAge=Infinity,quakeTransition,thornsTransitions,counterable=new Set()}){
   const you = state.you;
   const rival = state.players[1-you];
   const yours = state.players[you];
@@ -183,8 +188,8 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         <div class="tf-field" data-scene>
           <div class="tf-inlay" aria-hidden="true"><span>♜</span></div>
           <div class="tf-table-cards">
-            ${tabletop(state,1-you,targets,canAttack,selected)}
-            ${tabletop(state,you,targets,canAttack,selected)}
+            ${tabletop(state,1-you,targets,canAttack,selected,thornsTransitions?.[1-you])}
+            ${tabletop(state,you,targets,canAttack,selected,thornsTransitions?.[you])}
           </div>
           <div class="tf-deck ${state.deckCount?'':'tf-deck-empty'}" role="img" aria-label="${deckName}" title="${deckName}">
             <span class="tf-deck-stack" data-deck>${back}${back}${back}</span>
