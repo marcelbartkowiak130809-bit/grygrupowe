@@ -3877,7 +3877,7 @@ function renderNow(options = {}) {
     const accountId = profile() ? state.currentUser : null;
     view.innerHTML = '<main class="page route-loading"><section class="panel"><h1>Trzy Fronty</h1><p role="status">Wczytuję karciankę…</p></section></main>';
     const stillHere = () => frontsView === view && view.isConnected && Router.current === screen;
-    return finish(import("./fronts/page.mjs?v=17").then(async ({mountFronts,verifyFrontsPreview}) => {
+    return finish(import("./fronts/page.mjs?v=18").then(async ({mountFronts,verifyFrontsPreview}) => {
       const allowed = !preview || await verifyFrontsPreview(preview);
       if (!stillHere()) return;
       if (!allowed) return showFrontsTeaser();
@@ -3887,6 +3887,7 @@ function renderNow(options = {}) {
         getNick: () => state.accounts[accountId]?.nick,
         openAuth: () => actions.openAuth({title:"Zaloguj się, aby zagrać w Trzy Fronty"}),
         playSound: url => Audio.playSfxSample(url, () => view.isConnected && Router.current === screen),
+        preloadSound: url => Audio.preloadSfxSample(url),
       });
     }).catch(() => {
       if (frontsView === view && view.isConnected) view.innerHTML = '<main class="page route-loading"><section class="panel"><h1>Trzy Fronty</h1><p role="status">Nie udało się wczytać karcianki. Odśwież stronę i spróbuj ponownie.</p></section></main>';

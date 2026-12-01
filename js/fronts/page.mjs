@@ -2,7 +2,7 @@ import {cardById,cardText,factions} from './cards.mjs?v=7';
 import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 import {botMove} from './bot.mjs?v=10';
-import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=14';
+import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=15';
 import {replayFrames} from './replay.mjs?v=2';
 import {bindCardDrag} from './cardDrag.mjs?v=2';
 import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=5';
@@ -28,7 +28,7 @@ export async function verifyFrontsPreview(preview) {
   return response.status===204;
 }
 
-export function mountFronts(container, {accountId, getNick, openAuth, playSound, preview=''}) {
+export function mountFronts(container, {accountId, getNick, openAuth, playSound, preloadSound, preview=''}) {
   const scope = document.createElement('div');
   scope.className = 'fronts';
   const root = document.createElement('div');
@@ -45,6 +45,9 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   const effectsRoot = document.body.appendChild(Object.assign(document.createElement('div'),{className:'tf-fx-layer'}));
   effectsRoot.setAttribute('aria-hidden','true');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (accountId && preloadSound) {
+    for (const cue of ['arena-frost','arena-forest','arena-ember','unit-freeze']) preloadSound(soundUrl(cue));
+  }
 
   function restorePractice() {
     const saved = storage.get('practice');
@@ -127,10 +130,14 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     const scroll = hand?.scrollLeft || 0;
     const active = root.contains(document.activeElement) ? document.activeElement.dataset : null;
     const focus = active?.do ? {...active} : null;
-    if (!view) root.innerHTML = landing(searching,error,resumeAvailable);
+    if (!view) {
+      delete scope.dataset.atmosphere;
+      root.innerHTML = landing(searching,error,resumeAvailable);
+    }
     else {
       const frame = replay?.[replayIndex];
       const state = frame?.position || view;
+      scope.dataset.atmosphere = battlefieldFor(state)?.id || '';
       const actions = isMyTurn() ? legalActions(view,view.you) : [];
       const replayControls = frame && `<section class="tf-review" aria-label="Powtórka partii">
         <div><button class="tf-quiet" data-do="replay-prev" ${replayIndex?'':'disabled'}>← Cofnij ruch</button>
@@ -145,7 +152,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         now:frame ? state.deadline-turnMs : now(),targets,replay:replayControls,openingSelection,
         quakeTransition:frame ? undefined : quakeTransition,
         thornsTransitions:frame ? undefined : thornsTransitions,
-        terrainAge:terrainStartedAt ? performance.now()-terrainStartedAt : Infinity,
+        terrainAge:!frame && terrainStartedAt ? performance.now()-terrainStartedAt : Infinity,
         playable:new Set(actions.filter(action=>action.type==='play').map(action=>action.index)),
         canAttack:isMyTurn() ? occupied(view,view.you).filter(key => attackPlays(view,view.you,key).length || disruptPlays(view,view.you,key).length) : [],
         counterable:new Set((selection?.counters || []).map(action=>action.tactic)),
@@ -311,12 +318,6 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       const cell = anchor(side,key);
       const old = oldAnchors.get(`${side}:${key}`);
       const target = type==='spell' && key===-1 ? point(root.querySelector('[data-scene]')) : point(cell) || (old && centerOf(old.bounds));
-      if (type==='terrain') {
-        const terrain = battlefieldFor(view);
-        sound('play-'+{forest:'thorns',frost:'hail',ember:'camp'}[terrain.id]);
-        announce(terrain.name,'#d7f0c4',null,terrain.rule);
-        continue;
-      }
       if (type==='clue-set') {
         const own = side===view.you;
         const back = root.querySelector(`.tf-clue[data-side="${side}"] .tf-card-back`);
@@ -448,8 +449,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       node.dataset.anchor,{bounds:node.getBoundingClientRect(),face:node.querySelector('.tf-card')}
     ]));
     const rivalHand = root.querySelector('.tf-hidden-hand .tf-card-back:last-child')?.getBoundingClientRect();
-    if (!previous || previous.battlefield!==next.battlefield) {
-      terrainStartedAt = battlefieldFor(next) && (previous || next.revision===0) ? performance.now() : 0;
+    const terrain = battlefieldFor(next);
+    if (terrain && (previous ? previous.battlefield!==next.battlefield : next.opening || next.revision===0)) {
+      terrainStartedAt = performance.now();
+      sound('arena-'+terrain.id);
+    } else if (!previous) {
+      terrainStartedAt = 0;
     }
     const hasQuake = state => activeTactics(state).some(entry=>entry.card==='quake');
     if (!previous) quakeTransition = undefined;
@@ -472,6 +477,18 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         announce('Twoja tura','#b1ffe0');
       }
       animate(next.effects,origin,oldAnchors,rivalHand);
+      const frozen = next.players.flatMap((player,side)=>Object.values(player.board)
+        .filter(unit=>unit.freezeUntil>next.turn && !(previous.players[side].board[unit.key]?.freezeUntil>previous.turn))
+        .map(unit=>anchor(side,unit.key))).filter(Boolean);
+      if (frozen.length) {
+        const delay = next.effects.some(effect=>effect.type==='attack') ? attackImpactMs :
+          next.effects.some(effect=>effect.type==='summon') ? (origin?.dropped?180:placementImpactMs) : 100;
+        sound('unit-freeze',delay);
+        for (const card of frozen) {
+          card.style.setProperty('--freeze-delay',delay+'ms');
+          card.classList.add('tf-freeze-impact');
+        }
+      }
     }
     else if (next.revision===0 && !next.opening) dealCards();
     if (next.phase === 'finished') {

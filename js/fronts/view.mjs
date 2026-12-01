@@ -148,6 +148,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
   const pending = battlefieldFor(state,{pending:true});
   const shownTerrain = terrain || pending;
   const entering = Boolean(terrain && terrainAge<2450);
+  const intro = {frost:'Nadciąga mróz', forest:'Bór budzi się do życia', ember:'Kamień zaczyna się żarzyć'}[terrain?.id];
   const quakeActive = activeTactics(state).some(entry=>entry.card==='quake');
   const quakeAge = quakeTransition===undefined ? Infinity : Math.max(0,performance.now()-quakeTransition);
   const quakeMoving = quakeAge<900;
@@ -155,6 +156,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
   return `<div class="tf-battle-room${underPressure?' tf-pressure':''}${entering?' tf-terrain-entering':''}" data-terrain="${terrain?.id || ''}" ${entering?`style="--terrain-seek:-${Math.round(terrainAge)}ms"`:''} data-critical="${yours.hp<=7?'own':rival.hp<=7?'rival':''}" data-outcome="${done?(state.winner===-1?'draw':state.winner===you?'win':'loss'):''}">
     ${terrain?`<div class="tf-terrain-landscape" aria-hidden="true"></div>
+    ${entering?`<div class="tf-terrain-sweep" aria-hidden="true"></div><div class="tf-terrain-intro" aria-hidden="true"><i>${terrain.glyph}</i><span>${intro}</span></div>`:''}
     ${terrain.id==='forest'?'<div class="tf-terrain-flora" aria-hidden="true"><i></i><i></i></div>':''}`:''}
     <div class="tf-room-light" aria-hidden="true"></div>
     <header class="tf-top tf-battle-top" data-battle-heading><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
