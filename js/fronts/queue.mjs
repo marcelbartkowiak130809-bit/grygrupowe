@@ -38,7 +38,7 @@ export function updatePool(previous, uid, request, now, random, newId) {
     const rival = Object.entries(pool.queue).filter(([user]) => user !== uid)
       .sort(([,a],[,b]) => a.since-b.since)[0];
     const name = typeof request.name === 'string' ? request.name.trim().slice(0,22) || 'Wędrowiec' : 'Wędrowiec';
-    const rulesVersion = [2,3].includes(request.rulesVersion) ? request.rulesVersion : 1;
+    const rulesVersion = [2,3,4].includes(request.rulesVersion) ? request.rulesVersion : 1;
     if (rival) {
       const participants = [[rival[0],rival[1].name],[uid,name]];
       if (random() < .5) participants.reverse();
@@ -60,7 +60,9 @@ export function updatePool(previous, uid, request, now, random, newId) {
     if (own?.entry.state.phase === 'battle') {
       const state = own.entry.state;
       const resumeDraw = request.kind === 'status' && now < state.deadline && state.players[state.active].pendingDraw;
-      const action = request.kind === 'status' ? {type:resumeDraw ? 'draw' : 'timeout'} : request.id === own.id && request.revision === state.revision && request.action?.type !== 'timeout' ? request.action : null;
+      const simultaneousChoice = state.opening && request.action?.type==='mulligan' && request.revision<=state.revision;
+      const action = request.kind === 'status' ? {type:resumeDraw ? 'draw' : 'timeout'} : request.id === own.id &&
+        (request.revision===state.revision || simultaneousChoice) && request.action?.type !== 'timeout' ? request.action : null;
       const result = applyAction(state,resumeDraw ? state.active : own.side,action,now);
       if (result) {
         own.entry.state = result;

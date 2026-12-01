@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {cardEffect,soundUrl} from '../js/fronts/effects.mjs';
 import {cards,cardById,factions} from '../js/fronts/cards.mjs';
 import {battlefieldFor,chooseBattlefield} from '../js/fronts/battlefield.mjs';
+import {replayFrames} from '../js/fronts/replay.mjs';
 import {activeTactics,applyAction,attackPlays,cardPlays,createMatch,disruptPlays,fieldAttack,legalActions,matchView,occupied,tableLimit,turnMs} from '../js/fronts/engine.mjs';
 import {botMove} from '../js/fronts/bot.mjs';
 import {needsUpdate,statusFor,updatePool} from '../js/fronts/queue.mjs';
@@ -259,6 +260,7 @@ test('dwadzieścia pełnych partii bota kończy się poprawnym wynikiem',()=>{
     let n=seed;
     const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/2**32;};
     let state=createMatch(['Lis','Sowa'],0,random);
+    for (const side of [0,1]) state=play(state,side,botMove(state,side,1,random));
     for (let i=0;i<600&&state.phase==='battle';i++) {
       const action=botMove(state,state.active,1,random);
       assert.deepEqual(legalActions(state,state.active).some(candidate=>JSON.stringify(candidate)===JSON.stringify(action)),true);
@@ -267,7 +269,71 @@ test('dwadzieścia pełnych partii bota kończy się poprawnym wynikiem',()=>{
     assert.equal(state.phase,'finished');
     assert.ok([-1,0,1].includes(state.winner));
     assert.ok(state.players.some(player=>player.hp===0));
+    const frames=replayFrames(matchView(state,0).replay,0);
+    assert.equal(frames.length,state.replay.moves.length+1);
+    assert.equal(frames.at(-1).position.winner,state.winner);
   }
+});
+
+test('dwie równoczesne wymiany są zapieczętowane i działają mimo wspólnej rewizji',()=>{
+  const random=()=>.58;
+  const join={kind:'join',rulesVersion:4};
+  let pool=updatePool({},'a',join,100,random,'battle');
+  pool=updatePool(pool,'b',join,101,random,'battle');
+  const starting=structuredClone(pool.matches.battle.state);
+  const change=(uid,indices)=>{pool=updatePool(pool,uid,{kind:'act',id:'battle',revision:0,action:{type:'mulligan',indices}},200,random,'unused');};
+  change('b',[1,3]);
+  change('b',[0]);
+  assert.deepEqual(statusFor(pool,'a',200).match.opening,{ready:[false,true]});
+  assert.deepEqual(pool.matches.battle.state.players[1].hand,starting.players[1].hand);
+  change('a',[2]);
+  const state=pool.matches.battle.state;
+  assert.equal(state.opening,undefined);
+  assert.deepEqual(state.deck.slice(-3),[starting.players[0].hand[2],starting.players[1].hand[1],starting.players[1].hand[3]]);
+  assert.equal(state.players[0].hand[2],starting.deck[0]);
+  assert.equal(state.players[1].hand[1],starting.deck[1]);
+  assert.equal(state.deadline,200+turnMs);
+  assert.equal(matchView(state,0).replay,undefined);
+  assert.equal(applyAction(starting,0,{type:'mulligan',indices:[0,0]},200),null);
+  const timed=applyAction(starting,0,{type:'timeout'},starting.deadline);
+  assert.equal(timed.opening,undefined);
+  assert.deepEqual(timed.players.map(player=>player.hand),starting.players.map(player=>player.hand));
+});
+
+test('Poszlaka ukrywa kartę do zagrania, daje rabat w następnej turze i wraca na koniec tej tury',()=>{
+  let state={...setup(['archer','camp']),rulesVersion:4};
+  state=play(state,0,{type:'clue',index:0});
+  assert.deepEqual(matchView(state,1).players[0].clue,{type:'unit',readyAt:3});
+  assert.equal(applyAction(state,0,{type:'clue',index:0},1),null);
+  assert.equal(applyAction(state,0,{type:'play',index:-1,target:-1},1),null);
+  state=play(state,0,{type:'end'});
+  state=play(state,1,{type:'end'});
+  const returned=play(state,0,{type:'end'});
+  assert.equal(returned.players[0].clue,undefined);
+  assert.ok(returned.players[0].hand.includes('archer'));
+  state=play(state,0,{type:'play',index:-1,target:-1});
+  assert.equal(state.players[0].energy,2);
+  assert.equal(state.players[0].clue,undefined);
+  assert.equal(state.players[0].board[1].card,'archer');
+});
+
+test('trzecia jednostka wspólnie budzi stół, a powtórka pokazuje źródło premii do ataku',()=>{
+  let state={...setup(['archer','ranger'],['fox']),rulesVersion:4,transformation:{id:'forest',count:0}};
+  state=play(state,0,{type:'play',index:0,target:-1});
+  state=play(state,0,{type:'end'});
+  state=play(state,1,{type:'play',index:0,target:-1});
+  state=play(state,1,{type:'end'});
+  assert.equal(state.transformation.count,2);
+  state.replay={start:structuredClone(state),moves:[]};
+  state=play(state,0,{type:'play',index:0,target:-1});
+  assert.equal(state.battlefield,'forest');
+  assert.equal(state.transformation,undefined);
+  state=play(state,0,{type:'attack',from:1,to:2});
+  state=play(state,1,{type:'leave'});
+  const frames=replayFrames(matchView(state,0).replay,0);
+  assert.match(frames[1].details.join(' '),/Przemiana stołu: Przebudzenie Boru/);
+  assert.match(frames[2].details.join(' '),/Siła ciosu: 1 \+ 1 .*obrażenia 2/);
+  assert.equal(frames.at(-1).position.winner,0);
 });
 
 test('każda karta ma własny efekt i komplet oryginalnych próbek',()=>{

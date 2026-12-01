@@ -1,6 +1,6 @@
 import {cards, cardById, cardText, factions, rarities} from './cards.mjs?v=6';
-import {activeTactics, effectiveCost, factionRules, fieldAttack} from './engine.mjs?v=8';
-import {battlefieldFor} from './battlefield.mjs?v=1';
+import {activeTactics, effectiveCost, factionRules, fieldAttack, playCost} from './engine.mjs?v=9';
+import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 
 export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export const art = card => `/assets/fronts/${card.art}.webp?v=3`;
@@ -100,7 +100,7 @@ function cardShelf(state,counterable) {
   const discard = state.discard || [];
   const last = cardById[discard.at(-1)];
   return `<aside class="tf-card-shelf" aria-label="Karty przy stole">
-    <div class="tf-shelf-header"><strong>Taktyki na stole</strong><span>${tactics.length + state.players.filter(player=>player.trapped).length}</span></div>
+    <div class="tf-shelf-header"><strong>Karty przy stole</strong><span>${tactics.length + state.players.filter(player=>player.trapped || player.clue).length}</span></div>
     <div class="tf-shelf-slots">
       ${tactics.map(entry=>{
         const card = cardById[entry.card];
@@ -113,7 +113,18 @@ function cardShelf(state,counterable) {
       }).join('')}
       ${[state.you,1-state.you].filter(side=>state.players[side].trapped).map(side=>`<button type="button" class="tf-shelf-slot tf-shelf-trap" data-do="trap-info" data-side="${side}"
         aria-label="${side===state.you?'Twoja zakryta karta':'Zakryta karta rywala'}">${back}<small>${side===state.you?'Twoja':'Rywala'}</small></button>`).join('')}
-      ${!tactics.length && !state.players.some(player=>player.trapped)?'<span class="tf-shelf-empty" aria-hidden="true"></span>':''}
+      ${[state.you,1-state.you].map(side=>{
+        const clue = state.players[side].clue;
+        if (!clue) return '';
+        const own = side===state.you;
+        const card = cardById[clue.card];
+        const kind = (card?.type || clue.type)==='unit'?'Jednostka':'Taktyka';
+        const ready = own && state.active===side && clue.readyAt<=state.turn;
+        const label = own?`Twoja Poszlaka: ${card.name}`:`Poszlaka rywala: ${kind}`;
+        return `<button type="button" class="tf-shelf-slot tf-shelf-trap tf-clue ${ready?'tf-can-disrupt':''}" data-do="${own?'clue-card':'clue-rival'}" data-side="${side}"
+          aria-label="${label}">${back}<small>${kind}${ready?' · −1':''}</small></button>`;
+      }).join('')}
+      ${!tactics.length && !state.players.some(player=>player.trapped || player.clue)?'<span class="tf-shelf-empty" aria-hidden="true"></span>':''}
     </div>
     <button class="tf-discard" type="button" data-do="discard" ${last?'':'disabled'} aria-label="Karty odłożone, ${discard.length}">
       <span class="tf-discard-stack">${last?`<img src="${art(last)}" alt="">`:''}</span>
@@ -122,7 +133,7 @@ function cardShelf(state,counterable) {
   </aside>`;
 }
 
-export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,terrainAge=Infinity,counterable=new Set()}){
+export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,canClue,canRecall,openingSelection=new Set(),replay,terrainAge=Infinity,counterable=new Set()}){
   const you = state.you;
   const rival = state.players[1-you];
   const yours = state.players[you];
@@ -130,6 +141,8 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
   const done = state.phase === 'finished';
   const advanced = factionRules(state);
   const terrain = battlefieldFor(state);
+  const pending = battlefieldFor(state,{pending:true});
+  const shownTerrain = terrain || pending;
   const entering = Boolean(terrain && terrainAge<2450);
   const underPressure = !done && state.deadline-now<=8000;
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
@@ -138,11 +151,21 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
     ${terrain.id==='forest'?'<div class="tf-terrain-flora" aria-hidden="true"><i></i><i></i></div>':''}`:''}
     <div class="tf-room-light" aria-hidden="true"></div>
     <header class="tf-top tf-battle-top" data-battle-heading><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
-      ${terrain?`<button class="tf-terrain-chip" type="button" data-do="terrain" aria-label="${terrain.name}. ${terrain.rule}. Szczegóły wydarzenia.">
-        <i aria-hidden="true">${terrain.glyph}</i><span><strong>${terrain.name}</strong><small>${terrain.rule}</small></span>
+      ${shownTerrain?`<button class="tf-terrain-chip" type="button" data-do="terrain" aria-label="${shownTerrain.name}. Szczegóły wydarzenia.">
+        <i aria-hidden="true">${shownTerrain.glyph}</i><span><strong>${shownTerrain.name}</strong><small>${pending?`Uśpione · ${state.transformation.count}/${transformationThreshold}`:terrain.rule}</small></span>
       </button>`:''}
-      <div><button type="button" class="tf-quiet" data-do="rules" aria-label="Jak grać?" title="Jak grać?">?</button> <button type="button" class="tf-quiet" data-do="catalog">Karty</button> <button type="button" class="tf-quiet" data-do="leave">${done?'Menu':'Wyjdź'}</button></div></header>
-    <main class="tf-arena" aria-label="Stół do gry" aria-busy="${busy}">
+      ${replay?'':`<div><button type="button" class="tf-quiet" data-do="rules" aria-label="Jak grać?" title="Jak grać?">?</button> <button type="button" class="tf-quiet" data-do="catalog">Karty</button> <button type="button" class="tf-quiet" data-do="leave">${done?'Menu':'Wyjdź'}</button></div>`}</header>
+    ${state.opening?`<section class="tf-opening">
+      <h2>Ręka na otwarcie</h2><p>${state.opening.ready[you]?'Wybór zapisany. Czekasz na rywala.':'Zaznacz do dwóch kart do wymiany albo zatrzymaj całą rękę.'}</p>
+      <div class="tf-opening-line"><time class="tf-clock" data-clock>${Math.max(0,Math.ceil((state.deadline-now)/1000))} s</time><span>${state.opening.ready[1-you]?'Rywal gotowy':'Rywal wybiera'}</span></div>
+      <div class="tf-hand">${yours.hand.map((id,index)=>{
+        const card=cardById[id];
+        return `<button class="tf-card tf-r${card.rarity} ${openingSelection.has(index)?'tf-selected':''}" type="button" data-do="opening-card" data-index="${index}" aria-pressed="${openingSelection.has(index)}" ${busy||state.opening.ready[you]?'disabled':''}>${cardFace(card)}</button>`;
+      }).join('')}</div>
+      <button class="tf-primary" type="button" data-do="opening-confirm" ${busy||state.opening.ready[you]?'disabled':''}>${openingSelection.size?`Wymień karty (${openingSelection.size})`:'Zatrzymaj karty'}</button>
+      ${error?`<p class="tf-error" role="alert">${escape(error)}</p>`:''}
+    </section>`:`<main class="tf-arena" aria-label="Stół do gry" aria-busy="${busy}">
+        ${replay || ''}
         <div class="tf-rival">
           <div class="tf-hidden-hand" role="img" aria-label="Karty rywala: ${rival.handCount}">${Array.from({length:rival.handCount},()=>back).join('')}</div>
           ${castle(state,1-you,now,targets)}
@@ -167,7 +190,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         ${advanced?cardShelf(state,counterable):''}
         </div>
         <div class="tf-own">${tableMarkers(yours,state.turn)}${castle(state,you,now,targets)}
-          <button type="button" class="tf-end" data-do="end" ${!active||done||busy||yours.pendingDraw?'disabled':''}>Zakończ turę <span aria-hidden="true">→</span></button>
+          <button type="button" class="tf-end" data-do="end" ${replay||!active||done||busy||yours.pendingDraw?'disabled':''}>Zakończ turę <span aria-hidden="true">→</span></button>
         </div>
       <div class="tf-command" ${error?'role="alert"':'aria-live="polite"'}>
         <span class="tf-turn">${done?'Koniec':active?'Twoja tura':'Tura rywala'} <b>· ${Math.ceil(state.turn/2)}</b></span>
@@ -176,6 +199,9 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         ${choices.map(({label,index})=>`<button type="button" class="tf-end tf-confirm-card" data-do="choice" data-index="${index}">${label}</button>`).join('')}
         ${selected?.type==='card'?'<button type="button" class="tf-quiet" data-do="hand-info">Powiększ kartę</button>':''}
         ${canReserve?'<button type="button" class="tf-quiet" data-do="reserve">Odłóż · +1 energii</button>':''}
+        ${canClue?'<button type="button" class="tf-quiet" data-do="clue-set">Połóż Poszlakę</button>':''}
+        ${canRecall?'<button type="button" class="tf-quiet" data-do="clue-recall">Weź z powrotem</button>':''}
+        ${done && state.replay?.moves.length && !replay?'<button type="button" class="tf-quiet" data-do="replay">Powtórka partii</button>':''}
         ${selected ? '<button type="button" class="tf-clear" data-do="clear" aria-label="Anuluj wybór">×</button>' : ''}
       </div>
       <div class="tf-hand" aria-label="Twoje karty">${yours.hand.map((id,index)=>{
@@ -183,7 +209,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         const cost = effectiveCost(state,you,card);
         return `<button type="button" data-do="hand" data-index="${index}" style="--tilt:${(index-(yours.hand.length-1)/2)*2}deg;--lift:${Math.abs(index-(yours.hand.length-1)/2)*2.7}px" class="tf-card tf-r${card.rarity} ${playable.has(index)?'tf-affordable':''} ${selected?.index===index?'tf-selected':''}" aria-pressed="${selected?.index===index}" aria-label="${card.name}, koszt ${cost}. ${cardText(card,advanced)}">${cardFace(card,{cost,advanced})}</button>`;
       }).join('')}</div>
-    </main>
+    </main>`}
     </div>`;
 }
 

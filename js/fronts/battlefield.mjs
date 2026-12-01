@@ -1,3 +1,4 @@
+export const transformationThreshold = 3;
 const battlefields = {
   forest:{
     id:'forest', name:'Przebudzenie Boru', glyph:'❧', faction:'grove',
@@ -27,8 +28,9 @@ export function chooseBattlefield(random) {
   return '';
 }
 
-export function battlefieldFor(state) {
-  return state?.rulesVersion >= 3 && Object.hasOwn(battlefields,state.battlefield) ? battlefields[state.battlefield] : null;
+export function battlefieldFor(state,{pending=false}={}) {
+  const key = pending ? state?.transformation?.id : state?.battlefield;
+  return state?.rulesVersion >= 3 && Object.hasOwn(battlefields,key) ? battlefields[key] : null;
 }
 
 export function battlefieldBonus(state,faction,stat) {

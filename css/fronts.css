@@ -230,6 +230,22 @@
 .tf-terrain-description{max-width:370px;color:var(--ink);line-height:1.55}
 .tf-terrain-description p{margin:0 0 12px}
 .tf-terrain-description small{color:#c3d6c6}
+.tf-battle-room[data-terrain=""] .tf-terrain-chip{--terrain-ink:#edd2a1;background:#2c231bdc}
+.tf-opening,.tf-review{
+  max-width:1056px;margin:12px auto 16px;padding:clamp(12px,3vw,26px);
+  border:1px solid #cda56c74;border-radius:13px;background:#1a1b22eb;color:var(--ink);
+}
+.tf-opening h2{color:var(--gold);font:700 clamp(1.3rem,3vw,2rem)/1.2 var(--display);margin:0 0 8px}
+.tf-opening p,.tf-review p{margin:8px 0}
+.tf-opening .tf-card{min-height:160px}
+.tf-opening .tf-hand{gap:7px;flex-wrap:wrap}
+.tf-opening .tf-card+.tf-card{margin-left:0}
+.tf-opening-line,.tf-review>div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:#e5cda9}
+.tf-opening .tf-primary{margin:auto}
+.tf-review>input{width:100%;margin-top:12px;accent-color:#e4b575}
+.tf-review ul{margin:8px 0 0;padding-left:22px;color:#d9eedf}
+.tf-clue .tf-card-back{border-color:#9ae5c3;box-shadow:0 0 0 1px #296351,0 6px 9px #080f1391}
+.tf-clue.tf-can-disrupt .tf-card-back{box-shadow:0 0 12px #80ffe37a}
 .tf-arena{max-width:1100px;margin:auto;padding:0 14px 9px}
 .tf-stage{position:relative;perspective:830px;perspective-origin:50% 38%;padding:0 clamp(9px,3vw,40px) 32px;margin:0 0 -6px}
 .tf-stage::before{content:"";position:absolute;inset:13% 1% -12px;border-radius:40%;pointer-events:none;background:radial-gradient(ellipse,#0c0807f2 32%,#0c0907cb 50%,transparent 73%)}

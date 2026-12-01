@@ -1,11 +1,12 @@
 import {cardById} from './cards.mjs?v=6';
-import {battlefieldBonus} from './battlefield.mjs?v=1';
-import {activeTactics,applyAction,effectiveCost,fieldAttack,legalActions} from './engine.mjs?v=8';
+import {battlefieldBonus,battlefieldFor} from './battlefield.mjs?v=2';
+import {activeTactics,applyAction,effectiveCost,fieldAttack,legalActions} from './engine.mjs?v=9';
 
 function value(state,side) {
   const player = state.players[side];
   const exposed = !Object.keys(state.players[1-side].board).length;
-  return player.hp*1.4 + player.hand.length*.7 + Object.values(player.board).reduce((sum,unit) => {
+  const prepared = cardById[player.clue?.card];
+  return player.hp*1.4 + player.hand.length*.7 + (prepared ? .65+Math.min(prepared.cost,4)*.1 : 0) + Object.values(player.board).reduce((sum,unit) => {
     const attack = fieldAttack(state,side,unit);
     const castle = battlefieldBonus(state,cardById[unit.card].faction,'castle');
     const shield = (unit.shield || 0)+(unit.temporaryShield || 0);
@@ -21,6 +22,13 @@ function value(state,side) {
 }
 
 export function botMove(state,side,now,random=Math.random) {
+  if (state.opening) {
+    const terrain = battlefieldFor(state) || battlefieldFor(state,{pending:true});
+    const indices = state.players[side].hand.map((id,index)=>({index,card:cardById[id]}))
+      .filter(({card})=>card.cost>=4 && card.faction!==terrain?.faction)
+      .sort((a,b)=>b.card.cost-a.card.cost).slice(0,2).map(({index})=>index);
+    return {type:'mulligan',indices};
+  }
   if (state.players[side].pendingDraw) return {type:'draw'};
   const score = match => value(match,side)-value(match,1-side);
   const baseline = score(state);
@@ -34,15 +42,16 @@ export function botMove(state,side,now,random=Math.random) {
     let opportunity = 0;
     if (action.type === 'reserve') {
       for (const followUp of legalActions(result,side)) {
-        if (followUp.type !== 'play' ||
+        if (followUp.type !== 'play' || followUp.index===-1 ||
           effectiveCost(result,side,cardById[result.players[side].hand[followUp.index]]) <= state.players[side].energy) continue;
         const next = applyAction(result,side,followUp,now);
         const spent = result.players[side].energy-next.players[side].energy;
         opportunity = Math.max(opportunity,score(next)-score(result)-spent*.43);
       }
     }
+    const setup = action.type==='clue' && effectiveCost(state,side,cardById[state.players[side].hand[action.index]])>state.players[side].energy ? .19 : 0;
     const rank = result.phase === 'finished' ? result.winner === side ? 100 : -100 :
-      score(result)-baseline-cost*.43+opportunity*.78+random()*.2+(action.type === 'attack' ? .25 : 0);
+      score(result)-baseline-cost*.43+opportunity*.78+setup+random()*.2+(action.type === 'attack' ? .25 : 0);
     if (rank > max) {
       max = rank;
       best = action;
