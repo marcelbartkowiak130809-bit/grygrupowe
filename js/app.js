@@ -73,9 +73,9 @@ import { BoardEngine, createBoardGame, renderBoardGame, renderBoardLobbySettings
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261121-12";
 import { createRoomModal, renderLobby } from "./lobby.js?v=20261130-21";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261130-24";
-import {frontsLaunchState} from './fronts/launch.mjs?v=1';
-import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=1';
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261201-6";
+import {frontsLaunchState} from './fronts/launch.mjs?v=2';
+import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
 import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261130-21";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261124-6";

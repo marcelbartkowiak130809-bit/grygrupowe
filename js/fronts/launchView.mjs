@@ -1,4 +1,4 @@
-import {frontsCountdown,frontsLaunchState} from './launch.mjs?v=1';
+import {frontsCountdown,frontsLaunchState,frontsOpeningAt,frontsOpeningDateTime} from './launch.mjs?v=2';
 
 const paths = [
   '100 73,94 68,90 69,88 60,85 57',
@@ -11,7 +11,10 @@ const paths = [
   '55 67,47 74,43 71,37 79,30 79,23 88,12 89,5 100',
 ];
 
-const dateHtml = '<time datetime="2026-12-01T18:00:00+01:00">1 grudnia · 18:00</time>';
+const timeZone = 'Europe/Warsaw';
+const openingDay = new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',timeZone}).format(frontsOpeningAt);
+const openingTime = new Intl.DateTimeFormat('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone}).format(frontsOpeningAt);
+const dateHtml = `<time datetime="${frontsOpeningDateTime}">${openingDay} · ${openingTime}</time>`;
 
 function fissure(path,width) {
   const points = path.split(',').map(pair=>pair.split(' ').map(Number));
@@ -35,7 +38,7 @@ export function frontsTileHtml(now) {
     <span class="library-category-copy"><strong>Trzy Fronty</strong><small>Karcianka 1 na 1</small></span>
     <i aria-hidden="true">↗</i>
   </a>`;
-  return `<a class="library-category-tile home-fronts-tile fronts-seal" data-seal-stage="${stage}" href="/trzy-fronty" aria-label="Trzy Fronty, Grand Opening 1 grudnia o 18:00">
+  return `<a class="library-category-tile home-fronts-tile fronts-seal" data-seal-stage="${stage}" href="/trzy-fronty" aria-label="Trzy Fronty, Grand Opening ${openingDay} o ${openingTime}">
     ${cracks}
     <span class="fronts-seal-copy"><small>Grand Opening</small><strong>Trzy Fronty</strong>${dateHtml}
       <span class="fronts-seal-clock" data-fronts-clock>${frontsCountdown(remaining)}</span>

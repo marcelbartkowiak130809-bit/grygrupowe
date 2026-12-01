@@ -1,4 +1,5 @@
-export const frontsOpeningAt = Date.parse('2026-12-01T18:00:00+01:00');
+export const frontsOpeningDateTime = '2026-12-04T18:00:00+01:00';
+export const frontsOpeningAt = Date.parse(frontsOpeningDateTime);
 const firstCracksAt = Date.parse('2026-11-24T00:00:00+01:00');
 const dayMs = 24*60*60*1000;
 
