@@ -60,7 +60,7 @@ const motionAtmospheres = {
   haze:'mist', spiral:'ripple', ward:'ripple', crack:'tremor',
 };
 
-export function reactRoom(room,effects,ownSide,attacking) {
+export function reactRoom(room,effects,ownSide,attacking,placementDelay=placementImpactMs) {
   if (!room) return;
   const cast = effects.find(effect=>effect.type==='spell');
   const breach = effects.find(effect=>effect.type==='base-hit');
@@ -81,7 +81,7 @@ export function reactRoom(room,effects,ownSide,attacking) {
   cue.setAttribute('aria-hidden','true');
   room.style.setProperty('--reaction-color',breach?'#ff8b67':style.color);
   room.style.setProperty('--reaction-origin',source.side===ownSide?'72%':'26%');
-  room.style.setProperty('--reaction-delay',(attacking?attackImpactMs:kind==='summon'?placementImpactMs:70)+'ms');
+  room.style.setProperty('--reaction-delay',(attacking?attackImpactMs:kind==='summon'?placementDelay:70)+'ms');
   room.prepend(cue);
   setTimeout(()=>cue.remove(),1700);
 }

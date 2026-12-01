@@ -83,7 +83,6 @@ function tabletop(state,side,targets,canAttack,selected,thornsTransition) {
   return `<div class="tf-table-row ${own?'tf-table-own':'tf-table-rival'}" data-field="${field}" aria-label="${label}">
     ${thorns || moving ? `<div class="tf-thorns ${motion}" aria-hidden="true"${moving?` style="--thorns-seek:-${Math.round(age)}ms"`:''}><i></i></div>` : ''}
     ${Object.keys(player.board).map(key=>tableCard(state,side,Number(key),targets,canAttack,selected)).join('')}
-    ${targets.has(`${side}:-2`)?`<button type="button" class="tf-drop" data-do="target" data-side="${side}" data-key="-2">↓ Wyłóż kartę</button>`:''}
   </div>`;
 }
 

@@ -2,10 +2,10 @@ import {cardById,cardText,factions} from './cards.mjs?v=7';
 import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 import {botMove} from './bot.mjs?v=10';
-import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=13';
+import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=14';
 import {replayFrames} from './replay.mjs?v=2';
-import {bindCardDrag} from './cardDrag.mjs?v=1';
-import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=4';
+import {bindCardDrag} from './cardDrag.mjs?v=2';
+import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=5';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
 if (document.getElementById('fronts-dialog')) location.replace('/trzy-fronty');
@@ -107,12 +107,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       'Wybierz cel albo kliknij podświetloną taktykę, by ją rozproszyć.' : 'Wybierz podświetlony cel.';
     if (view.players[view.you].pendingDraw) return 'Talia rozdaje kartę…';
     if (options.length) return selection?.card?.name || '';
-    if (selection?.type==='card') return targets.has(`${view.you}:-2`) ? 'Wyłóż kartę przed sobą.' : 'Wybierz podświetlony cel.';
+    if (selection?.type==='card') return targets.size ? 'Przeciągnij kartę na podświetlony cel albo go kliknij.' : 'Przeciągnij kartę na stół albo wybierz zagranie.';
     const actions = legalActions(view,view.you);
     const canPlay = actions.some(action=>action.type==='play');
     const canAttack = actions.some(action=>action.type==='attack');
     if (canPlay && canAttack) return 'Zagraj kartę z ręki albo wybierz gotową jednostkę do ataku.';
-    if (canPlay) return 'Wybierz kartę z podświetloną obwódką.';
+    if (canPlay) return 'Przeciągnij podświetloną kartę na stół.';
     if (canAttack || actions.some(action=>action.type==='disrupt')) return 'Wybierz gotową jednostkę.';
     return 'Brak dostępnych ruchów. Zakończ turę.';
   }
@@ -205,7 +205,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     return element;
   }
 
-  function flyCard(from,destination,{reveal=false,fromBack=false,delay=0,duration=placementImpactMs,onLand}={}) {
+  function flyCard(from,destination,{reveal=false,fromBack=false,delay=0,duration=placementImpactMs,settle=false,onLand}={}) {
     if (reduced.matches || !from?.width || !destination?.animate) return false;
     const to = destination.getBoundingClientRect();
     if (!to.width || !to.height) return false;
@@ -226,7 +226,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     destination.classList.add('tf-in-flight');
     const sx = Math.min(1.3,from.width/to.width), sy = Math.min(1.3,from.height/to.height);
     const lean = x < 0 ? -1 : 1;
-    const flight = sprite.animate([
+    const flight = sprite.animate(settle ? [
+      {transform:`translate3d(0,0,0) scale(${sx},${sy})`,easing:'cubic-bezier(.17,.72,.26,1)'},
+      {transform:`translate3d(${x}px,${y}px,0) scale(1)`}
+    ] : [
       {transform:`translate3d(0,0,0) rotate(${fromBack?9:0}deg) scale(${sx},${sy})`,opacity:1,easing:'cubic-bezier(.22,.6,.48,1)'},
       {offset:.31,transform:`translate3d(${x*.25}px,${y*.26-arc}px,0) rotate(${-12*lean}deg) scale(${Math.min(1.12,(sx+1)/2)},${Math.min(1.12,(sy+1)/2)})`,easing:'cubic-bezier(.36,.03,.35,1)'},
       {offset:.83,transform:`translate3d(${x*.95}px,${y*.96-5}px,0) rotate(${4*lean}deg) scale(1.04)`,easing:'ease-out'},
@@ -290,8 +293,9 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   function animate(effects,origin,oldAnchors,rivalHand) {
     const attacking = effects.some(effect=>effect.type==='attack');
     const summoning = effects.some(effect=>effect.type==='summon');
-    const castDelay = attacking ? attackImpactMs : summoning ? placementImpactMs : 100;
-    reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,attacking);
+    const placementDelay = origin?.dropped ? 180 : placementImpactMs;
+    const castDelay = attacking ? attackImpactMs : summoning ? placementDelay : 100;
+    reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,attacking,placementDelay);
     const heard = new Set();
     const followUp = name => {
       if (heard.has(name)) return;
@@ -299,7 +303,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       sound(name,castDelay);
     };
     if (!attacking && (summoning || effects.some(e=>['spell','trap-set'].includes(e.type)))) {
-      sound('place',summoning?placementImpactMs:0);
+      sound('place',summoning?placementDelay:0);
     }
 
     for (const effect of effects) {
@@ -368,7 +372,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
           continue;
         }
         const style = cardEffect(card,element);
-        sound(element ? 'element-'+element : 'play-'+card,type==='summon'?placementImpactMs:castDelay);
+        sound(element ? 'element-'+element : 'play-'+card,type==='summon'?placementDelay:castDelay);
         const definition = cardById[card];
         if (type==='spell' && definition.type==='tactic' && factionRules(view)) {
           const entry = activeTactics(view).find(entry=>entry.card===card);
@@ -378,7 +382,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
               'Aktywna taktyka · szczegóły na karcie przy stole' : cardText(definition,true,view.rulesVersion));
           if (entry && entry.owner===view.you && origin) {
             const slot = root.querySelector(`[data-do="tactic-info"][data-key="${card}"] .tf-card`);
-            flyCard(origin,slot);
+            flyCard(origin,slot,{settle:origin.dropped,duration:placementDelay});
           }
         }
         if (reduced.matches || !target) continue;
@@ -389,7 +393,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
           const own = side===view.you;
           const start = own ? origin : rivalHand;
           const land = end=>burst(effectsRoot,end,style,'place');
-          if (attacking || !flyCard(start,cell,{reveal:!own,fromBack:!own,onLand:land})) {
+          if (attacking || !flyCard(start,cell,{reveal:!own,fromBack:!own,settle:Boolean(own && origin?.dropped),duration:placementDelay,onLand:land})) {
             burst(effectsRoot,target,style,'place',castDelay);
           }
         } else {
@@ -712,7 +716,6 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     error='';
     selection={type:'card',index,card,plays};
     if (plays[0].target===-1) {
-      if (card.type==='unit') targets.set(`${ownSide()}:-2`,plays);
       options=[{label:card.type==='unit'?'Wyłóż na stół':'Zagraj taktykę',index:0,action:plays[0]}];
     } else {
       const side = card.type==='unit' || card.target==='enemy' ? 1-ownSide() : ownSide();
@@ -764,20 +767,21 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       const player = view.players[view.you];
       const card = cardById[index===-1 ? player.clue.card : player.hand[index]];
       if (plays[0].target===-1) {
-        const zone = root.querySelector(card.type==='unit'?'.tf-table-own':'[data-table]');
-        return {index,zone,zones:[zone],plays};
+        const zone = root.querySelector('[data-table]');
+        const landing = card.type==='unit' ? root.querySelector('.tf-table-own') : zone;
+        return {index,zone,zones:[zone],landing,plays};
       }
       const side = card.type==='unit' || card.target==='enemy' ? 1-view.you : view.you;
       const zones = [...new Set(plays.map(play=>anchor(side,play.target)))].filter(Boolean);
       return {index,side,zones,plays};
     },
     getDrop(plan,element) {
-      if (plan.zone) return plan.zone.contains(element) ? {element:plan.zone,plays:plan.plays} : null;
+      if (plan.zone) return plan.zone.contains(element) ? {element:plan.landing,plays:plan.plays} : null;
       const target = plan.zones.find(zone=>zone.contains(element));
       return target ? {element:target,plays:plan.plays.filter(play=>play.target===Number(target.dataset.key))} : null;
     },
     playDrop(plan,drop,origin) {
-      if (drop.plays.length===1) return act(drop.plays[0],origin);
+      if (drop.plays.length===1) return act(drop.plays[0],Object.assign(origin,{dropped:true}));
       selectCard(plan.index,{force:true});
       return chooseTarget(plan.side,drop.plays[0].target);
     }
