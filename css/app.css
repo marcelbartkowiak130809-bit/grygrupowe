@@ -10800,6 +10800,73 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 .christmas-bauble:nth-last-child(even){--ornament-color:#ffd284;translate:0 9px}
 .christmas-bauble:last-child{--ornament-color:#9be5ff}
 
+.christmas-snowbank{
+  position:absolute;inset:auto 0 0;height:20px;opacity:.92;
+  background:
+    radial-gradient(ellipse 29% 88% at 12% 100%,#f3fcff 97%,transparent 100%),
+    radial-gradient(ellipse 36% 76% at 54% 100%,#eef9ff 97%,transparent 100%),
+    radial-gradient(ellipse 28% 94% at 93% 100%,#f3fcff 97%,transparent 100%),
+    radial-gradient(ellipse 48% 63% at 48% 104%,#c9e6f9 97%,transparent 100%),
+    linear-gradient(transparent 62%,#dceefa 68%,#dceefa);
+  filter:drop-shadow(0 -2px 6px #9acbf34d);
+}
+.christmas-snowman{
+  position:absolute;bottom:8px;left:clamp(72px,6.4vw,112px);
+  width:58px;height:76px;
+  filter:drop-shadow(0 3px 4px #07152c60);
+  transform-origin:bottom left;
+}
+.christmas-snowman i{position:absolute;display:block}
+.christmas-snowman-body,.christmas-snowman-head{
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#fff 10%,#e0f6ff 49%,#a7cbe9 88%);
+  box-shadow:inset -2px -2px 0 #7097bf44;
+}
+.christmas-snowman-body{
+  inset:auto 5px 0;height:43px;
+  background:
+    radial-gradient(circle at 51% 47%,#485877 0 2px,transparent 2.5px),
+    radial-gradient(circle at 51% 69%,#485877 0 2px,transparent 2.5px),
+    radial-gradient(circle at 34% 23%,#fff 10%,#e6f8ff 54%,#abcfee 88%);
+}
+.christmas-snowman-body::before,.christmas-snowman-body::after{
+  content:"";position:absolute;top:29%;width:17px;height:3px;border-radius:4px;
+  background:#976a61;
+}
+.christmas-snowman-body::before{left:-11px;rotate:26deg}
+.christmas-snowman-body::after{right:-11px;rotate:-35deg}
+.christmas-snowman-head{
+  top:15px;left:12px;width:34px;height:32px;
+  background:
+    radial-gradient(circle at 34% 45%,#344458 0 1.65px,transparent 2px),
+    radial-gradient(circle at 66% 45%,#344458 0 1.65px,transparent 2px),
+    radial-gradient(ellipse at 23% 68%,#f9a9bb95 0 3px,transparent 4px),
+    radial-gradient(ellipse at 76% 68%,#f9a9bb95 0 3px,transparent 4px),
+    radial-gradient(circle at 34% 23%,#fff 11%,#e6f8ff 54%,#abcfee 88%);
+}
+.christmas-snowman-nose{
+  top:32px;left:28px;width:12px;height:6px;border-radius:2px;
+  background:linear-gradient(#ffbd69,#f08c63);
+  clip-path:polygon(0 0,100% 65%,0 100%);
+}
+.christmas-snowman-hat{
+  top:2px;left:15px;width:28px;height:19px;border-radius:5px 5px 2px 2px;rotate:-12deg;
+  background:linear-gradient(#47506e,#252d48 74%,#cd5a83 75%);
+}
+.christmas-snowman-hat::after{
+  content:"";position:absolute;inset:auto -6px -2px;height:5px;border-radius:5px;
+  background:#26324e;
+}
+.christmas-snowman-scarf{
+  top:43px;left:11px;width:38px;height:8px;border-radius:8px;rotate:-5deg;
+  background:linear-gradient(#f483a5,#c04c78);
+}
+.christmas-snowman-scarf::after{
+  content:"";position:absolute;top:3px;right:5px;width:7px;height:17px;
+  border-radius:2px;rotate:-12deg;
+  background:linear-gradient(#ce507b 65%,#f6a0b8 66% 77%,#d05a85 78%);
+}
+
 body[data-christmas] .topbar{
   border-bottom-color:#d6ad776d;
   box-shadow:inset 0 -2px #c79c6228,0 4px 20px #03081646;
@@ -10830,11 +10897,17 @@ body[data-christmas="game"] .christmas-snow{
   mask-image:linear-gradient(to right,#000 0%,#000 11%,#0002 34%,#0002 66%,#000 89%,#000 100%);
 }
 body[data-christmas="game"] .christmas-swag{width:clamp(115px,12vw,220px);opacity:.84}
+body[data-christmas="game"] .christmas-snowbank{height:13px;opacity:.77}
+body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
 
 @media(max-width:680px){
   .christmas-swag-top{width:103px;left:-33px;top:49px}
   .christmas-swag-bottom{width:138px;right:-37px;bottom:-18px}
   .christmas-snow i:nth-child(n+19){display:none}
+  .christmas-snowbank{height:12px}
+  .christmas-snowman{left:59px;bottom:5px;scale:.67}
+  body[data-christmas="game"] .christmas-snowbank{height:8px}
+  body[data-christmas="game"] .christmas-snowman{bottom:4px;scale:.52}
   body[data-christmas="game"] .christmas-swag-top{width:103px}
   body[data-christmas="game"] .christmas-snow{
     opacity:.48;

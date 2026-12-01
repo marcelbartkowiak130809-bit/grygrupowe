@@ -23,7 +23,15 @@ export function updateChristmas(screen, now) {
     ${Array.from({length:8},(_,index)=>`<i class="christmas-sprig" style="--sprig:${index}"></i>`).join("")}
     ${Array.from({length:5},(_,index)=>`<i class="christmas-bauble" style="--ornament:${index}"></i>`).join("")}
   </div>`;
-  layer.innerHTML = '<div class="christmas-snow"></div>'+garland("top")+garland("bottom");
+  layer.innerHTML = `<div class="christmas-snow"></div>${garland("top")}${garland("bottom")}
+    <div class="christmas-snowbank"></div>
+    <div class="christmas-snowman">
+      <i class="christmas-snowman-body"></i>
+      <i class="christmas-snowman-head"></i>
+      <i class="christmas-snowman-nose"></i>
+      <i class="christmas-snowman-hat"></i>
+      <i class="christmas-snowman-scarf"></i>
+    </div>`;
   const snow = layer.firstElementChild;
   for (let index = 0; index < 36; index++) {
     const flake = document.createElement("i");

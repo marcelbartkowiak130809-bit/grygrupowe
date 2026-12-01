@@ -4,7 +4,7 @@ import { changelogEntries, latestChangelog } from "./changelog.js?v=20261129-7";
 import {claimSoloReward} from './soloRewards.js?v=20261117-10';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js";
-import { updateChristmas } from "./christmas.js?v=1";
+import { updateChristmas } from "./christmas.js?v=2";
 import { minecraftHintPurchase } from './minecraftHints.js?v=20261121-8';
 import { renderLastBackpack } from './lastBackpack.js?v=20261121-8';
 import { renderAlexJourney } from './alexJourney.js?v=20261121-8';
