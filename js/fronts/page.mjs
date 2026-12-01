@@ -2,7 +2,7 @@ import {cardById} from './cards.mjs?v=5';
 import {applyAction,attackPlays,cardPlays,createMatch,effectiveCost,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=6';
 import {botMove} from './bot.mjs?v=6';
 import {art,back,battle,cardFace,catalogBody,landing} from './view.mjs?v=8';
-import {burst,cardEffect,reactRoom,soundUrl,strike} from './effects.mjs?v=3';
+import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=4';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
 if (document.getElementById('fronts-dialog')) location.replace('/trzy-fronty');
@@ -91,6 +91,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   }
 
   function render() {
+    for (const flight of effectsRoot.querySelectorAll('.tf-card-flight')) {
+      flight.getAnimations().forEach(animation=>animation.cancel());
+      flight.remove();
+    }
     const hand = root.querySelector('.tf-hand');
     const scroll = hand?.scrollLeft || 0;
     const active = root.contains(document.activeElement) ? document.activeElement.dataset : null;
@@ -130,11 +134,8 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (won) dialog.querySelector('.tf-result').classList.add('tf-victory');
   }
 
-  function point(element) {
-    if (!element) return null;
-    const box = element.getBoundingClientRect();
-    return {x:box.left+box.width/2,y:box.top+box.height/2};
-  }
+  const centerOf = box => ({x:box.left+box.width/2,y:box.top+box.height/2});
+  const point = element => element ? centerOf(element.getBoundingClientRect()) : null;
 
   const anchor = (side,key) => root.querySelector(`[data-anchor="${side}:${key}"]`);
   function sound(name,delay=0) {
@@ -153,52 +154,68 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (fromArt) element.src = fromArt;
     else element.textContent = text;
     effectsRoot.appendChild(element);
-    setTimeout(()=>element.remove(),850);
+    setTimeout(()=>element.remove(),1000);
     return element;
   }
 
-  function flyDraw(destination,card,delay=0) {
-    const deck = root.querySelector('[data-deck]');
-    const start = point(deck);
-    const end = point(destination);
-    sound('draw',delay);
-    if (reduced.matches || !start || !end || !destination || !destination.animate) return;
-    const from = deck.getBoundingClientRect();
+  function flyCard(from,destination,{reveal=false,fromBack=false,delay=0,duration=placementImpactMs,onLand}={}) {
+    if (reduced.matches || !from?.width || !destination?.animate) return false;
     const to = destination.getBoundingClientRect();
-    deck.animate?.([{translate:'0 0'},{translate:'-2px -3px',offset:.27},{translate:'0 0'}],{duration:245,delay});
-    const width = Math.min(from.width,72);
-    const height = width*1.45;
+    if (!to.width || !to.height) return false;
+    const start = centerOf(from), end = centerOf(to);
+    const x = end.x-start.x, y = end.y-start.y;
+    const arc = Math.min(42,Math.hypot(x,y)*.16);
     const sprite = document.createElement('div');
     sprite.className = 'tf-card-flight';
-    sprite.style.cssText = `left:${start.x-width/2}px;top:${start.y-height/2}px;width:${width}px;height:${height}px`;
-    sprite.innerHTML = `<div class="tf-flight-inner">${back}${card?`<span class="tf-flight-face"><img src="${art(card)}" alt=""></span>`:''}</div>`;
+    if (destination.matches('.tf-slot')) sprite.classList.add('tf-flight-table');
+    sprite.style.cssText = `left:${start.x-to.width/2}px;top:${start.y-to.height/2}px;width:${to.width}px;height:${to.height}px`;
+    const face = destination.matches('.tf-card') ? destination : destination.querySelector('.tf-card');
+    const visual = face ? `<span class="${face.className} tf-flight-face">${face.innerHTML}</span>` : '';
+    sprite.innerHTML = `<div class="tf-flight-inner${fromBack && reveal?' tf-flight-flip':''}">${fromBack?back:''}${visual}</div>`;
+    const artImage = sprite.querySelector('.tf-card-image');
+    if (artImage) artImage.loading = 'eager';
     effectsRoot.append(sprite);
     destination.classList.add('tf-in-flight');
-    const x = end.x-start.x, y = end.y-start.y;
-    const duration = 480;
+    const sx = Math.min(1.3,from.width/to.width), sy = Math.min(1.3,from.height/to.height);
+    const lean = x < 0 ? -1 : 1;
     const flight = sprite.animate([
-      {offset:0,transform:'translate3d(0,0,0) rotate(10deg)'},
-      {offset:.24,transform:`translate3d(${x*.27}px,${y*.20-35}px,0) rotate(-13deg) scale(1.17)`},
-      {offset:.73,transform:`translate3d(${x*.85}px,${y*.83-10}px,0) rotate(6deg) scale(1.12)`},
-      {offset:1,transform:`translate3d(${x}px,${y}px,0) rotate(0) scale(${to.width/width},${to.height/height})`}
-    ],{duration,delay,fill:'both',easing:'cubic-bezier(.2,.6,.33,1)'});
-    if (card) sprite.firstElementChild.animate(
-      [{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.41},{transform:'rotateY(180deg)',offset:.89},{transform:'rotateY(180deg)'}],
+      {transform:`translate3d(0,0,0) rotate(${fromBack?9:0}deg) scale(${sx},${sy})`,opacity:1,easing:'cubic-bezier(.22,.6,.48,1)'},
+      {offset:.31,transform:`translate3d(${x*.25}px,${y*.26-arc}px,0) rotate(${-12*lean}deg) scale(${Math.min(1.12,(sx+1)/2)},${Math.min(1.12,(sy+1)/2)})`,easing:'cubic-bezier(.36,.03,.35,1)'},
+      {offset:.83,transform:`translate3d(${x*.95}px,${y*.96-5}px,0) rotate(${4*lean}deg) scale(1.04)`,easing:'ease-out'},
+      {transform:`translate3d(${x}px,${y}px,0) rotate(0) scale(1)`}
+    ],{duration,delay,fill:'both'});
+    if (fromBack && reveal) sprite.firstElementChild.animate(
+      [{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.22},{transform:'rotateY(180deg)',offset:.78},{transform:'rotateY(180deg)'}],
       {duration,delay,fill:'both'}
     );
-    flight.onfinish = ()=>{
+    const cleanup = ()=>{
       sprite.remove();
       destination.classList.remove('tf-in-flight');
-      if (destination.isConnected) burst(effectsRoot,end,{color:'#ffdea6',glyph:'·',motion:'flutter'},'draw');
     };
+    flight.onfinish = ()=>{
+      cleanup();
+      if (destination.isConnected) onLand?.(end);
+    };
+    flight.oncancel = cleanup;
+    return true;
+  }
+
+  function flyDraw(destination,reveal,delay=0) {
+    const deck = root.querySelector('[data-deck]');
+    sound('draw',delay);
+    if (flyCard(deck?.getBoundingClientRect(),destination,{
+      reveal,fromBack:true,delay,duration:520,
+      onLand:end=>burst(effectsRoot,end,{color:'#ffdea6',glyph:'·',motion:'flutter'},'draw')
+    })) {
+      deck.animate?.([{translate:'0 0'},{translate:'-2px -3px',offset:.27},{translate:'0 0'}],{duration:245,delay});
+    }
   }
 
   function dealCards() {
     const own = [...root.querySelectorAll('.tf-hand .tf-card')];
     const opposing = [...root.querySelectorAll('.tf-hidden-hand .tf-card-back')];
-    const hand = view.players[view.you].hand;
-    own.forEach((card,index)=>flyDraw(card,cardById[hand[index]],index*135+65));
-    opposing.forEach((card,index)=>flyDraw(card,null,index*135));
+    own.forEach((card,index)=>flyDraw(card,true,index*125+65));
+    opposing.forEach((card,index)=>flyDraw(card,false,index*125));
   }
 
   function announce(text,color,portrait) {
@@ -216,9 +233,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     }
   }
 
-  function animate(effects,origin,oldAnchors) {
+  function animate(effects,origin,oldAnchors,rivalHand) {
     const attacking = effects.some(effect=>effect.type==='attack');
-    const castDelay = attacking ? 230 : 65;
+    const summoning = effects.some(effect=>effect.type==='summon');
+    const castDelay = attacking ? attackImpactMs : summoning ? placementImpactMs : 100;
     reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,attacking);
     const heard = new Set();
     const followUp = name => {
@@ -226,12 +244,15 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       heard.add(name);
       sound(name,castDelay);
     };
-    if (!attacking && effects.some(e=>['summon','spell','trap-set'].includes(e.type))) sound('place');
+    if (!attacking && (summoning || effects.some(e=>['spell','trap-set'].includes(e.type)))) {
+      sound('place',summoning?placementImpactMs:0);
+    }
 
     for (const effect of effects) {
       const {type,side,key,amount,card,to,element} = effect;
       const cell = anchor(side,key);
-      const target = type==='spell' && key===-1 ? point(root.querySelector('[data-scene]')) : point(cell) || oldAnchors.get(`${side}:${key}`);
+      const old = oldAnchors.get(`${side}:${key}`);
+      const target = type==='spell' && key===-1 ? point(root.querySelector('[data-scene]')) : point(cell) || (old && centerOf(old.bounds));
       if (type==='draw') {
         const own = side===view.you;
         const drawn = effect.accepted && root.querySelector(own ? '.tf-hand .tf-card:last-child' : '.tf-hidden-hand .tf-card-back:last-child');
@@ -239,20 +260,23 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
           const hand = drawn.parentElement;
           if (drawn.offsetLeft+drawn.offsetWidth > hand.scrollLeft+hand.clientWidth) hand.scrollLeft = hand.scrollWidth;
         }
-        flyDraw(drawn,own && effect.accepted ? cardById[view.players[side].hand.at(-1)] : null);
+        flyDraw(drawn,own && effect.accepted);
         continue;
       }
       if (type==='attack') {
         const style = cardEffect(card);
-        sound('attack-'+card);
-        const end = point(anchor(1-side,to)) || oldAnchors.get(`${1-side}:${to}`);
+        sound('attack-'+card,reduced.matches?0:80);
+        const oldTarget = oldAnchors.get(`${1-side}:${to}`);
+        const end = point(anchor(1-side,to)) || (oldTarget && centerOf(oldTarget.bounds));
         if (reduced.matches || !target || !end) continue;
         strike(effectsRoot,target,end,style);
         const attacker = cell?.querySelector('.tf-card');
         if (attacker) {
-          attacker.style.setProperty('--lunge-x',Math.round((end.x-target.x)*.19)+'px');
-          attacker.style.setProperty('--lunge-y',Math.round((end.y-target.y)*.27)+'px');
+          const ranged = ['arrow','comet','shards','spark','surge','bubble'].includes(style.motion);
+          attacker.style.setProperty('--lunge-x',Math.round((end.x-target.x)*(ranged ? .07 : .28))+'px');
+          attacker.style.setProperty('--lunge-y',Math.round((end.y-target.y)*(ranged ? .08 : .36))+'px');
           attacker.classList.add('tf-lunge');
+          if (ranged) attacker.classList.add('tf-ranged');
         }
         continue;
       }
@@ -263,25 +287,25 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
           continue;
         }
         const style = cardEffect(card,element);
-        sound(element ? 'element-'+element : 'play-'+card,type==='summon'?195:castDelay);
+        sound(element ? 'element-'+element : 'play-'+card,type==='summon'?placementImpactMs:castDelay);
         if (reduced.matches || !target) continue;
         const definition = cardById[card];
         if (!element && !attacking && definition.rarity===3 && card!=='egg') {
           announce(definition.name,style.color,definition);
         }
         if (type==='summon') {
-          const start = origin && side===view.you ? origin : point(root.querySelector(side===view.you ? '.tf-hand' : '.tf-hidden-hand'));
-          if (start) {
-            const fly = particle('tf-flying',start,'',art(cardById[card]));
-            fly.style.setProperty('--to-x',target.x+'px');
-            fly.style.setProperty('--to-y',target.y+'px');
+          const own = side===view.you;
+          const start = own ? origin : rivalHand;
+          const land = end=>burst(effectsRoot,end,style,'place');
+          if (attacking || !flyCard(start,cell,{reveal:!own,fromBack:!own,onLand:land})) {
+            burst(effectsRoot,target,style,'place',castDelay);
           }
-          burst(effectsRoot,target,style,'place',190);
         } else {
           const splash = particle('tf-spell-art',target,'',art(cardById[card]));
           splash.style.setProperty('--spell',style.color);
+          splash.style.setProperty('--cast-delay',castDelay+'ms');
           splash.dataset.spell = element || card;
-          burst(effectsRoot,target,style,'spell',120);
+          burst(effectsRoot,target,style,'spell',castDelay);
         }
         continue;
       }
@@ -308,9 +332,13 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
         const style = cardEffect(type==='shield'?'barrier':type==='heal'?'rain':'quake');
         burst(effectsRoot,target,style,'impact',castDelay);
       }
-      if (type==='fall' && cardById[card]) {
-        const remnant = particle('tf-fallen-art',target,'',art(cardById[card]));
+      if (type==='fall' && old?.face && !cell) {
+        const remnant = particle('tf-fallen-card',target);
+        remnant.innerHTML = `<span class="${old.face.className}">${old.face.innerHTML}</span>`;
+        remnant.style.width = old.bounds.width+'px';
+        remnant.style.height = old.bounds.height+'px';
         remnant.style.setProperty('--delay',castDelay+'ms');
+        remnant.style.setProperty('--fall-angle',(side===view.you?-15:15)+'deg');
       }
     }
   }
@@ -320,7 +348,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     if (previous && next.revision < previous.revision) return;
     const changed = !view || next.revision !== view.revision || view.phase !== next.phase;
     if (!changed) return;
-    const oldAnchors = new Map([...root.querySelectorAll('[data-anchor]')].map(node=>[node.dataset.anchor,point(node)]));
+    const oldAnchors = new Map([...root.querySelectorAll('[data-anchor]')].map(node=>[
+      node.dataset.anchor,{bounds:node.getBoundingClientRect(),face:node.querySelector('.tf-card')}
+    ]));
+    const rivalHand = root.querySelector('.tf-hidden-hand .tf-card-back:last-child')?.getBoundingClientRect();
     view = next;
     error = '';
     dismissChoice();
@@ -330,7 +361,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
         sound('turn');
         announce('Twoja tura','#b1ffe0');
       }
-      animate(next.effects,origin,oldAnchors);
+      animate(next.effects,origin,oldAnchors,rivalHand);
     }
     else if (next.revision===0) dealCards();
     if (next.phase === 'finished') {
@@ -526,7 +557,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
 
   async function act(action) {
     if (!action || busy || !view || (!isMyTurn() && action.type!=='leave')) return;
-    const origin = selection?.type==='card' ? point(root.querySelector(`[data-do="hand"][data-index="${selection.index}"]`)) : null;
+    const origin = selection?.type==='card' ? root.querySelector(`[data-do="hand"][data-index="${selection.index}"]`)?.getBoundingClientRect() : null;
     if (mode==='practice') return applyPractice(0,action,origin);
     const current = generation;
     busy=true;

@@ -2,7 +2,8 @@
 @font-face{font-family:Fronts Display;src:url('/assets/fronts/cinzel-decorative-latin-ext.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
 @font-face{font-family:Fronts Titles;src:url('/assets/fronts/cormorant-garamond-latin.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Fronts Titles;src:url('/assets/fronts/cormorant-garamond-latin-ext.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
-.fronts{--ink:#f8edd9;--gold:#ffcd75;--mint:#8ef0cf;--display:'Fronts Display',Georgia,serif;--titles:'Fronts Titles',Georgia,serif;color:var(--ink);padding:clamp(12px,2vw,24px) 0 24px}
+.fronts,.tf-fx-layer{--ink:#f8edd9;--gold:#ffcd75;--mint:#8ef0cf;--display:'Fronts Display',Georgia,serif;--titles:'Fronts Titles',Georgia,serif}
+.fronts{color:var(--ink);padding:clamp(12px,2vw,24px) 0 24px}
 .fronts :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .fronts button:disabled{cursor:default;opacity:.45}
 .tf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1280px;margin:auto;padding:18px 28px;color:var(--muted);font-size:.8rem;font-weight:700}
@@ -272,36 +273,48 @@
 .tf-fx-burst:is([data-shape="spiral"],[data-shape="surge"]) .tf-fx-ring{border-style:dashed;animation-name:tf-fx-ward}
 .tf-fx-burst:is([data-shape="haze"],[data-shape="bubble"]) .tf-fx-ring{background:radial-gradient(ellipse,transparent 40%,currentColor);opacity:.38;border:0}
 .tf-fx-burst[data-shape="rain"] .tf-fx-spark{animation-name:tf-fx-rain}
-.tf-fx-strike{z-index:1;margin:-17px 0 0 -21px;width:42px;height:34px;font:900 30px/1 system-ui;text-align:center;text-shadow:0 0 8px #fff,0 0 21px currentColor;animation:tf-fx-travel .31s ease-in both}
+.tf-fx-strike{z-index:2;margin:-17px 0 0 -21px;width:42px;height:34px;font:900 30px/1 system-ui;text-align:center;text-shadow:0 0 8px #fff,0 0 21px currentColor;animation:tf-fx-travel var(--travel-time) 90ms cubic-bezier(.44,.07,.63,1) both}
 .tf-fx-strike::after{content:"";position:absolute;left:-30px;top:50%;width:40px;height:3px;background:linear-gradient(90deg,transparent,currentColor);box-shadow:0 0 8px currentColor}
 .tf-fx-strike:is([data-shape="arrow"],[data-shape="rush"],[data-shape="comet"],[data-shape="spark"])::after{left:-55px;width:65px;height:5px}
 .tf-fx-strike:is([data-shape="slash"],[data-shape="claw"])::after{width:33px;height:14px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:50%;background:none}
 .tf-fx-strike:is([data-shape="bubble"],[data-shape="ward"],[data-shape="spiral"])::after{left:0;top:-4px;width:29px;height:29px;border:2px solid currentColor;background:none;border-radius:50%}
-.tf-flying{position:fixed;margin:0;z-index:1;padding:0;border-radius:8px;width:47px;height:64px;left:var(--x);top:var(--y);translate:-50% -50%;object-fit:contain;background:#182733;border:1px solid #fff1b2;box-shadow:0 0 16px #ffd4898a;animation:tf-fly .42s cubic-bezier(.2,.6,.35,1) both}
 .tf-spell-art{position:fixed;left:var(--x);top:var(--y);width:95px;height:95px;translate:-50% -50%;object-fit:cover;border:2px solid var(--spell);border-radius:50%;box-shadow:0 0 25px var(--spell);animation:tf-spell .68s both}
 .tf-spell-art:is([data-spell="bolt"],[data-spell="meteor"],[data-spell="fire"]){border-radius:36% 64% 66% 34%;animation:tf-comet .62s ease-out both}
 .tf-spell-art:is([data-spell="hail"],[data-spell="rain"],[data-spell="cleanse"]){animation:tf-weather .72s ease-out both}
 .tf-spell-art:is([data-spell="gust"],[data-spell="portal"],[data-spell="wind"]){animation:tf-vortex .65s ease-out both}
-.tf-fallen-art{
-  position:fixed;left:var(--x);top:var(--y);translate:-50% -50%;
-  width:clamp(35px,8vw,64px);aspect-ratio:2/3;object-fit:cover;
-  border:1px solid #d5b994;border-radius:6px;opacity:0;
-  animation:tf-fallen .48s var(--delay,0ms) ease-in both;
+.tf-fx-layer .tf-spell-art{animation-delay:var(--cast-delay,0ms)}
+.tf-fallen-card{
+  position:fixed;left:var(--x);top:var(--y);translate:-50% -50%;z-index:1;
+  animation:tf-fallen .57s var(--delay,0ms) ease-in both;
 }
-@keyframes tf-fallen{0%{opacity:.78}100%{opacity:0;transform:translateY(25px) rotate(13deg) scale(.8)}}
-.tf-in-flight{opacity:0!important}
+@keyframes tf-fallen{
+  0%{opacity:1}
+  23%{opacity:1;transform:translateY(-8px) rotate(calc(var(--fall-angle) * -.5));filter:brightness(1.38)}
+  100%{opacity:0;transform:translateY(38px) rotate(var(--fall-angle)) scale(.76);filter:brightness(.65)}
+}
+.tf-in-flight{visibility:hidden!important}
 .tf-card-flight{position:fixed;z-index:1;transform-origin:center;perspective:480px;will-change:transform}
 .tf-flight-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .tf-flight-inner>*{position:absolute;inset:0;backface-visibility:hidden}
-.tf-flight-face{transform:rotateY(180deg);display:grid;place-items:center;border:1px solid #ffc969;border-radius:7px;background:#172c2a;overflow:hidden}
-.tf-flight-face img{width:100%;height:100%;object-fit:contain}
+.tf-flight-flip .tf-flight-face{transform:rotateY(180deg)}
+.tf-flight-face .tf-artwork{flex:1;aspect-ratio:auto}
+.tf-flight-face .tf-card-text{font-size:.62rem}
+:is(.tf-flight-table,.tf-fallen-card) .tf-card{padding:3px;gap:2px;width:100%;height:100%;font-style:normal}
+:is(.tf-flight-table,.tf-fallen-card) .tf-card-name{min-height:1.1em;font-size:clamp(.6rem,1.45vw,.83rem)}
+:is(.tf-flight-table,.tf-fallen-card) .tf-artwork{flex:1;aspect-ratio:auto}
+:is(.tf-flight-table,.tf-fallen-card) .tf-card-stats{font-size:.7rem}
+:is(.tf-flight-table,.tf-fallen-card) .tf-cost{display:none}
 .tf-banner-fx{position:fixed;z-index:4;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;align-items:center;justify-content:center;gap:12px;min-width:min(42vw,270px);max-width:85vw;padding:10px 30px;border-block:1px solid var(--banner-color);background:linear-gradient(90deg,transparent,#071b1ded 19%,#102920f5 52%,#071b1ded 81%,transparent);color:var(--banner-color);text-align:center;font:700 clamp(1rem,3.2vw,1.8rem)/1.15 'Fronts Display',Georgia,serif;font-style:normal;text-shadow:0 2px 7px #000,0 0 20px var(--banner-color);animation:tf-banner-fade .78s ease-out both}
 .tf-banner-legend{padding-block:8px;color:#ffefc8}
 .tf-banner-legend img{width:45px;height:61px;object-fit:cover;border-radius:5px;border:1px solid var(--banner-color);box-shadow:0 0 13px var(--banner-color)}
-.tf-lunge{animation:tf-lunge .46s ease-in-out}
-@keyframes tf-lunge{20%{translate:calc(var(--lunge-x) * -.25) calc(var(--lunge-y) * -.25);scale:.96}52%{translate:var(--lunge-x) var(--lunge-y);scale:1.17}}
+.tf-lunge{animation:tf-lunge .51s ease-in-out}
+.tf-lunge.tf-ranged{--attack-scale:1.07}
+@keyframes tf-lunge{
+  18%{translate:calc(var(--lunge-x) * -.35) calc(var(--lunge-y) * -.35);scale:.95}
+  50%{translate:var(--lunge-x) var(--lunge-y);scale:var(--attack-scale,1.15);filter:brightness(1.26)}
+  77%{translate:calc(var(--lunge-x) * -.08) calc(var(--lunge-y) * -.08);scale:.99}
+}
 @keyframes tf-banner-fade{0%{opacity:0;transform:translateY(9px) scale(.87)}24%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.04)}}
-@keyframes tf-fly{from{scale:.68;opacity:.8}75%{opacity:1}to{left:var(--to-x);top:var(--to-y);scale:1.13;opacity:0}}
 @keyframes tf-spell{0%,100%{opacity:0;scale:.45}35%{opacity:.92;scale:1}}
 @keyframes tf-comet{0%{opacity:0;transform:translate(40px,-70px) rotate(-23deg) scale(.55)}35%{opacity:1;scale:1.2}100%{opacity:0;scale:.85}}
 @keyframes tf-weather{0%{opacity:0;transform:translateY(-42px) scale(.86)}40%{opacity:.95}100%{opacity:0;transform:translateY(35px) scale(1.03)}}
@@ -312,7 +325,7 @@
 @keyframes tf-fx-ward{0%{opacity:0;transform:scale(.4) rotate(-60deg)}34%{opacity:1}100%{opacity:0;transform:scale(1.48) rotate(65deg)}}
 @keyframes tf-fx-spark{0%{opacity:0;transform:scale(.35)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.45)}}
 @keyframes tf-fx-rain{0%{opacity:0;transform:translate(var(--dx),-44px)}27%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 36px)) scale(.65)}}
-@keyframes tf-fx-travel{0%{opacity:0;transform:rotate(var(--heading)) scale(.55)}20%{opacity:1}72%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--heading)) scale(1.14)}}
+@keyframes tf-fx-travel{0%{opacity:0;transform:rotate(var(--heading)) scale(.55)}20%{opacity:1}88%{opacity:1}100%{opacity:.78;transform:translate(var(--dx),var(--dy)) rotate(var(--heading)) scale(1.14)}}
 @keyframes tf-float{50%{transform:translateY(-8px) rotate(calc(var(--tilt) + 2deg))}}
 @keyframes tf-spin{to{rotate:360deg}}
 @media(max-width:1280px){.tf-lobby,.tf-lobby-footer{margin-inline:16px}}
@@ -343,8 +356,8 @@
   .tf-table-fittings{inset:-5px}
   .tf-table-fittings i{width:12px;box-shadow:0 1px 3px #1a100ccc}
   .tf-table-row{gap:3px;padding:3px;min-height:111px}
-  .tf-slot .tf-card-stats{font-size:.62rem}
-  .tf-slot .tf-card-name{font-size:.60rem}
+  :is(.tf-slot,.tf-flight-table,.tf-fallen-card) .tf-card-stats{font-size:.62rem}
+  :is(.tf-slot,.tf-flight-table,.tf-fallen-card) .tf-card-name{font-size:.60rem}
   .tf-catalog{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .tf-dialog{padding:12px;width:min(475px,94vw)}
   .tf-catalog-entry .tf-card-name{font-size:.93rem}

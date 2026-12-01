@@ -47,6 +47,8 @@ export function cardEffect(id,element) {
 }
 
 export const soundUrl = name => `/assets/fronts/sfx/${name}.wav`;
+export const attackImpactMs = 255;
+export const placementImpactMs = 390;
 
 const spellAtmospheres = {
   hail:'hail', rain:'rain', cleanse:'rain', fog:'mist', gust:'mist',
@@ -79,7 +81,7 @@ export function reactRoom(room,effects,ownSide,attacking) {
   cue.setAttribute('aria-hidden','true');
   room.style.setProperty('--reaction-color',breach?'#ff8b67':style.color);
   room.style.setProperty('--reaction-origin',source.side===ownSide?'72%':'26%');
-  room.style.setProperty('--reaction-delay',(attacking?230:kind==='summon'?190:70)+'ms');
+  room.style.setProperty('--reaction-delay',(attacking?attackImpactMs:kind==='summon'?placementImpactMs:70)+'ms');
   room.prepend(cue);
   setTimeout(()=>cue.remove(),1700);
 }
@@ -126,8 +128,9 @@ export function strike(layer,start,end,style) {
   trace.style.setProperty('--dx',(end.x-start.x)+'px');
   trace.style.setProperty('--dy',(end.y-start.y)+'px');
   trace.style.setProperty('--heading',Math.atan2(end.y-start.y,end.x-start.x)+'rad');
+  trace.style.setProperty('--travel-time',(attackImpactMs-90)+'ms');
   place(trace,start);
   layer.append(trace);
-  setTimeout(()=>trace.remove(),430);
-  burst(layer,end,style,'attack',230);
+  setTimeout(()=>trace.remove(),attackImpactMs+30);
+  burst(layer,end,style,'attack',attackImpactMs);
 }
