@@ -1,7 +1,8 @@
 import {cardById,cardText,factions} from './cards.mjs?v=6';
-import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,effectiveCost,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=7';
-import {botMove} from './bot.mjs?v=7';
-import {art,back,battle,cardFace,catalogBody,landing,tacticDetails} from './view.mjs?v=9';
+import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,effectiveCost,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,tableLimit} from './engine.mjs?v=8';
+import {battlefieldFor} from './battlefield.mjs?v=1';
+import {botMove} from './bot.mjs?v=8';
+import {art,back,battle,cardFace,catalogBody,landing,tacticDetails} from './view.mjs?v=10';
 import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=4';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
@@ -68,6 +69,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   let announcedResult = false;
   let filter = 'all';
   let rarity = 'all';
+  let terrainStartedAt = 0;
   let resumeAvailable = Boolean(practice?.phase==='battle');
 
   const now = () => Date.now()+offset;
@@ -104,6 +106,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
     else {
       root.innerHTML = battle(view,{
         now:now(),targets,
+        terrainAge:terrainStartedAt ? performance.now()-terrainStartedAt : Infinity,
         playable:new Set(isMyTurn() ? legalActions(view,view.you).filter(action=>action.type==='play').map(action=>action.index) : []),
         canAttack:isMyTurn() ? occupied(view,view.you).filter(key => attackPlays(view,view.you,key).length || disruptPlays(view,view.you,key).length) : [],
         counterable:new Set((selection?.counters || []).map(action=>action.tactic)),
@@ -387,6 +390,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
       node.dataset.anchor,{bounds:node.getBoundingClientRect(),face:node.querySelector('.tf-card')}
     ]));
     const rivalHand = root.querySelector('.tf-hidden-hand .tf-card-back:last-child')?.getBoundingClientRect();
+    if (!previous) terrainStartedAt = next.revision===0 && battlefieldFor(next) ? performance.now() : 0;
     view = next;
     error = '';
     dismissChoice();
@@ -437,7 +441,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
   }
 
   function queueRequest(input) {
-    const pending = request({...input,rulesVersion:2});
+    const pending = request({...input,rulesVersion:3});
     queuedRequest = pending;
     return pending.finally(()=>{
       if (queuedRequest===pending) queuedRequest=undefined;
@@ -721,6 +725,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound}
         ${!view || factionRules(view)?'<li>Jednostki należą do Gwardii, Kniei, Bestii, Arkanów lub Żywiołów. Taktyka może działać na wybraną kategorię, po jednej stronie lub po obu.</li><li>Taktyki, które trwają dłużej, leżą przy stole. Kliknij kartę, aby sprawdzić zasięg i czas. Gotowa jednostka odpowiedniej kategorii może rozproszyć wrogą taktykę, zużywając swój atak.</li><li>Raz na turę możesz odłożyć kartę z ręki, aby odzyskać 1 wydaną energię. Karta zostaje na wspólnym stosie odłożonych. Pułapka pozostaje zakryta do uruchomienia.</li>':''}
         <li>Wygrywasz, gdy zamek rywala straci 20 HP. Gdy zabraknie kart, dobieranie rani zamek.</li></ol>`);
       case 'catalog': filter='all'; rarity='all'; return refreshCatalog();
+      case 'terrain': {
+        const terrain = battlefieldFor(view);
+        if (!terrain) return;
+        return popup(`<header class="tf-dialog-header"><h2>${terrain.name}</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header>
+          <div class="tf-terrain-description"><p>${terrain.description}</p><small>Wydarzenie trwa do końca partii.</small></div>`);
+      }
       case 'tactic-info': {
         const entry = view && activeTactics(view).find(item=>item.card===key);
         if (!entry) return;

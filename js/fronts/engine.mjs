@@ -1,4 +1,5 @@
 import {cards, cardById} from './cards.mjs?v=6';
+import {battlefieldBonus,chooseBattlefield} from './battlefield.mjs?v=1';
 
 export const tableLimit = 5;
 export const turnMs = 45000;
@@ -10,7 +11,7 @@ const expires = state => state.turn+2;
 const isActive = (state, property) => (property || 0) > state.turn;
 export const occupied = (state, side) => Object.keys(unitsOf(state,side)).map(Number);
 const hasAura = (state, side, ability) => Object.values(unitsOf(state,side)).some(unit => definition(unit)?.ability === ability);
-export const factionRules = state => state.rulesVersion === 2;
+export const factionRules = state => state.rulesVersion >= 2;
 
 function isTacticActive(state,entry) {
   const field = cardById[entry.card]?.advanced?.field;
@@ -30,7 +31,7 @@ export function fieldAttack(state,side,unit) {
     const field = cardById[entry.card].advanced.field;
     return total+((field.shared || entry.owner===side) && field.faction===card.faction ? field.attack || 0 : 0);
   },0);
-  return Math.max(0,card.attack+bonus);
+  return Math.max(0,card.attack+bonus+battlefieldBonus(state,card.faction,'attack'));
 }
 
 function discard(state,card) {
@@ -322,7 +323,7 @@ function attack(state,side,from,to) {
       if (other !== undefined) hit(state,enemy,other,1);
     }
   } else {
-    hitBase(state,enemy,damage);
+    hitBase(state,enemy,damage+battlefieldBonus(state,card.faction,'castle'));
   }
   if (card.ability === 'scorch') for (const key of occupied(state,enemy)) {
     if (key !== to) hit(state,enemy,key,1);
@@ -384,7 +385,7 @@ function nextTurn(state,now,timeout) {
   draw(state,state.active);
 }
 
-export function createMatch(names,now,random=Math.random,rulesVersion=2) {
+export function createMatch(names,now,random=Math.random,rulesVersion=3) {
   const deck = cards.map(card => card.id);
   for (let i=deck.length-1;i>0;i--) {
     const j = Math.floor(random()*(i+1));
@@ -395,7 +396,8 @@ export function createMatch(names,now,random=Math.random,rulesVersion=2) {
     return {name,hp:20,energy:2,maxEnergy:2,hand:deck.splice(cheap,1),board:{}};
   });
   for (let i=0;i<3;i++) for (const player of players) player.hand.push(deck.shift());
-  return {players,deck,turn:1,active:0,phase:'battle',deadline:now+turnMs,tableVersion:2,rulesVersion,tactics:[],discard:[],unitSerial:0,revision:0,effects:[]};
+  const battlefield = rulesVersion >= 3 ? chooseBattlefield(random) : '';
+  return {players,deck,turn:1,active:0,phase:'battle',deadline:now+turnMs,tableVersion:2,rulesVersion,battlefield,tactics:[],discard:[],unitSerial:0,revision:0,effects:[]};
 }
 
 // Realtime Database omits empty containers. Restore them before applying moves.
@@ -515,6 +517,11 @@ export function applyAction(match,side,action,now) {
       if (card.type === 'unit') {
         const unit = place(state,side,card.id,{ready:['haste','charge'].includes(card.ability)});
         summonPower(state,side,unit,element,target);
+        const extraShield = battlefieldBonus(state,card.faction,'shield');
+        if (extraShield) {
+          unit.shield = (unit.shield || 0)+extraShield;
+          emit(state,'shield',side,unit.key,{amount:extraShield});
+        }
       } else {
         player.tacticPlayed = true;
         tacticPower(state,side,card,target);

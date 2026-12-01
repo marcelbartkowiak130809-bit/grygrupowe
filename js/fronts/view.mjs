@@ -1,5 +1,6 @@
 import {cards, cardById, cardText, factions, rarities} from './cards.mjs?v=6';
-import {activeTactics, effectiveCost, factionRules, fieldAttack} from './engine.mjs?v=7';
+import {activeTactics, effectiveCost, factionRules, fieldAttack} from './engine.mjs?v=8';
+import {battlefieldFor} from './battlefield.mjs?v=1';
 
 export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export const art = card => `/assets/fronts/${card.art}.webp?v=3`;
@@ -121,18 +122,25 @@ function cardShelf(state,counterable) {
   </aside>`;
 }
 
-export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,counterable=new Set()}){
+export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,terrainAge=Infinity,counterable=new Set()}){
   const you = state.you;
   const rival = state.players[1-you];
   const yours = state.players[you];
   const active = state.active === you;
   const done = state.phase === 'finished';
   const advanced = factionRules(state);
+  const terrain = battlefieldFor(state);
+  const entering = Boolean(terrain && terrainAge<2450);
   const underPressure = !done && state.deadline-now<=8000;
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
-  return `<div class="tf-battle-room${underPressure?' tf-pressure':''}" data-critical="${yours.hp<=7?'own':rival.hp<=7?'rival':''}" data-outcome="${done?(state.winner===-1?'draw':state.winner===you?'win':'loss'):''}">
+  return `<div class="tf-battle-room${underPressure?' tf-pressure':''}${entering?' tf-terrain-entering':''}" data-terrain="${terrain?.id || ''}" ${entering?`style="--terrain-seek:-${Math.round(terrainAge)}ms"`:''} data-critical="${yours.hp<=7?'own':rival.hp<=7?'rival':''}" data-outcome="${done?(state.winner===-1?'draw':state.winner===you?'win':'loss'):''}">
+    ${terrain?`<div class="tf-terrain-landscape" aria-hidden="true"></div>
+    ${terrain.id==='forest'?'<div class="tf-terrain-flora" aria-hidden="true"><i></i><i></i></div>':''}`:''}
     <div class="tf-room-light" aria-hidden="true"></div>
     <header class="tf-top tf-battle-top" data-battle-heading><strong class="tf-wordmark">Trzy <i>Fronty</i></strong>
+      ${terrain?`<button class="tf-terrain-chip" type="button" data-do="terrain" aria-label="${terrain.name}. ${terrain.rule}. Szczegóły wydarzenia.">
+        <i aria-hidden="true">${terrain.glyph}</i><span><strong>${terrain.name}</strong><small>${terrain.rule}</small></span>
+      </button>`:''}
       <div><button type="button" class="tf-quiet" data-do="rules" aria-label="Jak grać?" title="Jak grać?">?</button> <button type="button" class="tf-quiet" data-do="catalog">Karty</button> <button type="button" class="tf-quiet" data-do="leave">${done?'Menu':'Wyjdź'}</button></div></header>
     <main class="tf-arena" aria-label="Stół do gry" aria-busy="${busy}">
         <div class="tf-rival">
@@ -142,6 +150,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         </div>
         <div class="tf-stage">
         <div class="tf-arena-clearing" data-table>
+        ${terrain?'<div class="tf-terrain-board" aria-hidden="true"></div>':''}
         <div class="tf-table-fittings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="tf-field" data-scene>
           <div class="tf-inlay" aria-hidden="true"><span>♜</span></div>

@@ -1,13 +1,15 @@
 import {cardById} from './cards.mjs?v=6';
-import {activeTactics,applyAction,effectiveCost,fieldAttack,legalActions} from './engine.mjs?v=7';
+import {battlefieldBonus} from './battlefield.mjs?v=1';
+import {activeTactics,applyAction,effectiveCost,fieldAttack,legalActions} from './engine.mjs?v=8';
 
 function value(state,side) {
   const player = state.players[side];
   const exposed = !Object.keys(state.players[1-side].board).length;
   return player.hp*1.4 + player.hand.length*.7 + Object.values(player.board).reduce((sum,unit) => {
     const attack = fieldAttack(state,side,unit);
+    const castle = battlefieldBonus(state,cardById[unit.card].faction,'castle');
     const shield = (unit.shield || 0)+(unit.temporaryShield || 0);
-    return sum+1+attack*.85+unit.hp*.51+shield*.38+(exposed ? attack*.3 : 0)
+    return sum+1+attack*.85+unit.hp*.51+shield*.38+(exposed ? (attack+castle)*.3 : 0)
       -(unit.poison ? .35 : 0)-(unit.freezeUntil > state.turn ? .8 : 0);
   },0) + (player.trapped ? 1.35 : 0)+(player.thornsUntil > state.turn ? .9 : 0)
     +(player.fogUntil > state.turn ? 1.25 : 0)-(player.barrierUntil > state.turn ? 1.15 : 0)

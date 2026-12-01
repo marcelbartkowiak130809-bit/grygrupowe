@@ -90,6 +90,76 @@
     url('/assets/fronts/guild-hall.webp') center 43%/cover no-repeat #141015;
   box-shadow:inset 0 0 70px #100a0c7d,0 24px 80px #04060985;
 }
+.tf-battle-room[data-terrain="forest"]{
+  --terrain-scene:url('/assets/fronts/arena-forest.webp');
+  --terrain-shadow:#101b12;
+  --terrain-ink:#c4f5ae;
+  --terrain-mat:linear-gradient(145deg,#24451d36,#101f15b3),url('/assets/fronts/arena-moss.webp') center/cover,#314c26;
+}
+.tf-battle-room[data-terrain="frost"]{
+  --terrain-scene:url('/assets/fronts/arena-frost.webp');
+  --terrain-shadow:#142032;
+  --terrain-ink:#c1efff;
+  --terrain-mat:radial-gradient(ellipse at 38% 16%,#83cceb48,#0a244154 61%,#0b1c2a91),url('/assets/fronts/arena-frost-mat.webp') center/cover,#20374c;
+}
+.tf-battle-room[data-terrain="ember"]{
+  --terrain-scene:url('/assets/fronts/arena-ember.webp');
+  --terrain-shadow:#211713;
+  --terrain-ink:#ffd3a0;
+  --terrain-mat:radial-gradient(ellipse at 24% 26%,#c9682835,#1e131b45 58%,#160f1bab),url('/assets/fronts/arena-ember-mat.webp') center/cover,#352522;
+}
+.tf-terrain-landscape,.tf-terrain-flora{
+  position:absolute;z-index:-1;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden;
+}
+.tf-terrain-landscape{
+  background:
+    linear-gradient(180deg,#0b0c1366,transparent 23%,#14141420 64%,var(--terrain-shadow)),
+    var(--terrain-scene) center 42%/cover no-repeat var(--terrain-shadow);
+}
+.tf-terrain-flora i{
+  position:absolute;bottom:15%;left:-9%;width:clamp(200px,32vw,495px);height:min(75%,610px);
+  transform-origin:50% 100%;
+  background:url('/assets/fronts/arena-oak.webp') center bottom/contain no-repeat;
+  filter:brightness(.68) drop-shadow(0 10px 12px #0f190c77);
+}
+.tf-terrain-flora i+i{left:auto;right:-11%;bottom:21%;scale:-1 1;filter:brightness(.58)}
+.tf-terrain-board{
+  position:absolute;z-index:-1;inset:4px;pointer-events:none;border-radius:14px;
+  background:var(--terrain-mat);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--terrain-ink) 44%,transparent),inset 0 0 26px #0b130e9c;
+}
+.tf-terrain-entering .tf-terrain-landscape{animation:tf-terrain-landscape-in 1.65s var(--terrain-seek) both}
+.tf-terrain-entering .tf-terrain-board{animation:tf-terrain-carpet 1.92s var(--terrain-seek) both}
+.tf-terrain-entering[data-terrain="frost"] .tf-terrain-board{animation-name:tf-terrain-freeze}
+.tf-terrain-entering[data-terrain="ember"] .tf-terrain-board{animation-name:tf-terrain-heat}
+.tf-terrain-entering .tf-terrain-flora i{animation:tf-terrain-grow 2.2s var(--terrain-seek) both}
+.tf-terrain-entering .tf-terrain-flora i+i{animation-duration:2.4s}
+@keyframes tf-terrain-landscape-in{
+  0%,10%{opacity:0}
+  38%{opacity:.42}
+  100%{opacity:1}
+}
+@keyframes tf-terrain-freeze{
+  0%,12%{opacity:0;clip-path:inset(0 96% 0 0)}
+  48%{opacity:.8;clip-path:inset(0 43% 0 0)}
+  100%{opacity:1;clip-path:inset(0)}
+}
+@keyframes tf-terrain-heat{
+  0%,10%{opacity:0;clip-path:ellipse(0% 0% at 50% 50%)}
+  57%{opacity:.87;clip-path:ellipse(52% 56% at 50% 50%)}
+  100%{opacity:1;clip-path:ellipse(74% 77% at 50% 50%)}
+}
+@keyframes tf-terrain-carpet{
+  0%,18%{opacity:0;clip-path:polygon(0 98%,28% 100%,55% 97%,81% 100%,100% 98%,100% 100%,0 100%)}
+  54%{opacity:.86;clip-path:polygon(0 43%,28% 27%,55% 45%,81% 21%,100% 50%,100% 100%,0 100%)}
+  100%{opacity:1;clip-path:polygon(0 0,28% 0,55% 0,81% 0,100% 0,100% 100%,0 100%)}
+}
+@keyframes tf-terrain-grow{
+  0%,6%{opacity:0;transform:scale(.62,.06) translateY(3%)}
+  28%{opacity:.9;transform:scale(.75,.49)}
+  72%{opacity:1;transform:scale(.98,1.025)}
+  100%{opacity:1;transform:none}
+}
 .tf-room-light,.tf-room-reaction{
   position:absolute;
   z-index:-1;
@@ -148,6 +218,18 @@
 @keyframes tf-table-tremor{22%{translate:-3px 1px}42%{translate:2px -1px}64%{translate:-1px 0}}
 .tf-battle-top{padding:9px 16px;max-width:1056px;background:#1a1718de;border:1px solid #a87d4c50;border-radius:12px}
 .tf-battle-top .tf-quiet{font-size:.76rem;padding:7px 10px}
+.fronts .tf-terrain-chip{
+  display:flex;align-items:center;gap:7px;min-width:0;padding:4px 11px;text-align:left;
+  border:1px solid color-mix(in srgb,var(--terrain-ink) 55%,transparent);
+  border-radius:9px;background:#11201ce8;color:var(--terrain-ink);
+}
+.fronts .tf-terrain-chip:hover{background:#263e34}
+.tf-terrain-chip i{font:400 1.45rem/1 Georgia,serif;text-shadow:0 0 10px var(--terrain-ink)}
+.tf-terrain-chip strong,.tf-terrain-chip small{display:block;color:inherit}
+.tf-terrain-chip small{margin-top:2px;color:#eaeee1;font-size:.67rem}
+.tf-terrain-description{max-width:370px;color:var(--ink);line-height:1.55}
+.tf-terrain-description p{margin:0 0 12px}
+.tf-terrain-description small{color:#c3d6c6}
 .tf-arena{max-width:1100px;margin:auto;padding:0 14px 9px}
 .tf-stage{position:relative;perspective:830px;perspective-origin:50% 38%;padding:0 clamp(9px,3vw,40px) 32px;margin:0 0 -6px}
 .tf-stage::before{content:"";position:absolute;inset:13% 1% -12px;border-radius:40%;pointer-events:none;background:radial-gradient(ellipse,#0c0807f2 32%,#0c0907cb 50%,transparent 73%)}
@@ -389,6 +471,11 @@
 @media(max-width:650px){
   .tf-top{padding:10px 12px}
   .tf-battle-room{padding-inline:0;background-size:100% 100%,auto 540px;background-position:center,75% top}
+  .tf-terrain-landscape{background-size:100% 100%,auto 550px;background-position:center,72% top}
+  .tf-terrain-flora i{left:-96px;height:345px;bottom:auto;top:15px}
+  .tf-terrain-flora i+i{left:auto;right:-100px;bottom:auto;top:17px}
+  .tf-battle-top:has(.tf-terrain-chip){display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .fronts .tf-terrain-chip{grid-column:1 / -1;grid-row:2;justify-content:center;text-align:left}
   .tf-battle-top{margin-inline:8px;gap:6px}
   .tf-battle-top .tf-wordmark{font-size:clamp(.83rem,4vw,1.13rem);white-space:nowrap}
   .tf-battle-top>div{display:flex;gap:3px}
@@ -430,4 +517,7 @@
 .light-theme .fronts .tf-command{background:#eef4ff;color:#334155}
 .light-theme .fronts .tf-energy-text{color:#086950}
 @media(prefers-reduced-motion:reduce){.fronts *,.fronts *::before,.fronts *::after,.tf-fx-layer *{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;scroll-behavior:auto!important}}
-@media(prefers-reduced-motion:reduce){.tf-fx-layer .tf-banner-tactic{animation:none}}
+@media(prefers-reduced-motion:reduce){
+  .tf-fx-layer .tf-banner-tactic,
+  .tf-terrain-entering :is(.tf-terrain-landscape,.tf-terrain-board,.tf-terrain-flora i){animation:none!important}
+}

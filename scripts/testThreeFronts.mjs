@@ -4,12 +4,13 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {cardEffect,soundUrl} from '../js/fronts/effects.mjs';
 import {cards,cardById,factions} from '../js/fronts/cards.mjs';
+import {battlefieldFor,chooseBattlefield} from '../js/fronts/battlefield.mjs';
 import {activeTactics,applyAction,attackPlays,cardPlays,createMatch,disruptPlays,fieldAttack,legalActions,matchView,occupied,tableLimit,turnMs} from '../js/fronts/engine.mjs';
 import {botMove} from '../js/fronts/bot.mjs';
 import {needsUpdate,statusFor,updatePool} from '../js/fronts/queue.mjs';
 
 const setup = (a=[],b=[]) => {
-  const match = createMatch(['Lis','Sowa'],0,()=>.58);
+  const match = createMatch(['Lis','Sowa'],0,()=>.58,2);
   for (const [i, cards] of [a,b].entries()) {
     match.players[i].hand=cards;
     match.players[i].energy=6;
@@ -113,6 +114,46 @@ test('starsze partie zachowują zasady, a nowsze klienty wspólnie włączają k
     pool=updatePool(pool,'b',{kind:'join',rulesVersion:2},101,random,'battle');
     assert.equal(statusFor(pool,'b',102).match.rulesVersion,version || 1);
   }
+});
+
+test('wydarzenie losuje się raz i dostają je obaj gracze z aktualną wersją',()=>{
+  assert.deepEqual([.0,.18,.33,.48].map(roll=>chooseBattlefield(()=>roll)),['forest','frost','ember','']);
+  const random=()=>.11;
+  for (const version of [2,3]) {
+    let pool=updatePool({},'a',{kind:'join',rulesVersion:version},100,random,'battle');
+    pool=updatePool(pool,'b',{kind:'join',rulesVersion:3},101,random,'battle');
+    const first=statusFor(pool,'a',102).match;
+    const second=statusFor(pool,'b',102).match;
+    assert.equal(first.rulesVersion,version);
+    assert.equal(first.battlefield,version===3?'forest':'');
+    assert.equal(second.battlefield,first.battlefield);
+  }
+});
+
+test('las wzmacnia Knieję obu stron, a mróz dodaje osłonę nawet jednostce z własną tarczą',()=>{
+  let state={...setup(['knight'],['runner']),rulesVersion:3,battlefield:'forest'};
+  state.players[0].board={1:unit('archer',1)};
+  state.players[1].board={2:unit('fox',2),3:unit('golem',3)};
+  assert.equal(fieldAttack(state,0,state.players[0].board[1]),2);
+  assert.equal(fieldAttack(state,1,state.players[1].board[2]),2);
+  assert.equal(fieldAttack(state,1,state.players[1].board[3]),2);
+  assert.equal(battlefieldFor(play(state,0,{type:'end'})).id,'forest');
+  state={...state,unitSerial:3,battlefield:'frost'};
+  state=play(state,0,{type:'play',index:0,target:-1});
+  assert.equal(state.players[0].board[4].shield,3);
+  state=play(state,0,{type:'end'});
+  state=play(state,1,{type:'play',index:0,target:-1});
+  assert.equal(state.players[1].board[5].shield,1);
+});
+
+test('żar dodaje obrażenia tylko przy bezpośrednim ataku Żywiołu na zamek',()=>{
+  const state={...setup(),rulesVersion:3,battlefield:'ember'};
+  state.players[0].board={1:unit('golem',1)};
+  const attack={type:'attack',from:1,to:-1};
+  assert.equal(play(state,0,attack).players[1].hp,17);
+  assert.equal(play({...state,rulesVersion:2},0,attack).players[1].hp,18);
+  state.players[1].board={2:unit('knight',2)};
+  assert.equal(play(state,0,{...attack,to:2}).players[1].board[2].hp,1);
 });
 
 test('atak wskazuje dowolną jednostkę i dopiero pusty stół odsłania zamek',()=>{
