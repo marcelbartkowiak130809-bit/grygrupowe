@@ -1,6 +1,6 @@
-import { escapeHtml } from "./utils.js?v=20261121-8";
-import { GAMEPASS_DEFINITIONS } from "./gamePasses.js?v=20261121-9";
-import { cosmetics } from "./cosmetics.js?v=20260901-5";
+import { escapeHtml } from "./utils.js?v=20261201-1";
+import { GAMEPASS_DEFINITIONS } from "./gamePasses.js?v=20261201-1";
+import { cosmetics } from "./cosmetics.js?v=20261201-1";
 
 export const REWARD_ORDER = [
   { id:"coins-small", tier:"weak", emoji:"🪙", label:"100 monet", short:"100", probability:21 },

@@ -1,3 +1,5 @@
+import { adventAvatarDecoration, adventDecorations, adventResultDecoration } from "./advent.js?v=20261201-1";
+
 const item = (id, type, name, price, rarity, description, options = {}) => ({ id, type, name, price, rarity, description, ...options });
 export const rarityLabels = { common:"Common", rare:"Rare", epic:"Epic", legendary:"Legendary", mythic:"Mythic" };
 
@@ -240,6 +242,7 @@ export const cosmetics = [
   item("levelDemonFrame","frame","Rogi Arcymistrza",0,"mythic","Ekskluzywna demoniczna ramka za level 55.",{exclusive:true,requiredLevel:55}),
   item("levelVoidLose","lose","Void porazki",0,"mythic","Ekskluzywna porazka za level 80: avatar rozpada sie w szczeline pustki.",{exclusive:true,requiredLevel:80}),
   item("levelHaloAura","aura","Aureola Legendy",0,"mythic","Ekskluzywna aura za level 90.",{exclusive:true,requiredLevel:90}),
+  ...adventDecorations,
 ].map(cosmetic => {
   if (!modeSpecificTypes.has(cosmetic.type) || cosmetic.price <= 0) return cosmetic;
   const minimum = modeSpecificMinimums[cosmetic.rarity] || 0;
@@ -254,6 +257,7 @@ export const sortCosmeticsByRarity = (items, options = {}) => {
 };
 
 function animationEffectHtml(id) {
+  if (id === "xmasSnowLose" || id === "xmasGiftWin") return adventResultDecoration(id);
   if (id === "winLaser") return '<span class="fx-laser laser-a"></span><span class="fx-laser laser-b"></span><span class="fx-laser laser-c"></span><span class="fx-laser laser-d"></span><span class="fx-laser laser-e"></span>';
   if (id === "winMeteor") return '<span class="fx-loss-meteor fx-win-dodge-meteor"></span><span class="fx-impact fx-win-dodge-impact"></span><span class="fx-rubble rubble-a"></span><span class="fx-rubble rubble-b"></span><span class="fx-rubble rubble-c"></span>';
   if (id === "loseMeteorHit") return '<span class="fx-loss-meteor"></span><span class="fx-impact"></span><span class="fx-rubble rubble-a"></span><span class="fx-rubble rubble-b"></span><span class="fx-rubble rubble-c"></span>';
@@ -364,7 +368,7 @@ export function cosmeticPreview(item, profile = {}, options = {}) {
     ${auraHasGlow ? '<span class="preview-glow"></span>' : ""}
     ${auraHasOrbits ? '<span class="preview-orbit orbit-one"></span><span class="preview-orbit orbit-two"></span>' : ""}
     ${auraHasParticles ? '<span class="preview-particle particle-a"></span><span class="preview-particle particle-b"></span><span class="preview-particle particle-c"></span>' : ""}
-    <div class="preview-avatar avatar ${frame} ${aura}">${avatar}</div>
+    <div class="preview-avatar avatar ${frame} ${aura}">${avatar}${adventAvatarDecoration(frame)}</div>
     <span class="nick ${nick}">${escapeAttr(options.nick || profile.nick || "Gracz")}</span>
     ${options.hideType ? "" : `<small class="preview-type">${typeLabel}</small>`}
   </div>`;

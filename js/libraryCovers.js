@@ -1,5 +1,5 @@
-import { escapeHtml } from "./utils.js?v=20261121-8";
-import { journeyPerson } from "./alexJourney.js?v=20261121-8";
+import { escapeHtml } from "./utils.js?v=20261201-1";
+import { journeyPerson } from "./alexJourney.js?v=20261201-1";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {

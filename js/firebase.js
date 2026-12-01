@@ -1,6 +1,6 @@
-import { drawPotionPackItems, potionPackById } from "./potionPacks.js?v=20261121-8";
+import { drawPotionPackItems, potionPackById } from "./potionPacks.js?v=20261201-1";
 import { alexSpeedrunUpdate, alexTimeBoards } from "./alexSpeedrunState.js?v=20261118-20";
-import { consumePotion, equipmentById } from "./equipment.js?v=20261121-8";
+import { consumePotion, equipmentById } from "./equipment.js?v=20261201-1";
 
 const ACCOUNTS_KEY = "udowodnij_prototype_accounts_v1";
 const SESSION_KEY = "udowodnij_session_v1";
@@ -521,13 +521,32 @@ export async function loadRemoteProfileState(uid) {
     return { ok:true, missing:!snapshot.exists(), profile:snapshot.val() || null };
   } catch { return { ok:false, missing:false, profile:null }; }
 }
+export async function claimAdventDatabase(uid, applyReward) {
+  if (!canUseRemote() || remoteAuth.currentUser.uid !== uid || remoteAuth.currentUser.isAnonymous) {
+    throw new Error("Advent claim requires the signed-in profile");
+  }
+  const ref = firebaseDatabaseApi.ref(remoteDatabase, `profiles/${uid}`);
+  // Prime the transaction with the saved profile before checking eligibility.
+  await firebaseDatabaseApi.get(ref);
+  const result = await firebaseDatabaseApi.runTransaction(ref, current =>
+    current ? applyReward(current, serverNow()) || undefined : null, { applyLocally:false });
+  const profile = result.snapshot.val();
+  if (result.committed && profile) {
+    const data = publicProfile(profile);
+    delete data.honorCounts;
+    void firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `publicProfiles/${uid}`), data).catch(() => {});
+  }
+  return { claimed:result.committed && Boolean(profile), profile };
+}
 export async function saveGuestUpgrade(uid, profile, coins) {
   if (!canUseRemote() || remoteAuth.currentUser.uid !== uid || remoteAuth.currentUser.isAnonymous) throw new Error("Guest is not upgraded");
   const ref = firebaseDatabaseApi.ref(remoteDatabase, `profiles/${uid}`);
   const initial = savedProfile(profile);
   const result = await firebaseDatabaseApi.runTransaction(ref, current => {
     if (current?.guestWalletTransferred) return;
-    return { ...initial, ...current, money:(Number(current?.money) || 0) + coins, sessionMoney:0, guestWalletTransferred:true };
+    const next = { ...initial, ...current, money:(Number(current?.money) || 0) + coins, sessionMoney:0, guestWalletTransferred:true };
+    if (profile.adventClaims) next.adventClaims = { ...profile.adventClaims, ...current?.adventClaims };
+    return next;
   }, { applyLocally:false });
   const saved = result.snapshot.val();
   if (!saved?.guestWalletTransferred) throw new Error("Guest wallet transfer was not confirmed");

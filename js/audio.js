@@ -381,6 +381,8 @@ export const Audio = {
     if (name === "loseBlackHole" || name === "levelVoidLose") { noise(.24, settings.sfxVolume * .24, undefined, 180); return sequence([[160,.18,"sawtooth",.45],[120,.22,"sawtooth",.38],[82,.3,"sine",.32]],82); }
     if (name === "loseMeteorHit" || name === "winMeteor") { percussion("kick"); setTimeout(()=>noise(.13, settings.sfxVolume * .38, undefined, 450),90); return sequence([[180,.08,"sawtooth",.52],[92,.22,"sawtooth",.46]],80); }
     if (name === "questClaim") return sequence([[480,.08,"triangle",.42],[720,.11,"triangle",.54],[960,.16,"sine",.42]],65);
+    if (name === "adventWrap") return sequence([[440,.08,"sine",.30],[659,.16,"triangle",.25]],70);
+    if (name === "adventUnwrap") return sequence([[523,.12,"triangle",.38],[659,.13,"sine",.38],[784,.14,"triangle",.34],[1047,.25,"sine",.28]],65);
     if (name === "poll") return sequence([[360,.06,"triangle",.32],[520,.08,"triangle",.42],[680,.1,"sine",.34]],55);
     if (name === "report") return sequence([[240,.08,"sawtooth",.42],[180,.12,"square",.28]],75);
     if (name === "inbox") return sequence([[620,.07,"sine",.35],[820,.11,"triangle",.28]],75);

@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { adventDay, adventDoors, adventStatus, adventStart, adventEnd, adventDecorations, grantAdventDoor } from "../js/advent.js";
+import { cosmetics, getShopRotation } from "../js/cosmetics.js";
+import { grantProgression } from "../js/progression.js";
+import { equipmentById } from "../js/equipment.js";
+
+test("the 24 doors follow Warsaw dates and earlier doors can be opened up to Christmas Eve", () => {
+  assert.equal(adventDay(adventStart - 1), 0);
+  assert.equal(adventDay(Date.parse("2026-11-30T23:00:00Z")), 1);
+  assert.equal(adventDay(adventEnd - 1), 24);
+  assert.equal(adventDay(adventEnd), 0);
+  assert.equal(adventStatus(adventDoors[0], {}, adventEnd - 1).ready, true);
+  assert.equal(adventStatus(adventDoors[1], {}, adventStart).locked, true);
+  assert.equal(adventStatus(adventDoors[0], {}, adventEnd).ready, false);
+  assert.deepEqual(adventDoors.map(door => door.day), Array.from({ length:24 }, (_, i) => i + 1));
+});
+
+test("prizes are distinct and calendar cosmetics cover every wardrobe category", () => {
+  assert.equal(new Set(adventDoors.map(door => JSON.stringify(door.prize))).size, 24);
+  assert.equal(adventDoors[0].prize.cosmetic, "xmasSantaHat");
+  assert.equal(adventDoors[19].prize.cosmetic, "xmasGrinchMask");
+  assert.deepEqual(new Set(adventDecorations.map(item => item.type)), new Set(cosmetics.map(item => item.type)));
+  for (const item of adventDecorations) {
+    assert.ok(cosmetics.some(entry => entry.id === item.id && entry.exclusive && entry.price === 0));
+    assert.ok(adventDoors.some(door => door.prize.cosmetic === item.id));
+    assert.ok(!getShopRotation(adventStart).items.some(entry => entry.id === item.id));
+  }
+  for (const door of adventDoors) for (const id of Object.keys(door.prize.potions || {})) assert.ok(equipmentById[id]);
+});
+
+test("a completed room game only counts once and November or future games are ignored", () => {
+  const now = adventEnd - 1;
+  const history = { gameHistory:[
+    { id:"nov", mode:"quiz", playedAt:adventStart - 1 },
+    { id:"first", mode:"memory", playedAt:adventStart },
+    { id:"first", mode:"memory", playedAt:adventStart },
+    { id:"future", mode:"bomb", playedAt:now + 1 },
+  ] };
+  assert.equal(adventStatus(adventDoors[1], history, now).ready, true);
+  assert.equal(adventStatus(adventDoors[4], history, now).progress, 1);
+  assert.equal(adventStatus(adventDoors[5], history, now).progress, 1);
+});
+
+test("the day-one cosmetic and final bundle can only be credited once", () => {
+  const hat = grantAdventDoor(adventDoors[0], { nickOnly:true }, adventStart, grantProgression);
+  assert.equal(hat.ownedCosmetics.xmasSantaHat, true);
+  assert.equal(grantAdventDoor(adventDoors[0], hat, adventStart + 10, grantProgression), null);
+  const profile = { money:50, xp:25, potionInventory:{ "coins-iii":2 },
+    gameHistory:Array.from({ length:8 }, (_, id) => ({ id:`game-${id}`, mode:"quiz", playedAt:adventStart })) };
+  assert.equal(grantAdventDoor(adventDoors[23], profile, adventEnd - 86_400_001, grantProgression), null);
+  const reward = grantAdventDoor(adventDoors[23], profile, adventEnd - 1, grantProgression);
+  assert.equal(reward.xp, 1525);
+  assert.ok(reward.money >= 5050);
+  assert.equal(reward.potionInventory["coins-iii"], 5);
+  assert.equal(reward.potionInventory["xp-iii"], 3);
+  assert.equal(reward.ownedCosmetics.xmasStarAura, true);
+  assert.equal(grantAdventDoor(adventDoors[23], reward, adventEnd - 1, grantProgression), null);
+});

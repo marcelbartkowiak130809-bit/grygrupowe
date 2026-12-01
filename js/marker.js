@@ -1,8 +1,8 @@
-import { escapeHtml, resultPlayerMiniHtml } from './utils.js?v=20261121-8';
+import { escapeHtml, resultPlayerMiniHtml } from './utils.js?v=20261201-1';
 import { markerCrossValid, markerCellAt } from './markerDrawing.js?v=20261117-10';
 export const markerDefaults={boardSize:8,numberMax:50,markerSkin:'defaultMarker'};
 const sizes=[8,10,12],ranges=[20,30,40,50,60,70,80,90,100];
-const skins={defaultMarker:'#171923',redMarker:'#ef476f',blueMarker:'#3b82f6',neonMarker:'#35f5ff',rainbowMarker:'#d946ef',premiumSpectrumMarker:'#c084fc'};
+const skins={defaultMarker:'#171923',redMarker:'#ef476f',blueMarker:'#3b82f6',neonMarker:'#35f5ff',rainbowMarker:'#d946ef',premiumSpectrumMarker:'#c084fc',xmasFirMarker:'#20845c'};
 const validCell=(g,c)=>c!==null&&c!==''&&Number.isInteger(Number(c))&&Number(c)>=0&&Number(c)<g.size*g.size;
 const shuffle=list=>{for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;};
 const score=(g,uid)=>Object.keys(g.coverage?.[uid]||{}).length;

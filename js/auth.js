@@ -1,4 +1,4 @@
-import { $, avatarHtml, escapeHtml, icon } from "./utils.js?v=20261121-8";
+import { $, avatarHtml, escapeHtml, icon } from "./utils.js?v=20261201-1";
 
 const historyDate = value => {
   const date = new Date(Number.isFinite(Number(value)) ? Number(value) : value);
@@ -114,6 +114,7 @@ export function authModal(actions, options = {}) {
     <p class="guest-note">Monety z sesji gościa możesz przenieść przy zakładaniu konta.</p>`}
   </section>`;
   const close=()=>actions.closeModal(backdrop);backdrop.querySelector("[data-close]").addEventListener("click",close);
+  const finish = () => { close(); options.onSuccess?.(); };
   const form = $("#auth-form",backdrop);
   form.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -121,10 +122,10 @@ export function authModal(actions, options = {}) {
     if (submit.disabled) return;
     submit.disabled = true;
     try {
-      if (await actions.login($("#auth-nick",backdrop).value,$("#auth-password",backdrop).value,guest ? "upgrade" : signInOnly ? "signIn" : "account",$("#auth-birth-date",backdrop).value)) close();
+      if (await actions.login($("#auth-nick",backdrop).value,$("#auth-password",backdrop).value,guest ? "upgrade" : signInOnly ? "signIn" : "account",$("#auth-birth-date",backdrop).value)) finish();
     } finally { submit.disabled = false; }
   });
-  $("#guest-login",backdrop)?.addEventListener("click",async()=>{if(await actions.login($("#auth-nick",backdrop).value,"","nickOnly"))close();});
+  $("#guest-login",backdrop)?.addEventListener("click",async()=>{if(await actions.login($("#auth-nick",backdrop).value,"","nickOnly"))finish();});
   $("#existing-account-login",backdrop)?.addEventListener("click",()=>{close();actions.openAuth({existingOnly:true,title:"Zaloguj się",description:"Użyj nicku i hasła istniejącego konta."});});
   return backdrop;
 }

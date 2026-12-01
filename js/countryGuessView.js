@@ -1,7 +1,7 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261121-8";
-import { serverNow } from "./firebase.js?v=20261124-2";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261201-1";
+import { serverNow } from "./firebase.js?v=20261201-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, currentCountry } from "./countryGuess.js?v=20261122-5";
+import { countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, currentCountry } from "./countryGuess.js?v=20261201-1";
 
 let timer;
 

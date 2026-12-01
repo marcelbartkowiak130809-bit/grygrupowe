@@ -1,0 +1,98 @@
+.avatar.xmasSantaHat, .avatar.xmasGrinchMask { overflow: visible; }
+.advent-santa-hat, .advent-grinch-mask {
+  position: absolute; z-index: 3; pointer-events: none; display: block;
+}
+.advent-santa-hat {
+  top: -49%; left: -6%; width: 106%; height: 65%; transform: rotate(-15deg);
+  filter: drop-shadow(0 2px 2px #40091b99);
+}
+.advent-santa-hat i {
+  position: absolute; inset: 5% 7% 15% 11%;
+  background: linear-gradient(115deg,#fc8799,#e53956 44%,#a91838 85%);
+  clip-path: polygon(3% 95%,21% 56%,34% 20%,52% 6%,72% 15%,100% 58%,85% 65%,67% 47%,81% 100%);
+}
+.advent-santa-hat::before {
+  content: ""; position: absolute; z-index: 1; bottom: 1%; left: 8%; width: 73%; height: 22%;
+  background: linear-gradient(#fff,#e2e8fa); border-radius: 999px;
+}
+.advent-santa-hat::after {
+  content: ""; position: absolute; z-index: 1; top: 39%; right: 0%; width: 24%; aspect-ratio: 1;
+  background: radial-gradient(circle at 38% 30%,white 30%,#e0e6f4 75%); border-radius: 50%;
+}
+.advent-grinch-mask {
+  left: 9%; right: 9%; top: 19%; height: 67%; transform: rotate(-7deg); border-radius: 35% 35% 58% 58%;
+  background: linear-gradient(140deg,#d9fa82,#86bb42 58%,#437828);
+  box-shadow: inset 0 0 0 1px #b1db61, 0 2px 4px #06270fa0;
+  clip-path: polygon(0 17%,18% 6%,41% 15%,48% 0,58% 12%,85% 4%,100% 18%,92% 63%,70% 91%,51% 100%,29% 92%,8% 67%);
+}
+.advent-grinch-mask::before, .advent-grinch-mask::after {
+  content: ""; position: absolute; top: 27%; width: 26%; height: 17%; border-radius: 2px 2px 50% 50%;
+  background: radial-gradient(circle at center,#3d1c28 0 21%,#ffe47c 23%); border-top: 2px solid #285729;
+}
+.advent-grinch-mask::before { left: 18%; transform: rotate(13deg); }
+.advent-grinch-mask::after { right: 18%; transform: rotate(-17deg); }
+.advent-grinch-mask i { position: absolute; top: 51%; left: 25%; width: 51%; height: 24%; border-bottom: 2px solid #345121; border-radius: 50%; transform: rotate(-12deg); }
+.nick.xmasRibbonNick { color: #ffd99c; background: linear-gradient(105deg,#ff9cae,#ffdc9b 50%,#ffb4bc); background-clip: text; -webkit-text-fill-color: transparent; }
+.light-theme .nick.xmasRibbonNick { background-image: linear-gradient(105deg,#9f1831,#855004 50%,#a22452); }
+.avatar.xmasStarAura { border-color:#ffe8a6; box-shadow:0 0 12px #ffd577ca,0 0 24px #f6a44267; }
+.avatar.xmasStarAura::before {
+  content:"✦"; position:absolute; inset:-22% -19%; display:block; text-align:right;
+  color:#ffe49d; text-shadow:0 0 6px #ffc852; font-size:.94em; animation:advent-orbit 6s linear infinite; pointer-events:none;
+}
+.avatar.xmasBellIdle::after {
+  content:"🔔"; position:absolute; right:-20%; bottom:-14%; font-size:.85em;
+  transform-origin:50% 13%; animation:advent-wiggle 3.5s ease-in-out infinite; pointer-events:none;
+}
+.shop-candy.candy-xmasPeppermint, .candy-xmasPeppermint > span {
+  border:1px solid #fae7cc; background:repeating-linear-gradient(130deg,#fff1dc 0 5px,#da4660 5px 9px,#fff1dc 9px 13px,#52af92 13px 15px);
+  box-shadow:inset 0 2px 3px #fff8,0 0 9px #ec8c9690;
+}
+.bomb-skin-xmasBaubleBomb, .bomb-skin-xmasBaubleBomb > span { border-color:#ffdaa4; }
+.bomb-skin-xmasBaubleBomb > span, .shop-bomb.bomb-skin-xmasBaubleBomb {
+  background: radial-gradient(circle at 30% 23%,#ffd1bc,transparent 23%),
+    repeating-linear-gradient(153deg,#cf315a 0 13%,#9f2348 14% 20%,#ffc760 21% 23%,#bc2c56 24% 31%);
+}
+.clock-skin-xmasSnowClock {
+  background:repeating-conic-gradient(from 2deg,#527ca4 0 1deg,transparent 1deg 30deg),radial-gradient(circle,#f0fbff,#a6cfeb 64%,#6ba6c8);
+  color:#143055; border-color:#e1faff; box-shadow:inset 0 0 0 3px #c2f2ff,0 0 12px #a1e6ff80;
+}
+.shop-marker.marker-skin-xmasFirMarker {
+  background:repeating-linear-gradient(135deg,#256d53 0 8px,#51bc80 8px 13px,#f9d488 14px 15px);
+  box-shadow:inset 0 2px 5px #fff3,0 0 10px #72d3a77a;
+}
+.sequence-skin-xmasSequence {
+  border-color:#dccc9c; background:radial-gradient(circle at 50% 32%,#ffec9c5e,transparent 55%),#183b32;
+}
+.sequence-skin-xmasSequence span, .sequence-skin-xmasSequence .sequence-preview-grid i {
+  border-radius:50% 50% 38% 38%; box-shadow:0 0 10px var(--sequence-color,#f7d67d),inset 0 2px 5px #fff8;
+}
+.sequence-skin-xmasSequence .sequence-preview-grid i { background:#f7d67d; }
+.board-ludo-skin-xmasLudo .ludo-track, .board-ludo-mini.board-ludo-skin-xmasLudo {
+  border-color:#c4a265; background: repeating-linear-gradient(45deg,#fbd48717 0 3px,transparent 3px 14px),#244b42;
+}
+.board-ludo-skin-xmasLudo .ludo-cell, .board-ludo-skin-xmasLudo .ludo-home { border-color:#d6b38185; }
+.board-ludo-skin-xmasLudo .ludo-cell:not(.is-safe) { background-color:#ffebbe26; }
+.board-memory-skin-xmasMemory.memory-board, .board-memory-mini.board-memory-skin-xmasMemory {
+  background:radial-gradient(ellipse at 50% 0,#647e55,#193e39 80%); border-color:#c1a477;
+}
+.board-memory-skin-xmasMemory .memory-card-back, .board-memory-mini.board-memory-skin-xmasMemory i:not(.is-open) {
+  border-color:#d8b27b; background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 6px),#346d56; color:#ffe9ba;
+}
+.board-memory-skin-xmasMemory .memory-card-front, .board-memory-mini.board-memory-skin-xmasMemory i.is-open {
+  border-color:#de6876; background:#fff0d2; color:#73394a;
+}
+.cosmetic-fx-group > span.advent-fx-present, .cosmetic-fx-group > span.advent-fx-snow {
+  position:absolute; left:14px; top:-17px; width:auto; height:auto;
+  animation:advent-cosmetic-fall 1.2s ease-out both; font-size:17px;
+}
+.advent-fx-present::before, .advent-fx-present::after, .advent-fx-snow::before, .advent-fx-snow::after { position:absolute; top:-6px; }
+.advent-fx-present::before, .advent-fx-present::after { content:"🎁"; }
+.advent-fx-snow::before, .advent-fx-snow::after { content:"❄"; }
+.advent-fx-snow { color:#b5edff; text-shadow:0 1px 7px #3150aa; }
+.advent-fx-present::before, .advent-fx-snow::before { left:-16px; }
+.advent-fx-present::after, .advent-fx-snow::after { right:-18px; top:8px; }
+@keyframes advent-orbit { to { transform:rotate(360deg); } }
+@keyframes advent-cosmetic-fall { 0% { opacity:0; transform:translateY(-13px) rotate(-17deg); } 36% { opacity:1; } 80% { opacity:1; } 100% { opacity:.78; transform:translateY(17px) rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .avatar.xmasBellIdle::after, .avatar.xmasStarAura::before, .cosmetic-fx-group > span.advent-fx-present, .cosmetic-fx-group > span.advent-fx-snow { animation:none; }
+}

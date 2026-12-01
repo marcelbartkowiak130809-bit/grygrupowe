@@ -24,6 +24,7 @@ function buildChangelogEntries(now = Date.now()) {
       date: "2026-11-24",
       title: "Trzy Fronty",
       changes: [
+        "Kalendarz adwentowy: zadania i 24 prezenty do końca Wigilii. Czapka Mikołaja czeka już po wejściu na stronę.",
         "Miks gier: losujcie tryby ze strony albo krótkie minigry na refleks i celność. Pierwszy gracz z trzema punktami wygrywa.",
         "Państwa–miasta: dobierzcie kategorie i litery, włączcie STOP i grajcie o punkty za unikalne odpowiedzi.",
         "Nowa karcianka przy wspólnym stole. Wykładaj jednostki, dobieraj karty z talii, broń zamku i zastawiaj pułapki.",

@@ -1,6 +1,6 @@
-import { escapeHtml } from "./utils.js?v=20261121-8";
+import { escapeHtml } from "./utils.js?v=20261201-1";
 import { gameCategory, libraryCategories } from "./gameCategories.js?v=20261118-30";
-import { isMixMiniGame, mixMiniGames } from "./mixMiniGames.js?v=20261129-5";
+import { isMixMiniGame, mixMiniGames } from "./mixMiniGames.js?v=20261201-1";
 
 export const mixMode = "miks-gier";
 export const mixTarget = 3;

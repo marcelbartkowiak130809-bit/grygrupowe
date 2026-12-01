@@ -1,5 +1,5 @@
-import { gamesList } from "./games.js?v=20261130-21";
-import { escapeHtml } from "./utils.js?v=20261121-8";
+import { gamesList } from "./games.js?v=20261201-1";
+import { escapeHtml } from "./utils.js?v=20261201-1";
 import { libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 
 const ADSENSE_CLIENT = "ca-pub-4038439845706886";

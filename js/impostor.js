@@ -1,9 +1,9 @@
 import { canonicalImpostorCategory, impostorCategories, impostorWords } from "../content/impostor/words.js?v=20261127-11";
-import { $, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261121-8";
-import { Audio } from "./audio.js?v=20261123-7";
+import { $, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261201-1";
+import { Audio } from "./audio.js?v=20261201-1";
 import { botTooltip } from "./bots.js?v=20261121-8";
-import { inGamePurchaseById } from "./gamePasses.js?v=20261121-9";
-import { readImpostorPairVote, saveImpostorPairVote } from "./firebase.js?v=20261124-2";
+import { inGamePurchaseById } from "./gamePasses.js?v=20261201-1";
+import { readImpostorPairVote, saveImpostorPairVote } from "./firebase.js?v=20261201-1";
 import { impostorPairId, pairFeedbackReasons } from "./impostorPairFeedback.js?v=20261121-14";
 
 let timerId;

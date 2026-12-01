@@ -1,8 +1,8 @@
 import { categories } from "./categories.js?v=20261127-10";
-import { escapeHtml, icon, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261121-8";
-import { Audio } from "./audio.js?v=20261123-7";
+import { escapeHtml, icon, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261201-1";
+import { Audio } from "./audio.js?v=20261201-1";
 import { canonicalAnswerKey } from "../content/udowodnij/expandedPools.js?v=20260604-8";
-import { serverNow } from "./firebase.js?v=20261124-2";
+import { serverNow } from "./firebase.js?v=20261201-1";
 
 let timerId;
 let lastCountdown;

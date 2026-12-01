@@ -1,4 +1,5 @@
-import { levelBadgeHtml } from "./progression.js?v=20261122-7";
+import { levelBadgeHtml } from "./progression.js?v=20261201-1";
+import { adventAvatarDecoration, adventResultDecoration } from "./advent.js?v=20261201-1";
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -18,10 +19,11 @@ export function avatarHtml(profile = {}, className = "", options = {}) {
   const content = profile.avatarImage
     ? `<img src="${escapeHtml(profile.avatarImage)}" alt="" loading="lazy" decoding="async">`
     : escapeHtml((profile.nick || "?")[0].toUpperCase());
-  return `<div class="${classes}">${content}</div>`;
+  return `<div class="${classes}">${content}${adventAvatarDecoration(profile.selectedAvatarFrame)}</div>`;
 }
 
 function playerFxMarkup(id) {
+  if (id === "xmasSnowLose" || id === "xmasGiftWin") return adventResultDecoration(id);
   if (id === "winLaser") return '<span class="fx-laser laser-a"></span><span class="fx-laser laser-b"></span><span class="fx-laser laser-c"></span><span class="fx-laser laser-d"></span><span class="fx-laser laser-e"></span>';
   if (id === "winMeteor") return '<span class="fx-loss-meteor fx-win-dodge-meteor"></span><span class="fx-impact fx-win-dodge-impact"></span><span class="fx-rubble rubble-a"></span><span class="fx-rubble rubble-b"></span><span class="fx-rubble rubble-c"></span>';
   if (id === "loseMeteorHit") return '<span class="fx-loss-meteor"></span><span class="fx-impact"></span><span class="fx-rubble rubble-a"></span><span class="fx-rubble rubble-b"></span><span class="fx-rubble rubble-c"></span>';
