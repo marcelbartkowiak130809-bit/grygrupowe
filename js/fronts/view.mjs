@@ -1,5 +1,5 @@
-import {cards, cardById, cardText, factions, rarities} from './cards.mjs?v=6';
-import {activeTactics, effectiveCost, factionRules, fieldAttack, playCost} from './engine.mjs?v=9';
+import {cards, cardById, cardText, factions, rarities, tacticField} from './cards.mjs?v=7';
+import {activeTactics, effectiveCost, factionRules, fieldAttack, playCost} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 
 export const escape = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -7,7 +7,7 @@ export const art = card => `/assets/fronts/${card.art}.webp?v=3`;
 const logo = '/assets/icons/game-icon-180.png';
 export const back = `<span class="tf-card-back" aria-hidden="true"><img src="${logo}" alt=""></span>`;
 
-export function cardFace(card,{cost=card.cost, hp=card.hp, attack=card.attack, compact=false, advanced=true} = {}) {
+export function cardFace(card,{cost=card.cost, hp=card.hp, attack=card.attack, compact=false, advanced=true,rulesVersion=5} = {}) {
   const faction = advanced && factions[card.faction];
   const powerClass = attack>card.attack?'tf-attack-up':attack<card.attack?'tf-attack-down':'';
   return `<span class="tf-card-name">${card.name}</span>
@@ -16,8 +16,8 @@ export function cardFace(card,{cost=card.cost, hp=card.hp, attack=card.attack, c
       ${cost === undefined ? '' : `<i class="tf-cost" aria-label="Koszt ${cost}">${cost}</i>`}
       ${faction?`<span class="tf-faction" data-faction="${card.faction}" title="${faction.name}">${faction.glyph}<span>${faction.name}</span></span>`:''}
     </span>
-    ${card.type === 'unit' ? `<span class="tf-card-stats"><b class="${powerClass}" title="Atak">⚔ ${attack}</b><b title="Życie">♥ ${hp}</b></span>` : `<span class="tf-card-stats tf-tactic-stat">✦ ${advanced && card.advanced?.field?'Trwała taktyka':'Taktyka'}</span>`}
-    ${compact ? '' : `<span class="tf-card-text">${cardText(card,advanced)}</span>`}`;
+    ${card.type === 'unit' ? `<span class="tf-card-stats"><b class="${powerClass}" title="Atak">⚔ ${attack}</b><b title="Życie">♥ ${hp}</b></span>` : `<span class="tf-card-stats tf-tactic-stat">✦ ${advanced && tacticField(card,rulesVersion)?'Trwała taktyka':'Taktyka'}</span>`}
+    ${compact ? '' : `<span class="tf-card-text">${cardText(card,advanced,rulesVersion)}</span>`}`;
 }
 
 export function landing(status,error,canResume=false) {
@@ -133,7 +133,7 @@ function cardShelf(state,counterable) {
   </aside>`;
 }
 
-export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,canClue,canRecall,openingSelection=new Set(),replay,terrainAge=Infinity,counterable=new Set()}){
+export function battle(state,{now,targets,canAttack,playable,selected,status,choices,error,busy,canReserve,canClue,canRecall,openingSelection=new Set(),replay,terrainAge=Infinity,quakeTransition,counterable=new Set()}){
   const you = state.you;
   const rival = state.players[1-you];
   const yours = state.players[you];
@@ -144,6 +144,9 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
   const pending = battlefieldFor(state,{pending:true});
   const shownTerrain = terrain || pending;
   const entering = Boolean(terrain && terrainAge<2450);
+  const quakeActive = activeTactics(state).some(entry=>entry.card==='quake');
+  const quakeAge = quakeTransition===undefined ? Infinity : Math.max(0,performance.now()-quakeTransition);
+  const quakeMoving = quakeAge<900;
   const underPressure = !done && state.deadline-now<=8000;
   const deckName = `Wspólna talia, kart: ${state.deckCount}`;
   return `<div class="tf-battle-room${underPressure?' tf-pressure':''}${entering?' tf-terrain-entering':''}" data-terrain="${terrain?.id || ''}" ${entering?`style="--terrain-seek:-${Math.round(terrainAge)}ms"`:''} data-critical="${yours.hp<=7?'own':rival.hp<=7?'rival':''}" data-outcome="${done?(state.winner===-1?'draw':state.winner===you?'win':'loss'):''}">
@@ -160,7 +163,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
       <div class="tf-opening-line"><time class="tf-clock" data-clock>${Math.max(0,Math.ceil((state.deadline-now)/1000))} s</time><span>${state.opening.ready[1-you]?'Rywal gotowy':'Rywal wybiera'}</span></div>
       <div class="tf-hand">${yours.hand.map((id,index)=>{
         const card=cardById[id];
-        return `<button class="tf-card tf-r${card.rarity} ${openingSelection.has(index)?'tf-selected':''}" type="button" data-do="opening-card" data-index="${index}" aria-pressed="${openingSelection.has(index)}" ${busy||state.opening.ready[you]?'disabled':''}>${cardFace(card)}</button>`;
+        return `<button class="tf-card tf-r${card.rarity} ${openingSelection.has(index)?'tf-selected':''}" type="button" data-do="opening-card" data-index="${index}" aria-pressed="${openingSelection.has(index)}" ${busy||state.opening.ready[you]?'disabled':''}>${cardFace(card,{rulesVersion:state.rulesVersion})}</button>`;
       }).join('')}</div>
       <button class="tf-primary" type="button" data-do="opening-confirm" ${busy||state.opening.ready[you]?'disabled':''}>${openingSelection.size?`Wymień karty (${openingSelection.size})`:'Zatrzymaj karty'}</button>
       ${error?`<p class="tf-error" role="alert">${escape(error)}</p>`:''}
@@ -174,6 +177,8 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
         <div class="tf-stage">
         <div class="tf-arena-clearing" data-table>
         ${terrain?'<div class="tf-terrain-board" aria-hidden="true"></div>':''}
+        ${quakeActive||quakeMoving?`<div class="tf-quake ${quakeMoving?(quakeActive?'tf-quake-opening':'tf-quake-healing'):''}" aria-hidden="true"
+          ${quakeMoving?`style="--quake-seek:-${Math.round(quakeAge)}ms"`:''}><i></i><i></i><i></i></div>`:''}
         <div class="tf-table-fittings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="tf-field" data-scene>
           <div class="tf-inlay" aria-hidden="true"><span>♜</span></div>
@@ -207,13 +212,13 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
       <div class="tf-hand" aria-label="Twoje karty">${yours.hand.map((id,index)=>{
         const card = cardById[id];
         const cost = effectiveCost(state,you,card);
-        return `<button type="button" data-do="hand" data-index="${index}" style="--tilt:${(index-(yours.hand.length-1)/2)*2}deg;--lift:${Math.abs(index-(yours.hand.length-1)/2)*2.7}px" class="tf-card tf-r${card.rarity} ${playable.has(index)?'tf-affordable':''} ${selected?.index===index?'tf-selected':''}" aria-pressed="${selected?.index===index}" aria-label="${card.name}, koszt ${cost}. ${cardText(card,advanced)}">${cardFace(card,{cost,advanced})}</button>`;
+        return `<button type="button" data-do="hand" data-index="${index}" ${playable.has(index)?'data-drag-card':''} style="--tilt:${(index-(yours.hand.length-1)/2)*2}deg;--lift:${Math.abs(index-(yours.hand.length-1)/2)*2.7}px" class="tf-card tf-r${card.rarity} ${playable.has(index)?'tf-affordable':''} ${selected?.index===index?'tf-selected':''}" aria-pressed="${selected?.index===index}" aria-label="${card.name}, koszt ${cost}. ${cardText(card,advanced,state.rulesVersion)}">${cardFace(card,{cost,advanced,rulesVersion:state.rulesVersion})}</button>`;
       }).join('')}</div>
     </main>`}
     </div>`;
 }
 
-export function catalogBody(filter='all',rarity='all',advanced=true) {
+export function catalogBody(filter='all',rarity='all',advanced=true,rulesVersion=5) {
   const filtered = cards.filter(card=>(filter==='all'||card.type===filter||card.faction===filter) && (rarity==='all'||card.rarity===Number(rarity)));
   return `<header class="tf-dialog-header"><h2>Katalog kart</h2><button type="button" class="tf-quiet" data-do="close" aria-label="Zamknij katalog">×</button></header>
     <div class="tf-filters">
@@ -222,5 +227,5 @@ export function catalogBody(filter='all',rarity='all',advanced=true) {
       <b>${filtered.length} / 50</b>
     </div>
     <div class="tf-catalog">${filtered.map(card=>`<article class="tf-catalog-entry">
-      <div class="tf-card tf-r${card.rarity}" data-card="${card.id}">${cardFace(card,{advanced})}</div><span>${rarities[card.rarity]}</span></article>`).join('')}</div>`;
+      <div class="tf-card tf-r${card.rarity}" data-card="${card.id}">${cardFace(card,{advanced,rulesVersion})}</div><span>${rarities[card.rarity]}</span></article>`).join('')}</div>`;
 }

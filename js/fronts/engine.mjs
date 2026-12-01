@@ -1,4 +1,4 @@
-import {cards, cardById} from './cards.mjs?v=6';
+import {cards, cardById,tacticField} from './cards.mjs?v=7';
 import {battlefieldBonus,battlefieldFor,chooseBattlefield,transformationThreshold} from './battlefield.mjs?v=2';
 
 export const tableLimit = 5;
@@ -16,7 +16,7 @@ export const factionRules = state => state.rulesVersion >= 2;
 export const planningRules = state => state.rulesVersion >= 4;
 
 function isTacticActive(state,entry) {
-  const field = cardById[entry.card]?.advanced?.field;
+  const field = tacticField(cardById[entry.card],state.rulesVersion);
   if (!field || entry.until <= state.turn) return false;
   if (field.status) return isActive(state,state.players[entry.side][field.status]);
   if (field.attached) return (unitAt(state,entry.side,entry.target)?.temporaryShield || 0) > 0;
@@ -257,7 +257,7 @@ function tacticPower(state,side,card,target) {
     case 'bolt': hit(state,enemy,target,advanced && definition(unitAt(state,enemy,target))?.faction==='arcane' ? 3 : 2); break;
   }
   if (!advanced) return;
-  const field = card.advanced?.field;
+  const field = tacticField(card,state.rulesVersion);
   if (field) {
     state.tactics.push({card:card.id,owner:side,side:field.enemy ? enemy : side,target,until:state.turn+field.turns+1});
   } else {
@@ -397,7 +397,7 @@ function nextTurn(state,now,timeout) {
   draw(state,state.active);
 }
 
-export function createMatch(names,now,random=Math.random,rulesVersion=4) {
+export function createMatch(names,now,random=Math.random,rulesVersion=5) {
   const deck = cards.map(card => card.id);
   for (let i=deck.length-1;i>0;i--) {
     const j = Math.floor(random()*(i+1));

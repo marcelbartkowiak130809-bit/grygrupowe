@@ -38,7 +38,7 @@ export function updatePool(previous, uid, request, now, random, newId) {
     const rival = Object.entries(pool.queue).filter(([user]) => user !== uid)
       .sort(([,a],[,b]) => a.since-b.since)[0];
     const name = typeof request.name === 'string' ? request.name.trim().slice(0,22) || 'Wędrowiec' : 'Wędrowiec';
-    const rulesVersion = [2,3,4].includes(request.rulesVersion) ? request.rulesVersion : 1;
+    const rulesVersion = [2,3,4,5].includes(request.rulesVersion) ? request.rulesVersion : 1;
     if (rival) {
       const participants = [[rival[0],rival[1].name],[uid,name]];
       if (random() < .5) participants.reverse();

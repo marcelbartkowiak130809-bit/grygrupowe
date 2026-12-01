@@ -1,6 +1,6 @@
-import {cardById} from './cards.mjs?v=6';
+import {cardById} from './cards.mjs?v=7';
 import {battlefieldBonus,battlefieldFor} from './battlefield.mjs?v=2';
-import {activeTactics,applyAction,effectiveCost,fieldAttack,legalActions} from './engine.mjs?v=9';
+import {activeTactics,applyAction,effectiveCost,fieldAttack,legalActions} from './engine.mjs?v=10';
 
 function value(state,side) {
   const player = state.players[side];

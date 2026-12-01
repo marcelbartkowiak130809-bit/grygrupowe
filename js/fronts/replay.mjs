@@ -1,6 +1,6 @@
-import {cardById} from './cards.mjs?v=6';
+import {cardById} from './cards.mjs?v=7';
 import {battlefieldFor} from './battlefield.mjs?v=2';
-import {applyAction,matchView} from './engine.mjs?v=9';
+import {applyAction,matchView} from './engine.mjs?v=10';
 
 function describe(before,after,{side,action},you) {
   const player = side===you ? 'Ty' : before.players[side].name;

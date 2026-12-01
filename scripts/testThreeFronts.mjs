@@ -336,6 +336,24 @@ test('trzecia jednostka wspólnie budzi stół, a powtórka pokazuje źródło p
   assert.equal(frames.at(-1).position.winner,0);
 });
 
+test('pęknięcie ziemi zadaje obrażenia tylko raz i leży na stole przez następną turę',()=>{
+  const starting={...setup(['quake']),rulesVersion:5};
+  starting.players[0].board={1:unit('knight',1)};
+  starting.players[1].board={2:unit('golem',2),3:unit('mammoth',3)};
+  let state=play(starting,0,{type:'play',index:0,target:-1});
+  assert.deepEqual(activeTactics(state).map(entry=>entry.card),['quake']);
+  assert.equal(state.players[0].board[1].hp,1);
+  assert.equal(state.players[1].board[2].hp,7);
+  assert.equal(state.players[1].board[3].hp,6);
+  state=play(state,0,{type:'end'});
+  assert.equal(activeTactics(state).length,1);
+  state=play(state,1,{type:'end'});
+  assert.equal(activeTactics(state).length,0);
+  assert.ok(state.discard.includes('quake'));
+  assert.equal(state.players[1].board[3].hp,6);
+  assert.equal(activeTactics(play({...starting,rulesVersion:4},0,{type:'play',index:0,target:-1})).length,0);
+});
+
 test('każda karta ma własny efekt i komplet oryginalnych próbek',()=>{
   const all = [...cards,cardById.mini,cardById.egg];
   assert.equal(new Set(all.map(card=>JSON.stringify(cardEffect(card.id)))).size,all.length);

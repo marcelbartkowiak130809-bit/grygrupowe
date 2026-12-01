@@ -72,7 +72,7 @@ const factionByUnit = Object.fromEntries(Object.entries({
 
 const advancedTactics = {
   hail:{text:'Zadaj 1 wszystkim wrogom (2 Bestiom). Przez najbliższe 3 tury Bestie obu stron mają −1 ataku.',field:{turns:3,faction:'beast',attack:-1,shared:true,counter:'arcane'}},
-  quake:{text:'Zadaj 1 wszystkim jednostkom obu stron. Gwardia otrzymuje 2, a Żywiołom nic się nie dzieje.'},
+  quake:{text:'Zadaj 1 wszystkim jednostkom obu stron. Gwardia otrzymuje 2, a Żywiołom nic się nie dzieje.',field:{turns:1,shared:true,minRules:5}},
   rain:{text:'Wylecz sojusznika o 3 HP (4 HP, jeśli należy do Kniei). Przez najbliższe 2 tury twoja Knieja ma +1 ataku.',field:{turns:2,faction:'grove',attack:1,counter:'elemental'}},
   fog:{text:'Do początku twojej następnej tury udaremnia jeden atak. Arkana przechodzą przez mgłę i jej nie zużywają.',field:{turns:1,status:'fogUntil'}},
   gust:{text:'Wybrany wróg nie zaatakuje w swojej najbliższej turze. Kamienny Golem jest odporny.'},
@@ -96,4 +96,13 @@ export const cardById = Object.fromEntries(cards.map(card => [card.id, card]));
 cardById.mini = {id:'mini',name:'Mały Glut',attack:1,hp:1,type:'unit',rarity:0,art:50,faction:factionByUnit.mini,text:'Mały, ale waleczny.'};
 cardById.egg = {id:'egg',name:'Jajko Feniksa',attack:0,hp:2,type:'unit',rarity:3,art:51,faction:factionByUnit.egg,text:'W następnej turze wykluje się feniks.'};
 export const rarities = ['Zwykła','Rzadka','Epicka','Legendarna'];
-export const cardText = (card,advanced) => (advanced && card.advanced?.text) || card.text;
+export function tacticField(card,rulesVersion) {
+  const field = card?.advanced?.field;
+  return field && rulesVersion >= (field.minRules || 2) ? field : undefined;
+}
+
+export function cardText(card,advanced,rulesVersion=5) {
+  const text = (advanced && card.advanced?.text) || card.text;
+  return advanced && card.id==='quake' && tacticField(card,rulesVersion) ?
+    text+' Szczeliny zostają do końca następnej tury. Obrażenia zadajesz raz.' : text;
+}

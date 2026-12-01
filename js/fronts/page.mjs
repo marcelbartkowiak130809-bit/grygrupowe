@@ -1,9 +1,10 @@
-import {cardById,cardText,factions} from './cards.mjs?v=6';
-import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=9';
+import {cardById,cardText,factions} from './cards.mjs?v=7';
+import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
-import {botMove} from './bot.mjs?v=9';
-import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=11';
-import {replayFrames} from './replay.mjs?v=1';
+import {botMove} from './bot.mjs?v=10';
+import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=12';
+import {replayFrames} from './replay.mjs?v=2';
+import {bindCardDrag} from './cardDrag.mjs?v=1';
 import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=4';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
@@ -89,6 +90,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   let filter = 'all';
   let rarity = 'all';
   let terrainStartedAt = 0;
+  let quakeTransition;
   const openingSelection = new Set();
   let replay, replayIndex=0;
   let resumeAvailable = Boolean(practice?.phase==='battle');
@@ -115,6 +117,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   }
 
   function render() {
+    cancelCardDrag();
     for (const flight of effectsRoot.querySelectorAll('.tf-card-flight')) {
       flight.getAnimations().forEach(animation=>animation.cancel());
       flight.remove();
@@ -139,6 +142,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         ${frame.details.length?`<ul>${frame.details.map(detail=>`<li>${escape(detail)}</li>`).join('')}</ul>`:''}</section>`;
       root.innerHTML = battle(state,{
         now:frame ? state.deadline-turnMs : now(),targets,replay:replayControls,openingSelection,
+        quakeTransition:frame ? undefined : quakeTransition,
         terrainAge:terrainStartedAt ? performance.now()-terrainStartedAt : Infinity,
         playable:new Set(actions.filter(action=>action.type==='play').map(action=>action.index)),
         canAttack:isMyTurn() ? occupied(view,view.you).filter(key => attackPlays(view,view.you,key).length || disruptPlays(view,view.you,key).length) : [],
@@ -369,7 +373,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
           const field = definition.advanced?.field;
           announce(definition.name,style.color,null,entry ?
             field.attack ? `${factions[field.faction].name} ${field.attack>0?'+':'−'}${Math.abs(field.attack)} ataku · ${field.shared?'obie strony':entry.owner===view.you?'twoje jednostki':'jednostki rywala'}` :
-              'Aktywna taktyka · szczegóły na karcie przy stole' : cardText(definition,true));
+              'Aktywna taktyka · szczegóły na karcie przy stole' : cardText(definition,true,view.rulesVersion));
           if (entry && entry.owner===view.you && origin) {
             const slot = root.querySelector(`[data-do="tactic-info"][data-key="${card}"] .tf-card`);
             flyCard(origin,slot);
@@ -441,6 +445,9 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     if (!previous || previous.battlefield!==next.battlefield) {
       terrainStartedAt = battlefieldFor(next) && (previous || next.revision===0) ? performance.now() : 0;
     }
+    const hasQuake = state => activeTactics(state).some(entry=>entry.card==='quake');
+    if (!previous) quakeTransition = undefined;
+    else if (hasQuake(previous)!==hasQuake(next)) quakeTransition = performance.now();
     view = next;
     error = '';
     dismissChoice();
@@ -486,7 +493,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   }
 
   function queueRequest(input) {
-    const pending = request({...input,rulesVersion:4});
+    const pending = request({...input,rulesVersion:5});
     queuedRequest = pending;
     return pending.finally(()=>{
       if (queuedRequest===pending) queuedRequest=undefined;
@@ -646,11 +653,11 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     render();
   }
 
-  async function act(action) {
+  async function act(action,dropOrigin) {
     if (!action || busy || replay || !view || (!isMyTurn() && action.type!=='leave' &&
         !(action.type==='mulligan' && view.opening && !view.opening.ready[view.you]))) return;
     const originSelector = selection?.index===-1 ? '[data-do="clue-card"]' : `[data-do="hand"][data-index="${selection?.index}"]`;
-    const origin = selection?.type==='card' ? root.querySelector(originSelector)?.getBoundingClientRect() : null;
+    const origin = dropOrigin || (selection?.type==='card' ? root.querySelector(originSelector)?.getBoundingClientRect() : null);
     if (mode==='practice') return applyPractice(0,action,origin);
     const current = generation;
     busy=true;
@@ -676,10 +683,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     if (current===generation) schedule();
   }
 
-  function selectCard(index) {
+  function selectCard(index,{force=false}={}) {
     if (!isMyTurn() || busy) return;
     if (view.players[view.you].pendingDraw) return;
-    if (selection?.index===index) { dismissChoice(); error=''; return render(); }
+    if (!force && selection?.index===index) { dismissChoice(); error=''; return render(); }
     const player = view.players[ownSide()];
     const card = cardById[index===-1 ? player.clue?.card : player.hand[index]];
     const plays = cardPlays(view,view.you,index);
@@ -739,14 +746,43 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     }
   }
 
+  const cancelCardDrag = bindCardDrag(root,{
+    signal:listeners.signal,layer:effectsRoot,
+    startDrag(source) {
+      if (!isMyTurn() || busy || dialog.open || source.classList.contains('tf-in-flight')) return null;
+      const index = source.dataset.do==='clue-card' ? -1 : Number(source.dataset.index);
+      const plays = cardPlays(view,view.you,index);
+      if (!plays.length) return null;
+      const player = view.players[view.you];
+      const card = cardById[index===-1 ? player.clue.card : player.hand[index]];
+      if (plays[0].target===-1) {
+        const zone = root.querySelector(card.type==='unit'?'.tf-table-own':'[data-table]');
+        return {index,zone,zones:[zone],plays};
+      }
+      const side = card.type==='unit' || card.target==='enemy' ? 1-view.you : view.you;
+      const zones = [...new Set(plays.map(play=>anchor(side,play.target)))].filter(Boolean);
+      return {index,side,zones,plays};
+    },
+    getDrop(plan,element) {
+      if (plan.zone) return plan.zone.contains(element) ? {element:plan.zone,plays:plan.plays} : null;
+      const target = plan.zones.find(zone=>zone.contains(element));
+      return target ? {element:target,plays:plan.plays.filter(play=>play.target===Number(target.dataset.key))} : null;
+    },
+    playDrop(plan,drop,origin) {
+      if (drop.plays.length===1) return act(drop.plays[0],origin);
+      selectCard(plan.index,{force:true});
+      return chooseTarget(plan.side,drop.plays[0].target);
+    }
+  });
+
   function refreshCatalog(focusType) {
-    popup(catalogBody(filter,rarity,!view || factionRules(view)));
+    popup(catalogBody(filter,rarity,!view || factionRules(view),view?.rulesVersion));
     if (focusType) dialog.querySelector(focusType)?.focus({preventScroll:true});
   }
 
   function showCard(card,detail='',counter=null) {
     popup(`<header class="tf-dialog-header"><h2>${card.name}</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header>
-      <div class="tf-preview"><div class="tf-card tf-r${card.rarity}">${cardFace(card,{advanced:!view || factionRules(view)})}</div>
+      <div class="tf-preview"><div class="tf-card tf-r${card.rarity}">${cardFace(card,{advanced:!view || factionRules(view),rulesVersion:view?.rulesVersion})}</div>
       ${detail?`<p>${detail}</p>`:''}
       ${counter?`<button class="tf-primary" data-do="disrupt" data-key="${card.id}">Rozprosz zamiast ataku</button>`:''}</div>`);
   }
@@ -782,7 +818,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         return;
       }
       case 'rules': return popup(`<header class="tf-dialog-header"><h2>Jak grać?</h2><button class="tf-quiet" data-do="close" aria-label="Zamknij">×</button></header>
-        <ol class="tf-rules"><li>Na początku tury talia automatycznie dobiera ci kartę. Kliknij podświetloną kartę, a potem „Wyłóż kartę”, „Zagraj” lub jej cel.</li>
+        <ol class="tf-rules"><li>Na początku tury talia automatycznie dobiera ci kartę. Przeciągnij podświetloną kartę na stół lub na jej cel. Możesz też kliknąć kartę i wybrać zagranie.</li>
         <li>Wyłóż do pięciu jednostek. Gotową jednostką atakujesz dowolnego wroga. Gdy rywal nie ma jednostek, możesz uderzyć w zamek.</li>
         <li>Zagrywaj taktyki, by leczyć, osłaniać, zamrażać albo zastawiać pułapki.</li>
         ${!view || planningRules(view)?'<li>Na otwarcie możesz wymienić do dwóch kart. Odłożone karty wracają na spód wspólnej talii po wymianie obu graczy.</li><li>Raz na turę możesz położyć Poszlakę. W swojej kolejnej turze zagrasz ją o 1 energię taniej albo zabierzesz z powrotem. Rywal widzi tylko, czy to jednostka, czy taktyka. Jeśli jej nie użyjesz, wróci do ręki na koniec tej tury.</li><li>Uśpiony stół zmienia się po trzecim wyłożeniu jednostki wskazanej kategorii, bez względu na to, kto ją zagrał.</li>':''}
