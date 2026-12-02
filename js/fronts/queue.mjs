@@ -3,6 +3,7 @@ import { applyAction, createMatch, matchView } from './engine.mjs';
 const queueLife = 35000;
 const finishLife = 10*60*1000;
 const abandonedLife = 20*60*1000;
+const reactionIds = new Set(['thumbsUp','laugh','surprised','cry','clap','heart','fire','skull','gg','xd']);
 
 function ownEntry(pool,uid) {
   const id = pool.active?.[uid];
@@ -13,7 +14,8 @@ function ownEntry(pool,uid) {
 
 export function statusFor(pool,uid,now) {
   const own = ownEntry(pool,uid);
-  if (own) return {stage:own.entry.state.phase, id:own.id, match:matchView(own.entry.state,own.side), now};
+  if (own) return {stage:own.entry.state.phase, id:own.id, match:matchView(own.entry.state,own.side), now,
+    quickReactions:Object.fromEntries(Object.entries(own.entry.quickReactions || {}).filter(([,item])=>item.expiresAt>now))};
   const ticket = pool.queue?.[uid];
   return {stage:ticket?.expires > now ? 'searching' : 'idle',now};
 }
@@ -55,6 +57,12 @@ export function updatePool(previous, uid, request, now, random, newId) {
     }
   } else if (request.kind === 'cancel') {
     delete pool.queue[uid];
+  } else if (request.kind === 'reaction') {
+    const own = ownEntry(pool,uid);
+    if (own?.id === request.id && own.entry.state.phase === 'battle' && reactionIds.has(request.reaction)) {
+      const reactions = own.entry.quickReactions ||= {};
+      if (!(reactions[own.side]?.expiresAt > now)) reactions[own.side] = {id:request.reaction, expiresAt:now+2200};
+    }
   } else if (request.kind === 'act' || request.kind === 'status') {
     const own = ownEntry(pool,uid);
     if (own?.entry.state.phase === 'battle') {

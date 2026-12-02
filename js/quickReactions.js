@@ -13,123 +13,105 @@ export const QUICK_REACTIONS = [
   { id:"xd", label:"XD", text:"XD" },
 ];
 
-const reactionById = id => QUICK_REACTIONS.find(item => item.id === id);
-const reactionCooldowns = new Map();
-const sideReactions = new WeakMap();
-const quickReactionViews = new WeakMap();
+const views = new WeakMap();
 
-function reactionBubble(uid, item, room, accounts) {
-  const reaction = reactionById(item.id) || { text:String(item.text || "") };
-  const bubble = document.createElement("div");
-  bubble.className = "quick-reaction-bubble";
-  bubble.dataset.reactionUid = uid;
-  bubble.dataset.expiresAt = String(item.expiresAt || 0);
-  bubble.innerHTML = `<span>${escapeHtml(reaction.text)}</span><small>${escapeHtml(accounts?.[uid]?.nick || room?.playerProfiles?.[uid]?.nick || "Gracz")}</small>`;
-  return bubble;
-}
-
-function createReactionPicker(view, room, actions, collapsible) {
-  const panel = document.createElement(collapsible ? "details" : "div");
-  panel.className = collapsible ? "quick-reactions-side" : "quick-reactions-bar";
-  const buttons = QUICK_REACTIONS.map(item => `<button type="button" class="quick-reaction-button" data-quick-reaction="${item.id}" aria-label="Reakcja ${item.label}">${item.label}</button>`).join("");
-  if (collapsible) {
-    panel.innerHTML = `<summary aria-label="Reakcje" title="Reakcje">☺</summary><div class="quick-reactions-bar" aria-label="Szybkie reakcje">${buttons}</div>`;
-    panel.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || !panel.open) return;
-      panel.open = false;
-      panel.querySelector("summary").focus();
-    });
-  } else {
-    panel.setAttribute("aria-label", "Szybkie reakcje");
-    panel.innerHTML = `<span class="quick-reactions-label">Reakcje</span>${buttons}`;
-  }
-  const cooldownKey = room?.roomId || "local";
-  const applyCooldown = () => {
-    const remaining = Math.max(0, Number(reactionCooldowns.get(cooldownKey) || 0) - Date.now());
-    panel.classList.toggle("is-cooldown", remaining > 0);
-    panel.querySelectorAll("[data-quick-reaction]").forEach(button => { button.disabled = remaining > 0; });
-    if (remaining > 0) window.setTimeout(() => { if (panel.isConnected) applyCooldown(); }, remaining + 20);
+function createReactionPicker(send) {
+  const panel = document.createElement("section");
+  panel.className = "quick-reactions-side";
+  const buttons = QUICK_REACTIONS.map(item =>
+    `<button type="button" class="quick-reaction-button" data-quick-reaction="${item.id}" aria-label="Reakcja ${item.label}">${item.label}</button>`
+  ).join("");
+  panel.innerHTML = `<button class="quick-reactions-toggle" type="button" aria-label="Reakcje" aria-expanded="false" aria-controls="quick-reactions-picker" title="Reakcje"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 10h.01M15 10h.01"/></svg></button>
+    <div class="quick-reactions-bar" id="quick-reactions-picker" role="group" aria-label="Szybkie reakcje" inert>${buttons}</div>`;
+  const toggle = panel.querySelector(".quick-reactions-toggle");
+  const picker = panel.querySelector(".quick-reactions-bar");
+  const controller = new AbortController();
+  const options = {signal:controller.signal};
+  let cooldown, pending = false;
+  const setOpen = open => {
+    toggle.setAttribute("aria-expanded",String(open));
+    panel.classList.toggle("is-open",open);
+    picker.inert = !open;
   };
-  applyCooldown();
-  panel.querySelectorAll("[data-quick-reaction]").forEach(button => button.addEventListener("click", () => {
-    if (Number(reactionCooldowns.get(cooldownKey) || 0) > Date.now()) return;
-    reactionCooldowns.set(cooldownKey, Date.now() + 2000);
-    applyCooldown();
-    actions.quickReact(button.dataset.quickReaction, !collapsible && Boolean(view.querySelector(".chat-messages")));
-  }));
-  return panel;
+  toggle.onclick = () => setOpen(picker.inert);
+  document.addEventListener("pointerdown",event => {
+    if (!picker.inert && !panel.contains(event.target)) setOpen(false);
+  },options);
+  panel.addEventListener("keydown",event => {
+    if (event.key !== "Escape" || picker.inert) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+    toggle.focus();
+  });
+  const buttonControls = [...picker.querySelectorAll("button")];
+  const setCooling = cooling => {
+    panel.classList.toggle("is-cooldown",cooling);
+    buttonControls.forEach(button => { button.disabled = cooling; });
+  };
+  picker.onclick = async event => {
+    const button = event.target.closest("[data-quick-reaction]");
+    if (!button || pending || button.disabled) return;
+    pending = true;
+    setOpen(false);
+    toggle.focus({preventScroll:true});
+    setCooling(true);
+    try {
+      if (await send(button.dataset.quickReaction)) {
+        if (controller.signal.aborted) return;
+        panel.classList.remove("has-sent");
+        void toggle.offsetWidth;
+        panel.classList.add("has-sent");
+        cooldown = window.setTimeout(() => setCooling(false),2000);
+      } else setCooling(false);
+    } catch {
+      setCooling(false);
+    } finally {
+      pending = false;
+    }
+  };
+  document.body.append(panel);
+  return {panel, dispose:() => { controller.abort(); window.clearTimeout(cooldown); panel.remove(); }};
 }
 
-export function renderQuickReactions(view, room, accounts, actions) {
+export function clearQuickReactions(root) {
+  const current = views.get(root);
+  if (!current) return;
+  current.dispose();
+  current.layer.remove();
+  for (const {timer} of current.bubbles.values()) window.clearTimeout(timer);
+  views.delete(root);
+}
+
+export function renderQuickReactions(root, room, accounts, actions, now = Date.now()) {
   const key = JSON.stringify([room.roomId,room.game?.siteGameId || room.game?.startedAt || room.game?.createdAt || ""]);
-  let current = quickReactionViews.get(view);
+  let current = views.get(root);
   if (current?.key !== key || !current.panel.isConnected) {
-    current?.panel.remove();
-    current?.layer.remove();
-    view.querySelectorAll(".quick-reaction-bubble").forEach(node => node.remove());
-    const panel = createReactionPicker(view,room,actions,false);
+    clearQuickReactions(root);
+    const picker = createReactionPicker(id => actions.quickReact(id));
     const layer = document.createElement("div");
     layer.className = "quick-reaction-bubble-layer";
-    view.append(panel,layer);
-    current = {key,panel,layer};
-    quickReactionViews.set(view,current);
+    layer.setAttribute("aria-live","polite");
+    document.body.append(layer);
+    current = {key,...picker,layer,bubbles:new Map()};
+    views.set(root,current);
   }
-
-  const existing = new Map([...view.querySelectorAll(".quick-reaction-bubble[data-reaction-uid]")].map(node => [node.dataset.reactionUid,node]));
-  const now = Date.now();
-  const canShowBubbles = !view.querySelector(".chat-messages");
-  for (const [uid,item] of Object.entries(room.game?.quickReactions || {})) {
-    if (!canShowBubbles || !(item?.expiresAt > now)) continue;
-    const previous = existing.get(uid);
-    existing.delete(uid);
-    if (previous?.dataset.expiresAt === String(item.expiresAt)) continue;
-    const bubble = reactionBubble(uid,item,room,accounts);
-    const player = [...view.querySelectorAll("[data-player-uid]")].find(node => node.dataset.playerUid === uid);
-    if (player) player.append(bubble);
-    else {
-      bubble.classList.add("quick-reaction-floating");
-      current.layer.append(bubble);
-    }
-    const expiresAt = Number(item.expiresAt);
-    window.setTimeout(() => {
-      if (bubble.isConnected && bubble.dataset.expiresAt === String(expiresAt) && Date.now() >= expiresAt) bubble.remove();
-    },Math.max(0,expiresAt-now)+30);
-  }
-  existing.forEach(node => node.remove());
-}
-
-export function clearSideReactions(root) {
-  const current = sideReactions.get(root);
-  if (!current) return;
-  current.panel.remove();
-  current.layer.remove();
-  sideReactions.delete(root);
-}
-
-export function renderSideReactions(root, room, accounts, actions) {
-  const key = JSON.stringify([room.roomId, room.game.siteGameId || room.game.startedAt]);
-  let current = sideReactions.get(root);
-  if (current?.key !== key || !current.panel.isConnected) {
-    clearSideReactions(root);
-    const panel = createReactionPicker(root, room, actions, true);
-    const layer = document.createElement("div");
-    layer.className = "quick-reaction-bubble-layer quick-reaction-side-layer";
-    root.append(panel, layer);
-    current = {key, panel, layer};
-    sideReactions.set(root, current);
-  }
-  const bubbles = new Map([...current.layer.children].map(node => [node.dataset.reactionUid,node]));
-  const now = Date.now();
-  for (const [uid, item] of Object.entries(room.game.quickReactions || {})) {
+  for (const [uid,item] of Object.entries(room.game?.quickReactions || {}).sort(([,a],[,b])=>a?.expiresAt-b?.expiresAt)) {
     if (!(item?.expiresAt > now)) continue;
-    const previous = bubbles.get(uid);
-    bubbles.delete(uid);
-    if (previous?.dataset.expiresAt === String(item.expiresAt)) continue;
-    const bubble = reactionBubble(uid,item,room,accounts);
-    bubble.dataset.expiresAt = String(item.expiresAt);
-    if (previous) previous.replaceWith(bubble);
-    else current.layer.append(bubble);
-    window.setTimeout(() => bubble.remove(), item.expiresAt - now);
+    const reaction = QUICK_REACTIONS.find(reaction => reaction.id === item.id);
+    if (!reaction) continue;
+    const previous = current.bubbles.get(uid);
+    if (previous?.expiresAt === item.expiresAt) continue;
+    if (previous) { window.clearTimeout(previous.timer); previous.bubble.remove(); }
+    const bubble = document.createElement("div");
+    bubble.className = "quick-reaction-bubble";
+    bubble.style.setProperty("--reaction-life",`${Math.min(2200,item.expiresAt-now)}ms`);
+    bubble.innerHTML = `<span>${reaction.text}</span><small>${escapeHtml(accounts?.[uid]?.nick || room.playerProfiles?.[uid]?.nick || "Gracz")}</small>`;
+    current.layer.append(bubble);
+    const timer = window.setTimeout(() => {
+      bubble.remove();
+      current.bubbles.delete(uid);
+    },item.expiresAt-now);
+    current.bubbles.set(uid,{bubble,timer,expiresAt:item.expiresAt});
   }
-  for (const bubble of bubbles.values()) bubble.remove();
 }

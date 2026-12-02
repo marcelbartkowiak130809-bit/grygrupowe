@@ -97,7 +97,7 @@ import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luck
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261201-1";
 import { potionPackById } from "./potionPacks.js?v=20261201-1";
 import { honorModal } from "./honor.js?v=20261201-1";
-import { clearSideReactions, QUICK_REACTIONS, renderQuickReactions, renderSideReactions } from "./quickReactions.js?v=20261201-1";
+import { clearQuickReactions, QUICK_REACTIONS, renderQuickReactions } from "./quickReactions.js?v=20261202-10";
 import { HOST_ANNOUNCEMENTS, renderHostAnnouncements } from "./quickAnnouncements.js?v=20261201-1";
 import { createHappyHourBanner, happyHourMultiplier } from "./happyHour.js?v=20261201-1";
 
@@ -355,8 +355,9 @@ function activeRoomSignature(room = activeRoom()) {
   if (state.currentUser && rawPlayers.includes(state.currentUser) && !players.includes(state.currentUser)) {
     players.splice(Math.max(0, rawPlayers.indexOf(state.currentUser)), 0, state.currentUser);
   }
-  const {updatedAt, presence, joinedAt, gameState, ...visible} = room;
-  return stableStringify({...visible, players});
+  const {updatedAt, presence, joinedAt, gameState, game, ...visible} = room;
+  const {quickReactions, quickReactionCooldowns, ...gameplay} = game || {};
+  return stableStringify({...visible, game:game ? gameplay : game, players});
 }
 function lobbySignature() {
   const rooms = state.rooms.filter(room => room.gameMode === state.selectedGameMode && room.status === "lobby").map(room => [room.roomId, room.name, room.maxPlayers, room.isPrivate, room.roomType, room.entryFee, normalizedRoomPlayers(room).join(","), room.hostUid || ""].join("|"));
@@ -808,7 +809,7 @@ async function resolveRoomForJoin(code) {
   if (!result.ok) return result;
   return { ok:true, room:installRemoteRoom(result.room) };
 }
-async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quietRejected=false,background=false,mixControl=false}={}) {
+async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quietRejected=false,background=false,mixControl=false,reactionOnly=false}={}) {
   const repaint = () => {
     if (renderOption === false) return;
     if (typeof renderOption === "function") return renderOption();
@@ -818,6 +819,7 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
   const actor = state.currentUser, mode = room.gameMode, host = room.hostUid;
   const inMixRound = mode === mixMode && !mixControl;
   const momentOf = game => {
+    if (reactionOnly) return game.siteGameId || game.startedAt || game.createdAt || "";
     if (mode===cityCountryMode) return JSON.stringify([game.siteGameId,game.round,game.phase]);
     return inMixRound ? `${gameMomentKey(game)}:${gameMomentKey(game.roundGame)}` : gameMomentKey(game);
   };
@@ -844,10 +846,10 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
   const remote=await mutateRemoteRoomGame(room.roomId,(game,rawRoom)=>guardedMutation(game,{...room,...rawRoom,game,settings:rawRoom.settings||room.settings,players:Array.isArray(rawRoom.players)?rawRoom.players:Object.keys(rawRoom.players||{})}),{
     // Dobieranie dodatkowego Pokémona może być powtórzone przez Firebase.
     // Poczekaj na zatwierdzenie losowania lub odsłonięcia głosów przez serwer.
-    applyLocally:mode!==mixMode && mode!==cityCountryMode && mode!=="pokemon-auction" && mode!=="board-memory" && !(mode==="quiz" && room.game.variant==="casual"),
+    applyLocally:!reactionOnly && mode!==mixMode && mode!==cityCountryMode && mode!=="pokemon-auction" && mode!=="board-memory" && !(mode==="quiz" && room.game.variant==="casual"),
   });
   if(remote?.ok){
-    const latest = mode==="pokemon-auction" || mode==="board-memory" || mode===mixMode || mode===cityCountryMode ? state.rooms.find(item=>item.roomId===room.roomId) : null;
+    const latest = reactionOnly || mode==="pokemon-auction" || mode==="board-memory" || mode===mixMode || mode===cityCountryMode ? state.rooms.find(item=>item.roomId===room.roomId) : null;
     const synced=latest && Number(latest.updatedAt)>Number(remote.room.updatedAt) ? latest : installRemoteRoom(remote.room);
     if(after && !inMixRound){after(synced);touchRoom(synced);}
     if(sound)typeof sound === "function" ? sound(soundRoom || synced) : Audio.play(sound);repaint();return true;
@@ -2515,21 +2517,18 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     }
     return result;
   },
-  quickReact(reactionId, useChat = false) {
+  async quickReact(reactionId) {
     const reaction = QUICK_REACTIONS.find(item => item.id === reactionId), room = activeRoom();
     if (!reaction || !room?.game || !state.currentUser) return false;
-    const result = mutateRoomGame(game => {
+    const result = await mutateRoomGame(game => {
       game.quickReactions = game.quickReactions && typeof game.quickReactions === "object" && !Array.isArray(game.quickReactions) ? game.quickReactions : {};
       game.quickReactionCooldowns = game.quickReactionCooldowns && typeof game.quickReactionCooldowns === "object" ? game.quickReactionCooldowns : {};
-      const now = Date.now();
+      const now = serverNow();
       if (Number(game.quickReactionCooldowns[state.currentUser] || 0) > now) return "Reakcja jest chwilowo niedostępna.";
       game.quickReactionCooldowns[state.currentUser] = now + 2000;
       game.quickReactions[state.currentUser] = { id:reaction.id, text:reaction.text, expiresAt:now + 2200 };
-      if (useChat && Array.isArray(game.chat)) game.chat.push({ uid:state.currentUser, text:reaction.text, reaction:true, createdAt:now });
-    }, { sound:"notification", mixControl:true });
-    if (room.gameMode !== "pokemon-auction" && room.gameMode !== "board-szachy" && room.gameMode !== chartForecastMode) {
-      window.setTimeout(() => { if (Router.current === "game" && activeRoom()?.roomId === room.roomId) render({ preserveDrafts:true }); }, 2300);
-    }
+    }, {sound:"notification", mixControl:true, reactionOnly:true, render:false, quietRejected:true});
+    if (result && Router.current === "game" && activeRoom()?.roomId === room.roomId) syncQuickReactions(activeRoom());
     return result;
   },
   sendHostAnnouncement(announcementId) {
@@ -3864,6 +3863,12 @@ function setupMixClock(view, room) {
   tick();
 }
 
+function syncQuickReactions(room) {
+  if (room?.game && state.currentUser && room.players.includes(state.currentUser)) {
+    renderQuickReactions(root, room, state.accounts, actions, serverNow());
+  } else clearQuickReactions(root);
+}
+
 function renderNow(options = {}) {
   updateChristmas(Router.current, serverNow());
   window.clearInterval(mixClock);
@@ -3935,7 +3940,7 @@ function renderNow(options = {}) {
   syncAppShell();
   renderHappyHourBanner();
   const auction = screen === "game" && markerRoom?.gameMode === "pokemon-auction" ? markerRoom.game : null;
-  if (!auction && !chess && !chartForecast && !letterTable && !cityCountry) clearSideReactions(root);
+  if (screen !== "game") clearQuickReactions(root);
   const activeAuctionLots = ["auction","auction-reveal"].includes(auction?.phase);
   const preserveAuctionResult = softRender && auction?.phase === "result" && oldView?.querySelector("[data-auction-final]");
   const preserveAuctionBattle = softRender && auctionBattlePhases.includes(auction?.phase) && oldView?.querySelector("[data-auction-battle]");
@@ -3991,7 +3996,7 @@ function renderNow(options = {}) {
     const accountId = profile() ? state.currentUser : null;
     view.innerHTML = '<main class="page route-loading"><section class="panel"><h1>Trzy Fronty</h1><p role="status">Wczytuję karciankę…</p></section></main>';
     const stillHere = () => frontsView === view && view.isConnected && Router.current === screen;
-    return finish(import("./fronts/page.mjs?v=18").then(async ({mountFronts,verifyFrontsPreview}) => {
+    return finish(import("./fronts/page.mjs?v=19").then(async ({mountFronts,verifyFrontsPreview}) => {
       const allowed = !preview || await verifyFrontsPreview(preview);
       if (!stillHere()) return;
       if (!allowed) return showFrontsTeaser();
@@ -4022,11 +4027,13 @@ function renderNow(options = {}) {
     try {
       const mode=getGameMode(room.gameMode);
       if(!room.game || typeof room.game!=="object" || Array.isArray(room.game)) {
+        clearQuickReactions(root);
         view.innerHTML = `<main class="page enter"><section class="panel center"><p class="eyebrow">SYNCHRONIZACJA GRY</p><h1>Przygotowujemy rozgrywkę…</h1><p class="muted">Pokój został uruchomiony. Czekam na pełny stan gry z serwera.</p><div class="choice-row"><button class="primary" id="retry-game-render">Sprawdź ponownie</button><button class="ghost" id="leave-broken-game">Wyjdź z pokoju</button></div></section></main>`;
         $("#retry-game-render")?.addEventListener("click", render);
         $("#leave-broken-game")?.addEventListener("click", () => actions.leaveRoom("platform"));
         return finish();
       }
+      syncQuickReactions(room);
       if (mode.id === mixMode) {
         const rendered = mode.render(view, {
           room, accounts:state.accounts, currentUser:state.currentUser, getMode:getGameMode,
@@ -4051,7 +4058,6 @@ function renderNow(options = {}) {
           const outcome = room.game.winner === state.currentUser ? "gameVictory" : "gameDefeat";
           Effects.play(outcome, `${room.game.siteGameId}:mix-final`);
         }
-        if (room.game.phase !== "mix-play") renderQuickReactions(view, room, state.accounts, actions);
         return finish(rendered);
       }
       if(mode.id==="marker") room.game.markerSkin=state.accounts[state.currentUser]?.selectedMarkerSkin||"defaultMarker";
@@ -4065,9 +4071,6 @@ function renderNow(options = {}) {
       if(finalOutcome&&!window.__lastFinalEffect) Effects.play(finalOutcome,`${room.roomId}:final:${room.game.phase||""}:${room.game.round||0}:${room.game.finishedAt||""}`);
       window.__gameFinalAudio=""; window.__lastFinalEffect=false;
       setupRoundAdvance(view, room, actions);
-      if (preserveTypeRace || preservePopularity) view.querySelectorAll(".quick-reactions-bar,.quick-reaction-bubble-layer,.quick-reaction-bubble").forEach(node => node.remove());
-      if (auction || chess || chartForecast || letterTable || cityCountry) renderSideReactions(root, room, state.accounts, actions);
-      else if (mode.id !== "polacz-nas") renderQuickReactions(view, room, state.accounts, actions);
       addHonorPrompt(view, room);
       identityVoiceChat.sync(room,state.currentUser);
       return finish(rendered);
@@ -4166,6 +4169,7 @@ function connectRooms(){
     }
     if(room?.status==="lobby"&&Router.current==="game")return Router.go("room");
     if(!restoredRoom&&room){restoredRoom=true;setRoomUrl(room);return Router.go(room.game?"game":"room");}
+    if (Router.current === "game") syncQuickReactions(room);
     if (Router.current === "platform") {
       lastRenderedScreenSignature = stableStringify(stats);
       return;

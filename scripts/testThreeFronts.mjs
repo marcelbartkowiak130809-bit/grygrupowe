@@ -10,6 +10,24 @@ import {activeTactics,applyAction,attackPlays,cardPlays,createMatch,disruptPlays
 import {botMove} from '../js/fronts/bot.mjs';
 import {needsUpdate,statusFor,updatePool} from '../js/fronts/queue.mjs';
 
+test('online reactions reach the rival without changing the battle revision',()=>{
+  const random=()=>.75;
+  const update=(pool,uid,input,now)=>updatePool(pool,uid,input,now,random,'battle');
+  let pool=update({},'a',{kind:'join'},100);
+  pool=update(pool,'b',{kind:'join'},101);
+  const {match, id}=statusFor(pool,'a',102);
+  const react=(uid,reaction,now,matchId=id)=> { pool=update(pool,uid,{kind:'reaction',id:matchId,reaction},now); };
+  react('spectator','heart',103);
+  react('a','heart',104,'other');
+  react('a','invalid',105);
+  assert.deepEqual(statusFor(pool,'b',106).quickReactions,{});
+  react('a','heart',110);
+  react('a','fire',111);
+  assert.deepEqual(statusFor(pool,'b',112).quickReactions,{[match.you]:{id:'heart',expiresAt:2310}});
+  assert.equal(statusFor(pool,'b',112).match.revision,match.revision);
+  assert.deepEqual(statusFor(pool,'b',2310).quickReactions,{});
+});
+
 const setup = (a=[],b=[]) => {
   const match = createMatch(['Lis','Sowa'],0,()=>.58,2);
   for (const [i, cards] of [a,b].entries()) {

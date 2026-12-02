@@ -6,6 +6,7 @@ import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from 
 import {replayFrames} from './replay.mjs?v=2';
 import {bindCardDrag} from './cardDrag.mjs?v=2';
 import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=5';
+import {clearQuickReactions,renderQuickReactions} from '../quickReactions.js?v=20261202-10';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
 if (document.getElementById('fronts-dialog')) location.replace('/trzy-fronty');
@@ -541,9 +542,23 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       }
       storage.set('online',response.id);
       updateView(response.match,origin);
+      if (response.match.phase==='battle' && response.quickReactions) {
+        renderQuickReactions(scope,{
+          roomId:response.id,game:{quickReactions:response.quickReactions},
+        },response.match.players.map(player=>({nick:player.name})),{
+          quickReact:async reaction=>{
+            const id=matchId;
+            const result=await request({kind:'reaction',id,reaction});
+            if (mode!=='online' || matchId!==id || result.id!==id || !result.quickReactions) return false;
+            receive(result);
+            return result.quickReactions[result.match.you]?.id===reaction;
+          },
+        },response.now);
+      } else clearQuickReactions(scope);
       return;
     }
     if (mode==='online' && view) {
+      clearQuickReactions(scope);
       view = null;
       mode = null;
       storage.set('online',null);
@@ -667,6 +682,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   }
 
   function toMenu() {
+    clearQuickReactions(scope);
     generation++;
     stopTimer();
     mode=null;
@@ -954,6 +970,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   render();
   if (storage.get('online')) startOnline(true);
   return () => {
+    clearQuickReactions(scope);
     const wasSearching = mode === 'online' && Boolean(queuedRequest || searching === 'Szukam rywala…');
     generation++;
     stopTimer();
