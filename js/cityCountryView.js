@@ -1,10 +1,10 @@
 import { Audio } from "./audio.js?v=20261201-1";
-import { activeCityCategories, cityAnswerIssue, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-15";
+import { activeCityCategories, cityAnswerIssue, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261201-1";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261202-15";
-import { cityAnswerHint } from "./cityCountryHints.js?v=20261202-15";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261202-16";
+import { cityAnswerHint } from "./cityCountryHints.js?v=20261202-16";
 
 export const cityStopOptions = [
   ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],
@@ -52,7 +52,8 @@ function answersForm(game, uid, categories) {
   return `<form class="city-answer-form" data-city-answers><div class="city-answer-grid">${fields.join("")}</div>
     <div class="city-answer-actions">
       <button class="primary" type="submit" ${sent?"disabled":""} data-city-submit>${sent?"Odpowiedzi zapisane":"Oddaj odpowiedzi"}</button>
-      <button class="city-stop-button${broken?" is-broken":""}" type="button" data-city-stop disabled aria-label="${broken?"STOP wyłączony":"STOP · oddaj komplet i skróć rundę"}" title="${broken?"STOP wyłączony":"Uzupełnij wszystkie pola na wylosowaną literę"}"><span>STOP</span>${broken?`<svg class="city-stop-cracks" viewBox="0 0 112 44" preserveAspectRatio="none" aria-hidden="true"><path d="M75 -2 69 9 74 13 61 19 67 25 57 32 59 38 53 46 M61 19 51 18 42 13 35 15 26 9 20 9 9 2 M67 25 79 24 83 28 93 26 101 32 114 33 M42 13 41 6 36 -2 M57 32 46 32 40 39 29 40 22 46 M83 28 86 37 94 44" /></svg>`:""}</button>
+      <button class="city-stop-button${broken?" is-broken":""}" type="button" data-city-stop disabled aria-label="${broken?"STOP wyłączony":"STOP · skróć rundę"}" aria-describedby="city-stop-wait"><span>STOP</span>${broken?`<svg class="city-stop-cracks" viewBox="0 0 112 44" preserveAspectRatio="none" aria-hidden="true"><path d="M75 -2 69 9 74 13 61 19 67 25 57 32 59 38 53 46 M61 19 51 18 42 13 35 15 26 9 20 9 9 2 M67 25 79 24 83 28 93 26 101 32 114 33 M42 13 41 6 36 -2 M57 32 46 32 40 39 29 40 22 46 M83 28 86 37 94 44" /></svg>`:""}</button>
+      <small id="city-stop-wait" class="city-note" role="status"></small>
     </div></form>`;
 }
 
@@ -132,7 +133,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
       ${reviewing||summarizing?"":`<div class="city-roster">${[...players].sort((a,b)=>Number(game.scores[b])-Number(game.scores[a])).map(uid=>`<div class="${uid===currentUser?"is-you":""}"><b>${nick(uid)}</b><strong>${Number(game.scores[uid])||0} pkt</strong>${writing&&isBotId(uid)?`<small data-city-bot="${escapeHtml(uid)}"></small>`:""}</div>`).join("")}</div>`}</header>
     <section class="city-stage${stopped?" is-stop-rush":""}${summarizing?" is-round-summary":""}">
       <div class="city-stage-head">${!drawing&&!finished?`<span class="city-letter">${letter}</span>`:""}
-        <div><h2>${stageName[game.phase]}</h2><p class="city-note">${writing ? (game.stoppedBy ? `STOP · ${nick(game.stoppedBy)} oddaje komplet · ${submittedCount}/${players.length}` : `Oddane odpowiedzi ${submittedCount}/${players.length}`) : summarizing ? (game.round===game.totalRounds?"Do wyników końcowych":"Do następnej rundy") : ""}</p></div>
+        <div><h2>${stageName[game.phase]}</h2><p class="city-note">${writing ? (game.stoppedBy ? `STOP · ${nick(game.stoppedBy)} · ${submittedCount}/${players.length} oddało` : `Oddane odpowiedzi ${submittedCount}/${players.length}`) : summarizing ? (game.round===game.totalRounds?"Do wyników końcowych":"Do następnej rundy") : ""}</p></div>
         ${finished?"":`<div class="city-clock"><b data-city-clock>–</b>${accelerated?'<small aria-label="Dwa razy szybciej">×2</small>':""}<i aria-hidden="true" data-city-progress></i></div>`}</div>
       ${body}</section></main>`);
   root.querySelector("[data-city-exit]").onclick=()=>actions.leaveRoom("platform");
@@ -147,6 +148,9 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   if (finished) return;
 
   const form=root.querySelector("[data-city-answers]");
+  const stopButton=form?.querySelector("[data-city-stop]");
+  const stopNotice=form?.querySelector("#city-stop-wait");
+  const stopUnlockAt=writing ? cityStopUnlockAt(game) : 0;
   const draftKey=`city-draft:${game.siteGameId}:${game.round}:${currentUser}`;
   const values=()=>Object.fromEntries(new FormData(form));
   if (form) {
@@ -165,11 +169,17 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     };
     form.oninput=()=>{
       try { sessionStorage.setItem(draftKey,JSON.stringify(values())); } catch {}
-      updateForm();
     };
     form.onsubmit=event=>{event.preventDefault();if (actions.cityNow()<game.phaseEndsAt) void send("submit",values());};
-    form.querySelector("[data-city-stop]").onclick=()=>{
-      if (actions.cityNow()<game.phaseEndsAt) void send("stop",values());
+    stopButton.onclick=()=>{
+      const now=actions.cityNow();
+      if (now>=game.phaseEndsAt || game.stoppedBy) return;
+      if (now<stopUnlockAt) {
+        state.stopWaitUntil=now+4500;
+        paintStop(now);
+        return;
+      }
+      void send("stop",values());
     };
     form.onkeydown=event=>{
       if (event.key!=="Enter" || !event.target.matches("input") || event.isComposing) return;
@@ -202,14 +212,16 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     try { await actions.cityCountryAction(key,action,payload); }
     finally {state.pending=false;}
   }
-  function updateForm() {
-    if (!form || sent) return;
-    const data=values();
-    const button=form.querySelector("[data-city-submit]");
-    button.disabled=actions.cityNow()>=game.phaseEndsAt;
-    form.querySelector("[data-city-stop]").disabled=button.disabled || cityStopMode(game)===cityStopModes.off ||
-      Boolean(game.stoppedBy) || !categories.every(([id])=>cityAnswerMatches(data[id],letter,id));
-    for (const input of form.querySelectorAll("input")) input.readOnly=button.disabled;
+  function paintStop(now) {
+    if (!stopButton) return;
+    const closed=now>=game.phaseEndsAt || Boolean(game.stoppedBy) || cityStopMode(game)===cityStopModes.off;
+    const waiting=!closed && now<stopUnlockAt;
+    stopButton.disabled=closed;
+    stopButton.classList.toggle("is-cooling",waiting);
+    const note=waiting && now<state.stopWaitUntil
+      ? stopUnlockAt>=game.phaseEndsAt?"Runda skończy się przed odblokowaniem STOP.":`STOP będzie dostępny za ${secs(stopUnlockAt-now)} s.`
+      : "";
+    if (stopNotice.textContent!==note) stopNotice.textContent=note;
   }
   const botSteps = writing ? new Map(botIds(room).filter(uid=>!game.answers?.[uid])
     .map(uid=>[uid,cityBotWriting(game,uid,botDifficulty(room,uid).id).steps])) : new Map();
@@ -225,6 +237,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     const now=actions.cityNow();
     if (!clockSpan) return;
     const { remaining:left,shown,pressure } = cityClock(game,now);
+    paintStop(now);
     const label=`${secs(shown)} s`;
     if(clockSpan.textContent!==label) clockSpan.textContent=label;
     progress.style.transform=`scaleX(${Math.min(1,shown/progressDuration)})`;
@@ -246,13 +259,13 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
       reel.classList.toggle("is-locked",locked);
     }
     if (writing && left===0 && form && !sent) {
-      updateForm();
+      form.querySelector("[data-city-submit]").disabled=true;
+      for (const input of form.querySelectorAll("input")) input.readOnly=true;
       if (now < game.phaseEndsAt+citySubmitGraceMs) return void send("submit",values());
     }
     if (!left && (!writing || now>=game.phaseEndsAt+citySubmitGraceMs)) void send("advance");
   };
   state.tick=tick;
   if (previous!==state) state.timer=setInterval(()=>state.tick(),120);
-  updateForm();
   state.tick();
 }

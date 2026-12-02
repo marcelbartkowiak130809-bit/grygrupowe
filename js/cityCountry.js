@@ -19,7 +19,7 @@ export const cityStopModes = { off:0, double:1, countdown:2, instant:3 };
 export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStopMode:cityStopModes.off, cityHints:true,
   cityLetterPool:cityLetters, cityCategoryIds:cityCategories.slice(0,6).map(([id])=>id) };
 export const cityRoundOptions = [3,5,7,10];
-export const cityTimeOptions = [30,45,60,90];
+export const cityTimeOptions = [30,45,60,90,120,150,180,210,240,300];
 const drawMs = 2350;
 export const citySubmitGraceMs = 2300;
 const reviewMs = 20000;
@@ -94,6 +94,8 @@ const submitted = (game, players) => players.every(uid=>game.answers?.[uid]);
 const reviewed = (game, players) => players.every(uid=>game.reviews?.[uid]);
 export const activeCityCategories = game => cityCategories.filter(([id])=>game.cityCategoryIds.includes(id));
 
+export const cityStopUnlockAt = game => game.phaseStartedAt + activeCityCategories(game).length * 10_000;
+
 function finishReview(game, players, now) {
   const letter = game.letters[game.round - 1];
   const points = Object.fromEntries(players.map(uid=>[uid,{}]));
@@ -133,19 +135,23 @@ export function applyCityCountryAction(game, players, uid, action, payload, now)
   if (game.finished || !players.includes(uid)) return "Ta runda już się skończyła.";
   const categories = activeCityCategories(game);
   if ((action === "submit" || action === "stop") && game.phase === "city-write") {
-    if (game.answers?.[uid] || now >= game.phaseEndsAt + citySubmitGraceMs) return "Zgłoszenia są już zamknięte.";
-    const answers = Object.fromEntries(categories.map(([id])=>[id, String(payload?.[id] ?? "").trim().slice(0,60)]));
+    const wantsStop = action==="stop";
+    const saved = game.answers?.[uid];
     const mode = cityStopMode(game);
-    const wantsStop = action==="stop" || (game.cityStopMode===undefined && game.cityStop===true);
-    const letter = game.letters[game.round - 1];
     const remaining = game.phaseEndsAt-now;
-    const canStop = wantsStop && mode!==cityStopModes.off && !game.stoppedBy && remaining>0 &&
-      categories.every(([id])=>cityAnswerMatches(answers[id],letter,id));
-    if (action==="stop" && !canStop && mode===cityStopModes.off) return "STOP jest wyłączony.";
-    if (action==="stop" && !canStop && !game.stoppedBy && remaining>0) return "Uzupełnij wszystkie odpowiedzi, aby użyć STOP.";
-    game.answers = {...game.answers,[uid]:answers};
+    if (wantsStop) {
+      if (mode===cityStopModes.off) return "STOP jest wyłączony.";
+      if (game.stoppedBy || remaining<=0) return "Nie można już użyć STOP w tej rundzie.";
+      if (now<cityStopUnlockAt(game)) return "STOP jeszcze się nie odblokował.";
+    } else if (saved || now >= game.phaseEndsAt + citySubmitGraceMs) {
+      return "Zgłoszenia są już zamknięte.";
+    }
+    if (!saved) {
+      const answers=Object.fromEntries(categories.map(([id])=>[id,String(payload?.[id] ?? "").trim().slice(0,60)]));
+      game.answers = {...game.answers,[uid]:answers};
+    }
     if (submitted(game,players)) return beginReview(game,players,now);
-    if (canStop) {
+    if (wantsStop) {
       const timeLeft = mode===cityStopModes.double ? Math.ceil(remaining/2)
         : mode===cityStopModes.countdown ? Math.min(3000,remaining) : 0;
       Object.assign(game,{stoppedBy:uid,cityStopStartedAt:now,phaseEndsAt:now+timeLeft});

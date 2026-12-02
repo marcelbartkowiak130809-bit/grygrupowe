@@ -86,14 +86,14 @@ test("host settings produce a shared draw without repeating letters", () => {
 });
 
 test("STOP shortens time, late writes close, and verification resolves duplicates", () => {
-  const game = createCityCountryGame(players,{...config,citySeconds:45},100,()=>0.999);
+  const game = createCityCountryGame(players,{...config,citySeconds:90},100,()=>0.999);
   delete game.cityStopMode;
   game.cityStop = true;
   const start = game.phaseEndsAt;
   run(game,"ala","advance",null,start);
-  const stopAt = start+7000;
+  const stopAt = start+52000;
   assert.equal(cityClock(game,stopAt).shown,38000);
-  run(game,"ala","submit",{country:"Austria",city:"Aix-les-Bains",animal:"Alpaka"},stopAt);
+  run(game,"ala","stop",{country:"Austria",city:"Aix-les-Bains",animal:"Alpaka"},stopAt);
   assert.equal(game.phaseEndsAt,stopAt+19000);
   assert.deepEqual(cityClock(game,stopAt),{remaining:19000,shown:38000,accelerated:true,pressure:0});
   assert.equal(cityClock(game,stopAt+1000).shown,36000);
@@ -121,10 +121,10 @@ test("STOP settings apply once, preserve drafts at the deadline, and migrate old
   assert.equal(cityCountrySettings({cityStop:true}).cityStopMode,1);
   assert.equal(cityCountrySettings({cityStop:true,cityStopMode:0}).cityStopMode,0);
   for (const [mode,expected] of [[0,10000],[1,5000],[2,3000],[3,0]]) {
-    const game=createCityCountryGame(players,{...config,cityStopMode:mode},100,()=>0.999);
+    const game=createCityCountryGame(players,{...config,citySeconds:45,cityStopMode:mode},100,()=>0.999);
     run(game,"ala","advance",null,game.phaseEndsAt);
     const stopAt=game.phaseEndsAt-10000;
-    assert.ok(run(game,"bartek","stop",{city:"Ateny"},stopAt));
+    assert.ok(run(game,"bartek","stop",{city:"Ateny"},game.phaseStartedAt+29999));
     assert.equal(game.answers.bartek,undefined);
     assert.equal(run(game,"ala","stop",answers,stopAt)===undefined,mode!==0);
     assert.equal(game.phaseEndsAt,stopAt+expected);
@@ -137,7 +137,7 @@ test("STOP settings apply once, preserve drafts at the deadline, and migrate old
     run(game,"celina","submit",{},game.phaseEndsAt+101);
     assert.equal(game.phase,"city-review");
   }
-  const game=createCityCountryGame(players,{...config,cityStopMode:2},100,()=>0.999);
+  const game=createCityCountryGame(players,{...config,citySeconds:45,cityStopMode:2},100,()=>0.999);
   run(game,"ala","advance",null,game.phaseEndsAt);
   const deadline=game.phaseEndsAt;
   run(game,"bartek","submit",answers,deadline-1800);
@@ -219,21 +219,38 @@ test("answer hints cover every category and do not reject unknown words", () => 
   assert.equal(createCityCountryGame(["a","b"],{cityHints:false},100).cityHints,false);
 });
 
-test("single-letter answers cannot trigger STOP or score points, including with punctuation", () => {
-  const game=createCityCountryGame(players,{...config,cityStopMode:3,cityHints:false},100,()=>0.999);
+test("STOP accepts partial answers after the wait, while one letter still gives no points", () => {
+  const game=createCityCountryGame(players,{...config,citySeconds:45,cityStopMode:3,cityHints:false},100,()=>0.999);
   const start=game.phaseEndsAt;
   run(game,"ala","advance",null,start);
   const answers={country:" A! ",city:"A",animal:"Ara"};
   assert.ok(run(game,"ala","stop",answers,start+1));
   assert.equal(game.stoppedBy,"");
-  run(game,"ala","submit",answers,start+2);
-  run(game,"bartek","submit",{},start+3);
-  run(game,"celina","submit",{},start+4);
-  for (const uid of players) run(game,uid,"review",{},start+5);
+  assert.equal(game.answers.ala,undefined);
+  run(game,"ala","stop",answers,start+30000);
+  assert.equal(game.stoppedBy,"ala");
+  run(game,"bartek","submit",{},start+30001);
+  run(game,"celina","submit",{},start+30002);
+  for (const uid of players) run(game,uid,"review",{},start+30003);
   assert.deepEqual(game.points.ala,{country:0,city:0,animal:10});
   assert.deepEqual(game.rejected.ala,{country:true,city:true});
   assert.equal(cityAnswerHint("O", "O", "food").status,"invalid");
   assert.equal(cityAnswerMatches("o\u0301", "Ó", "food"),false);
   assert.equal(cityAnswerMatches("As", "A", "thing"),true);
   assert.equal(cityAnswerMatches("A4", "A", "car"),true);
+});
+
+test("ten categories unlock STOP at 100 seconds and preserve already submitted answers", () => {
+  const ids=cityCategories.slice(0,10).map(([id])=>id);
+  const game=createCityCountryGame(players,{...config,cityCategoryIds:ids,citySeconds:120,cityStopMode:1},100,()=>0.999);
+  const start=game.phaseEndsAt;
+  run(game,"ala","advance",null,start);
+  run(game,"ala","submit",{country:"Austria"},start+1000);
+  assert.ok(run(game,"ala","stop",{},start+99999));
+  assert.equal(game.phaseEndsAt,start+120000);
+  assert.equal(run(game,"ala","stop",{},start+100000),undefined);
+  assert.equal(game.phaseEndsAt,start+110000);
+  assert.equal(game.answers.ala.country,"Austria");
+  assert.ok(run(game,"bartek","stop",{},start+100001));
+  assert.equal(game.answers.bartek,undefined);
 });
