@@ -70,6 +70,7 @@ import { SongSpotEngine, SongSpotSoloEngine, createSongSpotGame, renderSongSpotG
 
 import { bindMobileHeader } from "./mobileHeader.js?v=20261012-7";
 let stopMobileHeader = () => {};
+let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
 import { BoardEngine, createBoardGame, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261202-1";
@@ -3752,6 +3753,20 @@ function setupRoundAdvance(view, room, actions) {
   }, Math.max(100, deadline - now() + 50));
 }
 
+function bindTopbarDock(header) {
+  const updateScroll = () => header.classList.toggle("is-docked", window.scrollY > 8);
+  const measure = () => document.documentElement.style.setProperty("--site-header-height", `${header.offsetHeight}px`);
+  const resize = new ResizeObserver(measure);
+  resize.observe(header);
+  measure();
+  updateScroll();
+  window.addEventListener("scroll", updateScroll, {passive:true});
+  return () => {
+    resize.disconnect();
+    window.removeEventListener("scroll", updateScroll);
+  };
+}
+
 function syncAppShell() {
   const markup = topBar();
   const signature = markup.replace(/<span class="online-count-pill".*?<\/b> online<\/span>/s, "");
@@ -3761,6 +3776,7 @@ function syncAppShell() {
     return;
   }
   stopMobileHeader();
+  stopTopbarDock();
   stopOnlineCountTooltip();
   const shell = document.createElement("template");
   shell.innerHTML = markup;
@@ -3774,6 +3790,7 @@ function syncAppShell() {
   renderedTopBar = signature;
   $("#brand-home").addEventListener("click",actions.goPlatform); $("#install-app")?.addEventListener("click",requestPwaInstall); $("#open-progression")?.addEventListener("click",actions.openProgression); $("#open-changelog")?.addEventListener("click",changelogModal); $("#open-advent")?.addEventListener("click", () => void showAdvent().catch(() => message("Nie udało się otworzyć kalendarza."))); $("#open-equipment")?.addEventListener("click",actions.openEquipment); $("#open-settings")?.addEventListener("click",actions.openSettings); $("#account").addEventListener("click",actions.openAccount); $("#open-shop")?.addEventListener("click",actions.openShop); $("#open-friends")?.addEventListener("click",()=>actions.openFriends()); $("#open-inbox")?.addEventListener("click",actions.openInbox); $("#open-report")?.addEventListener("click",()=>actions.openReportModal()); updateConnectionStatus();
   stopMobileHeader = bindMobileHeader(header);
+  stopTopbarDock = bindTopbarDock(header);
   stopOnlineCountTooltip = bindOnlineCountTooltip(header.querySelector(".online-count-pill"));
 }
 

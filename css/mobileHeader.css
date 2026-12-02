@@ -1,10 +1,21 @@
 .mobile-header-toggle{display:none}
+.app > .topbar{transition:box-shadow .24s ease,border-bottom-color .24s ease}
+.app > .topbar.is-docked{
+  border-bottom-color:#72c9da75;
+  box-shadow:inset 0 -1px #8cdbe83b,0 8px 26px #05071480;
+}
+.light-theme .app > .topbar.is-docked{
+  border-bottom-color:#6292a975;
+  box-shadow:inset 0 -1px #c5dfeb80,0 8px 24px #30496938;
+}
+body[data-christmas] .app > .topbar.is-docked{border-bottom-color:#dab278d9}
+@media(prefers-reduced-motion:reduce){.app > .topbar{transition:none}}
 .topbar .topbar-emoji{
   display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;
   font:400 16px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 @media(max-width:720px){
-  .topbar.is-mobile-header{position:sticky;top:0;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;min-height:60px;padding:8px;overflow:visible;z-index:80}
+  .topbar.is-mobile-header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;min-height:60px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;overflow:visible}
   .topbar.is-mobile-header .brand-zone{display:flex;align-items:center;flex:1;flex-wrap:nowrap;gap:5px;width:auto;max-width:none;min-width:0;overflow:visible}
   .is-mobile-header .brand{flex:none;width:38px;height:42px;min-height:42px;padding:7px}
   .is-mobile-header .brand span{display:none}
