@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BoardEngine, createBoardGame } from "../js/boardGames.js";
+import { BoardEngine, createBoardGame, memoryMomentKey } from "../js/boardGames.js";
+import { botMutation } from "../js/botController.js";
 
 const players = ["ala","bartek"];
 const settings = {pairs:4,turnTime:15};
@@ -35,4 +36,23 @@ test("Memory closes a mismatch before handing over the turn and ignores early ti
   game.phaseEndsAt = Date.now() - 1;
   move(game,"ala","timeout");
   assert.equal(game.currentUid,"ala");
+});
+
+test("the bot leaves the reveal and expiry to the board timer", () => {
+  const bot="bot:test", roster=[bot,"bartek"];
+  const game=createBoardGame("board-memory",roster,settings);
+  const room={roomId:"memory", gameMode:"board-memory", players:roster, game, settings};
+  const flip=card=>BoardEngine.action(game,bot,"memory-flip",card.id,roster,settings);
+  assert.equal(typeof botMutation(room),"function");
+  const moment=memoryMomentKey(game);
+  assert.equal(flip(game.cards[0]),undefined);
+  assert.notEqual(memoryMomentKey(game),moment);
+  flip(game.cards[1]);
+  assert.equal(botMutation(room),null);
+  game.flipLockUntil=Date.now()-1;
+  assert.equal(botMutation(room),null);
+  BoardEngine.action(game,bot,"memory-resolve","",roster,settings);
+  game.phaseEndsAt=Date.now()-1;
+  assert.equal(botMutation(room),null);
+  assert.match(BoardEngine.action(game,game.currentUid,"memory-flip",game.cards[2].id,roster,settings),/Czas/);
 });

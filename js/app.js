@@ -21,7 +21,7 @@ import { claimAdventDatabase } from "./firebase.js?v=20261202-5";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261202-5";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261202-5";
 import { gameCategory, libraryCategories } from "./gameCategories.js?v=20261118-30";
-import { gamesList, getGameMode } from "./games.js?v=20261202-8";
+import { gamesList, getGameMode } from "./games.js?v=20261202-9";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261201-1";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261202-5";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261202-5";
@@ -74,17 +74,17 @@ let stopMobileHeader = () => {};
 let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
-import { BoardEngine, createBoardGame, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261202-6";
+import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261202-9";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261201-1";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261202-8";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261202-8";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261202-9";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261202-9";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261202-8";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261202-9";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261124-6";
-import { playerMini, renderRoom } from "./room.js?v=20261202-8";
+import { playerMini, renderRoom } from "./room.js?v=20261202-9";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261201-1";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261201-1";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261201-1";
@@ -92,7 +92,7 @@ import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261122-7
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261201-1";
 import { loadPresenceUsers } from "./firebase.js?v=20261202-5";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261202-8";
+import { scheduleBot } from "./botController.js?v=20261202-9";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261201-1";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261201-1";
 import { potionPackById } from "./potionPacks.js?v=20261201-1";
@@ -808,7 +808,7 @@ async function resolveRoomForJoin(code) {
   if (!result.ok) return result;
   return { ok:true, room:installRemoteRoom(result.room) };
 }
-async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quietRejected=false,mixControl=false}={}) {
+async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quietRejected=false,background=false,mixControl=false}={}) {
   const repaint = () => {
     if (renderOption === false) return;
     if (typeof renderOption === "function") return renderOption();
@@ -823,7 +823,7 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
   };
   const moment = momentOf(room.game);
   let soundRoom;
-  if (hasOnlineBackend() && !state.networkOnline) { message("Brak internetu. Poczekaj na połączenie, zanim wykonasz ruch.", "info"); return false; }
+  if (hasOnlineBackend() && !state.networkOnline) { if (!background) message("Brak internetu. Poczekaj na połączenie, zanim wykonasz ruch.", "info"); return false; }
   const guardedMutation = (game, currentRoom) => {
     if (currentRoom.hostUid !== host) return "Host pokoju się zmienił. Spróbuj ponownie.";
     if (state.currentUser !== actor || state.activeRoomId !== room.roomId || currentRoom.gameMode !== mode || momentOf(game) !== moment) return "Ta akcja dotyczy poprzedniej rundy lub tury.";
@@ -852,8 +852,8 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
     if(after && !inMixRound){after(synced);touchRoom(synced);}
     if(sound)typeof sound === "function" ? sound(soundRoom || synced) : Audio.play(sound);repaint();return true;
   }
-  if(remote){if(remote.error&&!(quietRejected&&remote.rejected))message(remote.error,remote.rejected?"info":"error");return false;}
-  const beforeGame=JSON.stringify(room.game),error=guardedMutation(room.game,room);if(error){if(!quietRejected)message(error,"info");return false;}if(JSON.stringify(room.game)===beforeGame)return false;
+  if(remote){if(remote.error&&!background&&!(quietRejected&&remote.rejected))message(remote.error,remote.rejected?"info":"error");return false;}
+  const beforeGame=JSON.stringify(room.game),error=guardedMutation(room.game,room);if(error){if(!background&&!quietRejected)message(error,"info");return false;}if(JSON.stringify(room.game)===beforeGame)return false;
   if(after && !inMixRound)after(room);touchRoom(room);if(sound)typeof sound === "function" ? sound(soundRoom || room) : Audio.play(sound);repaint();return true;
 }
 function reconcileMusicPlayers(game, room) {
@@ -3368,13 +3368,13 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     const memory=room.gameMode==="board-memory";
     return mutateRoomGame((game,current)=>{
       if(expected.phase&&game.phase!==expected.phase)return "Stan gry już się zmienił.";
-      if(expected.phaseEndsAt&&Number(game.phaseEndsAt)!==Number(expected.phaseEndsAt)&&(memory||action==="timeout"||current.gameMode===letterTableMode))return "Czas na ten ruch już minął.";
-      if(memory&&expected.flipLockUntil!==undefined&&(Number(game.flipLockUntil)||0)!==expected.flipLockUntil)return "Karty już się zmieniły.";
+      if(memory&&expected.memoryMoment&&memoryMomentKey(game)!==expected.memoryMoment)return "Karty już się zmieniły.";
+      if(expected.phaseEndsAt&&Number(game.phaseEndsAt)!==Number(expected.phaseEndsAt)&&(action==="timeout"||current.gameMode===letterTableMode))return "Czas na ten ruch już minął.";
       return BoardEngine.action(game,state.currentUser,action,payload,current.players,current.settings);
     },{
       sound:memory ? undefined : action.includes("fire")||action.includes("move")||action.includes("drop")||action.includes("play")?"choice":"turn",
       after:memory ? undefined : settleAdditionalModeResult,
-      quietRejected:memory && action!=="memory-flip",
+      background:memory && action!=="memory-flip",
     });
   },
   async boardUseTimeBoost(source){
@@ -3681,7 +3681,7 @@ function scheduleRoomBot(room) {
   let plan;
   const city = room.gameMode===cityCountryMode;
   plan=scheduleBot(room,{mutate:mutation=>mutateRoomGame((game,currentRoom)=>{reconcileMusicPlayers(game,currentRoom);return mutation(game,currentRoom);},{
-    sound:city?undefined:"turn",quietRejected:city,
+    sound:city?undefined:"turn",quietRejected:city||room.gameMode==="board-memory",
     after:city?undefined:updated=>{if(updated.gameMode==="udowodnij")settleProveResult(updated);},
   }),onDone:()=>{if(botSchedules.get(room.roomId)===plan?.key)botSchedules.delete(room.roomId);}});
   if(!plan||botSchedules.get(room.roomId)===plan.key)return;

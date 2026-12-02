@@ -41,7 +41,7 @@ import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261201-1";
 import { LyricsEngine } from "./lyrics.js?v=20261201-1";
 import { PopularityEngine } from "./popularity.js?v=20261201-1";
 import { SongSpotEngine } from "./deferredMusicModes.js?v=20261201-1";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261202-6";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261202-9";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
 import { GUESS_PEOPLE_MODE } from "./guessPeople.js?v=20261201-1";
@@ -518,6 +518,8 @@ function timeoutMutation(room, game, bot) {
 }
 
 export function botMutation(room) {
+  // Memory's board timer handles both the reveal and the turn deadline.
+  if(room?.gameMode==="board-memory" && (room.game?.flipLockUntil || serverNow()>=Number(room.game?.phaseEndsAt))) return null;
   const game = room?.game;
   const players = playersOf(room);
   if (!game || !players.length || !botsOf(room).length) return null;

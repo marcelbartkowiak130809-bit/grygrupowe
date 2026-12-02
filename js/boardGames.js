@@ -43,7 +43,7 @@ const clamp = (value, min, max, fallback) => Math.max(min, Math.min(max, Number(
 const objectOrEmpty = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
 const arrayOrEmpty = value => Array.isArray(value) ? value : [];
 const playersFor = (players, max) => [...new Set(arrayOrEmpty(players).filter(Boolean))].slice(0, max);
-const phaseEnd = seconds => Date.now() + Math.max(5, Number(seconds) || 45) * 1000;
+const phaseEnd = (seconds, now = Date.now()) => now + Math.max(5, Number(seconds) || 45) * 1000;
 const scoreObject = players => Object.fromEntries(players.map(uid => [uid, 0]));
 const boardInfo = id => boardModeDefinitions.find(item => item.id === id) || boardModeDefinitions[0];
 
@@ -62,7 +62,7 @@ function startTurn(game, index, settings) {
   if (!players.length) return;
   game.turnIndex = ((Number(index) || 0) + players.length) % players.length;
   game.currentUid = players[game.turnIndex];
-  game.phaseEndsAt = phaseEnd(settings.turnTime);
+  game.phaseEndsAt = phaseEnd(settings.turnTime, game.boardMode==="board-memory" ? serverNow() : Date.now());
 }
 
 function finishGame(game, winners = [], finalScores = null) {
@@ -127,7 +127,7 @@ function createConnectFour(players, settings) {
 const memoryIcons = ["🍕","🚀","🐸","🎸","🍩","🦊","🌈","⚽","🎮","🌵","🛸","🍉"];
 function createMemory(players, settings) {
   const safePlayers=playersFor(players,8), pairs=clamp(settings.pairs,4,12,8), cards=shuffle(Array.from({length:pairs},(_,pair)=>[0,1].map(side=>({id:`${pair}-${side}`,pair,value:memoryIcons[pair%memoryIcons.length],matched:false})) ).flat());
-  return { boardMode:"board-memory", phase:"playing", players:safePlayers, currentUid:safePlayers[0] || "", turnIndex:0, cards, flipped:[], memorySeen:{}, scores:scoreObject(safePlayers), pairs, phaseEndsAt:phaseEnd(settings.turnTime), flipLockUntil:0, finished:false };
+  return { boardMode:"board-memory", phase:"playing", players:safePlayers, currentUid:safePlayers[0] || "", turnIndex:0, cards, flipped:[], memorySeen:{}, scores:scoreObject(safePlayers), pairs, phaseEndsAt:phaseEnd(settings.turnTime,serverNow()), flipLockUntil:0, finished:false };
 }
 
 function dominoSet() { return Array.from({length:7},(_,a)=>Array.from({length:7-a},(_,offset)=>{const b=a+offset;return {id:`${a}-${b}`,a,b};})).flat(); }
@@ -285,21 +285,23 @@ function connectAction(game, uid, action, payload, settings) {
 }
 
 function memoryAction(game, uid, action, payload, settings) {
+  const now=serverNow();
   const flipped=Array.isArray(game.flipped)?game.flipped:(game.flipped=[]);
   if(action === "memory-resolve") {
-    if(!game.flipLockUntil||Date.now()<Number(game.flipLockUntil)||flipped.length<2)return;
+    if(!game.flipLockUntil||now<Number(game.flipLockUntil)||flipped.length<2)return;
     const player = game.currentUid;
     const [first,second]=flipped.map(id=>game.cards.find(card=>card.id===id));
     const seen=objectOrEmpty(game.memorySeen);
     [first,second].forEach(card=>{if(card?.id)seen[card.id]=card.value;});
     game.memorySeen=seen;
-    if(first&&second&&first.pair===second.pair){game.cards.forEach(card=>{if(flipped.includes(card.id))card.matched=true;});game.scores[player]=(Number(game.scores[player])||0)+1;game.flipped=[];game.flipLockUntil=0;if(game.cards.every(card=>card.matched))return finishGame(game,game.players.filter(uid=>game.scores[uid]===Math.max(...game.players.map(item=>Number(game.scores[item])||0)))) ;game.phaseEndsAt=phaseEnd(settings.turnTime);return;}
+    if(first&&second&&first.pair===second.pair){game.cards.forEach(card=>{if(flipped.includes(card.id))card.matched=true;});game.scores[player]=(Number(game.scores[player])||0)+1;game.flipped=[];game.flipLockUntil=0;if(game.cards.every(card=>card.matched))return finishGame(game,game.players.filter(uid=>game.scores[uid]===Math.max(...game.players.map(item=>Number(game.scores[item])||0)))) ;game.phaseEndsAt=phaseEnd(settings.turnTime,serverNow());return;}
     game.flipped=[];game.flipLockUntil=0;startTurn(game,(Number(game.turnIndex)||0)+1,settings);return;
   }
   if(game.currentUid!==uid)return "Poczekaj na swoją kolej.";
   if(action!=="memory-flip"||game.flipLockUntil)return "Poczekaj, aż karty się odwrócą.";
+  if(now>=Number(game.phaseEndsAt))return "Czas na ten ruch już minął.";
   const id=String(payload||""),card=game.cards.find(item=>item.id===id);if(!card||card.matched||flipped.includes(id)||flipped.length>=2)return "Tej karty nie możesz teraz odkryć.";
-  game.flipped.push(id);if(game.flipped.length===2)game.flipLockUntil=Date.now()+850;else game.phaseEndsAt=phaseEnd(settings.turnTime);
+  game.flipped.push(id);if(game.flipped.length===2)game.flipLockUntil=now+850;else game.phaseEndsAt=phaseEnd(settings.turnTime,now);
 }
 
 function dominoPips(hand){return arrayOrEmpty(hand).reduce((sum,tile)=>sum+Number(tile.a||0)+Number(tile.b||0),0);}
@@ -589,7 +591,7 @@ export function boardBotAction(game, uid, difficulty = "normal") {
     return target === null ? null : { action: "connect-drop", payload: String(target) };
   }
   if (game.boardMode === "board-memory") {
-    if (game.flipLockUntil && game.flipped?.length >= 2) return { action: "memory-resolve", payload: "" };
+    // The board timer resolves pairs for both humans and bots.
     if (game.flipLockUntil || game.flipped?.length >= 2) return null;
     const card = boardBotMemoryCard(game, difficulty);
     return card ? { action: "memory-flip", payload: card.id } : null;
@@ -616,7 +618,7 @@ function timeoutBoard(game, uid, settings) {
   }
   if(game.boardMode==="board-memory") {
     if(game.flipLockUntil) return memoryAction(game,uid,"memory-resolve","",settings);
-    if(Date.now()<Number(game.phaseEndsAt)) return;
+    if(serverNow()<Number(game.phaseEndsAt)) return;
     game.flipped=[];
     return startTurn(game,(Number(game.turnIndex)||0)+1,settings);
   }
@@ -648,7 +650,7 @@ export const BoardEngine = {
       const placementTurn=game.boardMode==="board-statki"&&game.phase==="placement"&&!game.placementSubmitted?.[uid];
       if(!placementTurn&&(game.phase!=="playing"||game.currentUid!==uid))return "Możesz wydłużyć tylko własny ruch.";
       const currentEnd=Number(game.phaseEndsAt||0);
-      if(!Number.isFinite(currentEnd)||currentEnd<=Date.now())return "Czas na ten ruch już minął.";
+      if(!Number.isFinite(currentEnd)||currentEnd<=(game.boardMode==="board-memory"?serverNow():Date.now()))return "Czas na ten ruch już minął.";
       game.phaseEndsAt=currentEnd+15000;
       return;
     }
@@ -693,7 +695,7 @@ const pendingMemoryMoves = new WeakSet();
 export function stopBoardGameTimer(){clearInterval(boardTimerId);boardTimerId=0;}
 const safeName=(accounts,uid)=>escapeHtml(accounts[uid]?.nick||"Gracz");
 const boardButton=(action,payload,label,disabled=false,extra="")=>`<button class="${disabled?"ghost":"primary"} board-action-button" data-board-action="${action}" data-board-payload="${escapeHtml(String(payload ?? ""))}" ${disabled?"disabled":""} ${extra}>${label}</button>`;
-const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-Date.now())/1000))}s</b></div>`:"";
+const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(game.boardMode==="board-memory"?serverNow():Date.now()))/1000))}s</b></div>`:"";
 const boardScores=(game,accounts)=>`<div class="board-score-row">${game.players.map(uid=>`<article class="${uid===game.currentUid&&game.phase==="playing"?"is-current":""}">${playerMiniHtml(accounts[uid])}<strong>${Number(game.scores?.[uid]||0)} pkt</strong></article>`).join("")}</div>`;
 const boardRules=info=>`<details class="board-rules"><summary>Jak grać?</summary><div>${arrayOrEmpty(info.rules).map((rule,index)=>`<p><b>${index+1}</b>${escapeHtml(rule)}</p>`).join("")}</div></details>`;
 function boardCommerceHtml(game,room,accounts,currentUser){
@@ -838,6 +840,9 @@ function renderMemory(game,accounts,currentUser){
     <div class="board-turn-banner"><b>${isMine?"TWÓJ RUCH":"RUCH: "+safeName(accounts,game.currentUid)}</b>${boardScores(game,accounts)}</div></section>`;
 }
 
+export const memoryMomentKey = game => JSON.stringify([game.siteGameId || game.startedAt || null,
+  game.currentUid, Number(game.phaseEndsAt), Number(game.flipLockUntil) || 0, arrayOrEmpty(game.flipped)]);
+
 function bindMemory(root, game, actions, expected) {
   for (const card of root.querySelectorAll("[data-board-action='memory-flip']")) {
     card.onclick = async () => {
@@ -854,16 +859,20 @@ function bindMemory(root, game, actions, expected) {
   if (!timer) return;
   const deadline = Number(game.phaseEndsAt);
   const revealEndsAt = Number(game.flipLockUntil) || 0;
+  let nextAttempt = revealEndsAt || deadline;
   const tick = () => {
-    if (!timer.isConnected) return stopBoardGameTimer();
-    const now = Date.now();
+    if (!timer.isConnected) return clearInterval(timerId);
+    const now = serverNow();
     const label = `${Math.max(0, Math.ceil((deadline - now) / 1000))}s`;
     if (timer.textContent !== label) timer.textContent = label;
-    if (now < (revealEndsAt || deadline)) return;
-    stopBoardGameTimer();
-    actions.boardAction(revealEndsAt ? "memory-resolve" : "timeout", "", expected);
+    if (now < nextAttempt || pendingMemoryMoves.has(root)) return;
+    nextAttempt = now + 1500;
+    pendingMemoryMoves.add(root);
+    void Promise.resolve(actions.boardAction(revealEndsAt ? "memory-resolve" : "timeout", "", expected))
+      .then(ok => { if (ok) clearInterval(timerId); })
+      .finally(() => pendingMemoryMoves.delete(root));
   };
-  boardTimerId = window.setInterval(tick, 125);
+  const timerId = boardTimerId = window.setInterval(tick, 125);
   tick();
 }
 
@@ -941,7 +950,7 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     actions.boardUseTimeBoost(button.dataset.boardBoost);
   };});
   if(memory && game.phase==="playing") {
-    bindMemory(root,game,actions,{...expected,flipLockUntil:Number(game.flipLockUntil)||0});
+    bindMemory(root,game,actions,{phase:expected.phase,memoryMoment:memoryMomentKey(game)});
     return;
   }
   root.querySelectorAll("[data-board-action]").forEach(button=>button.addEventListener("click",()=>{

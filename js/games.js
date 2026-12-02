@@ -36,7 +36,7 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261201-1";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261201-1";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261202-6";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261202-9";
 import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261201-1";
