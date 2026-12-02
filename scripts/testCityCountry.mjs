@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { applyCityCountryAction, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
 import { cityBotMove, cityBotWriting } from "../js/cityCountryBot.js";
 import { cityBotWords } from "../content/cityCountryBotWords.js";
+import { cityCountryExplanations } from "../content/cityCountryExplanations.js";
+import { cityAnswerHint } from "../js/cityCountryHints.js";
 
 const players = ["ala","bartek","celina"];
 const config = {cityRounds:3,citySeconds:30,cityLetterPool:["A","B","C"],cityCategoryIds:["country","city","animal"]};
@@ -156,4 +158,24 @@ test("the optional categories have bot answers for every letter and long words m
   assert.equal(cityAnswerMatches("Kolano", "K", "longWord"),false);
   assert.equal(cityAnswerMatches("Kawa z mlekiem", "K", "longWord"),false);
   assert.equal(cityAnswerMatches("Kolano", "K", "body"),true);
+});
+test("answer hints cover every category and do not reject unknown words", () => {
+  for (const [id] of cityCategories) {
+    const records=cityCountryExplanations[id].trim().split("\n");
+    assert.ok(records.length>=18,id);
+    for (const row of records) {
+      const [description,...answers]=row.split("|");
+      assert.ok(description.endsWith(".") && description.length<=145 && answers.length>0, row);
+      for (const answer of answers) assert.ok(answer.trim(),row);
+    }
+  }
+  assert.deepEqual(cityAnswerHint("  FENEK ", "F", "animal"), {status:"known",description:"Mały lis pustynny o dużych uszach."});
+  assert.equal(cityAnswerHint("Iga Swiatek", "I", "person").status,"known");
+  assert.equal(cityAnswerHint("Iga", "I", "name").status,"known");
+  assert.equal(cityAnswerHint("Granat", "G", "thing").status,"unknown");
+  assert.equal(cityAnswerHint("Fenek", "Z", "animal").status,"invalid");
+  assert.equal(cityAnswerHint("Kawa z mlekiem", "K", "longWord").status,"invalid");
+  assert.equal(cityAnswerHint("", "K", "animal"),null);
+  assert.equal(cityCountrySettings({}).cityHints,true);
+  assert.equal(createCityCountryGame(["a","b"],{cityHints:false},100).cityHints,false);
 });

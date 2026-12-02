@@ -148,6 +148,11 @@
 .city-answer-details strong { color: var(--city-ink); }
 .city-answer-details small { color: var(--city-muted); font-size: .73rem; }
 .city-answer-details .city-rejected { color: var(--city-bad); text-decoration: line-through; }
+.city-answer-details .city-answer-hint { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; line-height: 1.35; }
+.city-answer-hint b { padding: 1px 5px; border: 1px solid currentColor; border-radius: 6px; font-size: .68rem; }
+.city-answer-hint.is-known b { color: var(--city-accent); background: #42caaa19; }
+.city-answer-hint.is-unknown b { color: var(--city-ink); background: #9aacdc1a; }
+.city-answer-hint.is-invalid b { color: var(--city-bad); background: #ef54721a; }
 .city-flag { display: grid; position: relative; margin: 0; }
 .city-flag input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .city-flag span {

@@ -1,5 +1,5 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261201-1";
-import { getGameMode } from "./games.js?v=20261202-7";
+import { getGameMode } from "./games.js?v=20261202-8";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261201-1";
 import { minecraftModeIcons } from "./minecraft.js?v=20261201-1";

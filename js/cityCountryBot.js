@@ -1,4 +1,4 @@
-import { cityAnswerMatches, activeCityCategories, citySubmitGraceMs } from "./cityCountry.js?v=20261202-7";
+import { cityAnswerMatches, activeCityCategories, citySubmitGraceMs } from "./cityCountry.js?v=20261202-8";
 import { botDifficulty, botIds } from "./bots.js?v=20261121-8";
 import { cityBotWords } from "../content/cityCountryBotWords.js?v=20261202-7";
 
