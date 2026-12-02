@@ -10957,6 +10957,65 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 }
 .christmas-decor *{pointer-events:none}
 
+.christmas-sleigh-sky{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+}
+.christmas-sleigh-flight{
+  --flight-start:calc(-100% - 12px);
+  --flight-end:calc(100vw + 12px);
+  position:absolute;
+  top:var(--flight-altitude);
+  left:0;
+  width:clamp(245px,31vw,412px);
+  max-width:76vw;
+  opacity:.88;
+  animation:christmas-sleigh-cross var(--flight-duration) linear both;
+}
+.christmas-sleigh-art{display:block;width:100%;height:auto;overflow:visible}
+.christmas-sleigh-flight[data-direction="left"]{
+  --flight-start:calc(100vw + 12px);
+  --flight-end:calc(-100% - 12px);
+}
+.christmas-sleigh-flight[data-direction="left"] .christmas-sleigh-art{scale:-1 1}
+@keyframes christmas-sleigh-cross{
+  from{transform:translate3d(var(--flight-start),0,0)}
+  32%{transform:translate3d(calc(var(--flight-start) * .68 + var(--flight-end) * .32),calc(var(--flight-rise) * .53 - 1dvh),0)}
+  70%{transform:translate3d(calc(var(--flight-start) * .3 + var(--flight-end) * .7),calc(var(--flight-rise) * .86 + 1dvh),0)}
+  to{transform:translate3d(var(--flight-end),var(--flight-rise),0)}
+}
+.christmas-flying-deer{
+  animation:christmas-reindeer-bound .72s var(--stride-delay) ease-in-out infinite;
+}
+.christmas-deer-leg,.christmas-deer-shin{
+  transform-origin:0 0;
+  animation:christmas-reindeer-stride .72s calc(var(--stride-delay) - var(--leg-offset,0s)) ease-in-out infinite;
+}
+.christmas-deer-leg.hind{--leg-offset:.31s}
+.christmas-deer-leg.fore.is-far{--leg-offset:.11s}
+.christmas-deer-leg.hind.is-far{--leg-offset:.43s}
+.christmas-deer-shin{animation-name:christmas-reindeer-knee}
+.christmas-sleigh-carriage{animation:christmas-runner-float 1.8s ease-in-out infinite}
+@keyframes christmas-reindeer-bound{
+  0%,100%{transform:translateY(.8px)}
+  41%{transform:translateY(-2.2px)}
+}
+@keyframes christmas-reindeer-stride{
+  0%,100%{transform:rotate(32deg)}
+  38%{transform:rotate(-52deg)}
+  67%{transform:rotate(-24deg)}
+}
+@keyframes christmas-reindeer-knee{
+  0%,100%{transform:rotate(14deg)}
+  40%{transform:rotate(69deg)}
+  73%{transform:rotate(-15deg)}
+}
+@keyframes christmas-runner-float{50%{transform:translateY(-1.6px)}}
+
 .christmas-snow{position:absolute;inset:0;opacity:.72}
 .christmas-snow i{
   position:absolute;
@@ -11136,10 +11195,10 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .christmas-snow{display:none}
+  .christmas-snow,.christmas-sleigh-sky{display:none}
   :is(.christmas-decor,.christmas-header-trim) *{animation:none}
 }
-@media print{.christmas-decor,.christmas-header-trim{display:none}}
+@media print{.christmas-decor,.christmas-header-trim,.christmas-sleigh-sky{display:none}}
 
 
 /* source: advent.css */
