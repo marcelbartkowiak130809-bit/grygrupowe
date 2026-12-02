@@ -1,8 +1,7 @@
+import { christmasCornerArt, christmasHeaderArt, christmasSnowmanArt } from "./christmasArt.js?v=20261202-11";
+
 const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 let layer;
-
-const headerOrnaments = ["bauble", "star", "cane", "bauble", "bell", "bauble", "star", "bauble",
-  "cane", "bauble", "bell", "star", "bauble", "cane", "star", "bauble"];
 
 export function decorateChristmasHeader(header, enabled = Boolean(document.body.dataset.christmas)) {
   const trim = header?.querySelector(".christmas-header-trim");
@@ -11,9 +10,8 @@ export function decorateChristmasHeader(header, enabled = Boolean(document.body.
   const decoration = document.createElement("div");
   decoration.className = "christmas-header-trim";
   decoration.setAttribute("aria-hidden", "true");
-  decoration.innerHTML = headerOrnaments.map((shape, index) =>
-    `<span class="christmas-header-ornament is-${shape}" style="--position:${2 + index * 6.4}%;--drop:${5 + index % 4 * 3}px;--tilt:${index % 2 ? 12 : -13}deg"><i></i></span>`
-  ).join("");
+  const art = christmasHeaderArt();
+  decoration.innerHTML = `<div class="christmas-header-strand">${art.repeat(7)}</div>`;
   header.prepend(decoration);
 }
 
@@ -35,20 +33,9 @@ export function updateChristmas(screen, now) {
   layer = document.createElement("div");
   layer.className = "christmas-decor";
   layer.setAttribute("aria-hidden", "true");
-  const garland = side => `<div class="christmas-swag christmas-swag-${side}">
-    <span class="christmas-bough"></span>
-    ${Array.from({length:8},(_,index)=>`<i class="christmas-sprig" style="--sprig:${index}"></i>`).join("")}
-    ${Array.from({length:5},(_,index)=>`<i class="christmas-bauble" style="--ornament:${index}"></i>`).join("")}
-  </div>`;
-  layer.innerHTML = `<div class="christmas-snow"></div>${garland("top")}${garland("bottom")}
-    <div class="christmas-snowbank"></div>
-    <div class="christmas-snowman">
-      <i class="christmas-snowman-body"></i>
-      <i class="christmas-snowman-head"></i>
-      <i class="christmas-snowman-nose"></i>
-      <i class="christmas-snowman-hat"></i>
-      <i class="christmas-snowman-scarf"></i>
-    </div>`;
+  layer.innerHTML = `<div class="christmas-snow"></div>
+    ${christmasCornerArt("top")}${christmasCornerArt("bottom")}
+    <div class="christmas-snowbank"></div>${christmasSnowmanArt}`;
   const snow = layer.firstElementChild;
   for (let index = 0; index < 36; index++) {
     const flake = document.createElement("i");
