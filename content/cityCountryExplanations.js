@@ -32,6 +32,7 @@ Państwo w Ameryce Południowej.|Argentyna|Brazylia|Chile|Boliwia|Peru|Kolumbia|
 Państwo wyspiarskie na Pacyfiku.|Nowa Zelandia|Fidżi|Samoa|Tonga|Vanuatu|Nauru|Kiribati|Tuvalu|Palau|Wyspy Marshalla|Wyspy Salomona
 Państwo zajmujące kontynent australijski i pobliskie wyspy.|Australia
 Państwo zajmujące wschodnią część Nowej Gwinei i inne wyspy.|Papua-Nowa Gwinea
+Państwo wyspiarskie położone na zachód od Wielkiej Brytanii.|Republika Irlandii
 `,
   city:`
 Stolica Polski nad Wisłą.|Warszawa
@@ -88,6 +89,13 @@ Miasto w Austrii położone w Alpach.|Innsbruck
 Miasto w Turcji nad Morzem Egejskim.|Izmir
 Miasto w Zjednoczonych Emiratach Arabskich.|Dubaj
 Miasto w Szwecji na północ od Sztokholmu.|Uppsala
+Miasto na dwóch kontynentach, po obu stronach Bosforu.|Stambuł
+Miasto na Sycylii, u podnóża Etny.|Katania
+Austriackie miasto nad Salzachem, w którym urodził się Mozart.|Salzburg
+Stolica Kanady, leżąca w prowincji Ontario.|Ottawa
+Miasto w Polsce nad Popradem, znane z wód mineralnych.|Muszyna
+Miasto na polskim wybrzeżu, położone w pobliżu jeziora Łebsko.|Łeba
+Duńskie miasto na wyspie Fionia, w którym urodził się Hans Christian Andersen.|Odense
 `,
   animal:`
 Mały lis pustynny o dużych uszach.|Fenek
@@ -162,6 +170,28 @@ Płaz bezogonowy.|Żaba|Ropucha|Rzekotka
 Owad znany m.in. z charakterystycznego brzęczenia.|Cykada
 Owad, którego larwa jest gąsienicą.|Motyl|Ćma
 Pajęczak o ośmiu nogach.|Pająk
+Drapieżny ssak z rodziny łasicowatych, żyjący w zimnych rejonach półkuli północnej.|Rosomak
+Samica bydła domowego, hodowana m.in. dla mleka.|Krowa
+Udomowiony ptak hodowany dla jaj i mięsa.|Kura
+Samiec kury domowej, znany z piania.|Kogut
+Ptak wodny o szerokim dziobie i palcach połączonych błonami pławnymi.|Kaczka
+Ptak wodny spokrewniony z kaczkami i łabędziami.|Gęś
+Ptak z Ameryki Północnej, którego samce mogą rozkładać ogon jak wachlarz.|Indyk
+Duży ptak wodny o długiej szyi i szerokich skrzydłach.|Łabędź
+Ssak z długimi uszami, którego domowe odmiany można hodować.|Królik
+Sprężysty biegacz z długimi uszami, spotykany m.in. na polach.|Zając
+Dzikie zwierzę z rodziny świniowatych, które ryje w ziemi w poszukiwaniu pokarmu.|Dzik
+Ssak gospodarski o charakterystycznym ryju.|Świnia
+Ssak domowy hodowany m.in. dla mleka, który dobrze wspina się po skałach.|Koza
+Jadowity pajęczak ze szczypcami i zakrzywionym kolcem na końcu odwłoka.|Skorpion
+Owad gromadzący pyłek. Niektóre gatunki wytwarzają miód.|Pszczoła
+Owad żyjący w kolonii, zwykle z królową i robotnicami.|Mrówka
+Owad, którego samice wielu gatunków żywią się krwią.|Komar
+Niewielki chrząszcz, często czerwony w czarne kropki.|Biedronka
+Niewielka ryba słodkowodna, której grzbiet ma wyraźne kolce.|Ciernik
+Słodkowodna ryba drapieżna z szerokim pyskiem i ostrymi zębami.|Szczupak
+Słodkowodna ryba z wąsikami przy pysku, często podawana na święta.|Karp
+Duża ryba słodkowodna z długimi wąsami przy pysku.|Sum
 `,
   plant:`
 Drzewo iglaste, często wybierane na choinkę.|Jodła|Świerk
@@ -192,6 +222,9 @@ Roślina zielna, której kłącze ma ostry, aromatyczny smak.|Imbir
 Krzewinka o drobnych kwiatach, barwiąca wrzosowiska na fioletowo.|Wrzos
 Roślina o aromatycznych koszyczkach kwiatowych używanych w naparach.|Rumianek
 Popularna roślina doniczkowa o grubych, błyszczących liściach.|Zamiokulkas
+Drzewo o długich, często zwisających gałęziach, rosnące w wilgotnych miejscach.|Wierzba
+Roślina o białych płatkach i żółtym środku, popularna na trawnikach.|Stokrotka
+Roślina pnąca, która może porastać mury i pnie drzew.|Bluszcz
 `,
   name:`
 Imię żeńskie pochodzenia hebrajskiego.|Anna|Ewa|Maria|Hanna|Joanna|Elżbieta
@@ -218,6 +251,17 @@ Potoczna forma imienia Antoni.|Antek
 Potoczna forma imienia Bartłomiej lub Bartosz.|Bartek
 Imię męskie związane z łacińską nazwą miasta Rzym.|Roman
 Imię żeńskie używane w Polsce.|Alicja|Nikola|Oliwia|Weronika|Izabela|Ewelina|Iga|Lena|Celina|Dorota|Teresa|Daria|Maja|Nina|Iwona
+Żeńskie imię. Jego częstym zdrobnieniem jest Ada.|Adrianna
+Żeńskie imię zapisywane też jako Izabela. Zdrobniale Iza.|Izabella
+Żeńskie imię, które skraca się m.in. do Domi.|Dominika
+Zdrobnienie od imienia Urszula.|Ula
+Żeńskie imię, odpowiednik polskiej Heleny w wielu językach.|Elena
+Męskie imię, od którego pochodzi zdrobnienie Darek.|Dariusz|Darek
+Męskie imię, od którego pochodzi zdrobnienie Arek.|Arkadiusz|Arek
+Zdrobnienie od imienia Grzegorz.|Grześ
+Zdrobnienie od imienia Stanisław.|Staś
+Zdrobnienie od imienia Aleksander.|Olek
+Męskie imię, od którego pochodzi zdrobnienie Franek.|Franciszek|Franek
 `,
   thing:`
 Naczynie służące do picia.|Filiżanka|Kubek|Szklanka|Kielich
@@ -245,6 +289,22 @@ Przedmiot lub urządzenie używane w kuchni.|Toster|Otwieracz|Czajnik|Tarka|Cedz
 Przedmiot używany na łóżku lub przy odpoczynku.|Poduszka|Materac|Koc|Kołdra
 Przedmiot zakładany na głowę albo wokół szyi.|Czapka|Chustka|Szalik|Hełm
 Zabawka obracająca się na końcu sznurka.|Jojo
+Składany przedmiot do siedzenia lub leżenia, często na plaży.|Leżak
+Sprzęt domowy do zbierania kurzu z podłogi i dywanów.|Odkurzacz
+Przyrząd z powierzchnią grzejną do wygładzania ubrań.|Żelazko
+Sprzęt z bębnem, który pierze ubrania.|Pralka
+Urządzenie do przechowywania produktów w niskiej temperaturze.|Lodówka
+Urządzenie do suszenia włosów albo prania, zależnie od rodzaju.|Suszarka
+Uchwyt służący do otwierania i zamykania drzwi lub okna.|Klamka
+Przedmiot wkładany do zamka, żeby go otworzyć albo zamknąć.|Klucz
+Mały zamek z metalowym kabłąkiem, zakładany np. na bramę.|Kłódka
+Elastyczny przedmiot używany np. do spinania przedmiotów lub związania włosów.|Gumka|Gumka recepturka
+Miękki przyrząd z włosiem służący np. do malowania.|Pędzel
+Urządzenie do łączenia kartek metalowymi zszywkami.|Zszywacz
+Przybór do ostrzenia ołówków i kredek.|Temperówka
+Przyrząd z tarczą lub wyświetlaczem, który mierzy temperaturę.|Termometr
+Sprzęt do oglądania odległych obiektów obojgiem oczu.|Lornetka
+Zabawka unoszona przez wiatr, trzymana na sznurku.|Latawiec
 `,
   food:`
 Zupa z buraków o charakterystycznym czerwonym kolorze.|Barszcz|Barszcz czerwony
@@ -305,6 +365,20 @@ Gęsty przetwór z owoców.|Dżem|Konfitura|Powidła
 Słodki wyrób z kakao, cukru i tłuszczu kakaowego.|Czekolada
 Słodka masa do dekorowania wypieków, zwykle na bazie cukru.|Lukier
 Słodki wypiek z ciasta parzonego, podłużny i nadziewany kremem.|Ekler
+Potrawa lub wypiek z masy na bazie mąki.|Ciasto
+Gęsta zupa z grochu, często gotowana z wędzonką.|Grochówka
+Zupa z kaszą, ziemniakami i warzywami.|Krupnik
+Zupa z kiszonych ogórków i ziemniaków, zwykle na wywarze.|Ogórkowa|Zupa ogórkowa
+Mięso w panierce, tradycyjnie z rozbitego plastra schabu.|Schabowy|Kotlet schabowy
+Danie z gotowanych ziemniaków i mąki, zwykle krojone na skos.|Kopytka
+Polskie kluski z charakterystycznym wgłębieniem.|Kluski śląskie
+Okrągłe kluski ziemniaczane, często z mięsnym farszem.|Pyzy
+Słony twaróg, często rozrabiany ze śmietaną lub szczypiorkiem.|Gzik
+Zapiekane pieczywo, w Polsce zwykle z pieczarkami i serem.|Zapiekanka
+Chrupkie placki wypiekane w gofrownicy.|Gofry
+Małe kruche wypieki, które mogą mieć np. kawałki czekolady.|Ciastka
+Orzechowa pasta do smarowania kanapek i naleśników.|Masło orzechowe
+Makaron podawany z sosem, którego nazwa kojarzy się z Bolonią.|Spaghetti bolognese
 `,
   produce:`
 Owoc z grupy cytrusów.|Cytryna|Limonka|Pomarańcza|Mandarynka|Grejpfrut|Pomelo|Ugli
@@ -333,6 +407,11 @@ Podłużne warzywo z rodziny dyniowatych, często podawane na ciepło.|Cukinia
 Warzywo dyniowate o miąższu używanym m.in. do zup, puree i ciast.|Dynia
 W kuchni warzywo, w botanice owoc rośliny z rodziny psiankowatych.|Pomidor|Papryka|Bakłażan
 Roślina warzywna o kwaśnych ogonkach używanych do ciast i kompotów.|Rabarbar
+Owoc palmy kokosowej o twardej skorupie i białym miąższu.|Kokos|Orzech kokosowy
+Miękki owoc o jasnozielonej lub żółtej skórce i drobnych nasionach.|Guawa
+Okrągły owoc o jasnym miąższu i słodkim smaku.|Melon
+Kłącze o ostrym smaku używane do przyprawiania potraw.|Imbir
+W kuchni wykorzystuje się jego liście lub zgrubiały korzeń.|Seler
 `,
   car:`
 Niemiecka marka samochodów.|Audi|BMW|Mercedes|Mercedes-Benz|Volkswagen|Porsche|Opel|Maybach
@@ -389,6 +468,11 @@ Polski aktor i prowadzący „Familiadę”.|Karol Strasburger
 Amerykańska prezenterka znana z własnego programu telewizyjnego.|Oprah Winfrey
 Amerykański producent i współzałożyciel studia animacji Disneya.|Walt Disney
 Polska wokalistka jazzowa znana m.in. z utworu „Papaya”.|Urszula Dudziak
+Polska sportsmenka, która zdobywała medale olimpijskie w rzucie młotem.|Anita Włodarczyk
+Polski aktor, zagrał m.in. w serialach Świat według Kiepskich i Ranczo.|Andrzej Grabowski
+Polska aktorka, odtwórczyni roli Haliny w Świecie według Kiepskich.|Marzena Kipiel-Sztuka
+Aktor, który zagrał Iron Mana w filmach Marvela.|Robert Downey Jr|Robert Downey Junior
+Aktor znany z roli Harry’ego Pottera.|Daniel Radcliffe
 `,
   sport:`
 Sport drużynowy, w którym piłkę kopie się do bramki rywala.|Piłka nożna|Futbol
@@ -433,6 +517,9 @@ Drużynowy sport z dyskiem, w którym punkt zdobywa się przez chwyt w polu punk
 Gra zespołowa dla osób niewidomych lub słabowidzących z piłką wydającą dźwięk.|Goalball
 Sport związany z jazdą na nartach w różnych konkurencjach.|Narciarstwo
 Bieg lub marsz z psem przypiętym do pasa biegacza.|Canicross
+Rywalizacja w trafianiu strzałami w tarczę.|Łucznictwo
+Gra, w której bile trafiają do kieszeni po uderzeniu kijem.|Bilard
+Rywalizacja w zbiciu kręgli kulą.|Kręgle
 `,
   profession:`
 Projektuje budynki i przestrzenie.|Architekt
@@ -466,6 +553,10 @@ Bierze udział w akcjach ratunkowych i gaszeniu pożarów.|Strażak|Strażaczka
 Zajmuje się uprawą roślin lub hodowlą zwierząt.|Rolnik|Rolniczka
 Robi zdjęcia zawodowo.|Fotograf|Fotografka
 Projektuje, wykonuje lub naprawia biżuterię.|Jubiler|Jubilerka
+Pomaga klientom wybrać produkty i obsługuje sprzedaż.|Sprzedawca|Sprzedawczyni
+Projektuje budynki i przygotowuje plany ich budowy.|Architektka
+Obsługuje klientów w restauracji, przyjmuje zamówienia i podaje dania.|Kelner|Kelnerka
+Układa bukiety i inne kompozycje z kwiatów.|Florysta|Florystka
 `,
   game:`
 Gra z klockowym światem, wydobywaniem surowców i budowaniem.|Minecraft
@@ -498,6 +589,12 @@ Gra RPG osadzona w futurystycznym Night City.|Cyberpunk 2077
 Gra wyścigowa z otwartym światem osadzonym w Meksyku.|Forza Horizon 5
 Gra zręcznościowa, w której uczestnicy pokonują kolorowe tory przeszkód.|Fall Guys
 Gra logiczna, w której przesuwa się skrzynie na wyznaczone pola.|Sokoban
+Gra platformowa o walce z bossami, stylizowana na stare kreskówki.|Cuphead
+Gra mobilna, w której łączy się kolorowe cukierki w rzędy.|Candy Crush Saga|Candy Crush
+Gra o ucieczce po torach przed inspektorem oraz jego psem.|Subway Surfers
+Gra wyścigowa z postaciami ze świata Mario.|Mario Kart|Mario Kart 8 Deluxe
+Gra, w której można zastawiać przejścia pułapkami i rozbrajać ładunek.|Rainbow Six Siege
+Gra platformowa, w której omija się przeszkody w rytm muzyki.|Geometry Dash
 `,
   movie:`
 Film science fiction, którego akcja dzieje się na Pandorze.|Avatar
@@ -544,6 +641,9 @@ Film animowany o nastolatku, który ukrywa swoje pochodzenie morskiego potwora.|
 Musical filmowy o aktorce i pianiście jazzowym w Los Angeles.|La La Land
 Serial o podróżującym w czasie Doktorze i jego towarzyszach.|Doctor Who
 Serial o ocalałych z katastrofy samolotu na tajemniczej wyspie.|Lost|Zagubieni
+Animowany film o wiejskiej kurce i próbie ucieczki z fermy.|Uciekające kurczaki
+Serial o rodzinie i sąsiadach mieszkających na wsi, z udziałem postaci wójta i proboszcza.|Ranczo
+Serial o perypetiach pracowników firmy sprzedającej papier.|The Office|Biuro
 `,
   song:`
 Utwór Queen, który łączy balladę, operowe głosy i rock.|Bohemian Rhapsody
@@ -600,6 +700,15 @@ Utwór zespołu Survivor wykorzystany w filmie „Rocky III”.|Eye of the Tiger
 Utwór grupy Gorillaz z albumu „Demon Days”.|Feel Good Inc.
 Utwór Daft Punk nagrany z Pharrellem Williamsem i Nile’em Rodgersem.|Get Lucky
 Piosenka zespołu The Cranberries z albumu „No Need to Argue”.|Zombie
+Utwór zespołu Queen, często odtwarzany po zwycięstwach sportowych.|We Are the Champions
+Piosenka zespołu ABBA, która dała mu zwycięstwo w Eurowizji.|Waterloo
+Utwór Coldplay z albumu Parachutes.|Yellow
+Utwór z debiutanckiego albumu zespołu Lady Pank.|Mniej niż zero
+Piosenka Wilków, której tytuł to zdrobnienie od imienia Barbara.|Baśka
+Utwór Budki Suflera z wokalem Krzysztofa Cugowskiego.|Takie tango
+Piosenka Małgorzaty Ostrowskiej z Podróży pana Kleksa.|Meluzyna
+Piosenka Urszuli skomponowana przez Romualda Lipkę.|Malinowy król
+Piosenka Kayah i Gorana Bregovicia.|Śpij kochanie, śpij
 `,
   instrument:`
 Drewniany instrument smyczkowy o wysokim brzmieniu.|Skrzypce
@@ -631,6 +740,7 @@ Instrument perkusyjny, który potrząsa się w rytm muzyki.|Marakasy
 Instrument perkusyjny z szeregiem strojonych drewnianych płytek.|Ksylofon|Marimba
 Instrument perkusyjny ze strojonymi metalowymi płytkami.|Wibrafon|Dzwonki orkiestrowe
 Metalowy instrument perkusyjny uderzany pałką.|Gong
+Drewniane pudełko, na którym można siedzieć i wybijać rytm dłońmi.|Kahon|Cajón
 `,
   body:`
 Staw między udem a podudziem.|Kolano
@@ -664,6 +774,8 @@ Obszar tułowia pod klatką piersiową.|Brzuch
 Obszar na połączeniu szyi i tułowia albo między szyją a ramieniem.|Kark|Bark
 Część mózgu ważna dla pamięci.|Hipokamp
 Tkanka układu nerwowego zawierająca m.in. ciała komórek nerwowych.|Istota szara
+Twarda płytka na końcu palca.|Paznokieć
+Kości tworzące boki klatki piersiowej.|Żebra
 `,
   landmark:`
 Rzeka przepływająca m.in. przez Kraków i Warszawę.|Wisła
@@ -701,6 +813,7 @@ Najwyższy szczyt Afryki, w Tanzanii.|Kilimandżaro
 Wulkan i najwyższy szczyt Japonii.|Fudżi|Fuji
 Szczyt w paśmie Kaukazu.|Elbrus|Kazbek
 Najwyższa góra świata, w Himalajach.|Mount Everest|Everest
+Rzeka, która płynie przez Rzym.|Tyber
 `,
   character:`
 Superbohater DC, który walczy z przestępczością w Gotham.|Batman
@@ -740,6 +853,12 @@ Pluszowy miś lubiący miód, stworzony przez A.A. Milne’a.|Kubuś Puchatek|Wi
 Dziewczynka z rudymi warkoczami z książek Astrid Lindgren.|Pippi|Pippi Pończoszanka
 Fikcyjny archeolog znany z przygodowych filmów.|Indiana Jones
 Fikcyjny pirat znany z serii „Piraci z Karaibów”.|Jack Sparrow
+Rozpieszczony kot o rudym futrze, który uwielbia lazanię.|Garfield
+Mały pomarańczowy błazenek poszukiwany przez ojca w animacji Pixara.|Nemo
+Bohaterka, która znajduje niezwykły świat po drugiej stronie małych drzwi.|Koralina|Coraline
+Pies z animacji, który rozwiązuje zagadki z grupą znajomych.|Scooby-Doo
+Niebieski jeż z gier Segi, który potrafi bardzo szybko biegać.|Sonic|Sonic the Hedgehog
+Złoczyńca z uniwersum Batmana, znany z wyglądu przypominającego klauna.|Joker
 `,
   artist:`
 Brytyjska wokalistka znana z albumów „21”, „25” i „30”.|Adele
@@ -785,6 +904,11 @@ Francuski duet elektroniczny znany z robotycznych hełmów.|Daft Punk
 Szwedzki zespół popowy, który wygrał Eurowizję utworem „Waterloo”.|ABBA
 Irlandzki zespół rockowy, którego wokalistą jest Bono.|U2
 Niemiecki zespół znany z ciężkiego brzmienia i efektów scenicznych.|Rammstein
+Polski zespół rockowy znany m.in. z utworu Mniej niż zero.|Lady Pank
+Polski zespół rockowy znany m.in. z utworu Baśka.|Wilki
+Polski zespół znany m.in. z utworu Takie tango.|Budka Suflera
+Polska piosenkarka znana z utworów Malinowy król i Dmuchawce, latawce, wiatr.|Urszula
+Polska piosenkarka znana m.in. z utworu Meluzyna.|Małgorzata Ostrowska
 `,
   drink:`
 Napój uzyskany przez wyciskanie owoców lub warzyw.|Sok|Sok jabłkowy|Sok pomarańczowy|Sok pomidorowy|Jabłkowy sok|Pomidorowy sok
@@ -816,6 +940,9 @@ Napój roślinny, który można stosować zamiast mleka.|Napój owsiany|Owsiane 
 Gęsty napój z miksowanych składników, najczęściej owoców lub warzyw.|Smoothie
 Napój zazwyczaj zawierający kofeinę, sprzedawany jako pobudzający.|Energetyk|Napój energetyczny
 Napój z wodą i składnikami mineralnymi, przeznaczony m.in. do picia podczas wysiłku.|Izotonik|Napój izotoniczny
+Napój z mleka i lodów albo mleka i zmiksowanych owoców.|Koktajl mleczny|Milkshake
+Napój z mleka i pianki mlecznej z dolanym espresso, często podawany warstwowo.|Latte macchiato
+Zielona herbata z Japonii, najczęściej sprzedawana w całych liściach.|Sencha
 `,
   transport:`
 Pojazd drogowy do przewożenia większej liczby pasażerów.|Autobus|Autokar
@@ -846,6 +973,11 @@ Statek powietrzny unoszony przez obracające się łopaty.|Helikopter|Śmigłowi
 Statek powietrzny unoszący się dzięki gazowi lżejszemu od powietrza lub gorącemu powietrzu.|Balon|Sterowiec
 Lekki statek powietrzny, którym steruje się m.in. przez przesuwanie ciężaru ciała.|Lotnia
 Pojazd przeznaczony do przemieszczania się w kosmosie, napędzany silnikiem rakietowym.|Rakieta|Rakieta kosmiczna
+Rower o dwóch miejscach ustawionych zwykle jedno za drugim.|Tandem
+Wysoki pojazd na czterech kołach przeznaczony m.in. do jazdy terenowej.|Quad
+Jednoosobowy pojazd z jednym kołem pomiędzy pedałami.|Monocykl
+Jednoosobowy pojazd poruszany przez odpychanie się nogą lub przez silnik.|Hulajnoga elektryczna
+Okręt zaprojektowany do pływania pod powierzchnią wody.|Okręt podwodny|Łódź podwodna
 `,
   longWord:`
 Sztuka wykonywania trudnych ćwiczeń ruchowych i figur.|Akrobatyka
@@ -894,5 +1026,11 @@ Zdolność tworzenia obrazów lub pomysłów w myślach.|Wyobraźnia
 Wspólne działanie na rzecz określonego celu.|Współpraca
 Zawód związany z naprawą i konserwacją zegarów oraz zegarków.|Zegarmistrz
 Uwaga poświęcona jakiemuś tematowi lub aktywności.|Zainteresowanie
+Przymiotnik określający coś, czego nie da się zastąpić.|Niezastąpiony
+Możliwość wykonywania kilku zadań w tym samym czasie.|Wielozadaniowość
+Wymyślanie lub wykonywanie czegoś na bieżąco, bez gotowego planu.|Improwizacja
+Odnawianie części lub odzyskiwanie sił po wysiłku.|Regeneracja
+Proces komputerowego przetwarzania danych o dźwięku lub obrazie do postaci cyfrowej.|Digitalizacja
+Podejście zakładające ograniczenie używanych rzeczy lub środków do minimum.|Minimalizm
 `,
 };
