@@ -7001,8 +7001,10 @@ body:has(.home-menu-page,.route-three-fronts) {
 .chess-board .chess-cell.is-selected { background: #edd687; color: #2e1f2d; }
 .chess-board .chess-cell.is-check { background: radial-gradient(#da575f 0 37%, #a54d55 84%); color: white; }
 .chess-cell::after { position: absolute; content: ""; pointer-events: none; }
-.chess-cell.can-move::after { inset: 36%; border-radius: 50%; background: #174c43b0; outline: 1px solid #def7d688; }
-.chess-cell.can-capture::after { inset: 3%; border: 4px solid #295c51; border-radius: 9px; }
+.chess-board:not([data-chess-dragging]) .chess-cell.can-move::after,
+.chess-cell[data-chess-drag-target="move"]::after { inset: 36%; border-radius: 50%; background: #174c43b0; outline: 1px solid #def7d688; }
+.chess-board:not([data-chess-dragging]) .chess-cell.can-capture::after,
+.chess-cell[data-chess-drag-target="capture"]::after { inset: 3%; border: 4px solid #295c51; border-radius: 9px; }
 .chess-board button.chess-cell:focus-visible { z-index: 2; outline: 3px solid #1957a0; outline-offset: -3px; }
 .chess-piece, .game-visual-board-chess > span {
   font-family: "DejaVu Sans", "Segoe UI Symbol", "Apple Symbols", serif;
@@ -7011,6 +7013,18 @@ body:has(.home-menu-page,.route-three-fronts) {
   line-height: 1;
 }
 .chess-cell .chess-piece { font-size: clamp(24px, 10.5cqw, 64px); }
+.chess-board { user-select: none; }
+.chess-board .chess-cell[data-chess-source] { cursor: grab; touch-action: none; }
+.chess-board[data-chess-dragging], .chess-board[data-chess-dragging] .chess-cell { cursor: grabbing; }
+.chess-board[data-chess-dragging] button.chess-cell:hover { filter: none; }
+.chess-board[data-chess-dragging] .chess-cell.is-selected:not([data-chess-drag-origin]).light { background: #e5c3a3; }
+.chess-board[data-chess-dragging] .chess-cell.is-selected:not([data-chess-drag-origin]).dark { background: #89595b; }
+.chess-board .chess-cell[data-chess-drag-origin] { z-index: 3; background: #edd687; }
+.chess-cell[data-chess-drag-origin] .chess-piece {
+  transform: translate(var(--chess-drag-x), var(--chess-drag-y)) scale(1.12);
+  pointer-events: none;
+}
+.chess-cell[data-chess-drag-hover] { box-shadow: inset 0 0 0 3px #f7ebac; }
 .chess-w { color: #fff5df; text-shadow: 0 2px 1px #35252e; -webkit-text-stroke: 1px #5f4248; }
 .chess-b { color: #252039; text-shadow: 0 2px 1px #1e122778; -webkit-text-stroke: .6px #d1ab98; }
 .chess-file, .chess-rank { position: absolute; font: 700 clamp(8px, 2.1cqw, 12px)/1 system-ui; }

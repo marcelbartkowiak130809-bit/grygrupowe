@@ -41,9 +41,59 @@ function chessBoard(position, ownColor, selected, moves, last, playable) {
       target?(target.captured?"can-capture":"can-move"):""].join(" ");
     const label=piece?`${square}, ${piece.color==="w"?"białe":"czarne"}, ${pieceNames[piece.type]}`:square;
     const inner=`${offset%8===0?`<small class="chess-rank" aria-hidden="true">${rank}</small>`:""}${offset>=56?`<small class="chess-file" aria-hidden="true">${file}</small>`:""}${piece?icon(piece.type,piece.color):""}`;
-    if(source||target)return `<button type="button" class="${classes}" data-chess-square="${square}" aria-label="${label}${target?", dostępny ruch":""}" ${source?`aria-pressed="${selected===square}"`:""}>${inner}</button>`;
+    if(source||target)return `<button type="button" class="${classes}" data-chess-square="${square}" aria-label="${label}${target?", dostępny ruch":""}" ${source?`data-chess-source aria-pressed="${selected===square}"`:""}>${inner}</button>`;
     return `<div class="${classes}" data-chess-square="${square}" ${piece?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${inner}</div>`;
   }).join("");
+}
+
+function clearDrag(view) {
+  const drag=view.drag;
+  if(!drag)return;
+  view.drag=null;
+  drag.source.removeAttribute("data-chess-drag-origin");
+  drag.hover?.removeAttribute("data-chess-drag-hover");
+  for(const cell of drag.element.querySelectorAll("[data-chess-drag-target]"))cell.removeAttribute("data-chess-drag-target");
+  drag.element.removeAttribute("data-chess-dragging");
+  if(drag.element.hasPointerCapture(drag.id))drag.element.releasePointerCapture(drag.id);
+}
+
+function bindChessDrag(element, view, board, moveTo) {
+  element.onpointerdown=event=>{
+    const source=event.target.closest("[data-chess-source]");
+    if(!source || event.button!==0 || !event.isPrimary || view.pending || view.drag)return;
+    view.drag={element,source,id:event.pointerId,x:event.clientX,y:event.clientY};
+  };
+  element.onpointermove=event=>{
+    const drag=view.drag;
+    if(drag?.id!==event.pointerId)return;
+    if(!drag.moves){
+      if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<6)return;
+      drag.moves=board.moves({square:drag.source.dataset.chessSquare,verbose:true});
+      element.setPointerCapture(event.pointerId);
+      element.setAttribute("data-chess-dragging","");
+      drag.source.setAttribute("data-chess-drag-origin","");
+      for(const move of drag.moves){
+        element.querySelector(`[data-chess-square="${move.to}"]`).dataset.chessDragTarget=move.captured?"capture":"move";
+      }
+    }
+    const rect=drag.source.getBoundingClientRect();
+    element.style.setProperty("--chess-drag-x",`${event.clientX-(rect.left+rect.width/2)}px`);
+    element.style.setProperty("--chess-drag-y",`${event.clientY-(rect.top+rect.height/2)}px`);
+    drag.hover?.removeAttribute("data-chess-drag-hover");
+    drag.hover=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-chess-drag-target]");
+    drag.hover?.setAttribute("data-chess-drag-hover","");
+  };
+  element.onpointerup=event=>{
+    const drag=view.drag;
+    if(drag?.id!==event.pointerId)return;
+    const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-chess-square]");
+    const square=element.contains(cell)?cell.dataset.chessSquare:"";
+    clearDrag(view);
+    if(drag.moves)moveTo(drag.source.dataset.chessSquare,square,drag.moves);
+  };
+  element.onpointercancel=event=>{if(view.drag?.id===event.pointerId)clearDrag(view);};
+  element.onpointerleave=event=>{if(view.drag?.id===event.pointerId&&!view.drag.moves)clearDrag(view);};
+  element.onlostpointercapture=event=>{if(event.target===element&&view.drag?.id===event.pointerId)clearDrag(view);};
 }
 
 function historyMarkup(log,ply,live) {
@@ -65,10 +115,11 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
   const game=room.game, profiles={...room.playerProfiles,...accounts}, log=chessMoveLog(game);
   const key=JSON.stringify([room.roomId,currentUser,game.siteGameId||game.chessStartedAt]);
   let view=positions.get(root);
-  if(view?.key!==key){view={key,live:chessPosition(game),log:JSON.stringify(log)};positions.set(root,view);}
+  if(view?.key!==key){if(view)clearDrag(view);view={key,live:chessPosition(game),log:JSON.stringify(log)};positions.set(root,view);}
   const latest=JSON.stringify(log);
   const animateMove=view.log!==latest && view.ply===undefined && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(view.log!==latest){
+    clearDrag(view);
     view.live=chessPosition(game);
     view.log=latest;
     view.selected="";
@@ -81,6 +132,7 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
   const moves=board.history({verbose:true}), last=moves.at(-1);
   const turn=game.phase==="playing" && game.currentUid===currentUser;
   const playable=turn&&live&&!view.promotion;
+  if(!playable)clearDrag(view);
   const targets=playable&&view.selected?board.moves({square:view.selected,verbose:true}):[];
   const header=game.phase==="result"?(game.winners?.length?`Wygrywa ${nick(profiles,game.winners[0])}`:"Remis")
     :turn?"Twój ruch":`Ruch gracza ${nick(profiles,game.currentUid)}`;
@@ -122,6 +174,20 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
     try { await actions.boardAction(kind,payload,expected); }
     finally { view.pending=false; }
   };
+  const moveTo=(from,to,moves)=>{
+    const options=moves.filter(move=>move.to===to);
+    if(!options.length||view.pending)return false;
+    if(options[0].promotion){
+      view.selected=from;
+      view.promotion={from,to,choices:options.map(move=>move.promotion)};
+      draw();
+      root.querySelector("[data-chess-promote]")?.focus({preventScroll:true});
+    }else{
+      void submit("chess-move",`${from}|${to}`);
+    }
+    return true;
+  };
+  bindChessDrag(root.querySelector(".chess-board"),view,board,moveTo);
   const list=root.querySelector(".chess-history-list");
   if(live)list.scrollTop=list.scrollHeight;
   const main=root.querySelector("[data-chess-game]");
@@ -129,6 +195,7 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
     const button=event.target.closest("button");
     if(!button||button.disabled||view.pending)return;
     if(button.hasAttribute("data-chess-ply")){
+      clearDrag(view);
       const value=button.dataset.chessPly;
       view.ply=value==="live"||Number(value)===log.length?undefined:Number(value);
       view.selected="";
@@ -136,14 +203,7 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
       draw();
     }else if(button.dataset.chessSquare){
       const square=button.dataset.chessSquare;
-      const options=targets.filter(move=>move.to===square);
-      if(options[0]?.promotion){
-        view.promotion={from:view.selected,to:square,choices:options.map(move=>move.promotion)};
-        draw();
-        root.querySelector("[data-chess-promote]")?.focus({preventScroll:true});
-      }else if(options.length){
-        submit("chess-move",`${view.selected}|${square}`);
-      }else{
+      if(!moveTo(view.selected,square,targets)){
         view.selected=view.selected===square?"":square;
         draw();
         if(event.detail===0)root.querySelector(".chess-cell.can-move,.chess-cell.can-capture")?.focus({preventScroll:true});
