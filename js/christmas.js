@@ -1,9 +1,26 @@
 const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 let layer;
 
+const headerOrnaments = ["bauble", "star", "cane", "bauble", "bell", "bauble", "star", "bauble",
+  "cane", "bauble", "bell", "star", "bauble", "cane", "star", "bauble"];
+
+export function decorateChristmasHeader(header, enabled = Boolean(document.body.dataset.christmas)) {
+  const trim = header?.querySelector(".christmas-header-trim");
+  if (!enabled) return trim?.remove();
+  if (!header || trim) return;
+  const decoration = document.createElement("div");
+  decoration.className = "christmas-header-trim";
+  decoration.setAttribute("aria-hidden", "true");
+  decoration.innerHTML = headerOrnaments.map((shape, index) =>
+    `<span class="christmas-header-ornament is-${shape}" style="--position:${2 + index * 6.4}%;--drop:${5 + index % 4 * 3}px;--tilt:${index % 2 ? 12 : -13}deg"><i></i></span>`
+  ).join("");
+  header.prepend(decoration);
+}
+
 export function updateChristmas(screen, now) {
   const playing = ["game", "solo", "three-fronts"].includes(screen);
   const enabled = monthInPoland.format(now) === "12" && screen !== "shop" && !screen.startsWith("public:");
+  decorateChristmasHeader(document.querySelector(".topbar"), enabled);
   if (!enabled) {
     layer?.remove();
     layer = undefined;

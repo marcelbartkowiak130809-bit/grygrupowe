@@ -4,7 +4,7 @@ import { changelogEntries, latestChangelog } from "./changelog.js?v=20261201-1";
 import {claimSoloReward} from './soloRewards.js?v=20261117-10';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js";
-import { updateChristmas } from "./christmas.js?v=2";
+import { decorateChristmasHeader, updateChristmas } from "./christmas.js?v=3";
 import { minecraftHintPurchase } from './minecraftHints.js?v=20261201-1';
 import { renderLastBackpack } from './lastBackpack.js?v=20261201-1';
 import { renderAlexJourney } from './alexJourney.js?v=20261201-1';
@@ -3765,6 +3765,7 @@ function syncAppShell() {
   const shell = document.createElement("template");
   shell.innerHTML = markup;
   const header = shell.content.firstElementChild;
+  decorateChristmasHeader(header);
   if (old) old.replaceWith(header);
   else {
     root.innerHTML = '<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>';
