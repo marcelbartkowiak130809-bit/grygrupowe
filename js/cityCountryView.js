@@ -1,14 +1,21 @@
 import { Audio } from "./audio.js?v=20261201-1";
-import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-8";
+import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-13";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261201-1";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261202-8";
-import { cityAnswerHint } from "./cityCountryHints.js?v=20261202-8";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261202-13";
+import { cityAnswerHint } from "./cityCountryHints.js?v=20261202-13";
+
+export const cityStopOptions = [
+  ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],
+  ["Czas ×2","Po naciśnięciu STOP pozostały czas płynie dwa razy szybciej."],
+  ["3 sekundy","Po naciśnięciu STOP pozostali mają najwyżej 3 sekundy."],
+  ["Od razu","STOP zamyka rundę i zapisuje to, co pozostali zdążyli wpisać."],
+];
 
 export function renderCityCountrySettings(room, host) {
   const settings = cityCountrySettings(room.settings);
-  const { cityRounds,citySeconds,cityLetterPool,cityCategoryIds,cityStop,cityHints } = settings;
+  const { cityRounds,citySeconds,cityLetterPool,cityCategoryIds,cityStopMode,cityHints } = settings;
   const select = (label,key,values,current,suffix) => `<label>${label}<select data-city-setting="${key}" ${host?"":"disabled"}>${values.map(value=>
     `<option value="${value}" ${value===current?"selected":""} ${key==="cityRounds"&&value>cityLetterPool.length?"disabled":""}>${value}${suffix}</option>`).join("")}</select></label>`;
   return `<div class="city-settings">
@@ -21,7 +28,11 @@ export function renderCityCountrySettings(room, host) {
       return `<button type="button" class="ghost" data-city-letter="${letter}" aria-pressed="${selected}" ${!host||(selected&&cityLetterPool.length<=cityRounds)?"disabled":""}>${letter}</button>`;
     }).join("")}</div></fieldset>
     <div class="city-setting-speed">${select("Liczba rund","cityRounds",cityRoundOptions,cityRounds,"")}${select("Czas na rundę","citySeconds",cityTimeOptions,citySeconds," s")}</div>
-    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityStop" ${cityStop?"checked":""} ${host?"":"disabled"}><span><b>Przycisk STOP</b><small>Po oddaniu pierwszego kompletu licznik odlicza pozostały czas dwa razy szybciej.</small></span></label>
+    <fieldset class="city-stop-options"><legend><label for="city-stop-mode">Przycisk STOP</label></legend>
+      <input id="city-stop-mode" type="range" min="0" max="3" step="1" value="${cityStopMode}" aria-valuetext="${cityStopOptions[cityStopMode][0]}" aria-describedby="city-stop-description" data-city-setting="cityStopMode" ${host?"":"disabled"}>
+      <div class="city-stop-ticks">${cityStopOptions.map(([name],index)=>`<button type="button" class="ghost" data-city-stop-option="${index}" aria-pressed="${index===cityStopMode}" ${host?"":"disabled"}>${name}</button>`).join("")}</div>
+      <small id="city-stop-description">${cityStopOptions[cityStopMode][1]}</small>
+    </fieldset>
     <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints?"checked":""} ${host?"":"disabled"}><span><b>Podpowiedzi przy sprawdzaniu</b><small>Po rundzie pokazują krótkie opisy znanych haseł. Głosowanie graczy rozstrzyga spory.</small></span></label>
   </div>`;
 }
@@ -36,9 +47,13 @@ const hintLabel = {known:"✓ Pasuje", unknown:"○ Do oceny", invalid:"× Nie p
 
 function answersForm(game, uid, categories) {
   const sent = Boolean(game.answers?.[uid]);
+  const broken = cityStopMode(game)===cityStopModes.off;
   const fields = categories.map(([id,name,symbol],index)=>`<label for="city-answer-${id}"><span>${symbol} ${name}</span><input id="city-answer-${id}" name="${id}" maxlength="60" autocomplete="off" enterkeyhint="${index===categories.length-1?"done":"next"}" ${sent?"readonly":""}></label>`);
   return `<form class="city-answer-form" data-city-answers><div class="city-answer-grid">${fields.join("")}</div>
-    <button class="primary" type="submit" ${sent?"disabled":""} data-city-submit>${sent?"Odpowiedzi zapisane":"Oddaj odpowiedzi"}</button></form>`;
+    <div class="city-answer-actions">
+      <button class="primary" type="submit" ${sent?"disabled":""} data-city-submit>${sent?"Odpowiedzi zapisane":"Oddaj odpowiedzi"}</button>
+      <button class="city-stop-button${broken?" is-broken":""}" type="button" data-city-stop disabled aria-label="${broken?"STOP wyłączony":"STOP · oddaj komplet i skróć rundę"}" title="${broken?"STOP wyłączony":"Uzupełnij wszystkie pola na wylosowaną literę"}"><span>STOP</span>${broken?`<svg class="city-stop-cracks" viewBox="0 0 112 44" preserveAspectRatio="none" aria-hidden="true"><path d="M75 -2 69 9 74 13 61 19 67 25 57 32 59 38 53 46 M61 19 51 18 42 13 35 15 26 9 20 9 9 2 M67 25 79 24 83 28 93 26 101 32 114 33 M42 13 41 6 36 -2 M57 32 46 32 40 39 29 40 22 46 M83 28 86 37 94 44" /></svg>`:""}</button>
+    </div></form>`;
 }
 
 function roundAnswers(game, players, uid, categories, profile, draft) {
@@ -103,6 +118,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const state=previous?.key===key ? previous : {key,pending:false};
   const sent = Boolean(game.answers?.[currentUser]);
   const accelerated = cityClock(game,actions.cityNow()).accelerated;
+  const stopped = writing && Boolean(game.stoppedBy);
   const submittedCount = players.filter(uid=>game.answers?.[uid]).length;
   const body = drawing ? '<div class="city-draw-board" aria-label="Losowanie litery"><div class="city-draw-halo"></div><strong data-city-reel></strong></div>'
     : writing ? answersForm(game,currentUser,categories)
@@ -112,7 +128,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   patchRoomView(root,reviewing?JSON.stringify([key,players]):key,`<main class="page city-page${reviewing||summarizing?" city-review-page":""}">
     <header class="city-header"><div><p class="eyebrow">RUNDA ${game.round} / ${game.totalRounds}</p><h1>Państwa–miasta</h1></div><button type="button" class="ghost" data-city-exit>Wyjdź</button>
       ${reviewing||summarizing?"":`<div class="city-roster">${[...players].sort((a,b)=>Number(game.scores[b])-Number(game.scores[a])).map(uid=>`<div class="${uid===currentUser?"is-you":""}"><b>${nick(uid)}</b><strong>${Number(game.scores[uid])||0} pkt</strong>${writing&&isBotId(uid)?`<small data-city-bot="${escapeHtml(uid)}"></small>`:""}</div>`).join("")}</div>`}</header>
-    <section class="city-stage${accelerated?" is-stop-rush":""}${summarizing?" is-round-summary":""}">
+    <section class="city-stage${stopped?" is-stop-rush":""}${summarizing?" is-round-summary":""}">
       <div class="city-stage-head">${!drawing&&!finished?`<span class="city-letter">${letter}</span>`:""}
         <div><h2>${stageName[game.phase]}</h2><p class="city-note">${writing ? (game.stoppedBy ? `STOP · ${nick(game.stoppedBy)} oddaje komplet · ${submittedCount}/${players.length}` : `Oddane odpowiedzi ${submittedCount}/${players.length}`) : summarizing ? (game.round===game.totalRounds?"Do wyników końcowych":"Do następnej rundy") : ""}</p></div>
         ${finished?"":`<div class="city-clock"><b data-city-clock>–</b>${accelerated?'<small aria-label="Dwa razy szybciej">×2</small>':""}<i aria-hidden="true" data-city-progress></i></div>`}</div>
@@ -142,11 +158,17 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
         try { sessionStorage.removeItem(draftKey); } catch {}
       }
     }
+    form.onbeforeinput=event=>{
+      if (actions.cityNow()>=game.phaseEndsAt) event.preventDefault();
+    };
     form.oninput=()=>{
       try { sessionStorage.setItem(draftKey,JSON.stringify(values())); } catch {}
       updateForm();
     };
     form.onsubmit=event=>{event.preventDefault();if (actions.cityNow()<game.phaseEndsAt) void send("submit",values());};
+    form.querySelector("[data-city-stop]").onclick=()=>{
+      if (actions.cityNow()<game.phaseEndsAt) void send("stop",values());
+    };
     form.onkeydown=event=>{
       if (event.key!=="Enter" || !event.target.matches("input") || event.isComposing) return;
       const inputs=[...form.querySelectorAll("input")];
@@ -181,10 +203,10 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   function updateForm() {
     if (!form || sent) return;
     const data=values();
-    const complete=game.cityStop && !game.stoppedBy && categories.every(([id])=>cityAnswerMatches(data[id],letter,id));
     const button=form.querySelector("[data-city-submit]");
-    button.textContent=complete?"STOP · oddaj komplet":"Oddaj odpowiedzi";
     button.disabled=actions.cityNow()>=game.phaseEndsAt;
+    form.querySelector("[data-city-stop]").disabled=button.disabled || cityStopMode(game)===cityStopModes.off ||
+      Boolean(game.stoppedBy) || !categories.every(([id])=>cityAnswerMatches(data[id],letter,id));
     for (const input of form.querySelectorAll("input")) input.readOnly=button.disabled;
   }
   const botSteps = writing ? new Map(botIds(room).filter(uid=>!game.answers?.[uid])
@@ -193,7 +215,8 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const stage=root.querySelector(".city-stage");
   const clockSpan=root.querySelector("[data-city-clock]");
   const progress=root.querySelector("[data-city-progress]");
-  const progressDuration=Math.max(1,(accelerated?game.citySeconds*1000:game.phaseEndsAt-game.phaseStartedAt));
+  const progressDuration=Math.max(1,accelerated?game.citySeconds*1000:
+    game.phaseEndsAt-(stopped && game.cityStopStartedAt || game.phaseStartedAt));
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const tick=()=>{
     if (!root.isConnected) return clearInterval(state.timer);
@@ -203,7 +226,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
     const label=`${secs(shown)} s`;
     if(clockSpan.textContent!==label) clockSpan.textContent=label;
     progress.style.transform=`scaleX(${Math.min(1,shown/progressDuration)})`;
-    if(accelerated) stage.style.setProperty("--city-rush",reducedMotion.matches?".48":String(.42+.58*pressure));
+    if(stopped) stage.style.setProperty("--city-rush",reducedMotion.matches?".48":String(.42+.58*pressure));
     for (const node of botLabels) {
       const uid=node.dataset.cityBot;
       const label=game.answers?.[uid]?"Oddał odpowiedzi"

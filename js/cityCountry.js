@@ -15,7 +15,8 @@ export const cityCategories = [
   ["drink","Napój","🧃"], ["transport","Środek transportu","🚲"],
   ["longWord","Słowo z co najmniej 10 literami","🔤"],
 ];
-export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStop:true, cityHints:true,
+export const cityStopModes = { off:0, double:1, countdown:2, instant:3 };
+export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStopMode:cityStopModes.off, cityHints:true,
   cityLetterPool:cityLetters, cityCategoryIds:cityCategories.slice(0,6).map(([id])=>id) };
 export const cityRoundOptions = [3,5,7,10];
 export const cityTimeOptions = [30,45,60,90];
@@ -23,13 +24,18 @@ const drawMs = 2350;
 export const citySubmitGraceMs = 2300;
 const reviewMs = 20000;
 
+export function cityStopMode(settings) {
+  if (Object.values(cityStopModes).includes(settings.cityStopMode)) return settings.cityStopMode;
+  return settings.cityStop===true ? cityStopModes.double : cityStopModes.off;
+}
+
 export function cityCountrySettings(raw = {}) {
   const cityRounds = Number(raw.cityRounds), citySeconds = Number(raw.citySeconds);
   const rounds = cityRoundOptions.includes(cityRounds) ? cityRounds : cityCountryDefaults.cityRounds;
   const letters = cityLetters.filter(letter=>Array.isArray(raw.cityLetterPool)&&raw.cityLetterPool.includes(letter));
   const categories = cityCategories.map(([id])=>id).filter(id=>Array.isArray(raw.cityCategoryIds)&&raw.cityCategoryIds.includes(id));
   return {
-    cityRounds:rounds, cityStop:raw.cityStop!==false, cityHints:raw.cityHints!==false,
+    cityRounds:rounds, cityStopMode:cityStopMode(raw), cityHints:raw.cityHints!==false,
     citySeconds:cityTimeOptions.includes(citySeconds) ? citySeconds : cityCountryDefaults.citySeconds,
     cityLetterPool:letters.length>=rounds ? letters : cityLetters,
     cityCategoryIds:categories.length>=3 ? categories : cityCountryDefaults.cityCategoryIds,
@@ -44,13 +50,13 @@ function beginDraw(game, now) {
 }
 
 export function createCityCountryGame(players, settings, now, rng = Math.random) {
-  const {cityRounds,citySeconds,cityStop,cityHints,cityLetterPool,cityCategoryIds} = cityCountrySettings(settings);
+  const {cityRounds,citySeconds,cityStopMode,cityHints,cityLetterPool,cityCategoryIds} = cityCountrySettings(settings);
   const letters = [...cityLetterPool];
   for (let i = letters.length - 1; i > 0; i--) {
     const index = Math.floor(rng() * (i + 1));
     [letters[i], letters[index]] = [letters[index], letters[i]];
   }
-  const game = { mode:cityCountryMode, round:1, totalRounds:cityRounds, citySeconds, cityStop, cityHints, cityCategoryIds,
+  const game = { mode:cityCountryMode, round:1, totalRounds:cityRounds, citySeconds, cityStopMode, cityHints, cityCategoryIds,
     letters:letters.slice(0,cityRounds), scores:Object.fromEntries(players.map(uid=>[uid,0])) };
   beginDraw(game,now);
   return game;
@@ -65,8 +71,9 @@ export function cityAnswerMatches(value, letter, category) {
 
 export function cityClock(game, now) {
   const remaining = Math.max(0,game.phaseEndsAt-now);
-  const accelerated = game.phase==="city-write" && Boolean(game.stoppedBy) && game.cityStopStartedAt>0;
-  const stopDuration = accelerated ? game.phaseEndsAt-game.cityStopStartedAt : 0;
+  const stopped = game.phase==="city-write" && Boolean(game.stoppedBy) && game.cityStopStartedAt>0;
+  const accelerated = stopped && cityStopMode(game)===cityStopModes.double;
+  const stopDuration = stopped ? game.phaseEndsAt-game.cityStopStartedAt : 0;
   return {
     remaining,
     shown:remaining*(accelerated ? 2 : 1),
@@ -119,15 +126,23 @@ function beginReview(game, players, now) {
 export function applyCityCountryAction(game, players, uid, action, payload, now) {
   if (game.finished || !players.includes(uid)) return "Ta runda już się skończyła.";
   const categories = activeCityCategories(game);
-  if (action === "submit" && game.phase === "city-write") {
+  if ((action === "submit" || action === "stop") && game.phase === "city-write") {
     if (game.answers?.[uid] || now >= game.phaseEndsAt + citySubmitGraceMs) return "Zgłoszenia są już zamknięte.";
     const answers = Object.fromEntries(categories.map(([id])=>[id, String(payload?.[id] ?? "").trim().slice(0,60)]));
+    const mode = cityStopMode(game);
+    const wantsStop = action==="stop" || (game.cityStopMode===undefined && game.cityStop===true);
+    const letter = game.letters[game.round - 1];
+    const remaining = game.phaseEndsAt-now;
+    const canStop = wantsStop && mode!==cityStopModes.off && !game.stoppedBy && remaining>0 &&
+      categories.every(([id])=>cityAnswerMatches(answers[id],letter,id));
+    if (action==="stop" && !canStop && mode===cityStopModes.off) return "STOP jest wyłączony.";
+    if (action==="stop" && !canStop && !game.stoppedBy && remaining>0) return "Uzupełnij wszystkie odpowiedzi, aby użyć STOP.";
     game.answers = {...game.answers,[uid]:answers};
     if (submitted(game,players)) return beginReview(game,players,now);
-    const letter = game.letters[game.round - 1];
-    if (game.cityStop && !game.stoppedBy && now < game.phaseEndsAt && categories.every(([id])=>cityAnswerMatches(answers[id],letter,id))) {
-      const remaining=game.phaseEndsAt-now;
-      Object.assign(game,{stoppedBy:uid,cityStopStartedAt:now,phaseEndsAt:now+Math.ceil(remaining/2)});
+    if (canStop) {
+      const timeLeft = mode===cityStopModes.double ? Math.ceil(remaining/2)
+        : mode===cityStopModes.countdown ? Math.min(3000,remaining) : 0;
+      Object.assign(game,{stoppedBy:uid,cityStopStartedAt:now,phaseEndsAt:now+timeLeft});
     }
     return;
   }

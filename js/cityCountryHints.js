@@ -1,5 +1,5 @@
 import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261202-8";
-import { cityAnswerMatches } from "./cityCountry.js?v=20261202-8";
+import { cityAnswerMatches } from "./cityCountry.js?v=20261202-13";
 
 const key = value => value.toLocaleLowerCase("pl-PL").normalize("NFD")
   .replace(/\p{M}/gu, "").replaceAll("ł", "l").replace(/['’]/g, "")

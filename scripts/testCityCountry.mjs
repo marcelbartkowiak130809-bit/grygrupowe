@@ -87,6 +87,8 @@ test("host settings produce a shared draw without repeating letters", () => {
 
 test("STOP shortens time, late writes close, and verification resolves duplicates", () => {
   const game = createCityCountryGame(players,{...config,citySeconds:45},100,()=>0.999);
+  delete game.cityStopMode;
+  game.cityStop = true;
   const start = game.phaseEndsAt;
   run(game,"ala","advance",null,start);
   const stopAt = start+7000;
@@ -110,6 +112,38 @@ test("STOP shortens time, late writes close, and verification resolves duplicate
   assert.deepEqual(game.points.bartek,{country:0,city:5,animal:0});
   assert.deepEqual(game.scores,{ala:25,bartek:5,celina:0});
   assert.ok(run(game,"celina","review",{},reviewAt));
+});
+
+test("STOP settings apply once, preserve drafts at the deadline, and migrate old settings", () => {
+  const answers={country:"Austria",city:"Ateny",animal:"Alpaka"};
+  assert.equal(cityCountrySettings().cityStopMode,0);
+  assert.equal(cityCountrySettings({cityStop:false}).cityStopMode,0);
+  assert.equal(cityCountrySettings({cityStop:true}).cityStopMode,1);
+  assert.equal(cityCountrySettings({cityStop:true,cityStopMode:0}).cityStopMode,0);
+  for (const [mode,expected] of [[0,10000],[1,5000],[2,3000],[3,0]]) {
+    const game=createCityCountryGame(players,{...config,cityStopMode:mode},100,()=>0.999);
+    run(game,"ala","advance",null,game.phaseEndsAt);
+    const stopAt=game.phaseEndsAt-10000;
+    assert.ok(run(game,"bartek","stop",{city:"Ateny"},stopAt));
+    assert.equal(game.answers.bartek,undefined);
+    assert.equal(run(game,"ala","stop",answers,stopAt)===undefined,mode!==0);
+    assert.equal(game.phaseEndsAt,stopAt+expected);
+    assert.equal(Boolean(game.stoppedBy),mode!==0);
+    if (mode===0) run(game,"ala","submit",answers,stopAt);
+    run(game,"bartek","advance",null,game.phaseEndsAt+100);
+    assert.equal(game.phase,"city-write");
+    run(game,"bartek","submit",{city:"Ateny"},game.phaseEndsAt+100);
+    assert.equal(game.answers.bartek.city,"Ateny");
+    run(game,"celina","submit",{},game.phaseEndsAt+101);
+    assert.equal(game.phase,"city-review");
+  }
+  const game=createCityCountryGame(players,{...config,cityStopMode:2},100,()=>0.999);
+  run(game,"ala","advance",null,game.phaseEndsAt);
+  const deadline=game.phaseEndsAt;
+  run(game,"bartek","submit",answers,deadline-1800);
+  assert.equal(game.stoppedBy,"");
+  run(game,"ala","stop",answers,deadline-1000);
+  assert.equal(game.phaseEndsAt,deadline);
 });
 
 test("the clock-only variant runs until submitted or expired and ends after the last round", () => {

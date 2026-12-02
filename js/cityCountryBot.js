@@ -1,4 +1,4 @@
-import { cityAnswerMatches, activeCityCategories, citySubmitGraceMs } from "./cityCountry.js?v=20261202-8";
+import { cityAnswerMatches, activeCityCategories, cityStopMode, cityStopModes, citySubmitGraceMs } from "./cityCountry.js?v=20261202-13";
 import { botDifficulty, botIds } from "./bots.js?v=20261121-8";
 import { cityBotWords } from "../content/cityCountryBotWords.js?v=20261202-7";
 
@@ -81,7 +81,9 @@ export function cityBotMove(room, uid, now) {
     const {steps,submitAt} = cityBotWriting(game,uid,level);
     const dueAt = Math.min(submitAt,game.phaseEndsAt);
     const answers = Object.fromEntries(steps.filter(step=>step.doneAt<=Math.min(dueAt,now)).map(({id,answer})=>[id,answer]));
-    return {uid,dueAt,action:"submit",payload:answers};
+    const canStop = cityStopMode(game)!==cityStopModes.off && !game.stoppedBy && now<game.phaseEndsAt &&
+      activeCityCategories(game).every(([id])=>cityAnswerMatches(answers[id],game.letters[game.round-1],id));
+    return {uid,dueAt,action:canStop?"stop":"submit",payload:answers};
   }
   if (game.phase==="city-review" && !game.reviews?.[uid] && now<game.phaseEndsAt) {
     const random=seededRandom(`${game.siteGameId}:${game.round}:${uid}:review`);

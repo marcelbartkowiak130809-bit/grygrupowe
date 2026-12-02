@@ -1,8 +1,8 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261201-1";
-import { getGameMode } from "./games.js?v=20261202-9";
+import { getGameMode } from "./games.js?v=20261202-13";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261201-1";
-import { cityCountryMode } from "./cityCountry.js?v=20261202-8";
-import { renderCityCountrySettings } from "./cityCountryView.js?v=20261202-8";
+import { cityCountryMode } from "./cityCountry.js?v=20261202-13";
+import { cityStopOptions, renderCityCountrySettings } from "./cityCountryView.js?v=20261202-13";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { renderImpostorLobbySettings, bindImpostorLobbySettings } from "./impostor.js?v=20261202-5";
 import { renderIdentityLobbySettings } from "./identity.js?v=20261201-1";
@@ -37,7 +37,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261201-1";
 import { renderLiarLobbySettings } from "./liar.js?v=20261201-1";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261201-1";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261201-1";
-import { adSenseBlock } from "./publicPages.js?v=20261202-9";
+import { adSenseBlock } from "./publicPages.js?v=20261202-13";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261201-1";
@@ -123,6 +123,23 @@ function bindRoomSettings(root, actions) {
   root.querySelectorAll("[data-city-setting]").forEach(input=>{
     input.onchange=()=>actions.setCitySetting(input.dataset.citySetting,input.type==="checkbox"?input.checked:Number(input.value));
   });
+  const stopSlider=root.querySelector('[data-city-setting="cityStopMode"]');
+  if (stopSlider) {
+    const ticks=[...root.querySelectorAll("[data-city-stop-option]")];
+    stopSlider.oninput=()=>{
+      const selected=Number(stopSlider.value);
+      stopSlider.setAttribute("aria-valuetext",cityStopOptions[selected][0]);
+      root.querySelector("#city-stop-description").textContent=cityStopOptions[selected][1];
+      ticks.forEach((button,index)=>button.setAttribute("aria-pressed",String(index===selected)));
+    };
+    ticks.forEach((button,index)=>{
+      button.onclick=()=>{
+        stopSlider.value=index;
+        stopSlider.oninput();
+        stopSlider.onchange();
+      };
+    });
+  }
   root.querySelectorAll("[data-city-category]").forEach(input=>{
     input.onchange=()=>actions.setCitySetting("cityCategoryIds",[...root.querySelectorAll("[data-city-category]:checked")].map(item=>item.dataset.cityCategory));
   });
