@@ -43,18 +43,7 @@ function variation(key,move) {
   return ((hash^hash>>>16)>>>0)/4294967296;
 }
 
-export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
-  const chess=chessPosition(game);
-  const ply=chessMoveLog(game).length;
-  if(game.chessDrawOffer && game.chessDrawOffer!==uid){
-    const side=game.chessSeats?.[0]===uid ? "w" : "b";
-    const score=evaluate(chess)*(chess.turn()===side ? 1 : -1);
-    return {action:ply>=16 && (score < -170 || ply>=42 && Math.abs(score)<70) ? "chess-accept" : "chess-decline",payload:""};
-  }
-  if(game.currentUid!==uid) return null;
-
-  const options=levels[difficulty] || levels.normal;
-  const timeLimit=performance.now()+Math.min(options.ms,Math.max(8,remaining*.16));
+function positionSearch(chess, nodeLimit, timeLimit=Infinity) {
   let nodes=0;
   // chess.js 1.4.0's raw legal moves avoid generating SAN and FEN for each search node.
   // The chosen coordinates still go through the public move validator in chessGameAction.
@@ -64,7 +53,7 @@ export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
     finally { chess._undoMove(); }
   };
   const search = (depth,alpha,beta,distance,extension) => {
-    if (++nodes>options.nodes || performance.now()>=timeLimit) throw interrupted;
+    if (++nodes>nodeLimit || performance.now()>=timeLimit) throw interrupted;
     const moves=chess._moves();
     const check=chess.isCheck();
     if(!moves.length) return check ? -mate+distance : 0;
@@ -85,6 +74,22 @@ export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
     }
     return alpha;
   };
+  return (move,depth,beta,extension) => after(move,()=>-search(depth-1,-Infinity,beta,1,extension));
+}
+
+export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
+  const chess=chessPosition(game);
+  const ply=chessMoveLog(game).length;
+  if(game.chessDrawOffer && game.chessDrawOffer!==uid){
+    const side=game.chessSeats?.[0]===uid ? "w" : "b";
+    const score=evaluate(chess)*(chess.turn()===side ? 1 : -1);
+    return {action:ply>=16 && (score < -170 || ply>=42 && Math.abs(score)<70) ? "chess-accept" : "chess-decline",payload:""};
+  }
+  if(game.currentUid!==uid) return null;
+
+  const options=levels[difficulty] || levels.normal;
+  const timeLimit=performance.now()+Math.min(options.ms,Math.max(8,remaining*.16));
+  const scoreMove=positionSearch(chess,options.nodes,timeLimit);
   const roots=chess._moves().map(move=>({move,score:movePriority(move)}));
   if(!roots.length) return null;
   roots.sort((a,b)=>b.score-a.score);
@@ -95,7 +100,7 @@ export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
       let best=-Infinity;
       const evaluated=roots.map(({move})=>{
         const bias=variation(key,move)*options.variety;
-        const score=after(move,()=>-search(depth-1,-Infinity,Number.isFinite(best) ? bias-best : Infinity,1,difficulty==="expert" && depth>1 ? 1 : 0));
+        const score=scoreMove(move,depth,Number.isFinite(best) ? bias-best : Infinity,difficulty==="expert" && depth>1 ? 1 : 0);
         best=Math.max(best,score+bias);
         return {move,score:score+bias};
       });
@@ -108,4 +113,40 @@ export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
     }
   }
   return {action:"chess-move",payload:[algebraic(chosen.from),algebraic(chosen.to),chosen.promotion || ""].join("|")};
+}
+
+export function reviewChessMove(chess, san) {
+  const played=chess.move(san,{strict:true});
+  chess.undo();
+  const roots=chess._moves().sort((a,b)=>movePriority(b)-movePriority(a));
+  const selected=roots.find(move=>algebraic(move.from)===played.from &&
+    algebraic(move.to)===played.to && move.promotion===played.promotion);
+  const scoreMove=positionSearch(chess,6500);
+  let best=selected, loss=0;
+  for(let depth=1;depth<=3;depth++){
+    try {
+      const actual=scoreMove(selected,depth,Infinity,1);
+      let candidate=selected, top=actual;
+      for(const move of roots){
+        if(move===selected)continue;
+        const score=scoreMove(move,depth,-top,1);
+        if(score>top){top=score;candidate=move;}
+      }
+      best=candidate;
+      // Avoid grading harmless differences in mate distance as lost material.
+      loss=Math.min(1500,Math.max(-1500,top))-Math.min(1500,Math.max(-1500,actual));
+      roots.splice(roots.indexOf(best),1);
+      roots.unshift(best);
+    } catch(error) {
+      if(error!==interrupted)throw error;
+      break;
+    }
+  }
+  let alternative="";
+  if(loss>=65){
+    alternative=chess.move({from:algebraic(best.from),to:algebraic(best.to),promotion:best.promotion}).san;
+    chess.undo();
+  }
+  chess.move(played);
+  return {color:played.color, grade:loss<=12?"perfect":loss<65?"good":loss<200?"weak":"mistake", alternative};
 }

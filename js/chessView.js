@@ -10,6 +10,12 @@ const endings = {
   stalemate:"Pat", material:"Brak materiału do mata", repetition:"Trzykrotne powtórzenie", fifty:"Reguła 50 ruchów",
 };
 const positions = new WeakMap();
+const grades = {
+  perfect:{ label:"Doskonały", symbol:"★" },
+  good:{ label:"Dobry", symbol:"✓" },
+  weak:{ label:"Słaby", symbol:"?!" },
+  mistake:{ label:"Błąd", symbol:"??" },
+};
 const nick = (profiles,uid) => escapeHtml(profiles[uid]?.nick || "Gracz");
 const clockText = ms => {
   const seconds = Math.ceil(ms/1000);
@@ -96,10 +102,15 @@ function bindChessDrag(element, view, board, moveTo) {
   element.onlostpointercapture=event=>{if(event.target===element&&view.drag?.id===event.pointerId)clearDrag(view);};
 }
 
-function historyMarkup(log,ply,live) {
+function gradeBadge(grade) {
+  const {label,symbol}=grades[grade];
+  return `<span class="chess-grade grade-${grade}" title="${label}"><span aria-hidden="true">${symbol}</span><span class="chess-grade-label">${label}</span></span>`;
+}
+
+function historyMarkup(log,ply,live,reviews) {
   const rows=[];
   for(let i=0;i<log.length;i+=2){
-    const button=index=>log[index]?`<button type="button" data-chess-ply="${index+1}" ${index+1===ply?'aria-current="step"':""}>${escapeHtml(log[index])}</button>`:"<span></span>";
+    const button=index=>log[index]?`<button type="button" data-chess-ply="${index+1}" ${index+1===ply?'aria-current="step"':""}><span>${escapeHtml(log[index])}</span>${reviews?.[index]?gradeBadge(reviews[index].grade):""}</button>`:"<span></span>";
     rows.push(`<li><span>${i/2+1}.</span>${button(i)}${button(i+1)}</li>`);
   }
   return `<aside class="chess-history"><h2>Historia ruchów</h2>
@@ -111,15 +122,72 @@ function historyMarkup(log,ply,live) {
     </div></aside>`;
 }
 
+function reviewMarkup(game,profiles,log,ply,view) {
+  const reviews=view.reviews;
+  const [white,black]=game.chessSeats||game.players;
+  const active=reviews?.[ply-1];
+  const player=(color,uid)=>{
+    const own=reviews.filter(review=>review.color===color);
+    const counts=Object.entries(grades).map(([grade,{label}])=>
+      `<span class="grade-${grade}"><b>${own.filter(move=>move.grade===grade).length}</b> ${label}</span>`).join("");
+    const turningPoint=reviews.findIndex(move=>move.color===color&&move.grade==="mistake");
+    return `<div class="chess-review-player"><strong>${icon("k",color)} ${nick(profiles,uid)}</strong>
+      <div class="chess-review-counts">${counts}</div>
+      ${turningPoint>=0?`<button type="button" class="ghost" data-chess-ply="${turningPoint+1}">Obejrzyj błąd · ${escapeHtml(log[turningPoint])}</button>`:""}</div>`;
+  };
+  return `<section class="chess-review" aria-labelledby="chess-review-heading">
+    <h2 id="chess-review-heading">Podsumowanie partii</h2>
+    ${!log.length?'<p>Partia zakończyła się przed pierwszym ruchem.</p>'
+      :view.reviewFailed?'<p>Analiza jest chwilowo niedostępna.</p>'
+      :!reviews?'<p role="status">Oceniam ruchy…</p>'
+      :`<div class="chess-review-players">${player("w",white)}${player("b",black)}</div>
+        ${active?`<div class="chess-review-current"><b>${escapeHtml(log[ply-1])}</b> ${gradeBadge(active.grade)}
+          ${active.alternative?`<span>Lepszy ruch w tej pozycji <strong>${escapeHtml(active.alternative)}</strong></span>`:""}</div>`:""}
+        <p>Orientacyjna ocena silnika. Kliknij ruch w historii, aby zobaczyć pozycję.</p>`}
+  </section>`;
+}
+
+function startReview(root,view,game,log) {
+  const fail=()=>{
+    view.reviewFailed=true;
+    view.reviewWorker?.terminate();
+    view.reviewWorker=null;
+    if(root.isConnected&&positions.get(root)===view&&root.querySelector(".chess-review"))view.draw();
+  };
+  try {
+    const worker=new Worker(new URL("./chessReviewWorker.js?v=20261202-6",import.meta.url),{type:"module"});
+    view.reviewWorker=worker;
+    worker.onmessage=({data})=>{
+      if(!data.reviews)return fail();
+      worker.terminate();
+      view.reviewWorker=null;
+      view.reviews=data.reviews;
+      if(root.isConnected&&positions.get(root)===view&&root.querySelector(".chess-review"))view.draw();
+    };
+    worker.onerror=fail;
+    worker.postMessage({fen:game.chessStartFen,moves:log});
+  } catch {
+    view.reviewFailed=true;
+  }
+}
+
 export function renderChessGame(root, {room,accounts,currentUser}, actions) {
   const game=room.game, profiles={...room.playerProfiles,...accounts}, log=chessMoveLog(game);
   const key=JSON.stringify([room.roomId,currentUser,game.siteGameId||game.chessStartedAt]);
   let view=positions.get(root);
-  if(view?.key!==key){if(view)clearDrag(view);view={key,live:chessPosition(game),log:JSON.stringify(log)};positions.set(root,view);}
+  if(view?.key!==key){
+    if(view){clearDrag(view);view.reviewWorker?.terminate();}
+    view={key,live:chessPosition(game),log:JSON.stringify(log)};
+    positions.set(root,view);
+  }
   const latest=JSON.stringify(log);
   const animateMove=view.log!==latest && view.ply===undefined && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(view.log!==latest){
     clearDrag(view);
+    view.reviewWorker?.terminate();
+    view.reviewWorker=null;
+    view.reviews=null;
+    view.reviewFailed=false;
     view.live=chessPosition(game);
     view.log=latest;
     view.selected="";
@@ -147,6 +215,9 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
     <b>Wybierz figurę</b>${view.promotion.choices.map(type=>`<button type="button" class="ghost" data-chess-promote="${type}" aria-label="${pieceNames[type]}">${icon(type,ownColor)}</button>`).join("")}
     <button type="button" class="ghost" data-chess-promote="cancel" aria-label="Anuluj promocję">×</button></div>`;
   const now=serverNow(), draw=()=>renderChessGame(root,{room,accounts,currentUser},actions);
+  view.draw=draw;
+  const finished=game.phase==="result";
+  if(finished&&log.length&&!view.reviews&&!view.reviewWorker&&!view.reviewFailed)startReview(root,view,game,log);
   const captured=color=>moves.filter(move=>move.color===color&&move.captured);
   patchRoomView(root,key,`<main class="page chess-page" data-chess-game>
     <header class="chess-heading"><h1>Szachy</h1><span role="status"><b>${header}</b>${status?` <small>${status}</small>`:""}</span></header>
@@ -155,7 +226,7 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
       <div class="chess-board" aria-label="Szachownica">${chessBoard(board,ownColor,view.selected,targets,last,playable)}</div>
       ${playerBar(game,profiles,ownColor,captured(ownColor),now)}
       ${promotion||""}
-    </section><div class="chess-side">${historyMarkup(log,ply,live)}<div class="chess-commands">${commands}</div></div></div>
+    </section><div class="chess-side">${finished?reviewMarkup(game,profiles,log,ply,view):""}${historyMarkup(log,ply,live,finished?view.reviews:null)}<div class="chess-commands">${commands}</div></div></div>
     <footer class="chess-footer"><details><summary>Zasady</summary>${chessInfo.rules.map(rule=>`<p>${escapeHtml(rule)}</p>`).join("")}</details><button type="button" class="ghost" data-chess-command="leave">Wyjdź z pokoju</button></footer>
   </main>`);
   const expected={phase:game.phase,phaseEndsAt:game.phaseEndsAt};

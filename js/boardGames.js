@@ -6,7 +6,7 @@ import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml 
 import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261201-1";
 import { serverNow } from "./firebase.js?v=20261202-5";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
-import { renderChessGame } from "./chessView.js?v=20261202-5";
+import { renderChessGame } from "./chessView.js?v=20261202-6";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { renderLetterTable } from "./letterTableView.js?v=20261202-5";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";

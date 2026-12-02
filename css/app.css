@@ -6950,7 +6950,7 @@ body:has(.home-menu-page,.route-three-fronts) {
   gap: 7px;
   min-width: 0;
 }
-.chess-player, .chess-history {
+.chess-player, .chess-history, .chess-review {
   background: var(--chess-panel);
   border: 1px solid var(--chess-edge);
   border-radius: 12px;
@@ -7045,6 +7045,21 @@ body:has(.home-menu-page,.route-three-fronts) {
 .chess-side { display: grid; gap: 9px; align-self: start; }
 .chess-history { min-width: 0; padding: 13px; }
 .chess-history h2 { margin: 0 0 8px; font-size: 16px; }
+.chess-review { padding: 13px; overflow-wrap: anywhere; }
+.chess-review h2 { margin: 0 0 9px; color: var(--chess-accent); font-size: 17px; }
+.chess-review p { margin: 9px 0 0; color: var(--chess-muted); font-size: 12px; }
+.chess-review-players, .chess-review-player, .chess-review-current { display: grid; gap: 7px; }
+.chess-review-player, .chess-review-current { padding: 8px; background: #ffffff09; border-radius: 8px; }
+.chess-review-player > strong { font-size: 13px; }
+.chess-review-counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; font-size: 11px; }
+.chess-review-current { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 12px; }
+.chess-review-current > span:last-child:not(.chess-grade) { flex-basis: 100%; color: var(--chess-muted); }
+.grade-perfect { color: #b8efd5; }
+.grade-good { color: #b6dafe; }
+.grade-weak { color: #ffda92; }
+.grade-mistake { color: #ffadb6; }
+.chess-grade { display: inline-flex; gap: 4px; align-items: center; font: 800 11px/1.2 system-ui; }
+.chess-history-list .chess-grade-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .chess-history-list {
   max-height: clamp(125px, 44vh, 365px);
   min-height: 66px;
@@ -7058,6 +7073,7 @@ body:has(.home-menu-page,.route-three-fronts) {
 .chess-history-list li:nth-child(odd) { background: #302736; border-radius: 6px; }
 .chess-history-list li > span { color: var(--chess-muted); padding-left: 7px; font-size: 12px; }
 .chess-history-list button { min-height: 34px; padding: 2px 6px; border-radius: 5px; border: 1px solid transparent; color: var(--chess-ink); background: transparent; font: 600 13px ui-monospace, monospace; }
+.chess-history-list button:has(.chess-grade) { display: flex; justify-content: center; align-items: center; gap: 5px; }
 .chess-history-list button:hover, .chess-history-list button[aria-current] { background: #59414a; border-color: #ad836b; }
 .chess-history-list li.chess-history-empty { display: block; padding: 10px; color: var(--chess-muted); font-size: 13px; }
 .chess-history-controls, .chess-commands, .chess-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
