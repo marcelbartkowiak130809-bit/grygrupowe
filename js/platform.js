@@ -1,5 +1,5 @@
 import { gamesList } from "./games.js?v=20261202-1";
-import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261201-1";
+import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261202-4";
 import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
@@ -202,16 +202,49 @@ export function updatePlatformActivity(root, activity) {
 function bindGameCardInteractions(root) {
   if (root.dataset.gameCardInteractionsBound === "true") return;
   root.dataset.gameCardInteractionsBound = "true";
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const hoverPointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const runningCovers = new WeakMap();
+  const interactive = "button, a, input, select, textarea, label, [role=button], [role=link]";
+  let touchPress = false;
+  let lastClickWasTouch = false;
   const rollCover = event => {
     const card = event.target.closest?.("[data-game-id]");
-    if (!card || card.contains(event.relatedTarget) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!card || card.contains(event.relatedTarget) || reducedMotion.matches || event.pointerType === "touch") return;
+    const canHover = hoverPointer.matches;
     if (event.type === "focusin" ? event.target.matches(":focus-visible") && !(canHover && card.matches(":hover")) :
       canHover && !card.matches(":has(:focus-visible)")) rollLibraryCover(card);
   };
   root.addEventListener("pointerover",rollCover);
   root.addEventListener("focusin",rollCover);
+  root.addEventListener("pointerdown", event => { touchPress = event.pointerType === "touch"; });
+  root.addEventListener("pointercancel", () => { touchPress = false; });
+  root.addEventListener("click", event => {
+    // Some WebKit versions report a touch-generated click as a mouse click.
+    lastClickWasTouch = event.pointerType === "touch" ||
+      (event.detail > 0 && (touchPress || event.sourceCapabilities?.firesTouchEvents));
+    touchPress = false;
+    if (!lastClickWasTouch || reducedMotion.matches || event.target.closest?.(interactive)) return;
+    const card = event.target.closest?.(".game-card[data-game-id]");
+    const visual = card?.querySelector(".game-visual");
+    if (!visual) return;
+    if (card.classList.contains("is-cover-playing")) {
+      card.classList.remove("is-cover-playing");
+      void visual.offsetWidth;
+    }
+    card.classList.add("is-cover-playing");
+    rollLibraryCover(card);
+    const animations = visual.getAnimations({subtree:true}).filter(animation =>
+      animation.animationName && Number.isFinite(animation.effect?.getComputedTiming().endTime));
+    runningCovers.set(card, animations);
+    void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+      if (runningCovers.get(card) !== animations) return;
+      card.classList.remove("is-cover-playing");
+      runningCovers.delete(card);
+    });
+  });
   root.addEventListener("dblclick", event => {
+    if (lastClickWasTouch || !hoverPointer.matches || event.target.closest?.(interactive)) return;
     const card = event.target.closest?.(".game-card");
     if (!card || !root.contains(card)) return;
     card.querySelector("[data-play-mode]")?.click();

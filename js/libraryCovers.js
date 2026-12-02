@@ -369,7 +369,7 @@ function animateChartCover(card, cover) {
   pencil.style.removeProperty("--chart-pencil-position");
 
   const draw = now => {
-    if (!cover.isConnected || !card.matches(":hover, :has(:focus-visible)")) return;
+    if (!cover.isConnected || !card.matches(".is-cover-playing, :hover, :has(:focus-visible)")) return;
     const progress = Math.max(0,Math.min(1,(now-startTime-90)/950));
     const x = startX+(endX-startX)*progress;
     let path = startPath;
