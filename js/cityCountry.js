@@ -62,11 +62,17 @@ export function createCityCountryGame(players, settings, now, rng = Math.random)
   return game;
 }
 
+export function cityAnswerIssue(value, letter, category) {
+  const word = typeof value === "string" ? value.normalize("NFC").trim() : "";
+  if (!word) return "Brak odpowiedzi";
+  if ((word.match(/[\p{L}\p{N}]/gu)?.length ?? 0)<2) return "Za krótka odpowiedź (min. 2 znaki)";
+  if (!word.toLocaleUpperCase("pl-PL").startsWith(letter)) return "Zła litera";
+  if (category==="longWord" && (!/^\p{L}+$/u.test(word) || [...word].length<10)) return "Wymagane jedno słowo, min. 10 liter";
+  return "";
+}
+
 export function cityAnswerMatches(value, letter, category) {
-  if (typeof value !== "string") return false;
-  const word = value.normalize("NFC").trim();
-  if (!word.toLocaleUpperCase("pl-PL").startsWith(letter)) return false;
-  return category !== "longWord" || (/^\p{L}+$/u.test(word) && [...word].length >= 10);
+  return cityAnswerIssue(value,letter,category)==="";
 }
 
 export function cityClock(game, now) {

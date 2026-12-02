@@ -111,7 +111,28 @@ Kotowaty z obu Ameryk o cętkowanej sierści.|Jaguar
 Kotowaty o pędzelkach na uszach.|Ryś
 Udomowiony ssak z rodziny kotowatych.|Kot|Kot domowy
 Udomowiony ssak wywodzący się od wilka.|Pies|Pies domowy
-Dziki ssak z rodziny psowatych.|Wilk|Lis|Szakal
+Dziki krewny psa, który często żyje i poluje w stadzie.|Wilk
+Dziki psowaty z puszystym ogonem i ostro zakończonym pyskiem.|Lis
+Dziki psowaty występujący m.in. w Afryce i Azji.|Szakal
+Ssak z jednym lub dwoma garbami, przystosowany do życia w suchym klimacie.|Wielbłąd
+Wykastrowany samiec bydła domowego, dawniej często używany do pracy w polu.|Wół
+Ogólna nazwa ssaka z grupy obejmującej m.in. delfiny i wieloryby.|Waleń
+Potoczna nazwa dużego przedstawiciela waleni.|Wieloryb
+Ptak, który często żeruje na skoszonych polach i w miastach.|Wrona|Wrona siwa
+Niewielki ptak często spotykany w pobliżu zabudowań.|Wróbel|Wróbel domowy
+Ryba o wydłużonym, wężowatym ciele.|Węgorz
+Smukły owad z dwiema parami skrzydeł, często spotykany nad wodą.|Ważka
+Duża afrykańska antylopa z charakterystycznie zagiętymi rogami.|Gnu
+Małpa z długimi ramionami, którymi sprawnie przemieszcza się po gałęziach.|Gibon
+Niewielki gad znany z szerokich oczu i wspinania się po różnych powierzchniach.|Gekon
+Gad bez nóg, często mylony z wężem.|Padalec
+Ssak z kolcami, który w razie zagrożenia może zwinąć się w kulkę.|Jeż
+Niewielki ssak kopiący podziemne korytarze.|Kret
+Jadowity wąż, często z ciemnym zygzakiem na grzbiecie.|Żmija zygzakowata|Żmija
+Wodny ptak, który nurkuje w pogoni za rybami.|Kormoran
+Rybę wypatruje z gałęzi nad wodą, a potem nurkuje, by ją złapać.|Zimorodek
+Drapieżny ssak o ciemnej masce wokół oczu i pręgowanym ogonie.|Szop pracz|Szop
+Mały ssak o rudym futrze i pręgowanym ogonie, żywiący się głównie bambusem.|Panda mała|Panda czerwona
 Gryzoń, który buduje tamy z gałęzi.|Bóbr
 Gryzoń zwykle kojarzony z gromadzeniem orzechów.|Wiewiórka
 Niewielki gryzoń często trzymany w domu.|Chomik|Mysz|Myszoskoczek|Szynszyla
@@ -245,7 +266,22 @@ Gruby japoński makaron pszenny.|Udon
 Smażone kulki lub kotleciki z ciecierzycy albo bobu.|Falafel
 Pasta z ciecierzycy i sezamu.|Hummus
 Kawałki ziemniaków smażone lub pieczone na chrupko.|Frytki
-Smażone danie z jajek.|Jajecznica|Omlet
+Jajka mieszane podczas smażenia, zwykle podawane na śniadanie.|Jajecznica
+Placek z roztrzepanych jajek smażony na patelni.|Omlet
+Chrupiące zielone warzywo jedzone na surowo, kiszone lub marynowane.|Ogórek
+Ogórek konserwowany przez fermentację w solance.|Ogórek kiszony|Ogórki kiszone
+Mięsisty owoc używany także do przygotowywania oliwy.|Oliwka|Oliwki
+Tłuszcz pozyskiwany z owoców oliwki.|Oliwa|Oliwa z oliwek
+Wędzony ser z mleka owczego, kojarzony z Podhalem.|Oscypek
+Danie z ryżu pieczone z jabłkami i cynamonem.|Ryż z jabłkami
+Placki ze startych ziemniaków smażone na patelni.|Placki ziemniaczane
+Pasta z rozgniecionego awokado, popularna w kuchni meksykańskiej.|Guacamole
+Zapiekana tortilla z serem, czasem z mięsem lub warzywami.|Quesadilla
+Pierożki z ciasta pszennego, zwykle z farszem mięsnym.|Pielmieni
+Cienkie kiełbaski, najczęściej przygotowywane z wieprzowiny.|Frankfurterki
+Brytyjski sposób podania ryby w cieście z frytkami.|Fish and chips
+Kremowy włoski deser z mascarpone, biszkoptów i kawy.|Tiramisu
+Pieczony deser z ciasta i jabłek.|Strudel jabłkowy
 Potrawa mięsna z kawałkami duszonymi w sosie.|Gulasz
 Danie z fasoli w sosie pomidorowym, często z kiełbasą.|Fasolka po bretońsku
 Danie z papryki i pomidorów kojarzone z kuchnią węgierską.|Leczo
@@ -292,7 +328,9 @@ Warzywo jedzone głównie dla liści.|Sałata|Szpinak|Jarmuż|Endywia|Cykoria
 Warzywo z rodziny kapustowatych.|Kapusta|Kalarepa|Kalafior|Brokuł|Brukselka
 Warzywo o jadalnych bulwach.|Ziemniak|Batat|Topinambur
 Roślina strączkowa, z której wykorzystuje się jadalne nasiona.|Fasola|Groszek|Soja|Bób
-W kuchni warzywo, w botanice owoc rośliny z rodziny dyniowatych.|Ogórek|Cukinia|Dynia
+Chrupiące warzywo z rodziny dyniowatych, często używane do sałatek i kiszenia.|Ogórek
+Podłużne warzywo z rodziny dyniowatych, często podawane na ciepło.|Cukinia
+Warzywo dyniowate o miąższu używanym m.in. do zup, puree i ciast.|Dynia
 W kuchni warzywo, w botanice owoc rośliny z rodziny psiankowatych.|Pomidor|Papryka|Bakłażan
 Roślina warzywna o kwaśnych ogonkach używanych do ciast i kompotów.|Rabarbar
 `,

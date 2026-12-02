@@ -1,6 +1,6 @@
 import { botDelay, botDifficulty, botIds, botShouldBeCorrect, isBotId } from "./bots.js?v=20261121-8";
-import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261202-13";
-import { nextCityBotMove } from "./cityCountryBot.js?v=20261202-13";
+import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261202-15";
+import { nextCityBotMove } from "./cityCountryBot.js?v=20261202-15";
 import { categories } from "./categories.js?v=20261127-10";
 import { normalizeAnswer } from "./utils.js?v=20261201-1";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";

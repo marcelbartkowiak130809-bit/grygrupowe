@@ -209,7 +209,31 @@ test("answer hints cover every category and do not reject unknown words", () => 
   assert.equal(cityAnswerHint("Granat", "G", "thing").status,"unknown");
   assert.equal(cityAnswerHint("Fenek", "Z", "animal").status,"invalid");
   assert.equal(cityAnswerHint("Kawa z mlekiem", "K", "longWord").status,"invalid");
+  assert.equal(cityAnswerHint("Wół", "W", "animal").status,"known");
+  assert.equal(cityAnswerHint("Waleń", "W", "animal").status,"known");
+  assert.equal(cityAnswerHint("Ogórek", "O", "food").status,"known");
+  assert.match(cityAnswerHint("Europa", "E", "country").description,/kontynent/);
+  assert.equal(cityAnswerHint("Europa", "E", "country").status,"unknown");
   assert.equal(cityAnswerHint("", "K", "animal"),null);
   assert.equal(cityCountrySettings({}).cityHints,true);
   assert.equal(createCityCountryGame(["a","b"],{cityHints:false},100).cityHints,false);
+});
+
+test("single-letter answers cannot trigger STOP or score points, including with punctuation", () => {
+  const game=createCityCountryGame(players,{...config,cityStopMode:3,cityHints:false},100,()=>0.999);
+  const start=game.phaseEndsAt;
+  run(game,"ala","advance",null,start);
+  const answers={country:" A! ",city:"A",animal:"Ara"};
+  assert.ok(run(game,"ala","stop",answers,start+1));
+  assert.equal(game.stoppedBy,"");
+  run(game,"ala","submit",answers,start+2);
+  run(game,"bartek","submit",{},start+3);
+  run(game,"celina","submit",{},start+4);
+  for (const uid of players) run(game,uid,"review",{},start+5);
+  assert.deepEqual(game.points.ala,{country:0,city:0,animal:10});
+  assert.deepEqual(game.rejected.ala,{country:true,city:true});
+  assert.equal(cityAnswerHint("O", "O", "food").status,"invalid");
+  assert.equal(cityAnswerMatches("o\u0301", "Ó", "food"),false);
+  assert.equal(cityAnswerMatches("As", "A", "thing"),true);
+  assert.equal(cityAnswerMatches("A4", "A", "car"),true);
 });

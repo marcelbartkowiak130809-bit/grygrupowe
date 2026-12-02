@@ -1,5 +1,5 @@
-import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261202-8";
-import { cityAnswerMatches } from "./cityCountry.js?v=20261202-13";
+import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261202-15";
+import { cityAnswerIssue } from "./cityCountry.js?v=20261202-15";
 
 const key = value => value.toLocaleLowerCase("pl-PL").normalize("NFD")
   .replace(/\p{M}/gu, "").replaceAll("ł", "l").replace(/['’]/g, "")
@@ -13,8 +13,39 @@ const descriptions = Object.fromEntries(Object.entries(cityCountryExplanations).
 ]));
 
 export function cityAnswerHint(value, letter, category) {
-  if (!value) return null;
-  if (!cityAnswerMatches(value, letter, category)) return { status:"invalid", description:"" };
-  const description = descriptions[category]?.get(key(value));
-  return description ? { status:"known", description } : { status:"unknown", description:"" };
+  if (typeof value !== "string" || !value.trim()) return null;
+  const issue = cityAnswerIssue(value,letter,category);
+  if (issue) return { status:"invalid", description:issue };
+  const answer = key(value);
+  const description = descriptions[category]?.get(answer);
+  if (description) return { status:"known", description };
+  const note = categoryNotes[category]?.get(answer);
+  return { status:"unknown", description:note || "" };
 }
+
+const categoryNotes = {
+  country:new Map([
+    ["europa","Europa to kontynent. W tej kategorii szukacie państwa."],
+    ["afryka","Afryka to kontynent, na którym leży wiele państw."],
+    ["warszawa","Warszawa to miasto i stolica Polski."],
+    ["antarktyda","Antarktyda to kontynent bez własnego państwa."],
+    ["australazja","Australazja to region geograficzny obejmujący m.in. Australię."],
+  ]),
+  city:new Map([
+    ["polska","Polska to nazwa państwa. Sprawdźcie, czy gracz ma na myśli konkretną miejscowość."],
+    ["wielkopolska","Wielkopolska to region, do którego należy m.in. Poznań."],
+  ]),
+  animal:new Map([
+    ["zwierze","To nazwa całej kategorii. Poproście o nazwę konkretnego zwierzęcia lub grupy."],
+    ["bakteria","Bakterie tworzą odrębną grupę organizmów."],
+    ["drozdze","Drożdże należą do grzybów."],
+  ]),
+  produce:new Map([
+    ["omlet","Omlet to danie z jajek. Pasuje do kategorii Jedzenie."],
+    ["orzechy","To ogólna nazwa. Sprawdźcie, czy akceptujecie grupy produktów."],
+  ]),
+  car:new Map([
+    ["golf","Golf to model Volkswagena. Sprawdźcie, czy zaliczacie również modele."],
+    ["mustang","Mustang to model Forda. Sprawdźcie, czy zaliczacie również modele."],
+  ]),
+};
