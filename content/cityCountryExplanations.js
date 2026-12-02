@@ -96,6 +96,62 @@ Stolica Kanady, leżąca w prowincji Ontario.|Ottawa
 Miasto w Polsce nad Popradem, znane z wód mineralnych.|Muszyna
 Miasto na polskim wybrzeżu, położone w pobliżu jeziora Łebsko.|Łeba
 Duńskie miasto na wyspie Fionia, w którym urodził się Hans Christian Andersen.|Odense
+Miasto nad Kamienną, położone w województwie świętokrzyskim.|Ostrowiec Świętokrzyski
+Miasto nad Wisłą, znane z rynku i ruin zamku.|Kazimierz Dolny
+Miasto nad Dunajcem na Podhalu.|Nowy Targ
+Miasto niedaleko Krakowa, znane z zabytkowej kopalni soli.|Bochnia
+Miasto u podnóża Beskidów, którego nazwa łączy dwie historyczne miejscowości.|Bielsko-Biała
+Miasto na południu Polski, znane z browaru i położenia nad Sołą.|Żywiec
+Śląskie miasto nad Odrą.|Racibórz
+Miasto na Dolnym Śląsku, leżące blisko granicy z Niemcami i Czechami.|Bogatynia
+Miasto na Mazowszu, położone przy połączeniu Narwi i Wisły.|Nowy Dwór Mazowiecki
+Miasto na Warmii z gotyckim zamkiem, w którym pracował Mikołaj Kopernik.|Lidzbark Warmiński
+Nadmorskie miasto z portem rybackim i piaszczystymi plażami, blisko Półwyspu Helskiego.|Władysławowo
+Nadmorskie miasto na końcu półwyspu o tej samej nazwie.|Hel
+Zachodniopomorskie miasto na wybrzeżu, położone przy ujściu Wieprzy.|Darłowo
+Stolica Litwy, położona nad Wilią.|Wilno|Vilnius
+Stolica Serbii, położona u ujścia Sawy do Dunaju.|Belgrad
+Stolica Chorwacji, położona u podnóża Medvednicy.|Zagrzeb
+Stolica Słowenii, leżąca nad rzeką Ljubljanicą.|Lublana|Ljubljana
+Stolica Bośni i Hercegowiny, położona w dolinie rzeki Miljacki.|Sarajewo
+Stolica Albanii, leżąca w zachodniej części kraju.|Tirana
+Stolica Macedonii Północnej, położona nad Wardarem.|Skopje
+Stolica Bułgarii, położona w pobliżu góry Witosza.|Sofia
+Stolica Rumunii, znana m.in. z ogromnego Pałacu Parlamentu.|Bukareszt
+Stolica Mołdawii, położona nad rzeką Byk.|Kiszyniów
+Miasto w Andaluzji znane z flamenco oraz gotyckiej katedry.|Sewilla
+Miasto w Andaluzji znane z pałaców Alhambry.|Grenada
+Miasto nad Morzem Śródziemnym, z którego pochodzi paella walencka.|Walencja
+Portowe miasto na południu Francji, położone nad Morzem Śródziemnym.|Marsylia
+Francuskie miasto nad Rodanem i Saoną, znane z tradycji kulinarnych.|Lyon
+Francuskie miasto w Alzacji, w którym obraduje Parlament Europejski.|Strasburg
+Miasto we Francji położone nad Loarą, niedaleko Atlantyku.|Nantes
+Niemieckie miasto nad Renem ze słynną gotycką katedrą.|Kolonia
+Niemieckie miasto w Badenii-Wirtembergii, kojarzone z przemysłem samochodowym.|Stuttgart
+Niemieckie miasto nad Menem, które jest dużym centrum finansowym.|Frankfurt nad Menem
+Włoskie miasto nad Adriatykiem, z którego można popłynąć promem do Chorwacji.|Ankona
+Włoskie miasto pod Alpami, kojarzone z założeniem Fiata.|Turyn
+Stolica Kuby i ważny port na wybrzeżu Morza Karaibskiego.|Hawana
+Miasto na Florydzie, znane z dzielnicy Little Havana.|Miami
+Amerykańskie miasto położone nad zatoką, znane z mostu Golden Gate.|San Francisco
+Kanadyjskie miasto nad jeziorem Ontario, w którym znajduje się wieża CN Tower.|Toronto
+Kanadyjskie miasto położone m.in. na wyspie na Rzece Świętego Wawrzyńca.|Montreal
+Kanadyjskie miasto pomiędzy oceanem i górami, nad zatoką Burrard.|Vancouver
+Stolica Chile, położona u podnóża Andów.|Santiago|Santiago de Chile
+Stolica Peru, położona nad Oceanem Spokojnym.|Lima
+Stolica Kolumbii, położona na płaskowyżu w Andach.|Bogota
+Stolica Argentyny, położona nad estuarium La Plata.|Buenos Aires
+Stolica Urugwaju, położona nad estuarium La Plata.|Montevideo
+Stolica Tajlandii, położona nad rzeką Menam.|Bangkok
+Stolica Wietnamu, położona nad Rzeką Czerwoną.|Hanoi
+Południowokoreańska stolica położona nad rzeką Han.|Seul
+Drugie co do wielkości miasto Korei Południowej i duży port morski.|Busan|Pusan
+Stolica Tajwanu, znana z wieżowca Taipei 101.|Tajpej|Taipei
+Australijskie miasto, w którym znajduje się słynny budynek opery nad zatoką.|Sydney
+Stolica Australii, położona w głębi lądu między Sydney a Melbourne.|Canberra
+Miasto w południowej Afryce, położone przy Górze Stołowej.|Kapsztad
+Marokańskie miasto portowe nad Atlantykiem, największe w kraju.|Casablanca
+Miasto na Bliskim Wschodzie z miejscami ważnymi dla judaizmu, chrześcijaństwa i islamu.|Jerozolima
 `,
   animal:`
 Mały lis pustynny o dużych uszach.|Fenek
@@ -192,6 +248,68 @@ Niewielka ryba słodkowodna, której grzbiet ma wyraźne kolce.|Ciernik
 Słodkowodna ryba drapieżna z szerokim pyskiem i ostrymi zębami.|Szczupak
 Słodkowodna ryba z wąsikami przy pysku, często podawana na święta.|Karp
 Duża ryba słodkowodna z długimi wąsami przy pysku.|Sum
+Ssak kopytny, zwykle smukły i szybki, zamieszkujący m.in. sawanny.|Antylopa|Gazela
+Ptak z długim ogonem. Samiec ma barwne upierzenie.|Bażant
+Ptak leśny z rodziny kurowatych, znany z widowiskowych toków.|Cietrzew|Głuszec
+Ptak często spotykany w miastach, gdzie gniazduje m.in. na budynkach.|Gołąb|Gołąb miejski
+Afrykański ssak z silnymi szczękami, który poluje i korzysta z padliny.|Hiena
+Ptak o długich nogach i charakterystycznie zagiętym dziobie.|Ibis
+Zwinny ptak, który łapie owady podczas lotu.|Jaskółka|Jerzyk
+Ogólna nazwa naczelnych, takich jak makaki czy kapucynki.|Małpa
+Ptak chętnie żerujący przy brzegach mórz, jezior i rzek.|Mewa
+Duży ssak o krępej budowie i silnych łapach.|Niedźwiedź|Niedźwiedź brunatny
+Jedyny latający ssak zdolny do aktywnego lotu z użyciem skrzydeł.|Nietoperz
+Owad o wąskim przewężeniu między tułowiem a odwłokiem. Samice wielu gatunków mają żądło.|Osa
+Duża osa budująca gniazda z papierowej masy.|Szerszeń
+Puszysta pszczoła, która zbiera nektar i zapyla kwiaty.|Trzmiel
+Czarno-biały ptak z rodziny krukowatych, z bardzo długim ogonem.|Sroka
+Kopytny ssak o krótkim, ruchliwym ryjku, który pomaga sięgać po liście.|Tapir
+Morski bezkręgowiec z wieńcem czułków, wyglądem przypominający kwiat.|Ukwiał
+Gad o wydłużonym ciele bez nóg.|Wąż
+Mały ptak śpiewający często spotykany w lasach i parkach.|Zięba
+Duży, zwykle ciemno upierzony ptak z rodziny krukowatych.|Kruk
+Czarny ptak śpiewający. Samce mają zwykle żółtopomarańczowy dziób.|Kos
+Ptak śpiewający z pomarańczową plamą na piersi.|Rudzik
+Ptak znany z charakterystycznego głosu przypominającego kukanie.|Kukułka
+Niewielki ptak, który potrafi zawisnąć w powietrzu przy kwiatach.|Koliber
+Ptak z kolorowym ogonem, który samiec rozkłada jak wachlarz.|Paw
+Ssak z czarno-białym futrem używający silnie pachnącej wydzieliny do obrony.|Skunks
+Torbacz znany z udawania martwego, gdy czuje zagrożenie.|Opos
+Gryzoń o długim ogonie, który dobrze radzi sobie także w miastach.|Szczur
+Gryzoń z Ameryki Południowej trzymany często jako zwierzę domowe.|Świnka morska|Kawia domowa
+Największy żyjący gryzoń. Chętnie przebywa w wodzie.|Kapibara
+Ssak pokryty pancerzem z ruchomych płytek.|Pancernik
+Nadrzewny ssak poruszający się powoli, często zwisający pod gałęziami.|Leniwiec
+Mała małpa o długim ogonie, spotykana m.in. w lasach tropikalnych.|Kapucynka
+Małpa z długim pyskiem, żyjąca głównie w Afryce.|Pawian
+Afrykańska małpa z jaskrawo ubarwionym pyskiem u samców.|Mandryl
+Drapieżny gad zdolny do zmiany barwy skóry.|Kameleon
+Gad powszechnie kojarzony ze smokiem z Komodo.|Waran|Waran z Komodo
+Ryba spokrewniona z iglicznią, której samiec nosi rozwijające się młode.|Konik morski
+Potoczna nazwa akwariowych odmian karasia ozdobnego.|Złota rybka
+Słodkowodna ryba drapieżna, zwykle z ciemnymi pasami na bokach.|Okoń
+Ryba często spotykana w chłodnych, dobrze natlenionych rzekach.|Pstrąg
+Ryba, która u wielu gatunków migruje do rzek na tarło.|Łosoś
+Ryba z długim, mieczowatym wyrostkiem przed pyskiem.|Miecznik
+Ryba o spłaszczonym ciele i oczach po tej samej stronie głowy.|Flądra
+Drobna ryba często sprzedawana w puszkach.|Sardynka
+Morski głowonóg z ośmioma ramionami i dwiema dłuższymi mackami.|Kałamarnica|Kalmar
+Morski głowonóg wydzielający ciemny atrament, dawniej używany jako barwnik.|Mątwa
+Morski bezkręgowiec z promieniście ułożonymi ramionami.|Rozgwiazda
+Morski bezkręgowiec z kulistym ciałem pokrytym kolcami.|Jeżowiec
+Pływająca postać niektórych parzydełkowców, często w kształcie galaretowatego parasola.|Meduza
+Mięczak, którego muszla u wielu gatunków jest spiralnie skręcona.|Ślimak
+Mięczak żyjący w dwóch połówkach muszli.|Małż|Omułek
+Jadalny małż hodowany m.in. w strefie przybrzeżnej.|Ostryga
+Skorupiak o wydłużonym ciele, popularny w kuchni.|Krewetka
+Drobny pajęczak, który żywi się krwią zwierząt i ludzi.|Kleszcz
+Owad o przednich nogach przypominających złożone ręce, który łapie nimi zdobycz.|Modliszka
+Owad o długich tylnych nogach, dzięki którym może skakać.|Konik polny
+Owad wytwarzający dźwięk przez pocieranie skrzydeł.|Świerszcz
+Owad, którego niektóre gatunki tworzą wielkie roje żerujące na roślinach.|Szarańcza
+Owad o twardych pokrywach osłaniających skrzydła.|Chrząszcz|Żuk
+Mały latający owad z jedną parą skrzydeł.|Mucha|Mucha domowa
+Długi, beznogi bezkręgowiec pomagający mieszać i napowietrzać glebę.|Dżdżownica
 `,
   plant:`
 Drzewo iglaste, często wybierane na choinkę.|Jodła|Świerk
@@ -225,6 +343,53 @@ Popularna roślina doniczkowa o grubych, błyszczących liściach.|Zamiokulkas
 Drzewo o długich, często zwisających gałęziach, rosnące w wilgotnych miejscach.|Wierzba
 Roślina o białych płatkach i żółtym środku, popularna na trawnikach.|Stokrotka
 Roślina pnąca, która może porastać mury i pnie drzew.|Bluszcz
+Drzewo liściaste o gładkiej szarej korze i owocach zwanych bukwią.|Buk
+Drzewo iglaste o charakterystycznych łuskowatych liściach.|Cyprys
+Iglak o ciemnozielonych igłach i czerwonych osnówkach wokół nasion.|Cis
+Roślina o niebieskich kwiatach, spotykana często pośród zbóż.|Chaber|Chaber bławatek
+Krzew, którego niektóre odmiany mają barwne pędy, a owoce derenia jadalnego nadają się na przetwory.|Dereń
+Roślina często kojarzona z Australią, o liściach zawierających aromatyczne olejki.|Eukaliptus
+Roślina liściowa do sałatek, o lekko gorzkim smaku.|Endywia
+Krzew o żółtych kwiatach, które pojawiają się wiosną przed liśćmi.|Forsycja
+Roślina ozdobna o kwiatach z postrzępionymi brzegami płatków.|Goździk
+Krzew lub niewielkie drzewo, zwykle o cierniach i drobnych owocach.|Głóg
+Roślina z ozdobnymi kwiatami o trzech płatkach skierowanych w dół.|Irys|Kosaciec
+Gatunek wierzby spotykany pospolicie na skrajach lasów.|Iwa
+Roślina przystosowana do suchego klimatu, u wielu gatunków pokryta cierniami.|Kaktus
+Roślina o liściach najczęściej złożonych z trzech listków.|Koniczyna
+Ozdobna roślina cebulowa, której kwiaty mogą mocno pachnieć.|Lilia
+Roślina o delikatnych kwiatach i nasionach dojrzewających w makówce.|Mak
+Wysoka roślina o efektownych kwiatach wyrastających wzdłuż łodygi.|Malwa|Malwa ogrodowa
+Roślina o drobnych, najczęściej niebieskich kwiatach z żółtym środkiem.|Niezapominajka
+Roślina o żółtych lub pomarańczowych kwiatach, wykorzystywana też w kosmetykach.|Nagietek
+Roślina o okrągłych liściach i jadalnych kwiatach o lekko ostrym smaku.|Nasturcja
+Drzewo często rosnące w mokrej glebie i przy brzegach wód.|Olcha|Olsza
+Krzew o zimozielonych liściach i zwykle czerwonych owocach.|Ostrokrzew
+Krzew znany z kolców i pachnących kwiatów.|Róża
+Bardzo wysokie drzewo iglaste występujące naturalnie na zachodnim wybrzeżu USA.|Sekwoja
+Roślina o wąskich liściach, typowa dla łąk i trawników.|Trawa
+Bardzo wysoka trawa, która porasta m.in. brzegi jezior.|Trzcina
+Pnącze lub krzew o kwiatach wyrastających często parami.|Wiciokrzew
+Roślina, której białe lub kolorowe kwiaty zdobią m.in. podłoże lasów.|Zawilec
+Roślina doniczkowa o dużych liściach, które u wielu gatunków mają wycięcia.|Monstera
+Roślina doniczkowa o liściach przypominających długie wstążki.|Zielistka
+Roślina o wyprostowanych, sztywnych liściach przypominających miecze.|Sansewieria|Wężownica
+Grupa roślin, do której należą m.in. popularne domowe fikusy.|Figowiec|Fikus
+Roślina doniczkowa z kwiatostanem otoczonym białą pochewką.|Skrzydłokwiat
+Pnąca roślina doniczkowa o liściach często ciekawie nakrapianych.|Epipremnum
+Drzewo o niewielkich, okrągłych owocach spotykane w sadach i ogrodach.|Czereśnia|Wiśnia
+Krzew lub drzewo o drobnych, czerwonych owocach zebranych w okazałe grona.|Jarzębina|Jarząb
+Drzewo, którego owocami są orzechy otoczone zieloną łupiną.|Orzech włoski
+Wysokie drzewo miejskie, często o trójkątnych lub rombowatych liściach.|Topola
+Roślina znana z brunatnych, podłużnych kwiatostanów na długiej łodydze.|Pałka wodna
+Roślina o białych kwiatach w kształcie dzwonków i czerwonych owocach.|Konwalia
+Roślina o zwisających białych kwiatach pojawiających się wczesną wiosną.|Przebiśnieg|Śnieżyczka
+Zioło o pierzastych listkach, używane m.in. do ogórków kiszonych.|Koper|Koperek
+Zioło o intensywnym aromacie, którego liście lub nasiona służą jako przyprawa.|Kolendra
+Wiecznie zielony krzew o liściach używanych jako przyprawa do zup i sosów.|Wawrzyn|Laur
+Wysoka roślina zbożowa o ziarnach dojrzewających w kolbach.|Kukurydza
+Zboże wykorzystywane m.in. do produkcji kaszy pęczak.|Jęczmień
+Roślina o jadalnych nasionach, z których powstaje kasza gryczana.|Gryka
 `,
   name:`
 Imię żeńskie pochodzenia hebrajskiego.|Anna|Ewa|Maria|Hanna|Joanna|Elżbieta
@@ -262,6 +427,80 @@ Zdrobnienie od imienia Grzegorz.|Grześ
 Zdrobnienie od imienia Stanisław.|Staś
 Zdrobnienie od imienia Aleksander.|Olek
 Męskie imię, od którego pochodzi zdrobnienie Franek.|Franciszek|Franek
+Męskie imię używane m.in. w Polsce i w krajach Europy Wschodniej.|Borys
+Żeńska forma imienia Gabriel.|Gabriela
+Męskie imię kojarzone z władcami Szwecji.|Gustaw
+Męskie imię spotykane w językach słowiańskich.|Igor
+Męskie imię zapisywane też w innych językach jako Oscar.|Oskar|Oscar
+Męskie imię skandynawskie, noszone m.in. przez królów Norwegii.|Olaf
+Męskie imię, od którego pochodzi zdrobnienie Tadek.|Tadeusz|Tadek
+Męskie imię pochodzenia hebrajskiego, odpowiada polskiemu Zachariaszowi.|Zachary|Zachariasz
+Męskie imię pochodzenia germańskiego, istniejące też w formie Ulrich.|Ulryk|Ulrich
+Żeńskie imię spotykane w krajach słowiańskich, zapisywane też jako Juliana.|Uliana|Juliana
+Męskie imię skracane do formy Maks.|Maksymilian|Maks
+Męskie imię, którego zdrobnieniem jest Kacperek.|Kacper|Kacperek
+Męskie imię występujące też w formie międzynarodowej Lucas.|Łukasz|Lucas
+Potoczna krótka forma imienia Sebastian.|Seba
+Zdrobnienie od imienia Wojciech.|Wojtek
+Zdrobnienie od imienia Przemysław lub Przemysł.|Przemek
+Męskie imię popularne także we francuskiej formie Damien.|Damian|Damien
+Zdrobnienie od imienia Jakub.|Kuba|Kubuś
+Zdrobnienie od imienia Tomasz.|Tomek
+Zdrobnienie od imienia Piotr.|Piotrek
+Zdrobnienie od imienia Szymon.|Szymek
+Męskie imię, którego zdrobnieniem bywa Bartek.|Bartosz
+Zdrobnienie od imienia Paweł.|Pawełek
+Męskie imię, którego zdrobnieniem jest Włodek.|Włodzimierz
+Zdrobnienie od imienia Włodzimierz lub Władysław.|Włodek
+Zdrobnienie od imienia Jerzy.|Jurek
+Zdrobnienie od imienia Zbigniew.|Zbyszek
+Zdrobnienie od imienia Andrzej.|Jędrek
+Zdrobnienie od imienia Krzysztof.|Krzysiek
+Męskie imię, którego zdrobnieniem jest Maciek.|Maciej
+Zdrobnienie od imienia Maciej.|Maciek
+Zdrobnienie od imienia Radosław.|Radek
+Męskie imię pochodzenia łacińskiego, związane z tytułem pierwszego cesarza Rzymu.|August
+Męskie imię zapisywane również w formie Oliwier.|Oliwer|Oliwier|Oliver
+Męskie imię, którego zdrobnieniem jest Antoś.|Antoni
+Zdrobnienie od imienia Antoni.|Antoś
+Męskie imię często skracane do formy Julek.|Julian
+Zdrobnienie od imienia Julian.|Julek
+Męskie imię często skracane do formy Tymek.|Tymoteusz
+Zdrobnienie od imienia Tymoteusz.|Tymek
+Zdrobnienie od imienia Stanisław.|Staszek
+Zdrobnienie od imienia Anna.|Ania
+Żeńskie imię, którego zdrobnieniem bywa Kasia.|Katarzyna
+Zdrobnienie od imienia Małgorzata.|Gosia|Małgosia
+Żeńskie imię używane też w krótkiej formie Magda.|Magdalena
+Zdrobnienie od imienia Joanna.|Asia|Joasia
+Zdrobnienie od imienia Agnieszka lub Agata.|Aga
+Zdrobnienie od imienia Zofia.|Zosia|Zośka
+Zdrobnienie od imienia Barbara.|Basia|Baśka
+Zdrobnienie od imienia Elżbieta.|Ela|Elka
+Zdrobnienie od imienia Natalia.|Natka|Nati
+Zdrobnienie od imienia Aleksandra.|Oleńka
+Zdrobnienie od imienia Julia.|Julka
+Żeńskie imię, którego zdrobnieniem jest Martynka.|Martyna
+Zdrobnienie od imienia Martyna.|Martynka
+Żeńskie imię zapisywane po polsku jako Monika.|Monica|Monika
+Zdrobnienie od imienia Wiktoria.|Wika
+Żeńskie imię, którego zdrobnieniem jest Amelka.|Amelia
+Zdrobnienie od imienia Amelia.|Amelka
+Żeńska forma imienia Antonin, często skracana do Tosi.|Antonina
+Zdrobnienie od imienia Antonina.|Tosia
+Żeńskie imię pochodzenia hebrajskiego, znane z Biblii.|Sarah
+Żeńskie imię pochodzące od łacińskiego słowa oznaczającego różę.|Rozalia
+Żeńskie imię funkcjonujące w wielu językach, zapisywane też jako Olivia.|Olivia
+Żeńskie imię pochodzenia łacińskiego, zapisywane też jako Klara.|Clara
+Żeńskie imię spokrewnione z imieniem Anna, zapisywane także jako Hannah.|Hannah
+Żeńskie imię o pisowni popularnej w krajach anglojęzycznych.|Emily|Jessica|Ashley|Grace|Chloe|Sophie
+Żeńskie imię używane w różnych językach Europy.|Nadia|Nadja|Nela|Diana|Adela|Bianka
+Żeńskie imię, którego męskim odpowiednikiem jest Fryderyk.|Fryderyka
+Żeńskie imię, którego zdrobnieniem jest Halinka.|Halina
+Zdrobnienie od imienia Halina.|Halinka
+Zdrobnienie od imienia Iwona.|Iwonka
+Zdrobnienie od imienia Henryk.|Henio
+Zdrobnienie od imienia Grzegorz.|Grzesiek
 `,
   thing:`
 Naczynie służące do picia.|Filiżanka|Kubek|Szklanka|Kielich
@@ -305,6 +544,90 @@ Przybór do ostrzenia ołówków i kredek.|Temperówka
 Przyrząd z tarczą lub wyświetlaczem, który mierzy temperaturę.|Termometr
 Sprzęt do oglądania odległych obiektów obojgiem oczu.|Lornetka
 Zabawka unoszona przez wiatr, trzymana na sznurku.|Latawiec
+Książka lub zeszyt na zdjęcia, znaczki albo ilustracje.|Album
+Zapinana szpilka, którą można spiąć materiał bez szycia.|Agrafka
+Element do odbierania i wysyłania fal radiowych.|Antena
+Osłona stopy noszona na zewnątrz lub w domu.|But|Obuwie
+Instrument z naciągniętą membraną, w którą się uderza.|Bęben
+Prostopadłościenny materiał budowlany używany m.in. do wznoszenia ścian.|Cegła
+Przedmiot ze szczeblami do sięgania na większą wysokość.|Drabina
+Małe urządzenie wydające sygnał, np. przy wejściu do domu.|Dzwonek
+Powierzchnia, na której wyświetla się obraz.|Ekran|Wyświetlacz
+Naklejka lub zawieszka z informacją o zawartości albo producencie.|Etykieta|Metka
+Kula odwzorowująca Ziemię lub inne ciało niebieskie.|Glob|Globus
+Zakrzywiony element do wieszania albo wyciągania przedmiotów.|Hak|Haczyk
+Płótno lub siatka zawieszona między podporami, na której można odpoczywać.|Hamak
+Element ograniczający lub zatrzymujący ruch pojazdu.|Hamulec
+Cienki przyrząd o ostrym końcu, używany m.in. do szycia.|Igła
+Przedmiot z danymi użytkownika, często noszony na smyczy.|Identyfikator
+Przyrząd do wbijania gwoździ, zwykle z ciężką główką i trzonkiem.|Młotek
+Rysunek przedstawiający obszar w określonej skali.|Mapa
+Oprawki ze szkłami lub soczewkami noszone przed oczami.|Okulary|Okulary przeciwsłoneczne
+Tkanina służąca do przykrycia stołu.|Obrus
+Małe etui na pieniądze, karty lub dokumenty.|Portfel|Portmonetka
+Oprawa na zdjęcie, ilustrację lub dokument.|Ramka
+Urządzenie do odbierania audycji nadawanych falami radiowymi.|Radio|Radioodbiornik
+Podpora służąca do ustawienia albo zawieszenia innej rzeczy.|Stojak|Statyw
+Przedmiot z włosiem używany do czyszczenia lub czesania.|Szczotka|Szczoteczka
+Urządzenie służące m.in. do kontaktu głosowego z innymi ludźmi.|Telefon|Smartfon|Telefon komórkowy
+Element zabezpieczający połączenie przed przepuszczaniem cieczy albo gazu.|Uszczelka
+Dom dla rodziny pszczół, ustawiany zazwyczaj w pasiece.|Ul
+Naczynie na kwiaty, często napełniane wodą.|Wazon
+Pojemnik z uchwytem do noszenia płynów lub materiałów sypkich.|Wiadro|Kubeł
+Małe patyczki do rozpalania ognia, zapalające się od potarcia.|Zapałka|Zapałki
+Mechanizm używany m.in. do zamknięcia drzwi na klucz.|Zamek|Zamek do drzwi
+Rząd ząbków zaciskanych suwakiem, umożliwiający zamknięcie np. kurtki.|Zamek błyskawiczny|Suwak
+Zbiór zadrukowanych lub zapisanych kartek połączonych w oprawę.|Książka
+Urządzenie uzupełniające energię w akumulatorze.|Ładowarka
+Element przechowujący energię potrzebną np. do działania latarki lub pilota.|Bateria|Akumulator
+Małe urządzenie pozwalające sterować sprzętem z odległości.|Pilot|Pilot do telewizora
+Sprzęt zakładany na uszy, aby słuchać dźwięku indywidualnie.|Słuchawki|Headset
+Urządzenie wytwarzające dźwięk z sygnału elektrycznego.|Głośnik|Kolumna głośnikowa
+Przyrząd zamieniający dźwięk na sygnał, który można zapisać albo przesłać.|Mikrofon
+Urządzenie pozwalające wyświetlać obraz na ścianie lub ekranie projekcyjnym.|Projektor|Rzutnik
+Przenośny komputer z klawiaturą i ekranem w jednej składanej obudowie.|Laptop|Notebook
+Przenośne urządzenie z ekranem dotykowym, zwykle większe od telefonu.|Tablet
+Mały przyrząd przesuwany dłonią, służący do sterowania kursorem komputera.|Mysz komputerowa|Myszka komputerowa
+Przyrząd do pisania na komputerze lub innym urządzeniu.|Klawiatura
+Urządzenie przenoszące cyfrowy tekst lub grafikę na papier.|Drukarka
+Urządzenie, które potrafi zrobić cyfrową kopię papierowego dokumentu.|Skaner
+Kabel lub listwa zwiększające zasięg instalacji elektrycznej.|Przedłużacz
+Oznaczony odcinkami przyrząd do mierzenia długości.|Miarka zwijana|Taśma miernicza
+Przyrząd do kręcenia śrubami z odpowiednim nacięciem.|Śrubokręt|Wkrętak
+Przyrząd ze szczękami do trzymania lub zginania małych elementów.|Szczypce|Kombinerki
+Przyrząd wyposażony w ostrze z zębami, które tnie materiał.|Piła
+Urządzenie wykonujące otwory za pomocą obrotowego wiertła.|Wiertarka
+Niewielki metalowy łącznik wbijany w drewno lub inny materiał.|Gwóźdź|Gwoździe
+Łącznik z gwintem stosowany do skręcania elementów.|Śruba|Wkręt
+Klej umieszczony na elastycznej taśmie do łączenia przedmiotów lub zaklejania paczek.|Taśma klejąca
+Preparat do trwałego lub chwilowego sklejenia powierzchni.|Klej|Klej w sztyfcie
+Płaskie naczynie do zbierania zmiotek z podłogi.|Szufelka
+Przedmiot z trzonkiem i włóknami do zamiatania.|Miotła|Zmiotka
+Przyrząd na trzonku zakończony chłonną końcówką do mycia podłogi.|Mop
+Przyrząd z płaskim ostrzem, przydatny do zbierania ziemi albo śniegu.|Łopata
+Przyrząd z równoległymi zębami, którym zbiera się liście i trawę.|Grabie
+Nożyce z krótkimi ostrzami do przycinania pędów i gałązek.|Sekator
+Naczynie z dziobkiem, używane do podlewania roślin.|Konewka
+Giętka rura, którą można podłączyć do kranu i podlewać ogród.|Wąż ogrodowy
+Deska, na której można kroić składniki podczas przygotowania posiłku.|Deska do krojenia
+Przyrząd z małymi otworami do przesiewania lub odcedzania.|Sito|Sitko
+Przyrząd z drutami, którym miesza się i napowietrza płynne składniki.|Trzepaczka
+Urządzenie z ostrzem, które rozdrabnia składniki na koktajl lub zupę krem.|Blender
+Urządzenie do mieszania i ubijania składników mechanicznie.|Mikser
+Naczynie z korkiem używane do ogrzewania dłoni, stóp lub łóżka.|Termofor
+Wyposażenie łazienki z głęboką misą do kąpieli.|Wanna
+Miska przytwierdzona do ściany lub blatu, służąca do mycia rąk.|Umywalka
+Przybór z miękką, porowatą powierzchnią do mycia i wycierania.|Gąbka
+Płaski kawałek materiału używany do ścierania kurzu lub polerowania.|Ścierka|Szmatka
+Nakrycie głowy z rondem.|Kapelusz
+Ubranie z rozdzielonymi nogawkami.|Spodnie|Dżinsy
+Ubranie z długimi rękawami zakładane zwykle na inne warstwy.|Sweter|Bluza|Kardigan
+Odzież wierzchnia chroniąca przed zimnem, deszczem lub wiatrem.|Kurtka|Płaszcz|Parka
+Część stroju zapinana wokół talii.|Pasek
+Przedmiot noszony na palcu jako ozdoba lub symbol.|Pierścionek|Obrączka
+Ozdoba noszona na szyi, często z zawieszką lub koralikami.|Naszyjnik|Wisiorek|Łańcuszek
+Ozdoba noszona na nadgarstku.|Bransoletka
+Ozdoba zakładana na ucho.|Kolczyk|Kolczyki
 `,
   food:`
 Zupa z buraków o charakterystycznym czerwonym kolorze.|Barszcz|Barszcz czerwony
@@ -379,6 +702,82 @@ Chrupkie placki wypiekane w gofrownicy.|Gofry
 Małe kruche wypieki, które mogą mieć np. kawałki czekolady.|Ciastka
 Orzechowa pasta do smarowania kanapek i naleśników.|Masło orzechowe
 Makaron podawany z sosem, którego nazwa kojarzy się z Bolonią.|Spaghetti bolognese
+Pieczywo wypiekane i krojone na kromki.|Chleb|Chleb żytni|Chleb tostowy
+Mała porcja pieczywa, najczęściej jedzona z dodatkami.|Bułka|Bułeczka|Kajzerka
+Długi francuski bochenek o kruchej skórce.|Bagietka
+Mały kawałek pieczywa zrumieniony na patelni lub w opiekaczu.|Grzanki|Grzanka
+Produkt od ptaków używany m.in. do gotowania i smażenia.|Jajko|Jajka|Jajo
+Potrawa z jajka wrzucanego na patelnię w całości.|Jajko sadzone|Jajka sadzone
+Smażony naleśnik zawinięty wokół farszu, zwykle w panierce.|Krokiet
+Produkt z oczyszczonych ziaren, używany jako dodatek do dań.|Kasza|Kasza gryczana|Kasza jaglana
+Produkt z ciasta uformowany w nitki, rurki lub inne kształty.|Makaron|Makaron jajeczny|Makaron ryżowy
+Ozdobne ciasto kojarzone z Wielkanocą.|Mazurek
+Sałatka z surowych warzyw podawana np. do obiadu.|Surówka|Surówka z marchewki
+Warstwowe ciasto z kremem, pieczone m.in. na urodziny.|Tort|Tort urodzinowy|Tort czekoladowy
+Potrawa z drobno posiekanego surowego mięsa albo ryby, podawana z dodatkami.|Tatar
+Część nogi drobiowej przygotowywana np. na grillu lub w piekarniku.|Udko|Udko z kurczaka
+Cienka, chrupiąca przekąska z ciasta, często przekładana nadzieniem.|Wafel|Wafelek|Wafelki
+Jadalny podrob z wątroby, często smażony z cebulą.|Wątróbka
+Mięso konserwowane lub aromatyzowane dymem.|Wędzonka
+Danie z wywaru albo zmiksowanych składników, zwykle jedzone łyżką.|Zupa|Zupa krem
+Tradycyjna potrawa ze zwiniętych lub duszonych kawałków mięsa.|Zrazy
+Bulwy podawane gotowane, pieczone lub smażone.|Ziemniaki
+Słodkie, małe i chrupiące ciasteczko.|Herbatnik|Herbatniki
+Deser w formie sprężystej masy, często przygotowany z soku i żelatyny.|Galaretka
+Młode ziarna soi podawane po ugotowaniu, często w strąkach.|Edamame
+Jaja ryb wykorzystywane w kuchni, m.in. do przyrządzania kawioru.|Ikra|Kawior
+Gęsty deser mleczny, najczęściej zagęszczony skrobią.|Budyń|Budyń waniliowy
+Deser, którego konsystencję nadaje skrobia, zwykle zrobiony na bazie soku.|Kisiel
+Przekąska z ziaren kukurydzy, które pękają podczas podgrzewania.|Popcorn
+Cienkie chrupiące plastry, często robione z ziemniaków.|Chipsy|Czipsy
+Słodka pianka, którą można jeść prosto z opakowania lub opiekać.|Marshmallow|Pianki
+Pszenne paluszki z gruboziarnistą solą.|Paluszki|Paluszki słone
+Kruche słone ciastko w płaskim kształcie.|Krakers|Krakersy
+Niewielka czekoladka, często z nadzieniem z orzechów i cukru.|Pralina|Pralinki
+Mała porcja słodyczy uformowana w kostkę albo podłużny batonik.|Baton|Batonik
+Wypiek warstwowy z kremem otoczonym z dwóch stron ciastem francuskim.|Napoleonka|Kremówka
+Przekładany kremem wypiek z ciasta parzonego o nierównej powierzchni.|Karpatka
+Czekoladowe ciasto o zwartej, zwykle wilgotnej konsystencji.|Brownie
+Miękkie bułeczki drożdżowe gotowane na parze, czasem z nadzieniem.|Bułki na parze|Pampuchy
+Ciasto o smaku korzennych przypraw. Wypieka się je też w formie ciastek.|Piernik|Pierniczki
+Wypiek z ciasta zwiniętego wokół nadzienia z maku.|Makowiec|Rolada makowa
+Chrupiący deser z ubitych, pieczonych białek i cukru.|Beza|Beziki
+Słodkie pieczywo z zaplecionego ciasta drożdżowego.|Chałka
+Cienkie, chrupiące paski ciasta z cukrem pudrem, kojarzone z karnawałem.|Faworki|Chrust
+Pieczeń z mielonego mięsa, często z jajkiem w środku.|Klops
+Małe kotleciki z mielonego mięsa duszone lub gotowane w sosie.|Pulpety|Pulpeciki
+Popularna polska potrawa ze smażonego mięsa mielonego.|Mielony|Kotlet mielony
+Podłużne wędliny, często podawane po podgrzaniu w wodzie.|Parówka|Parówki
+Cienka, podsuszana kiełbasa, często jedzona jako przekąska.|Kabanos|Kabanosy
+Wędlina, której plastry często kładzie się na kanapkę.|Szynka
+Mięso z brzucha świni, które można wędzić i smażyć.|Boczek
+Mięso z żebrami, przyrządzane np. przez pieczenie lub grillowanie.|Żeberka
+Kawałek mięsa smażony albo grillowany, zwykle z wołowiny.|Stek|Befsztyk
+Cienki kotlet z mięsa, często panierowany i smażony.|Sznycel
+Danie z wydrążonych papryk pieczonych z nadzieniem.|Papryka faszerowana
+Ryba z warzywami duszonymi w sosie pomidorowym, popularna na Wigilię.|Ryba po grecku
+Zupa na zakwasie z mąki żytniej, często podawana z jajkiem i białą kiełbasą.|Żurek
+Polska zupa z mięsa i pasków żołądka wołowego.|Flaki
+Zupa z delikatnych wiosennych liści buraka.|Botwinka
+Zupa z kawałkami ryby lub na wywarze rybnym.|Zupa rybna
+Chłodna zupa z buraków lub botwiny i kwaśnego mleka albo kefiru.|Chłodnik|Chłodnik litewski
+Zupa gotowana zwykle na wywarze ze świeżej albo kiszonej kapusty.|Kapuśniak|Kwaśnica
+Tradycyjna zupa, której kwaskowaty smak pochodzi od liści szczawiu.|Szczawiowa|Zupa szczawiowa
+Danie z ciasta i twarogu, formowanego w kluski bez osobnego farszu.|Pierogi leniwe|Leniwe
+Drobno posiekane warzywa i inne składniki z majonezem, często podawane w święta.|Sałatka jarzynowa
+Danie z pomidorów, ogórków, oliwek i fety, kojarzone z Grecją.|Sałatka grecka
+Kanapka z pszennej tortilli zwiniętej wokół nadzienia.|Wrap|Burrito
+Meksykańska potrawa podawana w złożonej tortilli z nadzieniem.|Taco|Tacos
+Włoskie danie z makaronu, jajek, sera i podsmażanego mięsa.|Carbonara
+Zapiekane danie z warstw bakłażana i pomidorów, często także z mięsem.|Musaka|Moussaka
+Japoński bulion z makaronem i dodatkami, np. jajkiem.|Ramen
+Koreański dodatek z fermentowanych warzyw, często z kapusty pekińskiej.|Kimchi
+Hiszpańska potrawa z ryżu przygotowywana na płaskiej patelni.|Paella
+Obwarzane i pieczone pieczywo w kształcie pierścienia.|Bajgiel|Obwarzanek
+Jadalny owoc o różowej albo czerwonej części wewnętrznej.|Arbuz
+Tropikalny owoc o słodko-kwaśnym miąższu i szorstkiej skórce.|Ananas
+Owoc, którego kremowy miąższ nadaje się m.in. do past i sałatek.|Awokado
+Ryba morska o jasnym mięsie, smażona np. z panierką.|Dorsz
 `,
   produce:`
 Owoc z grupy cytrusów.|Cytryna|Limonka|Pomarańcza|Mandarynka|Grejpfrut|Pomelo|Ugli
@@ -412,6 +811,29 @@ Miękki owoc o jasnozielonej lub żółtej skórce i drobnych nasionach.|Guawa
 Okrągły owoc o jasnym miąższu i słodkim smaku.|Melon
 Kłącze o ostrym smaku używane do przyprawiania potraw.|Imbir
 W kuchni wykorzystuje się jego liście lub zgrubiały korzeń.|Seler
+Owoc o żółtopomarańczowym miąższu nazywany też persymoną.|Hurma|Persymona|Kaki
+Warzywo o zgrubiałej nasadzie łodygi i lekko anyżowym aromacie.|Fenkuł|Koper włoski
+Owoc tropikalny o twardej kolczastej skórce i bardzo intensywnym zapachu.|Durian
+Owoc o różowej lub żółtej skórce, znany też jako owoc smoczy.|Pitaja|Smoczy owoc
+Warzywo liściowe o grubych ogonkach, uprawiane też w odmianach czerwonych.|Boćwina
+Wiosenne warzywo uprawiane dla delikatnych pędów, sprzedawanych w kolorze białym lub zielonym.|Szparag|Szparagi
+Cienkie zielone liście warzyw cebulowych, jadane np. w twarożku.|Szczypiorek
+Roślina o liściach wykorzystywanych w sałatkach.|Rukola|Roszponka
+Korzeń o słodkawym smaku, podobny do korzenia pietruszki.|Pasternak
+Warzywo o jadalnym korzeniu, jedzone też na surowo w surówkach.|Rzodkiew|Czarna rzodkiew
+Warzywo o jasnych lub zielonych liściach skupionych w podłużną główkę.|Kapusta pekińska
+Miękkie, młode strąki fasoli gotowane jako dodatek do obiadu.|Fasolka szparagowa
+Jadalne nasiona rośliny strączkowej, często gotowane w zupach.|Soczewica|Ciecierzyca
+Warzywo, którego niedojrzałe pąki kwiatowe wykorzystuje się w kuchni.|Karczoch
+Malutki cytrus, który można jeść razem ze skórką.|Kumkwat
+Owoc o jadalnym wnętrzu pełnym galaretki z nasionami.|Marakuja
+Tropikalny owoc o pomarańczowym miąższu i centralnej komorze z drobnymi pestkami.|Papaja
+Tropikalny owoc o pofałdowanych krawędziach, w przekroju przypominający gwiazdę.|Karambola
+Jadalne nasiono o wydłużonym kształcie, popularne w czekoladach i ciastach.|Migdał|Migdały
+Jadalne nasiona o zielonym wnętrzu, popularne jako przekąska.|Pistacja|Pistacje
+Orzech o zakrzywionym kształcie, używany m.in. do past i deserów.|Nerkowiec|Orzech nerkowca
+Suszone winogrona używane m.in. do wypieków i musli.|Rodzynka|Rodzynki
+Drobny pomidor używany m.in. do sałatek.|Pomidor koktajlowy
 `,
   car:`
 Niemiecka marka samochodów.|Audi|BMW|Mercedes|Mercedes-Benz|Volkswagen|Porsche|Opel|Maybach
@@ -433,6 +855,14 @@ Indyjska marka samochodów.|Tata|Mahindra
 Australijska marka samochodów.|Holden
 Rosyjska marka samochodów, znana m.in. z aut terenowych.|UAZ
 Polska marka samochodów osobowych produkowanych na Żeraniu.|FSO
+Francuska marka kojarzona m.in. ze sportowym modelem Chiron.|Bugatti
+Niemiecka marka aut klasy premium kojarzona m.in. z nazwą Maybach.|Mercedes-Maybach
+Brytyjska marka terenówek, kojarzona z modelem Grenadier.|Ineos|Ineos Automotive
+Niemiecka marka aut z dawnej NRD, pochodząca z Eisenach.|Wartburg
+Niemiecka marka produkująca m.in. ciężarówki i autobusy.|MAN
+Włoska marka samochodów dostawczych i ciężarowych.|Iveco
+Szwedzka marka ciężarówek i autobusów.|Scania
+Koreańska marka samochodów kojarzona m.in. z modelami Tivoli i Korando.|SsangYong
 `,
   person:`
 Polski skoczek narciarski.|Adam Małysz|Kamil Stoch|Piotr Żyła|Dawid Kubacki
@@ -473,6 +903,48 @@ Polski aktor, zagrał m.in. w serialach Świat według Kiepskich i Ranczo.|Andrz
 Polska aktorka, odtwórczyni roli Haliny w Świecie według Kiepskich.|Marzena Kipiel-Sztuka
 Aktor, który zagrał Iron Mana w filmach Marvela.|Robert Downey Jr|Robert Downey Junior
 Aktor znany z roli Harry’ego Pottera.|Daniel Radcliffe
+Amerykańska piosenkarka znana m.in. z utworu 7 rings.|Ariana Grande
+Brytyjska piosenkarka znana z utworów Hello i Rolling in the Deep.|Adele
+Amerykańska piosenkarka znana m.in. z utworu bad guy.|Billie Eilish
+Amerykańska piosenkarka znana z utworu Single Ladies.|Beyoncé
+Kanadyjska piosenkarka, która nagrała My Heart Will Go On.|Celine Dion
+Amerykańska aktorka, która zagrała m.in. w Aniołkach Charliego.|Cameron Diaz
+Polski piosenkarz znany z utworów Małomiasteczkowy i Nie ma fal.|Dawid Podsiadło
+Brytyjska piosenkarka znana z utworów Levitating i New Rules.|Dua Lipa
+Amerykański aktor i wrestler występujący pod pseudonimem The Rock.|Dwayne Johnson|The Rock
+Raper, który nagrał m.in. Lose Yourself i Stan.|Eminem
+Brytyjski piosenkarz znany m.in. z utworu Shape of You.|Ed Sheeran
+Piosenkarz związany z rock and rollem, nazywany jego królem.|Elvis Presley
+Wokalista zespołu Queen.|Freddie Mercury
+Amerykański piosenkarz znany z utworu My Way.|Frank Sinatra
+Izraelska aktorka znana z tytułowej roli w filmie Wonder Woman.|Gal Gadot
+Brytyjski piosenkarz znany z grupy One Direction i utworu As It Was.|Harry Styles
+Australijski aktor znany z roli Wolverine’a.|Hugh Jackman
+Amerykańska aktorka nagrodzona Oscarem za rolę w Czekając na wyrok.|Halle Berry
+Brytyjski aktor, który zagrał tytułową rolę w serialu Luther.|Idris Elba
+Kanadyjski piosenkarz, którego jednym z pierwszych hitów był utwór Baby.|Justin Bieber
+Amerykańska piosenkarka i aktorka znana także jako J.Lo.|Jennifer Lopez|J.Lo
+Piosenkarka znana z utworów Firework i Roar.|Katy Perry
+Piosenkarka i aktorka, która zaśpiewała Shallow w filmie Narodziny gwiazdy.|Lady Gaga
+Amerykański piosenkarz znany m.in. z Thriller i Billie Jean.|Michael Jackson
+Amerykańska piosenkarka znana z utworu Flowers oraz roli Hannah Montany.|Miley Cyrus
+Aktorka znana m.in. z roli w filmie Czarny łabędź.|Natalie Portman
+Raperka znana z utworów Super Bass i Starships.|Nicki Minaj
+Aktor znany z roli Legolasa w trylogii Władca Pierścieni.|Orlando Bloom
+Piosenkarka znana z utworów drivers license i good 4 u.|Olivia Rodrigo
+Chilijsko-amerykański aktor z seriali The Last of Us i The Mandalorian.|Pedro Pascal
+Hiszpańska aktorka, która zagrała m.in. w filmie Volver.|Penélope Cruz
+Brytyjski muzyk i kompozytor związany z zespołem The Beatles.|Paul McCartney
+Piosenkarka z Barbadosu znana z utworów Umbrella i Diamonds.|Rihanna
+Kanadyjski aktor znany z roli Deadpoola.|Ryan Reynolds
+Amerykańska piosenkarka i aktorka, znana m.in. z serialu Czarodzieje z Waverly Place.|Selena Gomez
+Kolumbijska piosenkarka znana z utworów Waka Waka i Hips Don’t Lie.|Shakira
+Amerykańska piosenkarka, która nagrała m.in. Love Story i Shake It Off.|Taylor Swift
+Polski raper znany z projektu Taconafide i albumu Trójkąt warszawski.|Taco Hemingway
+Piosenkarka znana z utworów The Best i What’s Love Got to Do with It.|Tina Turner
+Amerykańska aktorka, która zagrała główną rolę w filmie Kill Bill.|Uma Thurman
+Amerykańska piosenkarka znana z własnej wersji I Will Always Love You.|Whitney Houston
+Amerykańska aktorka znana m.in. z serialu Euforia i filmów z serii Diuna.|Zendaya
 `,
   sport:`
 Sport drużynowy, w którym piłkę kopie się do bramki rywala.|Piłka nożna|Futbol
@@ -520,6 +992,42 @@ Bieg lub marsz z psem przypiętym do pasa biegacza.|Canicross
 Rywalizacja w trafianiu strzałami w tarczę.|Łucznictwo
 Gra, w której bile trafiają do kieszeni po uderzeniu kijem.|Bilard
 Rywalizacja w zbiciu kręgli kulą.|Kręgle
+Wspinanie się w terenie wysokogórskim, np. na skalnych ścianach Alp.|Alpinizm
+Ćwiczenia łączące m.in. trening siłowy, gimnastykę i intensywne zestawy ruchów.|Crossfit
+Konkurencja rowerowa lub motocyklowa, w której istotne jest pokonywanie odcinków w terenie.|Enduro
+Triki wykonywane na rowerze BMX, m.in. na rampach.|Freestyle BMX
+Dyscyplina obejmująca układy ćwiczeń wymagających siły, gibkości i równowagi.|Gimnastyka|Gimnastyka sportowa
+Grupa konkurencji takich jak biegi, skoki i rzuty.|Lekkoatletyka
+Gra zespołowa z kijami zakończonymi siatką, służącą do łapania piłki.|Lacrosse
+Latanie na lekkim aparacie ze skrzydłem, pod którym pilot znajduje się w uprzęży.|Lotniarstwo
+Przebywanie pod wodą, rekreacyjne albo sportowe, czasem ze sprzętem oddechowym.|Nurkowanie
+Marsz z kijkami, które angażują także ręce i górną część ciała.|Nordic walking
+Dyscyplina oparta na jeździe na rolkach, np. szybkiej lub figurowej.|Rolkarstwo
+Wchodzenie po skale lub sztucznej ścianie w celach sportowych.|Wspinaczka|Wspinaczka sportowa
+Ruchowy trening taneczny z układami do rytmicznej muzyki.|Zumba
+Wspinanie na niskich ścianach bez liny, zwykle nad materacem.|Bouldering
+Sport na wodzie, w którym deska porusza się dzięki sile łamiącej się fali.|Surfing
+Sport na wodzie, w którym osobę na desce napędza duży latawiec.|Kitesurfing
+Pływanie na desce na stojąco, z użyciem jednego wiosła.|SUP|Stand up paddle
+Dyscyplina wchodząca w skład zawodów rozgrywanych na wodzie, z łodzią i wiosłem.|Kajakarstwo górskie
+Rywalizacja w prowadzeniu jednostek pływających wyposażonych w żagle.|Żeglarstwo
+Dyscyplina, w której zawodnik nurkuje na jednym wdechu.|Freediving|Nurkowanie na wstrzymanym oddechu
+Trening przemieszczania się przez przeszkody przy użyciu skoków i wspinania.|Parkour
+Konkurencja tańca ulicznego z figurami wykonywanymi m.in. blisko ziemi.|Breaking|Breakdance
+Sport zimowy, w którym zawodnicy ścigają się na wąskich łyżwach.|Łyżwiarstwo szybkie|Short track
+Zawody z udziałem załóg jadących specjalną konstrukcją po lodowym torze.|Bobsleje
+Zimowe zawody, w których uczestnicy zjeżdżają na sankach po wyznaczonym torze.|Saneczkarstwo
+Dyscyplina zjazdowa, w której zawodnik leży na sankach głową w dół toru.|Skeleton
+Dyscyplina łącząca skoki narciarskie i biegi narciarskie.|Kombinacja norweska
+Sport, w którym sędziowie oceniają długość i styl skoku wykonanego na nartach.|Skoki narciarskie
+Sport polegający na pokonywaniu trasy na nartach, zwykle klasykiem lub łyżwą.|Biegi narciarskie|Narciarstwo biegowe
+Rywalizacja zawodników jadących po trasie rowerem.|Kolarstwo szosowe
+Wyścigi motocykli bez hamulców na owalnym torze o sypkiej nawierzchni.|Żużel
+Japońskie zapasy, w których punkt zdobywa się m.in. przez wypchnięcie rywala z kręgu.|Sumo
+Gra zespołowa z piłką i kijem, w której zdobywa się punkty, obiegając bazy.|Softball
+Gra zespołowa z kijem i piłką, popularna m.in. w Indiach i Anglii.|Krykiet
+Gra polegająca na rzucaniu małymi lotkami do ponumerowanej tarczy.|Rzutki
+Gra z kulami rzucanymi jak najbliżej małej kulki celu.|Bule|Pétanque
 `,
   profession:`
 Projektuje budynki i przestrzenie.|Architekt
@@ -557,6 +1065,68 @@ Pomaga klientom wybrać produkty i obsługuje sprzedaż.|Sprzedawca|Sprzedawczyn
 Projektuje budynki i przygotowuje plany ich budowy.|Architektka
 Obsługuje klientów w restauracji, przyjmuje zamówienia i podaje dania.|Kelner|Kelnerka
 Układa bukiety i inne kompozycje z kwiatów.|Florysta|Florystka
+Bada obiekty kosmiczne, np. gwiazdy, planety i galaktyki.|Astronom|Astronomka
+Porównuje dane, aby wyciągać z nich wnioski dla organizacji.|Analityk|Analityczka|Analityk danych
+Wykonuje elementy konstrukcji wykorzystujące beton.|Betoniarz
+Przygotowuje i podaje napoje na bazie kawy.|Barista|Baristka
+Zajmuje się badaniem życia i organizmów.|Biolog|Biolożka
+Buduje i montuje konstrukcje drewniane, np. więźby dachowe.|Cieśla
+Lekarz specjalizujący się w wykonywaniu operacji.|Chirurg|Chirurżka
+Formuje i wypala przedmioty z gliny.|Ceramik|Ceramiczka|Garncarz
+Montuje i naprawia pokrycia dachowe.|Dekarz
+Ścina i przygotowuje drzewa do transportu.|Drwal
+Zajmuje się analizą gospodarki, finansów lub zachowań rynkowych.|Ekonomista|Ekonomistka
+Bada związki organizmów ze środowiskiem.|Ekolog|Ekolożka
+Poprawia lub opracowuje tekst do publikacji.|Edytor|Edytorka|Redaktor|Redaktorka
+Wykonuje pomiary terenu do sporządzania map i dokumentów.|Geodeta|Geodetka
+Wydobywa surowce w kopalni.|Górnik
+Bada skały, dzieje Ziemi i jej budowę.|Geolog|Geolożka
+Bada i opisuje wydarzenia z przeszłości.|Historyk|Historyczka
+Zajmuje się profilaktyką i higieną, np. w gabinecie stomatologicznym.|Higienistka|Higienista
+Organizuje sprzedaż i kontaktuje się z klientami firmy.|Handlowiec
+Zajmuje się komputerami, sieciami lub przetwarzaniem informacji.|Informatyk|Informatyczka
+Tworzy ilustracje do publikacji, reklam lub gier.|Ilustrator|Ilustratorka
+Oprawia książki i naprawia ich uszkodzone oprawy.|Introligator|Introligatorka
+Projektuje lub nadzoruje rozwiązania techniczne.|Inżynier|Inżynierka
+Bada budowę i sposób używania języka.|Językoznawca|Lingwista|Lingwistka
+Zawodowo prowadzi pojazd, np. autobus lub ciężarówkę.|Kierowca
+Wykonuje zabiegi pielęgnacyjne skóry, paznokci lub rzęs.|Kosmetyczka
+Pomaga ćwiczyć wymowę oraz usprawniać komunikację.|Logopeda|Logopedka
+Nadzoruje stan lasu i pracę na jego terenie.|Leśnik|Leśniczy
+Maluje obrazy albo zajmuje się malowaniem ścian i innych powierzchni.|Malarz|Malarka
+Tworzy lub wykonuje muzykę.|Muzyk|Muzyczka
+Pracuje na pokładzie statku.|Marynarz
+Sporządza m.in. akty notarialne, potrzebne np. przy zakupie mieszkania.|Notariusz|Notariuszka
+Wykonuje zadania pod wodą, korzystając ze sprzętu do oddychania.|Nurek|Nurkini
+Opiekuje się sadami, ogrodami lub innymi terenami zielonymi.|Ogrodnik|Ogrodniczka
+Dobiera i wykonuje okulary na podstawie potrzeb lub recepty.|Optyk|Optyczka
+Bada ptaki, ich zachowanie i środowisko.|Ornitolog|Ornitolożka
+Zawodowo obsługuje maszynę, urządzenie lub kamerę.|Operator|Operatorka
+Pracuje w policji i odpowiada m.in. za bezpieczeństwo publiczne.|Policjant|Policjantka
+Udziela pomocy osobom, których życie lub zdrowie jest zagrożone.|Ratownik|Ratowniczka|Ratownik medyczny
+Wykonuje trójwymiarowe prace artystyczne z różnych materiałów.|Rzeźbiarz|Rzeźbiarka
+Wita gości, udziela informacji i obsługuje rezerwacje.|Recepcjonista|Recepcjonistka
+Naprawia buty i inne elementy obuwia.|Szewc
+Rozstrzyga sprawy w sądzie albo pilnuje reguł zawodów sportowych.|Sędzia
+Wykonuje taniec zawodowo, np. podczas występów lub zawodów.|Tancerz|Tancerka
+Przygotowuje osoby lub drużyny do startu w zawodach.|Trener|Trenerka
+Prowadzi sprawy administracyjne w urzędzie.|Urzędnik|Urzędniczka
+Lekarz specjalizujący się m.in. w diagnostyce układu moczowego.|Urolog
+Planuje sposób zagospodarowania miejscowości i dzielnic.|Urbanista|Urbanistka
+Naprawia i wymienia opony.|Wulkanizator
+Zajmuje się opieką nad grupą i pomaga w rozwoju jej członków.|Wychowawca|Wychowawczyni
+Naprawia i reguluje zegary oraz zegarki.|Zegarmistrz
+Bada zwierzęta i ich zachowania.|Zoolog|Zoolożka
+Naprawia samochody i wymienia ich zużyte części.|Mechanik samochodowy
+Montuje i sprawdza instalacje elektryczne.|Elektryczka
+Pisze o wydarzeniach lub przedstawia je w radiu, telewizji albo internecie.|Reporter|Reporterka
+Prowadzi zajęcia z dziećmi w przedszkolu.|Przedszkolanka
+Obsługuje kasę i wydaje klientom paragony.|Kasjer|Kasjerka
+Przyjmuje, wydaje i ewidencjonuje towary w magazynie.|Magazynier
+Obsługuje pasażerów w pociągu, np. sprawdzając bilety.|Konduktor|Konduktorka
+Prowadzi lokomotywę albo zespół trakcyjny.|Maszynistka
+Prowadzi samolot lub inny statek powietrzny.|Pilot samolotu
+Przygotowuje i podaje napoje przy barze.|Barman|Barmanka
 `,
   game:`
 Gra z klockowym światem, wydobywaniem surowców i budowaniem.|Minecraft
@@ -595,6 +1165,48 @@ Gra o ucieczce po torach przed inspektorem oraz jego psem.|Subway Surfers
 Gra wyścigowa z postaciami ze świata Mario.|Mario Kart|Mario Kart 8 Deluxe
 Gra, w której można zastawiać przejścia pułapkami i rozbrajać ładunek.|Rainbow Six Siege
 Gra platformowa, w której omija się przeszkody w rytm muzyki.|Geometry Dash
+Gra o urządzaniu własnej wyspy lub miasteczka i poznawaniu zwierzęcych sąsiadów.|Animal Crossing|Animal Crossing New Horizons
+Drużynowa gra Battle Royale z bohaterami o różnych zdolnościach.|Apex Legends
+Seria gier akcji z członkami bractwa asasynów i przygodami w różnych epokach.|Assassin’s Creed
+Mobilna gra drużynowa, w której postacie rywalizują m.in. o klejnoty.|Brawl Stars
+Gra fabularna osadzona w świecie Dungeons & Dragons.|Baldur’s Gate 3
+Seria wieloosobowych gier z dużymi mapami i pojazdami.|Battlefield
+Gra strategiczna polegająca na rozwijaniu swojej cywilizacji przez kolejne epoki.|Civilization VI|Civilization 6
+Seria platformówek z pomarańczowym jamrajem w roli bohatera.|Crash Bandicoot
+Gra akcji z demonami, szybkim poruszaniem się i zbieraniem wyposażenia.|Doom
+Gra fabularna akcji znana z trudnych walk i ognisk, przy których można odpocząć.|Dark Souls
+Seria gier akcji, w której bohaterowie zdobywają przedmioty podczas walki z demonami.|Diablo
+Seria gier piłkarskich, w której można rozgrywać mecze i prowadzić drużynę.|EA Sports FC|FIFA|FIFA 23
+Gra o prowadzeniu ciężarówki i dostarczaniu ładunków po Europie.|Euro Truck Simulator 2|ETS2
+Gra o budowaniu fabryki i automatyzowaniu produkcji.|Factorio
+Gra o podróżowaniu po Teyvacie i przełączaniu się między postaciami w drużynie.|Genshin Impact
+Seria gier z wojownikiem Kratosem, inspirowana m.in. mitologią grecką i nordycką.|God of War
+Seria gier science fiction kojarzona ze Spartaninem Master Chiefem.|Halo
+Gra o uczniu szkoły magii w uniwersum Harry’ego Pottera.|Hogwarts Legacy
+Gra przygodowa dla dwojga, której bohaterowie zostają zamienieni w lalki.|It Takes Two
+Gra taneczna polegająca na odtwarzaniu choreografii do muzyki.|Just Dance
+Seria gier platformowych z różowym bohaterem, który może przejmować zdolności przeciwników.|Kirby
+Seria gier, w której postacie Disneya spotykają bohatera imieniem Sora.|Kingdom Hearts
+Gra platformowo-przygodowa o dziecku próbującym wydostać się z niepokojącego miejsca.|Little Nightmares
+Czarno-biała gra logiczno-platformowa o chłopcu w mrocznym świecie.|Limbo
+Seria gier science fiction, w której komandor Shepard zbiera drużynę do międzygwiezdnej misji.|Mass Effect
+Seria bijatyk znana z ruchów kończących starcie, zwanych Fatality.|Mortal Kombat
+Seria gier o samochodach i ulicznych wyścigach.|Need for Speed|NFS
+Gra o badaniu planet i podróżowaniu między układami gwiezdnymi.|No Man’s Sky
+Gra przygodowa o eksplorowaniu układu słonecznego w pętli czasu.|Outer Wilds
+Gra mobilna, w której szuka się Pokémonów w swojej okolicy.|Pokémon GO
+Gra zręcznościowa o zbieraniu kropek w labiryncie i unikaniu duchów.|Pac-Man|Pacman
+Seria gier platformowych z bohaterem, którego dłonie i stopy unoszą się bez kończyn.|Rayman
+Gra o przetrwaniu na planecie, której większość powierzchni zajmuje ocean.|Subnautica
+Gra platformowa o niebieskim jeżu znanym z bardzo szybkiego biegu.|Sonic the Hedgehog
+Seria gier przygodowych o wyprawach poszukiwacza skarbów Nathana Drake’a.|Uncharted
+Gra o psotnej gęsi, która urządza zamieszanie w małym miasteczku.|Untitled Goose Game
+Gra sportowa na Wii wykorzystująca ruch gracza, np. przy grze w tenisa.|Wii Sports
+Sieciowa gra fabularna osadzona w świecie Azeroth.|World of Warcraft|WoW
+Gra logiczno-zręcznościowa o łączeniu kolorowych kul.|Zuma
+Seria gier o budowaniu domów i kierowaniu życiem wirtualnych postaci.|The Sims 4|Simsy
+Seria gier rytmicznych o naciskaniu przycisków w odpowiednich momentach utworu.|Guitar Hero
+Gra o budowaniu tras i wyścigach na czas.|Trackmania
 `,
   movie:`
 Film science fiction, którego akcja dzieje się na Pandorze.|Avatar
@@ -644,6 +1256,44 @@ Serial o ocalałych z katastrofy samolotu na tajemniczej wyspie.|Lost|Zagubieni
 Animowany film o wiejskiej kurce i próbie ucieczki z fermy.|Uciekające kurczaki
 Serial o rodzinie i sąsiadach mieszkających na wsi, z udziałem postaci wójta i proboszcza.|Ranczo
 Serial o perypetiach pracowników firmy sprzedającej papier.|The Office|Biuro
+Serial z uniwersum Gwiezdnych wojen o Cassianie Andorze i początkach Rebelii.|Andor
+Film, w którym lalka Barbie opuszcza swój świat i trafia do świata ludzi.|Barbie
+Film o zamaskowanym obrońcy Gotham.|Batman
+Klasyczny film o miłości i wyborach dokonywanych podczas II wojny światowej w Maroku.|Casablanca
+Film o gadatliwym antybohaterze Marvela, który zwraca się bezpośrednio do widzów.|Deadpool
+Niemiecki serial o zaginięciach i podróżach w czasie w miasteczku Winden.|Dark
+Film opowiadający o karierze Elvisa Presleya.|Elvis
+Animacja Disneya o rodzinie Madrigal i jej magicznym domu w Kolumbii.|Encanto
+Film o chłopcu, który ukrywa w domu przybysza z kosmosu.|E.T.|E.T. – istota pozaziemska
+Film lub serial kryminalny z historiami rozgrywającymi się na północy USA.|Fargo
+Film o Maksymusie, rzymskim dowódcy, który trafia na arenę.|Gladiator
+Film o olbrzymim potworze, który pojawia się w Japonii.|Godzilla
+Animacja Disneya o bohaterze z greckich mitów.|Herkules
+Film przygodowy, w którym Indiana Jones i jego ojciec szukają Świętego Graala.|Indiana Jones i ostatnia krucjata
+Film Marvela o wynalazcy Tonym Starku i jego zbroi.|Iron Man
+Film akcji z Keanu Reevesem w roli tytułowej.|John Wick
+Serial Marvela o Lokim i organizacji pilnującej przebiegu czasu.|Loki
+Film animowany o małych żółtych bohaterach szukających swojego przywódcy.|Minionki
+Komedia Stanisława Barei, w której ważną rolę odgrywa ogromny słomiany miś.|Miś
+Film Disneya o dziewczynie, która zaciąga się do wojska w miejsce swojego ojca.|Mulan
+Serial o handlu narkotykami i śledztwach w Kolumbii.|Narcos
+Komedia romantyczna o londyńskim księgarzu i słynnej aktorce.|Notting Hill
+Francuski film o przyjaźni zamożnego mężczyzny i zatrudnionego przez niego opiekuna.|Nietykalni
+Komedia, w której muzealne eksponaty ożywają po zmroku.|Noc w muzeum
+Film science fiction Stanleya Kubricka ze statkiem sterowanym przez komputer HAL 9000.|Odyseja kosmiczna
+Film przygodowy o piracie Jacku Sparrowie oraz załodze obłożonej klątwą.|Piraci z Karaibów: Klątwa Czarnej Perły
+Animacja o czterech pingwinach z filmów z serii Madagaskar.|Pingwiny z Madagaskaru
+Film lub serial o osobliwej rodzinie z Gomezem, Morticią i Wednesday.|Rodzina Addamsów
+Serial przenoszący Sherlocka Holmesa i doktora Watsona do współczesnego Londynu.|Sherlock
+Serial o trenerze futbolu amerykańskiego, który przejmuje angielski klub piłkarski.|Ted Lasso
+Film przygodowy z Tomem Hollandem jako Nathanem Drake’em.|Uncharted
+Film o matematyczkach pracujących dla NASA w czasach wyścigu kosmicznego.|Ukryte działania
+Serial fantasy z Geraltem z Rivii, osadzony w świecie Andrzeja Sapkowskiego.|Wiedźmin
+Pierwszy film z trylogii Petera Jacksona o wyprawie z Jedynym Pierścieniem.|Władca Pierścieni: Drużyna Pierścienia
+Film o strażnikach więziennych i tajemniczym skazańcu Johnie Coffeyu.|Zielona mila
+Klasyczna animacja Disneya o parze psów z dwóch różnych światów.|Zakochany kundel
+Film o dziewczynce, która odkrywa, że potrafi poruszać przedmiotami siłą myśli.|Matylda
+Animowany film o małej dziewczynce trafiającej do świata duchów.|Spirited Away
 `,
   song:`
 Utwór Queen, który łączy balladę, operowe głosy i rock.|Bohemian Rhapsody
@@ -709,6 +1359,34 @@ Utwór Budki Suflera z wokalem Krzysztofa Cugowskiego.|Takie tango
 Piosenka Małgorzaty Ostrowskiej z Podróży pana Kleksa.|Meluzyna
 Piosenka Urszuli skomponowana przez Romualda Lipkę.|Malinowy król
 Piosenka Kayah i Gorana Bregovicia.|Śpij kochanie, śpij
+Piosenka Smash Mouth kojarzona m.in. z filmem Shrek.|All Star
+Piosenka Sii, której teledysk przedstawia taniec Maddie Ziegler.|Chandelier
+Utwór Beyoncé z udziałem Jay-Z.|Crazy in Love
+Piosenka zespołu Red Hot Chili Peppers z albumu o tym samym tytule.|Californication
+Utwór Fleetwood Mac z albumu Rumours.|Dreams
+Piosenka Olivii Rodrigo z albumu Sour.|Good 4 U
+Radosna piosenka Pharrella Williamsa, związana z filmem Minionki rozrabiają.|Happy
+Utwór Leonarda Cohena wykonywany też przez wielu innych artystów.|Hallelujah
+Piosenka disco wykonywana przez Glorię Gaynor.|I Will Survive
+Utwór Jasona Mraza o akustycznym brzmieniu.|I'm Yours
+Utwór Elvisa Presleya pochodzący z filmu o tym samym tytule.|Jailhouse Rock
+Piosenka zespołu Rage Against the Machine z jego debiutanckiego albumu.|Killing in the Name
+Utwór Duy Lipy z albumu Future Nostalgia.|Levitating
+Piosenka Billie Eilish i Khalida.|Lovely
+Utwór grupy ABBA o pragnieniu życia bez trosk finansowych.|Money, Money, Money
+Utwór grupy TLC z albumu FanMail.|No Scrubs
+Ballada rockowa zespołu Metallica.|Nothing Else Matters
+Utwór Drake’a, w którym pojawili się Wizkid i Kyla.|One Dance
+Utwór Britney Spears z jej drugiego albumu.|Oops!... I Did It Again
+Piosenka Lady Gagi z albumu The Fame.|Paparazzi
+Piosenka australijskiego wykonawcy Vance Joy.|Riptide
+Utwór zespołu Imagine Dragons z albumu Evolve.|Thunder
+Piosenka Sii z albumu This Is Acting.|Unstoppable
+Utwór Aviciiego z wokalem Aloe Blacca.|Wake Me Up
+Utwór Harry’ego Stylesa z albumu Fine Line.|Watermelon Sugar
+Utwór Rihanny i Calvina Harrisa.|We Found Love
+Utwór grupy Coldplay z albumu o tej samej nazwie.|Viva la Vida
+Piosenka zespołu Czerwone Gitary o nieudanych staraniach o czyjeś względy.|Tak bardzo się starałem
 `,
   instrument:`
 Drewniany instrument smyczkowy o wysokim brzmieniu.|Skrzypce
@@ -741,6 +1419,19 @@ Instrument perkusyjny z szeregiem strojonych drewnianych płytek.|Ksylofon|Marim
 Instrument perkusyjny ze strojonymi metalowymi płytkami.|Wibrafon|Dzwonki orkiestrowe
 Metalowy instrument perkusyjny uderzany pałką.|Gong
 Drewniane pudełko, na którym można siedzieć i wybijać rytm dłońmi.|Kahon|Cajón
+Instrument strunowy podobny do lutni, z zaokrąglonym korpusem.|Mandolina
+Mały instrument klawiszowy, w który dmucha się przez ustnik lub rurkę.|Melodyka
+Instrument z klawiaturą i metalowymi płytkami, które uderza mechanizm młoteczkowy.|Czelesta
+Długi instrument dęty kojarzony z rdzennymi społecznościami Australii.|Didgeridoo
+Instrument klawiszowy z miechem i metalowymi stroikami.|Fisharmonia|Harmonium
+Instrument lub zestaw, w który uderza się w celu uzyskania rytmu.|Perkusja|Zestaw perkusyjny
+Instrument klawiszowy generujący dźwięki elektronicznie.|Syntezator|Keyboard
+Mały poprzeczny flet o wyjątkowo wysokim brzmieniu.|Flet piccolo|Piccolo
+Instrument perkusyjny z metalowych płytek, w które uderza się pałeczką.|Dzwonki
+Potoczna nazwa małych dzwonków z metalowymi płytkami.|Cymbałki
+Instrument perkusyjny w kształcie metalowego trójkąta otwartego w jednym rogu.|Trójkąt
+Para małych drewnianych muszli, którymi wybija się rytm m.in. we flamenco.|Kastaniety
+Kocioł z membraną o dającej się ustawić wysokości dźwięku.|Kotły
 `,
   body:`
 Staw między udem a podudziem.|Kolano
@@ -776,6 +1467,47 @@ Część mózgu ważna dla pamięci.|Hipokamp
 Tkanka układu nerwowego zawierająca m.in. ciała komórek nerwowych.|Istota szara
 Twarda płytka na końcu palca.|Paznokieć
 Kości tworzące boki klatki piersiowej.|Żebra
+Twarda, kostna osłona mózgu.|Czaszka
+Część ciała zawierająca m.in. mózg, oczy i usta.|Głowa
+Odcinek za nosem i ustami, którym przechodzi powietrze i jedzenie.|Gardło
+Tylna strona tułowia.|Grzbiet|Plecy
+Twardy element szkieletu.|Kość
+Dolna część pleców poniżej odcinka piersiowego.|Lędźwie
+Narząd znajdujący się w głowie, który przetwarza informacje i steruje ciałem.|Mózg
+Tkanka zdolna do skurczu, dzięki któremu możliwe są ruchy ciała.|Mięsień
+Kończyna dolna, służąca m.in. do chodzenia.|Noga
+Człon dłoni albo stopy.|Palec
+Kończyna górna.|Ręka
+Część układu nerwowego biegnąca w kanale kręgowym.|Rdzeń kręgowy
+Część ciała, która łączy głowę z tułowiem.|Szyja
+Naczynie odprowadzające krew z serca.|Tętnica|Arteria
+Gruczoł w przedniej części szyi, produkujący hormony.|Tarczyca
+Nitkowata struktura wyrastająca ze skóry.|Włos|Włosy
+Pasmo sprężystej tkanki stabilizujące staw.|Więzadło
+Przestrzeń w okolicy nosa, która może być wypełniona powietrzem.|Zatoka|Zatoki
+Element serca pozwalający krwi płynąć w jednym kierunku.|Zastawka
+Przednia część głowy obejmująca m.in. oczy, nos i usta.|Twarz
+Pas włosków rosnących nad okiem.|Brew|Brwi
+Włoski wystające z krawędzi powiek.|Rzęsy|Rzęsa
+Barwna część oka wokół źrenicy.|Tęczówka
+Otwór w środku tęczówki, przez który światło wpada do oka.|Źrenica
+Wystające części otaczające wejście do jamy ustnej.|Wargi
+Górna ściana jamy ustnej, oddzielająca ją od jamy nosowej.|Podniebienie
+Tkanka w jamie ustnej, która otacza podstawy zębów.|Dziąsła
+Twarda struktura w jamie ustnej służąca do odgryzania i rozdrabniania jedzenia.|Zęby
+Twarda część twarzy, w której są osadzone zęby górne.|Szczęka
+Dolna ruchoma kość czaszki, w której tkwią dolne zęby.|Żuchwa
+Miejsce pod ramieniem przy jego połączeniu z tułowiem.|Pacha
+Kości znajdujące się w dolnej części tułowia.|Miednica
+Zestaw kości wzdłuż pleców, który chroni rdzeń kręgowy.|Kręgosłup
+Mięsień pomiędzy klatką piersiową a jamą brzuszną, pomagający oddychać.|Przepona
+Długi narząd przewodu pokarmowego, w którym trawione jest jedzenie i wchłaniane są składniki.|Jelito cienkie
+Część przewodu pokarmowego odpowiadająca m.in. za wchłanianie wody.|Jelito grube
+Narząd, w którym jedzenie miesza się z sokiem trawiennym.|Żołądek
+Narząd uczestniczący w pracy układu odpornościowego i filtrowaniu krwi.|Śledziona
+Narząd filtrujący krew i wytwarzający mocz.|Nerki
+Narząd gromadzący mocz przed jego wydaleniem.|Pęcherz|Pęcherz moczowy
+Naczynie, którym krew płynie w stronę serca.|Żyła
 `,
   landmark:`
 Rzeka przepływająca m.in. przez Kraków i Warszawę.|Wisła
@@ -814,6 +1546,15 @@ Wulkan i najwyższy szczyt Japonii.|Fudżi|Fuji
 Szczyt w paśmie Kaukazu.|Elbrus|Kazbek
 Najwyższa góra świata, w Himalajach.|Mount Everest|Everest
 Rzeka, która płynie przez Rzym.|Tyber
+Góra na wschodzie Turcji, związana z biblijną opowieścią o arce Noego.|Ararat
+Rzeka płynąca przez Ukrainę i Mołdawię, uchodząca do Morza Czarnego.|Dniestr
+Długa rzeka syberyjska uchodząca do Morza Łaptiewów.|Lena
+Rzeka przepływająca przez Tatry i Pieniny, a dalej uchodząca do Wisły.|Dunajec
+Rzeka w Pirenejach i południowej Francji, związana z estuarium Żyrondy.|Garonna
+Jezioro w Afryce Wschodniej graniczące m.in. z Ugandą i Tanzanią.|Jezioro Wiktorii
+Wulkan na Sycylii, w pobliżu Katanii.|Etna
+Wulkan w pobliżu Neapolu, który zasypał Pompeje.|Wezuwiusz
+Szczyt położony na granicy Polski i Słowacji, najwyższy w Beskidzie Żywieckim.|Babia Góra|Diablak
 `,
   character:`
 Superbohater DC, który walczy z przestępczością w Gotham.|Batman
@@ -859,6 +1600,39 @@ Bohaterka, która znajduje niezwykły świat po drugiej stronie małych drzwi.|K
 Pies z animacji, który rozwiązuje zagadki z grupą znajomych.|Scooby-Doo
 Niebieski jeż z gier Segi, który potrafi bardzo szybko biegać.|Sonic|Sonic the Hedgehog
 Złoczyńca z uniwersum Batmana, znany z wyglądu przypominającego klauna.|Joker
+Bohater baśni, który znajduje lampę, w której mieszka dżin.|Aladyn|Aladdin
+Syrena z opowieści Disneya, która marzy o życiu na lądzie.|Ariel
+Zabawka przedstawiająca kosmicznego strażnika z serii Toy Story.|Buzz Astral|Buzz Lightyear
+Bohaterka baśni, która spotyka wilka w drodze do babci.|Czerwony Kapturek
+Bohaterka Marvela znana też jako Natasha Romanoff.|Czarna Wdowa|Black Widow
+Kaczor w marynarskim ubraniu z kreskówek Disneya.|Donald Duck|Kaczor Donald
+Mała wróżka z opowieści o Piotrusiu Panie.|Dzwoneczek|Tinker Bell
+Ponury osioł z opowieści o Kubusiu Puchatku.|Eeyore|Kłapouchy
+Czerwony bohater z Ulicy Sezamkowej.|Elmo
+Bohater serialu Pora na przygodę, który podróżuje z psem Jakiem.|Finn
+Ojciec rodziny Simpsonów, pracujący w elektrowni jądrowej w Springfield.|Homer Simpson
+Jedna z głównych postaci Lalki Bolesława Prusa.|Izabela Łęcka
+Słowiański wojownik, przyjaciel Kokosza z serii komiksów Janusza Christy.|Kajko
+Krewny Thora związany z podstępem w mitologii nordyckiej i w Marvelu.|Loki
+Postać Disneya rozpoznawalna po okrągłych uszach.|Myszka Miki|Mickey Mouse
+Główny bohater Matrixa, który odkrywa prawdę o cyfrowym świecie.|Neo
+Bohater Trylogii Sienkiewicza znany z barwnych opowieści.|Onufry Zagłoba
+Drewniany pajacyk, którego nos rośnie, kiedy kłamie.|Pinokio
+Łucznik z legend o lesie Sherwood.|Robin Hood
+Młody reporter z belgijskiego komiksu, podróżujący z psem Milusiem.|Tintin
+Czarownica morska, która zawiera umowę z Ariel.|Urszula
+Córka Morticii i Gomeza Addamsów, znana z czarnego stroju i ciętego humoru.|Wednesday Addams
+Wędrowiec z opowieści o Muminkach, zwykle w zielonym kapeluszu.|Włóczykij
+Zamaskowany szermierz, który zostawia po sobie znak litery Z.|Zorro
+Ptak z Króla Lwa pełniący rolę doradcy Mufasy.|Zazu
+Główny bohater animacji o gąbce mieszkającej w podwodnym mieście Bikini Dolne.|SpongeBob|SpongeBob Kanciastoporty
+Różowy przyjaciel SpongeBoba, który jest rozgwiazdą.|Patryk Rozgwiazda
+Bohaterka opowieści o Harrym Potterze, która świetnie radzi sobie z zaklęciami.|Hermiona
+Czarodziej i dyrektor Hogwartu przez większość historii o Harrym Potterze.|Albus Dumbledore|Dumbledore
+Robot z Gwiezdnych wojen, który porozumiewa się głównie za pomocą pisków.|R2-D2|R2D2
+Wojownik Jedi i jedna z głównych postaci oryginalnej trylogii Gwiezdnych wojen.|Luke Skywalker
+Czarny smok zwany Nocną Furią, który zaprzyjaźnia się z Czkawką.|Szczerbatek
+Guziec z Króla Lwa i przyjaciel Timona.|Pumba|Pumbaa
 `,
   artist:`
 Brytyjska wokalistka znana z albumów „21”, „25” i „30”.|Adele
@@ -909,6 +1683,26 @@ Polski zespół rockowy znany m.in. z utworu Baśka.|Wilki
 Polski zespół znany m.in. z utworu Takie tango.|Budka Suflera
 Polska piosenkarka znana z utworów Malinowy król i Dmuchawce, latawce, wiatr.|Urszula
 Polska piosenkarka znana m.in. z utworu Meluzyna.|Małgorzata Ostrowska
+Amerykański zespół rockowy znany z Livin’ on a Prayer.|Bon Jovi
+Polsko-czeska piosenkarka znana m.in. z utworu Cicho.|Ewa Farna
+Zespół rockowy znany z albumu Rumours i piosenki Dreams.|Fleetwood Mac
+Amerykański zespół rockowy założony przez Dave’a Grohla.|Foo Fighters
+Brytyjski zespół znany m.in. z Dog Days Are Over.|Florence and the Machine|Florence + the Machine
+Brytyjski wirtualny zespół znany z utworów Feel Good Inc. i Clint Eastwood.|Gorillaz
+Amerykański zespół rockowy znany z Sweet Child o’ Mine.|Guns N’ Roses|Guns and Roses
+Polski piosenkarz z zespołu Bass Astral x Igo.|Igo
+Brytyjski muzyk z The Beatles, który jako solista nagrał Imagine.|John Lennon
+Polski piosenkarz znany z utworu Gladiator.|Jann
+Amerykańska piosenkarka znana m.in. z Video Games i Summertime Sadness.|Lana Del Rey
+Polska piosenkarka znana z utworu Im więcej ciebie tym mniej.|Natalia Kukulska
+Polski raper i producent muzyczny o imieniu Adam.|O.S.T.R.|OSTR
+Amerykańska piosenkarka znana z So What i Just Give Me a Reason.|P!nk|Pink
+Polski wokalista znany m.in. z albumu Bal u Rafała.|Ralph Kaminski
+Amerykański piosenkarz R&B, którego utwory to m.in. Yeah! i Burn.|Usher
+Holenderski zespół rockowy i metalowy z wokalistką Sharon den Adel.|Within Temptation
+Francuska piosenkarka znana z utworu Je veux.|Zaz
+Polska piosenkarka, która nagrała m.in. utwór Beznadziejnie.|Zalia
+Polski piosenkarz, skrzypek i trębacz znany z utworu Zacznij od Bacha.|Zbigniew Wodecki
 `,
   drink:`
 Napój uzyskany przez wyciskanie owoców lub warzyw.|Sok|Sok jabłkowy|Sok pomarańczowy|Sok pomidorowy|Jabłkowy sok|Pomidorowy sok
@@ -943,6 +1737,30 @@ Napój z wodą i składnikami mineralnymi, przeznaczony m.in. do picia podczas w
 Napój z mleka i lodów albo mleka i zmiksowanych owoców.|Koktajl mleczny|Milkshake
 Napój z mleka i pianki mlecznej z dolanym espresso, często podawany warstwowo.|Latte macchiato
 Zielona herbata z Japonii, najczęściej sprzedawana w całych liściach.|Sencha
+Herbata z mlekiem.|Bawarka
+Orzeźwiający napój z cytryny, wody i dodatków przygotowywany w domu.|Domowa lemoniada
+Napój z mlekiem przykrytym pianką z ubitej kawy rozpuszczalnej.|Dalgona coffee|Kawa dalgona
+Słodki gazowany napój o smaku imbiru.|Ginger ale
+Czerwony napar z kielichów róży sudańskiej.|Hibiskusowy napar|Herbata hibiskusowa
+Napój z dodatkiem imbiru zalanego wodą.|Imbirowy napar
+Biały napój, używany m.in. do płatków i kakao.|Mleko
+Napój mleczny o lekko kwaśnym smaku, tradycyjnie pozostający po wyrobie masła.|Maślanka
+Napój przygotowany przez zalanie liści mięty gorącą wodą.|Napar z mięty|Herbata miętowa
+Napój z udziałem soku lub przecieru brzoskwiniowego.|Nektar brzoskwiniowy
+Napój z soku i innych składników, często podawany z owocami w dużej misie.|Poncz owocowy|Poncz bezalkoholowy
+Kawa espresso podawana z tonikiem i lodem.|Tonic espresso|Espresso tonic
+Gęsty napój z truskawek, często zmiksowanych z mlekiem lub jogurtem.|Truskawkowy koktajl|Koktajl truskawkowy
+Woda z dodatkiem soku lub plastrów cytryny.|Woda z cytryną
+Napar przygotowywany przez zalanie ziół gorącą wodą.|Ziołowy napar|Herbata ziołowa
+Napój z prażonych zbóż, np. żyta lub jęczmienia, przypominający kawę.|Zbożowa kawa|Kawa zbożowa
+Mleczny napój z Indii, który może mieć np. smak mango.|Mango lassi
+Napój z herbaty, mleka, cukru i przypraw, takich jak imbir i kardamon.|Masala chai|Chai latte
+Napój na bazie herbaty z perłami tapioki, często podawany z mlekiem.|Boba tea
+Jasny napój z dodatkiem naparu z kawy i lodu, czasem z mlekiem.|Mrożona kawa
+Napar z liści herbaty, który podaje się na zimno, często z cytryną.|Herbata mrożona|Iced tea
+Ciemny gazowany napój o słodkim, charakterystycznym smaku.|Kola
+Napój z rozpuszczonego kakao, cukru i gorącego mleka lub wody.|Kakao do picia|Gorące kakao
+Kawa o smaku czekoladowym, zwykle z espresso i mlekiem.|Mocha|Mokka
 `,
   transport:`
 Pojazd drogowy do przewożenia większej liczby pasażerów.|Autobus|Autokar
@@ -978,6 +1796,43 @@ Wysoki pojazd na czterech kołach przeznaczony m.in. do jazdy terenowej.|Quad
 Jednoosobowy pojazd z jednym kołem pomiędzy pedałami.|Monocykl
 Jednoosobowy pojazd poruszany przez odpychanie się nogą lub przez silnik.|Hulajnoga elektryczna
 Okręt zaprojektowany do pływania pod powierzchnią wody.|Okręt podwodny|Łódź podwodna
+Pojazd ścigający się na torze, np. w Formule 1.|Bolid
+Towarowa jednostka pływająca używana głównie na śródlądowych szlakach wodnych.|Barka
+Maszyna służąca do ciągnięcia przyczep lub narzędzi rolniczych.|Ciągnik|Traktor
+Rower z silnikiem wspomagającym jazdę.|Elektryczny rower|Rower elektryczny
+Tradycyjna, długa i wąska łódź używana w Wenecji.|Gondola
+Mały samochód wyścigowy wykorzystywany m.in. na torach kartingowych.|Gokart|Kart
+Duży żaglowiec używany dawniej w handlu i do transportu.|Galeon
+Samolot przystosowany do startowania i lądowania na wodzie.|Hydroplan|Wodnosamolot
+Jednostka pływająca używana do rekreacji lub sportu.|Jacht
+Mały statek przeznaczony m.in. do połowu ryb.|Kuter|Kuter rybacki
+Duża przyczepa, która opiera się z przodu na ciągniku siodłowym.|Naczepa
+Długie płozy przypinane do butów, służące do przemieszczania się po śniegu.|Narty
+Lekki pojazd dla pasażerów, często z pedałami i trzema kołami.|Riksza
+Pojazd z kołami, często tradycyjnie ciągnięty przez konia albo woły.|Wóz|Wóz konny
+Jednostka pływająca unosząca kadłub nad wodą na specjalnych płatach.|Wodolot
+Pojazd szynowy stanowiący część pociągu.|Wagon
+Samochód z wydzieloną przestrzenią do przewozu towarów.|Van
+Samochód dostosowany do mieszkania i nocowania w podróży.|Kamper
+Kolej z wagonikami ciągniętymi liną albo zawieszonymi na linie.|Kolej linowa
+Statek kursujący między brzegami lub portami, często przewożący auta.|Prom samochodowy
+Jednostka pływająca z dwoma równoległymi kadłubami.|Katamaran
+Nadmuchiwany pojazd pływający, używany m.in. podczas spływów.|Ponton
+Mała płaska jednostka pływająca wykonywana m.in. z połączonych kłód.|Tratwa
+Statek do przewozu towarów zapakowanych w duże stalowe skrzynie.|Kontenerowiec
+Statek ze zbiornikami do przewożenia płynów, np. ropy.|Tankowiec
+Statek zaprojektowany do rozbijania lodu, np. w porcie albo na rzece.|Lodołamacz
+Pojazd latający bez silnika, który może wykorzystywać wznoszące prądy powietrza.|Szybowiec
+Statek powietrzny wznoszący się dzięki gazowi lub ogrzanemu powietrzu w powłoce.|Balon na gorące powietrze
+Pojazd mogący poruszać się po lądzie i po wodzie.|Amfibia
+Bezzałogowy pojazd, zwykle sterowany zdalnie.|Dron
+Pojazd przeznaczony do podróży poza atmosferą Ziemi.|Statek kosmiczny
+Nieduży pojazd do jazdy po śniegu, często z płozami z przodu.|Skuter śnieżny
+Niewielka jednostka do rekreacyjnej jazdy po wodzie.|Skuter wodny
+Pojazd używany na stokach do ubijania i wyrównywania śniegu.|Ratrak
+Drewniana deska z kołami używana do jazdy i wykonywania trików.|Deskorolka|Longboard
+Przyrząd z kółkami przymocowanymi do buta, umożliwiający jazdę po równej nawierzchni.|Rolki|Wrotki
+Otwarta przyczepa ciągnięta przez samochód lub inny pojazd.|Przyczepa|Przyczepka
 `,
   longWord:`
 Sztuka wykonywania trudnych ćwiczeń ruchowych i figur.|Akrobatyka
@@ -1032,5 +1887,54 @@ Wymyślanie lub wykonywanie czegoś na bieżąco, bez gotowego planu.|Improwizac
 Odnawianie części lub odzyskiwanie sił po wysiłku.|Regeneracja
 Proces komputerowego przetwarzania danych o dźwięku lub obrazie do postaci cyfrowej.|Digitalizacja
 Podejście zakładające ograniczenie używanych rzeczy lub środków do minimum.|Minimalizm
+Osoba, która nie umie czytać ani pisać.|Analfabeta
+Interesujący i zwykle mniej znany fakt.|Ciekawostka
+Dotyczący aktywności, która odbywa się na długim odcinku.|Długodystansowy
+Miejsce lub sposób prowadzenia działalności, np. rolnej.|Gospodarstwo
+Dotyczący dziedziczenia cech lub genów.|Genetyczny
+Spełniający zasady dotyczące czystości i ochrony zdrowia.|Higieniczny
+Obrazek uzupełniający tekst lub wyjaśniający jego treść.|Ilustracja
+Związany z ważną rocznicą jakiegoś wydarzenia.|Jubileuszowy
+Osoba doręczająca korespondencję.|Listonoszka
+Dotyczący liczb, rachunków lub struktury figur.|Matematyczny
+Tak mały, że zwykle potrzeba powiększenia, żeby go dostrzec.|Mikroskopowy
+Trudność w spokojnym czekaniu na coś.|Niecierpliwość
+Osoba, z którą ktoś ma bliską więź opartą na zaufaniu.|Przyjaciółka
+Uwzględniający wiele detali.|Szczegółowy
+Trudna do wyjaśnienia lub odsłonięcia cecha czegoś.|Tajemniczość
+Ułożony według określonego porządku.|Uporządkowany
+Utrzymujący równowagę między różnymi potrzebami lub elementami.|Zrównoważony
+Układ składników lub rozmieszczenie elementów w całości.|Kompozycja|Konfiguracja
+Zdolność do poprawnego posługiwania się danym narzędziem albo wykonywania zadania.|Umiejętność
+Działanie w porozumieniu z innymi w ramach wspólnego celu.|Współdziałanie
+Kierowanie uwagi na wybrane zadanie.|Koncentracja
+Proces uczenia się samodzielnie poza przygotowanym programem.|Samokształcenie
+Wymiana lub przekazywanie informacji.|Komunikacja
+Wiadomość na temat osoby, zdarzenia albo innej rzeczy.|Informacja
+Czynność tworzenia oprogramowania, które wykonuje polecenia.|Programowanie
+Wykonany dokładnie i z dbałością o szczegóły.|Precyzyjny
+Cecha źródła lub osoby, której można zaufać.|Wiarygodność
+Zespół zjawisk związanych z oddziaływaniem elektrycznym i magnetycznym.|Elektromagnetyzm
+Przenoszenie danych, obrazu lub dźwięku na odległość.|Telekomunikacja
+Czynność przekazywania treści do publicznego wglądu.|Publikowanie
+Działanie polegające na przedstawieniu czegoś odbiorcom.|Prezentacja
+Zmiana na prostszą postać z zachowaniem istotnych elementów.|Uproszczenie
+Zbieranie lub przekształcanie informacji w kolejnych krokach.|Przetwarzanie
+Przejście od pomysłu i planu do gotowego projektu lub przedmiotu.|Realizacja
+Połączenie różnych elementów tworzących jedną całość.|Integracja
+Działanie pozwalające przywrócić komuś sprawność po urazie lub chorobie.|Rehabilitacja
+Przedstawienie przyczyn lub sensu czegoś w zrozumiały sposób.|Wyjaśnienie
+Badanie wykonywane w kontrolowanych warunkach, które pozwala sprawdzić hipotezę.|Eksperyment
+Osoba prowadząca własną działalność gospodarczą.|Przedsiębiorca|Przedsiębiorczyni
+Cecha osoby, która chętnie przyjmuje gości.|Gościnność
+Trwanie w działaniu mimo zmęczenia i trudności.|Wytrwałość
+Cecha pomagająca spokojnie czekać albo znosić trudności.|Cierpliwość
+Krytyczna ocena własnych działań.|Samokrytyka
+Określanie różnego natężenia cechy lub układanie czegoś według stopni.|Stopniowanie
+Zebranie i krótkie przedstawienie najważniejszych punktów.|Podsumowanie
+Nadanie czemuś nowej formy lub nowych właściwości.|Przekształcenie
+Działanie mające przyciągnąć uwagę do produktu albo wydarzenia.|Reklamowanie
+Pełniący dodatkową funkcję lub wspierający główne działanie.|Pomocniczy
+Złożony z wielu różnych składników.|Wieloskładnikowy
 `,
 };
