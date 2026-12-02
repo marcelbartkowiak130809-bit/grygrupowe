@@ -134,13 +134,26 @@ test("large rounds leave more time to review and read category results", () => {
   const ids = cityCategories.map(([id])=>id);
   const game = createCityCountryGame(roster,{...config,cityStop:false,cityCategoryIds:ids},100,()=>0.999);
   const start=game.phaseEndsAt;
-  const answers=Object.fromEntries(ids.map(id=>[id,"A"+id]));
+  const answers=Object.fromEntries(ids.map(id=>[id,id==="longWord"?"Architektura":"A"+id]));
   applyCityCountryAction(game,roster,roster[0],"advance",null,start);
   for (const uid of roster) applyCityCountryAction(game,roster,uid,"submit",answers,start+100);
   assert.equal(game.phase,"city-review");
-  assert.equal(game.phaseEndsAt-game.phaseStartedAt,20000+(128-12)*550);
+  assert.equal(game.phaseEndsAt-game.phaseStartedAt,20000+(roster.length*ids.length-12)*550);
   for (const uid of roster) applyCityCountryAction(game,roster,uid,"review",{},start+200);
   assert.equal(game.phase,"city-summary");
-  assert.equal(game.phaseEndsAt-game.phaseStartedAt,19200);
-  assert.equal(game.scores[roster[0]],80);
+  assert.equal(game.phaseEndsAt-game.phaseStartedAt,ids.length*1200);
+  assert.equal(game.scores[roster[0]],ids.length*5);
+});
+
+test("the optional categories have bot answers for every letter and long words must have ten letters", () => {
+  for (const id of ["body","landmark","character","artist","drink","transport","longWord"]) {
+    assert.ok(cityCategories.some(([category])=>category===id));
+    for (const letter of cityLetters) {
+      assert.ok(cityBotWords[id].split("|").some(word=>cityAnswerMatches(word,letter,id)), `${id} ${letter}`);
+    }
+  }
+  assert.equal(cityAnswerMatches("  Błyskawica ", "B", "longWord"),true);
+  assert.equal(cityAnswerMatches("Kolano", "K", "longWord"),false);
+  assert.equal(cityAnswerMatches("Kawa z mlekiem", "K", "longWord"),false);
+  assert.equal(cityAnswerMatches("Kolano", "K", "body"),true);
 });

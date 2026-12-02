@@ -1,6 +1,6 @@
-import { cityAnswerMatches, activeCityCategories, citySubmitGraceMs } from "./cityCountry.js?v=20261130-8";
+import { cityAnswerMatches, activeCityCategories, citySubmitGraceMs } from "./cityCountry.js?v=20261202-7";
 import { botDifficulty, botIds } from "./bots.js?v=20261121-8";
-import { cityBotWords } from "../content/cityCountryBotWords.js?v=20261130-3";
+import { cityBotWords } from "../content/cityCountryBotWords.js?v=20261202-7";
 
 const levels = {
   easy:   { recall:.51, mistake:.22, think:3150, typing:249, variety:.08, retry:.12 },
@@ -9,7 +9,8 @@ const levels = {
   expert: { recall:.94, mistake:.035, think:1310, typing:108, variety:.80, retry:.68 },
 };
 const difficulty = { country:1.08, city:1.03, animal:1.06, plant:.81, name:1.10, thing:1.12, food:1.02,
-  produce:.89, car:.84, person:.87, sport:.80, profession:.94, game:.92, movie:.85, song:.78, instrument:.72 };
+  produce:.89, car:.84, person:.87, sport:.80, profession:.94, game:.92, movie:.85, song:.78, instrument:.72,
+  body:.93, landmark:.75, character:.95, artist:.84, drink:.88, transport:.92, longWord:.78 };
 const books = Object.fromEntries(Object.entries(cityBotWords).map(([category,words])=>[category,words.split("|")]));
 
 function seededRandom(key) {
@@ -62,12 +63,12 @@ export function cityBotWriting(game, uid, levelId) {
     cursor += 170 + random() * 410;
   }
 
-  for (const [id] of categories) attempt(id,books[id].filter(word=>cityAnswerMatches(word,letter)),false);
+  for (const [id] of categories) attempt(id,books[id].filter(word=>cityAnswerMatches(word,letter,id)),false);
   for (const [id,candidates] of skipped) {
     if (cursor > originalEnd-2000) break;
     attempt(id,candidates,true);
   }
-  const completed = steps.length===categories.length && steps.every(({answer})=>cityAnswerMatches(answer,letter));
+  const completed = steps.length===categories.length && steps.every(({id,answer})=>cityAnswerMatches(answer,letter,id));
   const submitAt = Math.round(completed ? cursor+550+random()*1100
     : Math.max(cursor+600,originalEnd-(1200+random()*3600)));
   return {steps,submitAt};

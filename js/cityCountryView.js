@@ -1,9 +1,9 @@
 import { Audio } from "./audio.js?v=20261201-1";
-import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261130-8";
+import { activeCityCategories, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261201-1";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261130-8";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261202-7";
 
 export function renderCityCountrySettings(room, host) {
   const settings = cityCountrySettings(room.settings);
@@ -57,11 +57,11 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
     <h3><span aria-hidden="true">${symbol}</span> ${name} <small>na ${letter}</small></h3>
     <ul>${players.map(player=>{
         const value=game.answers?.[player]?.[id];
-        const valid=cityAnswerMatches(value,letter);
+        const valid=cityAnswerMatches(value,letter,id);
         const points=Number(game.points?.[player]?.[id])||0;
         const rejected=Boolean(value && (!valid || game.rejected?.[player]?.[id]));
         const {name:playerName,avatar}=identities.get(player);
-        const note=!value?"Brak odpowiedzi":!valid?"Zła litera":rejected?"Odrzucona":points===5?"Powtórka":points===10?"Unikalna":"";
+        const note=!value?"Brak odpowiedzi":!valid?(cityAnswerMatches(value,letter)?"Wpisz jedno słowo, min. 10 liter":"Zła litera"):rejected?"Odrzucona":points===5?"Powtórka":points===10?"Unikalna":"";
         return `<li class="city-category-answer">
           ${avatar}<div class="city-answer-details">
             <small>${playerName}${player===uid?" · Ty":""}</small>
@@ -176,7 +176,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   function updateForm() {
     if (!form || sent) return;
     const data=values();
-    const complete=game.cityStop && !game.stoppedBy && categories.every(([id])=>cityAnswerMatches(data[id],letter));
+    const complete=game.cityStop && !game.stoppedBy && categories.every(([id])=>cityAnswerMatches(data[id],letter,id));
     const button=form.querySelector("[data-city-submit]");
     button.textContent=complete?"STOP · oddaj komplet":"Oddaj odpowiedzi";
     button.disabled=actions.cityNow()>=game.phaseEndsAt;
