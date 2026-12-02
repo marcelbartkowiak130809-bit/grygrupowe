@@ -4,11 +4,11 @@ import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261201-1";
 import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261201-1";
 import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261201-1";
 import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261201-1";
-import { serverNow } from "./firebase.js?v=20261201-1";
+import { serverNow } from "./firebase.js?v=20261202-5";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
-import { renderChessGame } from "./chessView.js?v=20261202-1";
+import { renderChessGame } from "./chessView.js?v=20261202-5";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { renderLetterTable } from "./letterTableView.js?v=20261201-1";
+import { renderLetterTable } from "./letterTableView.js?v=20261202-5";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 
 export const boardModeDefinitions = [

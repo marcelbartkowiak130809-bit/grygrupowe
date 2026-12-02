@@ -1,6 +1,7 @@
 import { drawPotionPackItems, potionPackById } from "./potionPacks.js?v=20261201-1";
 import { alexSpeedrunUpdate, alexTimeBoards } from "./alexSpeedrunState.js?v=20261118-20";
 import { consumePotion, equipmentById } from "./equipment.js?v=20261201-1";
+import { isPresent, onlinePresenceIds, presenceTtlMs } from "./presenceActivity.js?v=20261202-5";
 
 const ACCOUNTS_KEY = "udowodnij_prototype_accounts_v1";
 const SESSION_KEY = "udowodnij_session_v1";
@@ -27,7 +28,6 @@ let statsIdentity;
 let serverTimeOffset = 0;
 let localPresenceTimer;
 let remotePresenceStop = () => {};
-const PRESENCE_TTL_MS = 45000;
 
 const clientPresenceId = () => {
   let id = sessionStorage.getItem("udowodnij_presence_client");
@@ -338,15 +338,15 @@ function localPresenceUserKey(userKey) {
   return String(userKey || remoteAuth?.currentUser?.uid || clientPresenceId());
 }
 
-function localPresenceCount() {
+function localPresenceIds() {
   const now = Date.now(), data = readLocal(LOCAL_PRESENCE_KEY), users = new Set();
   Object.entries(data).forEach(([userKey, clients]) => {
-    const activeClients = Object.fromEntries(Object.entries(clients || {}).filter(([, item]) => now - Number(item?.seenAt || 0) < PRESENCE_TTL_MS));
+    const activeClients = Object.fromEntries(Object.entries(clients || {}).filter(([, item]) => isPresent(item, now)));
     if (Object.keys(activeClients).length) { data[userKey] = activeClients; users.add(userKey); }
     else delete data[userKey];
   });
   saveLocal(LOCAL_PRESENCE_KEY, data);
-  return users.size;
+  return [...users];
 }
 
 export function startPresence(userKey, meta = {}) {
@@ -354,12 +354,36 @@ export function startPresence(userKey, meta = {}) {
   remotePresenceStop();
   clearInterval(localPresenceTimer);
   if (canUseRemote()) {
-    const clientRef = firebaseDatabaseApi.ref(remoteDatabase, `presence/${key}/clients/${clientId}`);
-    firebaseDatabaseApi.set(clientRef, { nick:meta.nick || "", seenAt:firebaseDatabaseApi.serverTimestamp?.() || Date.now() }).catch(()=>{});
-    firebaseDatabaseApi.onDisconnect?.(clientRef)?.remove?.();
-  localPresenceTimer = setInterval(() => firebaseDatabaseApi.update(clientRef, { seenAt:firebaseDatabaseApi.serverTimestamp?.() || Date.now() }).catch(()=>{}), 15000);
-    remotePresenceStop = () => { clearInterval(localPresenceTimer); firebaseDatabaseApi.remove(clientRef).catch(()=>{}); };
-    window.addEventListener("beforeunload", remotePresenceStop, { once:true });
+    const uid = remoteAuth.currentUser.uid;
+    const clientRef = firebaseDatabaseApi.ref(remoteDatabase, `presence/${uid}/clients/${clientId}`);
+    const disconnect = firebaseDatabaseApi.onDisconnect(clientRef);
+    let connected = false, stopped = false, revision = 0;
+    const touch = () => {
+      if (!stopped && connected) void firebaseDatabaseApi.set(clientRef, {
+        nick:meta.nick || "", seenAt:firebaseDatabaseApi.serverTimestamp(),
+      }).catch(() => {});
+    };
+    const stopConnection = firebaseDatabaseApi.onValue(firebaseDatabaseApi.ref(remoteDatabase, ".info/connected"), async snapshot => {
+      const attempt = ++revision;
+      connected = false;
+      if (!snapshot.val()) return;
+      try { await disconnect.remove(); } catch { return; }
+      if (stopped || attempt !== revision) return;
+      connected = true;
+      touch();
+    });
+    const onVisible = () => { if (!document.hidden) touch(); };
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = setInterval(touch, 15000);
+    remotePresenceStop = () => {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(timer);
+      stopConnection();
+      document.removeEventListener("visibilitychange", onVisible);
+      if (!connected) return;
+      return firebaseDatabaseApi.remove(clientRef).then(() => disconnect.cancel()).catch(() => {});
+    };
     return remotePresenceStop;
   }
   const touch = () => {
@@ -370,8 +394,14 @@ export function startPresence(userKey, meta = {}) {
   };
   touch();
   localPresenceTimer = setInterval(touch, 15000);
-  remotePresenceStop = () => { clearInterval(localPresenceTimer); const data=readLocal(LOCAL_PRESENCE_KEY); if(data[key]){delete data[key][clientId]; if(!Object.keys(data[key]).length)delete data[key]; saveLocal(LOCAL_PRESENCE_KEY,data);} };
-  window.addEventListener("beforeunload", remotePresenceStop, { once:true });
+  const stop = () => {
+    window.removeEventListener("beforeunload", stop);
+    clearInterval(localPresenceTimer);
+    const data=readLocal(LOCAL_PRESENCE_KEY);
+    if(data[key]){delete data[key][clientId]; if(!Object.keys(data[key]).length)delete data[key]; saveLocal(LOCAL_PRESENCE_KEY,data);}
+  };
+  remotePresenceStop = stop;
+  window.addEventListener("beforeunload", stop);
   return remotePresenceStop;
 }
 
@@ -409,45 +439,30 @@ export function startRoomPresence(roomId, userId) {
 }
 
 export function subscribeOnlineCount(callback) {
-  let lastCount = -1, lastLargeUpdate = 0;
-  const emit = count => {
-    const now = Date.now();
-    if (count === lastCount) return;
-    if (count > 100 && lastCount > 100 && now - lastLargeUpdate < 60000) return;
-    lastCount = count; if (count > 100) lastLargeUpdate = now; callback(count);
-  };
-  if (canUseRemote()) {
+  let users = null;
+  const emit = () => callback(users === null ? localPresenceIds() : onlinePresenceIds(users, serverNow()), users !== null);
+  if (remoteDatabase) {
     const presenceRef = firebaseDatabaseApi.ref(remoteDatabase, "presence");
     const handleSnapshot = snapshot => {
-      const now = serverNow(), users = snapshot.val() || {};
-      let count = 0;
-      Object.entries(users).forEach(([userKey, user]) => {
-        const clients = user?.clients || {};
-        const active = Object.entries(clients).filter(([, item]) => now - Number(item?.seenAt || 0) < PRESENCE_TTL_MS);
-        if (active.length) count += 1;
-        // RTDB pozwala użytkownikowi usuwać wyłącznie własny wpis presence.
-        // Nie próbuj sprzątać wpisów innych kont, bo generuje to permission_denied.
-        if (userKey === remoteAuth?.currentUser?.uid) {
-          Object.entries(clients).forEach(([clientId, item]) => {
-            if (now - Number(item?.seenAt || 0) >= PRESENCE_TTL_MS * 2) {
-              firebaseDatabaseApi.remove(firebaseDatabaseApi.ref(remoteDatabase, `presence/${userKey}/clients/${clientId}`)).catch(()=>{});
-            }
-          });
-        }
-      });
-      emit(count);
+      users = snapshot.val() || {};
+      const uid = remoteAuth?.currentUser?.uid;
+      const now = serverNow();
+      for (const [clientId, item] of Object.entries(users[uid]?.clients || {})) {
+        if (clientId !== clientPresenceId() && now - Number(item?.seenAt || 0) >= presenceTtlMs * 2)
+          void firebaseDatabaseApi.remove(firebaseDatabaseApi.ref(remoteDatabase, `presence/${uid}/clients/${clientId}`)).catch(() => {});
+      }
+      emit();
     };
-    const stopRemote = firebaseDatabaseApi.onValue(presenceRef, handleSnapshot, () => emit(localPresenceCount()));
-    const timer = setInterval(() => firebaseDatabaseApi.get(presenceRef).then(handleSnapshot).catch(() => emit(localPresenceCount())), 15000);
+    const stopRemote = firebaseDatabaseApi.onValue(presenceRef, handleSnapshot, emit);
+    const timer = setInterval(emit, 15000);
     return () => { clearInterval(timer); stopRemote(); };
   }
-  emit(localPresenceCount());
-  const storage = event => { if (event.key === LOCAL_PRESENCE_KEY) emit(localPresenceCount()); };
-  const localChange = () => emit(localPresenceCount());
-  const timer = setInterval(() => emit(localPresenceCount()), 60000);
+  emit();
+  const storage = event => { if (event.key === LOCAL_PRESENCE_KEY) emit(); };
+  const timer = setInterval(emit, 15000);
   window.addEventListener("storage", storage);
-  window.addEventListener("udowodnij-presence-change", localChange);
-  return () => { clearInterval(timer); window.removeEventListener("storage", storage); window.removeEventListener("udowodnij-presence-change", localChange); };
+  window.addEventListener("udowodnij-presence-change", emit);
+  return () => { clearInterval(timer); window.removeEventListener("storage", storage); window.removeEventListener("udowodnij-presence-change", emit); };
 }
 
 export function hasVoiceSignaling(uid) { return canUseRemote() && remoteAuth.currentUser.uid === uid; }
@@ -474,9 +489,9 @@ export async function clearVoiceSession(roomId, uid, session) {
 }
 export async function loadPresenceUsers() {
   if (canUseRemote()) {
-    try { const data=(await firebaseDatabaseApi.get(firebaseDatabaseApi.ref(remoteDatabase,"presence"))).val() || {}; const now=serverNow(); return Object.fromEntries(Object.entries(data).filter(([,item])=>Object.values(item?.clients||{}).some(client=>now-Number(client?.seenAt||0)<PRESENCE_TTL_MS)).map(([uid])=>[uid,true])); } catch { return {}; }
+    try { const data=(await firebaseDatabaseApi.get(firebaseDatabaseApi.ref(remoteDatabase,"presence"))).val(); return Object.fromEntries(onlinePresenceIds(data,serverNow()).map(uid=>[uid,true])); } catch { return {}; }
   }
-  const now=Date.now(), data=readLocal(LOCAL_PRESENCE_KEY); return Object.fromEntries(Object.entries(data).filter(([,item])=>Object.values(item||{}).some(client=>now-Number(client?.seenAt||0)<PRESENCE_TTL_MS)).map(([uid])=>[uid,true]));
+  return Object.fromEntries(localPresenceIds().map(uid=>[uid,true]));
 }
 
 function readLocal(key) {

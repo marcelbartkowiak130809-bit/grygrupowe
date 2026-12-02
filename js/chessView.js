@@ -1,5 +1,5 @@
 import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261121-8";
-import { serverNow } from "./firebase.js?v=20261201-1";
+import { serverNow } from "./firebase.js?v=20261202-5";
 import { patchRoomView } from "./roomViewPatch.js?v=20261121-7";
 import { escapeHtml } from "./utils.js?v=20261201-1";
 
