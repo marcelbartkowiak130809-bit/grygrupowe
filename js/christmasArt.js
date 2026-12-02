@@ -54,10 +54,8 @@ export function christmasHeaderArt() {
 export function christmasCornerArt(side) {
   return `<svg class="christmas-swag christmas-swag-${side}" viewBox="0 0 240 104">
     <path d="M1 22Q78 16 131 31t93 38" stroke="var(--pine-stem)" stroke-width="2.5" fill="none"/>
-    <g class="christmas-corner-pine">
-      ${[[3,22,10,1.35],[17,22,-18,1.28],[57,22,28,1.3],[81,24,-17,1.28],[114,29,30,1.1],[147,41,-10,1],[176,49,26,.85]]
-        .map(([x,y,angle,scale])=>sprig(x,y,angle,scale)).join("")}
-    </g>
+    ${[[3,22,10,1.35],[17,22,-18,1.28],[57,22,28,1.3],[81,24,-17,1.28],[114,29,30,1.1],[147,41,-10,1],[176,49,26,.85]]
+      .map(([x,y,angle,scale])=>sprig(x,y,angle,scale)).join("")}
     ${ornament("bauble",53,26,1,palette[0],0)}
     ${ornament("star",100,29,.86,palette[1],1)}
     ${ornament("bell",163,46,.76,palette[2],2)}

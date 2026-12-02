@@ -1,4 +1,4 @@
-import { christmasCornerArt, christmasHeaderArt, christmasSnowmanArt } from "./christmasArt.js?v=20261202-11";
+import { christmasCornerArt, christmasHeaderArt, christmasSnowmanArt } from "./christmasArt.js?v=20261202-12";
 
 const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 let layer;

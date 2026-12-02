@@ -10928,13 +10928,11 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
   width:clamp(170px,16vw,265px);
   height:auto;
   filter:drop-shadow(0 3px 4px #07152c56);
+  transform-origin:0 21%;
+  animation:christmas-pine-sway 7s ease-in-out infinite;
 }
 .christmas-swag-top{top:clamp(63px,4.7vw,87px);left:-21px}
 .christmas-swag-bottom{right:-22px;bottom:15px;scale:-1 1;rotate:7deg}
-.christmas-corner-pine{
-  transform-origin:0 22px;
-  animation:christmas-pine-sway 7s ease-in-out infinite;
-}
 .christmas-ornament{
   transform-origin:0 0;
   animation:christmas-ornament-sway var(--swing-time) var(--swing-delay) ease-in-out infinite;
