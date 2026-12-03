@@ -5451,6 +5451,13 @@ body[data-christmas] .app > .topbar.is-docked{border-bottom-color:#dab278d9}
 
 
 /* source: homeMenu.css */
+html:has(.home-menu-page) {
+  scrollbar-gutter:auto;
+  scrollbar-width:none;
+}
+
+html:has(.home-menu-page)::-webkit-scrollbar { display:none; }
+
 /* Keep the gradient tied to the viewport even when filtering changes page height. */
 body:has(.home-menu-page,.route-three-fronts) {
   background-attachment:fixed;
@@ -11051,7 +11058,7 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
   animation:christmas-pine-sway 7s ease-in-out infinite;
 }
 .christmas-swag-top{top:clamp(63px,4.7vw,87px);left:-21px}
-.christmas-swag-bottom{right:-22px;bottom:15px;scale:-1 1;rotate:7deg}
+.christmas-swag-bottom{right:-22px;bottom:15px;transform-origin:100% 21%;rotate:7deg}
 .christmas-ornament{
   transform-origin:0 0;
   animation:christmas-ornament-sway var(--swing-time) var(--swing-delay) ease-in-out infinite;

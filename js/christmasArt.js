@@ -53,18 +53,20 @@ export function christmasHeaderArt() {
 
 export function christmasCornerArt(side) {
   return `<svg class="christmas-swag christmas-swag-${side}" viewBox="0 0 240 104">
-    <path d="M1 22Q78 16 131 31t93 38" stroke="var(--pine-stem)" stroke-width="2.5" fill="none"/>
-    ${[[3,22,10,1.35],[17,22,-18,1.28],[57,22,28,1.3],[81,24,-17,1.28],[114,29,30,1.1],[147,41,-10,1],[176,49,26,.85]]
-      .map(([x,y,angle,scale])=>sprig(x,y,angle,scale)).join("")}
-    ${ornament("bauble",53,26,1,palette[0],0)}
-    ${ornament("star",100,29,.86,palette[1],1)}
-    ${ornament("bell",163,46,.76,palette[2],2)}
-    <g fill="#e25d78" stroke="#f59a9d" stroke-width=".8"><circle cx="73" cy="15" r="3.4"/><circle cx="79" cy="19" r="3.4"/><circle cx="70" cy="22" r="3.4"/></g>
-    <g class="christmas-ribbon" stroke="#87304c" stroke-width="1.2" stroke-linejoin="round">
-      <path d="M37 24q-6 15-12 23l8-2 2 6q6-10 8-24m0-4q8 11 14 16l-7-1-2 6q-8-10-10-18" fill="#c24c68"/>
-      <path d="M39 24C31 23 19 20 21 13c2-7 12 1 19 7 6-7 16-10 18-5 2 7-11 11-18 10Z" fill="#e16a7d"/>
-      <path d="M25 14q4 1 11 7m9-1 9-5" fill="none" stroke="#ffb1b8"/>
-      <rect x="36" y="19" width="8" height="8" rx="3" fill="#f28590"/>
+    <g${side==="bottom"?' transform="translate(240 0) scale(-1 1)"':""}>
+      <path d="M1 22Q78 16 131 31t93 38" stroke="var(--pine-stem)" stroke-width="2.5" fill="none"/>
+      ${[[3,22,10,1.35],[17,22,-18,1.28],[57,22,28,1.3],[81,24,-17,1.28],[114,29,30,1.1],[147,41,-10,1],[176,49,26,.85]]
+        .map(([x,y,angle,scale])=>sprig(x,y,angle,scale)).join("")}
+      ${ornament("bauble",53,26,1,palette[0],0)}
+      ${ornament("star",100,29,.86,palette[1],1)}
+      ${ornament("bell",163,46,.76,palette[2],2)}
+      <g fill="#e25d78" stroke="#f59a9d" stroke-width=".8"><circle cx="73" cy="15" r="3.4"/><circle cx="79" cy="19" r="3.4"/><circle cx="70" cy="22" r="3.4"/></g>
+      <g class="christmas-ribbon" stroke="#87304c" stroke-width="1.2" stroke-linejoin="round">
+        <path d="M37 24q-6 15-12 23l8-2 2 6q6-10 8-24m0-4q8 11 14 16l-7-1-2 6q-8-10-10-18" fill="#c24c68"/>
+        <path d="M39 24C31 23 19 20 21 13c2-7 12 1 19 7 6-7 16-10 18-5 2 7-11 11-18 10Z" fill="#e16a7d"/>
+        <path d="M25 14q4 1 11 7m9-1 9-5" fill="none" stroke="#ffb1b8"/>
+        <rect x="36" y="19" width="8" height="8" rx="3" fill="#f28590"/>
+      </g>
     </g>
   </svg>`;
 }

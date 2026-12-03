@@ -1,3 +1,10 @@
+html:has(.home-menu-page) {
+  scrollbar-gutter:auto;
+  scrollbar-width:none;
+}
+
+html:has(.home-menu-page)::-webkit-scrollbar { display:none; }
+
 /* Keep the gradient tied to the viewport even when filtering changes page height. */
 body:has(.home-menu-page,.route-three-fronts) {
   background-attachment:fixed;

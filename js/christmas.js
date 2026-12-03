@@ -1,4 +1,4 @@
-import { christmasCornerArt, christmasHeaderArt, christmasSleighArt, christmasSnowmanArt } from "./christmasArt.js?v=20261202-14";
+import { christmasCornerArt, christmasHeaderArt, christmasSleighArt, christmasSnowmanArt } from "./christmasArt.js?v=20261203-4";
 
 const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
