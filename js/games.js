@@ -5,7 +5,7 @@ import { otherQuestionDefaults, renderOtherQuestionGame } from "./otherQuestion.
 import { renderWouldYouRather } from "./wouldYouRather.js?v=20261202-5";
 import { mostLikelyDefaults, renderMostLikelyGame } from "./mostLikely.js?v=20261201-1";
 import { friendshipDefaults, renderFriendshipTestGame } from "./friendshipTest.js?v=20261201-1";
-import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261201-1";
+import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261203-3";
 import { bombDefaults, renderBombGame } from "./bomb.js?v=20261201-1";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261201-1";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261122-6";

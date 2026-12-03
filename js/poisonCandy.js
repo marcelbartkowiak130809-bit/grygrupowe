@@ -86,14 +86,11 @@ function normalize(game) {
 }
 
 function activeUid(game) {
-  const alive = livePlayers(game);
-  if (!alive.length) return "";
-  for (let checked = 0; checked < game.order.length; checked += 1) {
-    const uid = game.order[game.turnIndex % game.order.length];
+  for (let offset = 0; offset < game.order.length; offset += 1) {
+    const uid = game.order[(game.turnIndex + offset) % game.order.length];
     if (game.alive[uid] && hasLegalCandy(game, uid)) return uid;
-    game.turnIndex = (game.turnIndex + 1) % game.order.length;
   }
-  return alive.find(uid => hasLegalCandy(game, uid)) || "";
+  return "";
 }
 
 function advanceTurn(game) {
@@ -169,6 +166,7 @@ export const PoisonCandyEngine = {
     if (!candy || candy.eatenBy) return "Tego cukierka nie mozna zjesc.";
     candy.poisoners = arrayOrEmpty(candy.poisoners);
     if (candy.poisoners.includes(uid)) return "Nie mozesz zjesc swojego zatrutego cukierka.";
+    game.turnIndex = game.order.indexOf(uid);
     candy.eatenBy = uid;
     candy.eatenAt = Date.now();
     const poisoner = candy.poisoners.find(id => id !== uid) || null;
@@ -320,7 +318,7 @@ export function renderPoisonCandyGame(root, { room, accounts, currentUser }, act
   game.order.forEach(uid => { if (!(uid in game.alive)) game.alive[uid] = true; });
   const settings = sanitizePoisonCandySettings(room?.settings, players.length || 2);
   if (["roundSummary", "gameSummary", "results"].includes(game.phase) && !game.result) game.result = { winner:livePlayers(game)[0] || game.order[0] || null };
-  const active = activeUid(game);
+  const active = game.phase === "eating" ? activeUid(game) : "";
   const isAlive = Boolean(game.alive[currentUser]);
   const isTurn = active === currentUser;
   const needed = settings.poisonedPerPlayer;
