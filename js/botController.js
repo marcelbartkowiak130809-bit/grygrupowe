@@ -31,7 +31,7 @@ import { SequenceEngine, markSequenceReady, timeoutSequenceCreation } from "./se
 import { FamilyEngine } from "./family.js?v=20261201-1";
 import { WordChainEngine, wordChainBotWord } from "./wordChain.js?v=20261201-1";
 import { CharadesEngine } from "./charades.js?v=20261201-1";
-import { HangmanEngine, hangmanWordBank } from "./hangman.js?v=20261201-1";
+import { HangmanEngine, hangmanWordBank } from "./hangman.js?v=20261204-1";
 import { NumberMysteryEngine } from "./numberMystery.js?v=20261201-1";
 import { UniqueAnswerEngine } from "./uniqueAnswer.js?v=20261201-1";
 import { LiarEngine } from "./liar.js?v=20261201-1";

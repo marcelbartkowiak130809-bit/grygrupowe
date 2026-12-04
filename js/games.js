@@ -46,7 +46,7 @@ import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=2026120
 import { renderCityCountry } from "./cityCountryView.js?v=20261203-2";
 import { renderAlexJourney } from './alexJourney.js?v=20261201-1';
 import { charadesDefaults, renderCharadesGame } from "./charades.js?v=20261201-1";
-import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261201-1";
+import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261204-1";
 
 export const gamesRegistry = {
   [mixMode]: {
@@ -381,7 +381,7 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     id: "charades", name: "Kalambury", description: "Pokazuj hasła gestami, a reszta ekipy niech zgaduje, zanim skończy się czas.", help: ["W każdej rundzie jedna osoba dostaje tajne hasło i pokazuje je bez słów.", "Pozostali gracze wpisują swoje typy — każdy ma jedną próbę na rundę.", "Poprawna odpowiedź daje punkty zgadującemu i osobie pokazującej.", "Role zmieniają się po każdym haśle, a wynik zobaczycie na wspólnym podium."], allowReports: true, players: "3–8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎭", art: "charades", audience: "crew", badges: ["new"], collections: ["tiktok"], render: renderCharadesGame, defaultSettings: charadesDefaults,
   },
   hangman: {
-    id: "hangman", name: "Wisielec", description: "Odkrywajcie ukryte hasła, wybierając litery na zmianę i pilnując liczby prób.", help: ["W każdej rundzie zgadujecie jedno wspólne hasło.", "Gracze po kolei wybierają literę z klawiatury.", "Za odgadnięcie hasła przed szóstą pomyłką zdobywasz punkty.", "Po ustalonej liczbie haseł wygrywa osoba z najwyższym wynikiem."], allowReports: true, players: "2–8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🪢", art: "hangman", audience: "crew", badges: ["new"], render: renderHangmanGame, defaultSettings: hangmanDefaults,
+    id: "hangman", name: "Wisielec", description: "Odkrywajcie ukryte hasła. Trafiona litera pozwala zgadywać dalej.", help: ["W każdej rundzie zgadujecie jedno wspólne hasło.", "Po trafieniu litery dostajesz pełny czas na kolejny ruch. Pomyłka lub upływ czasu przekazuje kolejkę.", "Za odgadnięcie hasła przed szóstą pomyłką zdobywasz punkty.", "Po ustalonej liczbie haseł wygrywa osoba z najwyższym wynikiem."], allowReports: true, players: "2–8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🪢", art: "hangman", audience: "crew", badges: ["new"], render: renderHangmanGame, defaultSettings: hangmanDefaults,
   },
   "tajna-zasada": {
     id: "tajna-zasada", name: "Tajna zasada", description: "Podawaj przykłady, odkrywaj wzór i odgadnij tajną zasadę przeciwnika jako pierwszy.", help: ["Obaj gracze widzą wspólną kategorię, ale każdy zapisuje własną tajną zasadę.", "Na zmianę podawajcie przykłady i zatwierdzajcie ręcznie, czy pasują do Waszej zasady.", "Możesz zgadywać zasadę według ustawionego harmonogramu albo wtedy, gdy jesteś gotowy.", "Wygrywa osoba, której zgadywanie zostanie zaakceptowane."], allowReports: true, players: "2 osoby", minPlayers: 2, maxPlayers: 2, supportsLobby: true, supportsSolo: false, symbol: "🧠", art: "secret-rule", audience: "everyone", badges: ["new"], collections: ["tiktok"], render: renderSecretRuleGame, defaultSettings: secretRuleDefaults,

@@ -11211,6 +11211,7 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
 
 /* source: advent.css */
 .advent-top {
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: .44rem;
   min-width: 40px; min-height: 38px; padding: 0 .72rem;
   border: 1px solid #995b4b; border-radius: 12px;
@@ -11220,6 +11221,7 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
 }
 .advent-top:hover, .advent-top:focus-visible { background: linear-gradient(135deg,#85354a,#563358); }
 .advent-top b { font-size: 1rem; }
+.advent-top .advent-alert-badge { top: 2px; right: 2px; font-size: 10px; }
 .advent-dialog {
   --paper: #fff2dc; --muted-paper: #c9c6d6; --panel: #181f35; --line: #ffffff20;
   width: min(755px, calc(100vw - 22px)); max-width: none; max-height: calc(100dvh - 24px);
