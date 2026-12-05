@@ -1,4 +1,4 @@
-import { christmasCornerArt, christmasHeaderArt, christmasSleighArt, christmasSnowmanArt } from "./christmasArt.js?v=20261203-4";
+import { christmasCornerArt, christmasSleighArt, christmasSnowmanArt } from "./christmasArt.js?v=20261205-1";
 
 const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,8 +31,6 @@ export function decorateChristmasHeader(header, enabled = Boolean(document.body.
   const decoration = document.createElement("div");
   decoration.className = "christmas-header-trim";
   decoration.setAttribute("aria-hidden", "true");
-  const art = christmasHeaderArt();
-  decoration.innerHTML = `<div class="christmas-header-strand">${art.repeat(7)}</div>`;
   header.prepend(decoration);
 }
 

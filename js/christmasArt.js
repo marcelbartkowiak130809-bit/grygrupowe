@@ -30,27 +30,6 @@ function ornament(shape, x, y, scale, color, index) {
 }
 
 const palette = ["#d95d78","#67b9aa","#db985a"];
-const bulbColors = ["#ffda91","#a3f0d7","#ffb5c3","#ffe8ad"];
-export function christmasHeaderArt() {
-  const branches = [[9,11,8],[42,8,7],[78,11,-9],[111,9,10],[147,10,-10],[181,8,10],[217,10,-5],[255,8,13]];
-  const needles = branches.map(([x,y,a],i)=>sprig(x,y,a,.83)+sprig(x+23,y,i%2?175:189,.68)).join("");
-  const bulbs = Array.from({length:13},(_,i) => {
-    const x = 10 + i * 22;
-    const y = 8 + Math.sin(i * 1.1) * 2.8;
-    return `<g class="christmas-lamp" style="--light-delay:-${i * .71}s;--lamp:${bulbColors[i%4]}" transform="translate(${x} ${y})">
-      <rect x="-1.2" y="-2.6" width="2.4" height="2.7" rx=".7" fill="#b5895b"/>
-      <circle r="5.6" fill="var(--lamp)" opacity=".15"/><ellipse rx="2.55" ry="3.1" fill="var(--lamp)"/><circle cx="-.7" cy="-.6" r=".72" fill="#fff8d8"/>
-    </g>`;
-  }).join("");
-  const shapes = ["bauble","bell","cane","star","bauble"];
-  return `<svg class="christmas-header-art" width="286" height="33" viewBox="0 0 286 33">
-    <path d="M0 8C36 1 48 11 77 9S126 4 149 8 190 11 214 8 256 4 286 8" fill="none" stroke="var(--festive-wire)" stroke-width="1.2"/>
-    <g class="christmas-header-pine">${needles}</g>
-    ${shapes.map((shape,i)=>ornament(shape,24+i*60,7+(i%2)*2,.49,palette[i%3],i)).join("")}
-    ${bulbs}
-  </svg>`;
-}
-
 export function christmasCornerArt(side) {
   return `<svg class="christmas-swag christmas-swag-${side}" viewBox="0 0 240 104">
     <g${side==="bottom"?' transform="translate(240 0) scale(-1 1)"':""}>

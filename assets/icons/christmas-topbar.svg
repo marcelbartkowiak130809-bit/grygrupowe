@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 150">
+ <defs>
+  <linearGradient id="edge-fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/><stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="soft-edges"><rect width="1200" height="150" fill="url(#edge-fade)"/></mask>
+  <linearGradient id="pine" x2=".8" y2="1"><stop stop-color="#9bceb4"/><stop offset=".46" stop-color="#56967c"/><stop offset="1" stop-color="#234f4d"/></linearGradient>
+  <linearGradient id="holly" x2=".8" y2="1"><stop stop-color="#a1be78"/><stop offset=".48" stop-color="#65945f"/><stop offset="1" stop-color="#2e6357"/></linearGradient>
+  <linearGradient id="gold" x2=".75" y2="1"><stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#e9b55e"/><stop offset="1" stop-color="#9d6138"/></linearGradient>
+  <radialGradient id="red" cx=".28" cy=".2" r=".79"><stop stop-color="#ffc294"/><stop offset=".42" stop-color="#d87562"/><stop offset="1" stop-color="#872e43"/></radialGradient>
+  <radialGradient id="blue" cx=".28" cy=".2" r=".79"><stop stop-color="#e7fff8"/><stop offset=".38" stop-color="#a3d8d2"/><stop offset="1" stop-color="#477d92"/></radialGradient>
+  <g id="sprig">
+   <path d="M0 5 10-16 7-35l10 12 9-13-3 15 15-15-5 16 21-15-9 16 24-12-13 13 27-9-13 11 31-4-25 12 21 5-30 2 11 9-30-5 9 10-23-8 3 12-18-9 4 12Z" fill="url(#pine)"/>
+   <path d="M1 6Q36-7 92-17M19 0l-3-18m14 14 4-17m8 14 10-16m3 13 14-14M26-3l11 12m5-16L57 2m4-13 15 4" fill="none" stroke="#264e49" stroke-width="1.5" stroke-linecap="round"/>
+   <path d="M16-12q12-9 22-13l-6 7 15-6-4 5 17-5q-14 11-27 12l-8 6Z" fill="#d9f3eb" opacity=".8"/>
+  </g>
+  <g id="leaf">
+   <path d="M-2 2c5-12 8-11 5-21 7 2 12-4 13-11 5 5 11 2 18-3-2 8-2 13 2 16-8 3-10 9-8 14-10-2-12 5-14 9C10 1 4 3-2 2Z" fill="url(#holly)"/>
+   <path d="M-4 6 29-28M9-8l1-8m4 3 10-3" stroke="#335f4a" stroke-width="1.2" fill="none"/>
+  </g>
+  <g id="berries"><use href="#leaf" transform="rotate(-32)"/><use href="#leaf" transform="rotate(49) scale(.8)"/><circle cx="-1" cy="3" r="6.5" fill="url(#red)"/><circle cx="8" cy="8" r="6" fill="url(#red)"/><circle cx="-5" cy="13" r="5.5" fill="url(#red)"/></g>
+  <g id="cap"><circle cy="-23" r="4.3" fill="none" stroke="#e9c27f" stroke-width="1.8"/><path d="M-6-21h12l2 7H-8Z" fill="url(#gold)"/></g>
+  <g id="redBauble"><circle r="18" fill="url(#red)"/><path d="M-16-5Q0 6 16-5m-33 10Q0 17 17 4" fill="none" stroke="#efbc7c" stroke-width="1.6"/><path d="M-12-7q1-5 7-7" fill="none" stroke="#ffeecc" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><use href="#cap"/></g>
+  <g id="blueBauble"><path d="M0-18C10-18 17-7 16 1S6 15 0 21C-6 15-15 9-16 1S-10-18 0-18Z" fill="url(#blue)"/><path d="M0-14c-11 8-8 20 0 31 8-11 11-23 0-31Z" fill="none" stroke="#e4fff5" stroke-width="1.6" opacity=".72"/><use href="#cap"/></g>
+  <g id="star"><path d="m0-19 6 12 14 2-10 10 2 14L0 12l-12 7 2-14-10-10 14-2Z" fill="url(#gold)"/><path d="M0 1v-20L6-7l14 2ZM0 1l12 18-12-7-12 7Z" fill="#fff1ba" opacity=".45"/></g>
+  <g id="flake" fill="none" stroke="#d7f4ef" stroke-width="1.5" stroke-linecap="round">
+   <path id="ray" d="M0 0V-15m-4 3 4 4 4-4"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(300)"/>
+  </g>
+ </defs>
+ <g mask="url(#soft-edges)">
+ <path d="M198 149Q345 60 459 104T649 62Q726 12 804 51t175 48" stroke="#bf9b66" fill="none" stroke-width="2" opacity=".44"/>
+ <path d="M332 0q83 32 141 24t111 35m137 58q69-41 142-17t143-3" stroke="#9bbda0" fill="none" stroke-width="1.5" opacity=".41"/>
+ <g opacity=".8"><use href="#sprig" transform="translate(-10 25) rotate(-23) scale(1.15)"/><use href="#sprig" transform="translate(145 141) rotate(-26)"/><use href="#sprig" transform="translate(1100 11) rotate(151)"/><use href="#sprig" transform="translate(1220 138) rotate(187) scale(1.35)"/></g>
+ <use href="#sprig" transform="translate(284 133) rotate(-68) scale(.83)"/>
+ <use href="#sprig" transform="translate(317 0) rotate(26) scale(.93)"/>
+ <use href="#berries" transform="translate(391 43) rotate(145) scale(.94)"/>
+ <use href="#star" transform="translate(430 113) rotate(-16) scale(.94)"/>
+ <use href="#blueBauble" transform="translate(467 62) rotate(16) scale(.87)"/>
+ <use href="#sprig" transform="translate(516 151) rotate(-52) scale(.94)"/>
+ <use href="#flake" transform="translate(533 94) rotate(13) scale(.81)" opacity=".86"/>
+ <use href="#star" transform="translate(574 12) rotate(22) scale(.78)"/>
+ <use href="#redBauble" transform="translate(616 83) rotate(-17) scale(1.13)"/>
+ <use href="#berries" transform="translate(674 136) rotate(-56) scale(.9)"/>
+ <use href="#sprig" transform="translate(662 13) rotate(18) scale(.75)"/>
+ <use href="#flake" transform="translate(729 114) rotate(-17) scale(.62)" opacity=".87"/>
+ <use href="#blueBauble" transform="translate(769 68) rotate(24) scale(.88)"/>
+ <use href="#sprig" transform="translate(836 13) rotate(120) scale(.78)"/>
+ <use href="#star" transform="translate(855 104) rotate(23) scale(1.07)"/>
+ <use href="#berries" transform="translate(909 27) rotate(140) scale(.83)"/>
+ <use href="#redBauble" transform="translate(932 143) rotate(-8) scale(.94)"/>
+ <use href="#flake" transform="translate(997 45) scale(.54)" opacity=".66"/>
+ <g fill="#f3d9a1" opacity=".76"><circle cx="370" cy="81" r="2"/><circle cx="474" cy="112" r="2.6"/><circle cx="550" cy="41" r="2"/><circle cx="641" cy="110" r="1.7"/><circle cx="695" cy="59" r="2.8"/><circle cx="814" cy="82" r="2"/><circle cx="891" cy="128" r="1.6"/></g>
+ <g fill="#cfece9" opacity=".78"><circle cx="334" cy="43" r="2"/><circle cx="452" cy="18" r="2"/><circle cx="499" cy="80" r="1.8"/><circle cx="569" cy="127" r="2.2"/><circle cx="649" cy="34" r="2"/><circle cx="721" cy="33" r="1.4"/><circle cx="787" cy="116" r="2.8"/><circle cx="869" cy="41" r="1.5"/><circle cx="954" cy="80" r="2.4"/></g>
+ </g>
+</svg>
