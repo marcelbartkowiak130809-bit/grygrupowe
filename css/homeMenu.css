@@ -592,11 +592,6 @@ body:has(.home-menu-page,.route-three-fronts) {
     linear-gradient(135deg, #eee8f9, #edf3fa 56%, #e3f4f0);
 }
 .light-theme body:has(.home-menu-page) .bg-orb { opacity: 0; }
-.light-theme body:has(.home-menu-page) .topbar {
-  background: #edf1f9f5;
-  border-bottom-color: #c6d0e1;
-  box-shadow: 0 5px 18px #4758761a;
-}
 .light-theme body:has(.home-menu-page) .brand svg { color: #087d76; }
 .light-theme .home-music-feature {
   background: radial-gradient(ellipse at 80% 80%, #ade8e2b3, transparent 60%),

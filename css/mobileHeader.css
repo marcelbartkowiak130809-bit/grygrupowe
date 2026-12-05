@@ -1,8 +1,27 @@
 .mobile-header-toggle{display:none}
-.app > .topbar{transition:box-shadow .24s ease,border-bottom-color .24s ease}
+.app > .topbar{
+  --dock-top:max(10px,env(safe-area-inset-top));
+  --dock-side:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+  top:var(--dock-top);
+  width:min(1740px,calc(100% - var(--dock-side) * 2));
+  margin:var(--dock-top) auto 0;
+  padding:10px 12px;
+  border:1px solid #9ed5f337;
+  border-radius:24px;
+  background:linear-gradient(165deg,#3144599e,#141b2ed9 64%,#182b38bf);
+  backdrop-filter:blur(20px) saturate(145%);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
+  box-shadow:inset 0 1px #e6f4ff33,inset 0 -1px #7cb4de22,0 8px 26px #0507144d;
+  transition:box-shadow .24s ease,border-color .24s ease;
+}
+.light-theme .app > .topbar{
+  border-color:#769eb85c;
+  background:linear-gradient(165deg,#ffffffda,#e1edf6ba);
+  box-shadow:inset 0 1px #fff,inset 0 -1px #9dc2da42,0 8px 24px #30496926;
+}
 .app > .topbar.is-docked{
-  border-bottom-color:#72c9da75;
-  box-shadow:inset 0 -1px #8cdbe83b,0 8px 26px #05071480;
+  border-color:#72c9da75;
+  box-shadow:inset 0 1px #ddf5ff48,inset 0 -1px #8cdbe83b,0 12px 32px #05071480;
 }
 .light-theme .app > .topbar.is-docked{
   border-bottom-color:#6292a975;
@@ -15,6 +34,12 @@ body[data-christmas] .app > .topbar.is-docked{border-bottom-color:#dab278d9}
   font:400 16px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 @media(max-width:720px){
+  .app > .topbar{
+    --dock-top:max(6px,env(safe-area-inset-top));
+    --dock-side:max(6px,env(safe-area-inset-left),env(safe-area-inset-right));
+    border-radius:19px;
+  }
+  .app > .topbar.is-mobile-header{padding:7px 8px}
   .topbar.is-mobile-header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;min-height:60px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;overflow:visible}
   .topbar.is-mobile-header .brand-zone{display:flex;align-items:center;flex:1;flex-wrap:nowrap;gap:5px;width:auto;max-width:none;min-width:0;overflow:visible}
   .is-mobile-header .brand{flex:none;width:38px;height:42px;min-height:42px;padding:7px}

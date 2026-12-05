@@ -155,16 +155,15 @@
 @keyframes christmas-blink{0%,40%,45%,94%,100%{transform:scaleY(1)}43%,97%{transform:scaleY(.13)}}
 @keyframes christmas-scarf{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
 
-body[data-christmas] .topbar{
+body[data-christmas] .app > .topbar{
   isolation:isolate;
   --winter-art-opacity:.93;
   --winter-control-surface:#222d30;
   --winter-status-surface:#1a332e;
   background:
-    radial-gradient(ellipse at 48% -15%,#4c6059a6,transparent 72%),
-    linear-gradient(110deg,#263034,#24292e 58%,#25312f);
+    radial-gradient(ellipse at 48% -15%,#6b8a7b63,transparent 72%),
+    linear-gradient(110deg,#25352ed9,#242b32cf 58%,#263b34cd);
   border-bottom-color:#aab8a476;
-  box-shadow:inset 0 1px #d4eee820,0 5px 22px #03081655;
 }
 .christmas-header-trim{
   position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;
@@ -208,14 +207,13 @@ body[data-christmas] .room-header{
 }
 .light-theme body[data-christmas] .brand{background-image:linear-gradient(112deg,#e1f3ea,#fff2dd)}
 .light-theme body[data-christmas] .brand svg{color:#7b5118}
-.light-theme body[data-christmas] .topbar{
+.light-theme body[data-christmas] .app > .topbar{
   --winter-art-opacity:.67;
   --winter-control-surface:#f5f7f0;
   --winter-status-surface:#dcf4e3;
   background:
-    radial-gradient(ellipse at 50% 100%,#b4d2c2,transparent 70%),
-    linear-gradient(100deg,#f0ede2,#dbe9df 55%,#ebe3d5);
-  box-shadow:0 4px 18px #3c634f29;
+    radial-gradient(ellipse at 50% 100%,#b4d2c288,transparent 70%),
+    linear-gradient(100deg,#f0ede2df,#dbe9dfd9 55%,#ebe3d5df);
 }
 .light-theme body[data-christmas] .topbar .top-actions > .icon-btn,
 .light-theme body[data-christmas] .topbar .account-button,

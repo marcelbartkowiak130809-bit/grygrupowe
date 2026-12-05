@@ -3787,15 +3787,20 @@ function setupRoundAdvance(view, room, actions) {
 
 function bindTopbarDock(header) {
   const updateScroll = () => header.classList.toggle("is-docked", window.scrollY > 8);
-  const measure = () => document.documentElement.style.setProperty("--site-header-height", `${header.offsetHeight}px`);
+  const measure = () => {
+    const gap = Number.parseFloat(getComputedStyle(header).top) || 0;
+    document.documentElement.style.setProperty("--site-header-height", `${header.offsetHeight + gap}px`);
+  };
   const resize = new ResizeObserver(measure);
   resize.observe(header);
   measure();
   updateScroll();
   window.addEventListener("scroll", updateScroll, {passive:true});
+  window.addEventListener("resize", measure, {passive:true});
   return () => {
     resize.disconnect();
     window.removeEventListener("scroll", updateScroll);
+    window.removeEventListener("resize", measure);
   };
 }
 

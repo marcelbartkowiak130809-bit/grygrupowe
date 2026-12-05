@@ -5403,10 +5403,29 @@ body:has(.game-presentation){overflow:hidden}
 
 /* source: mobileHeader.css */
 .mobile-header-toggle{display:none}
-.app > .topbar{transition:box-shadow .24s ease,border-bottom-color .24s ease}
+.app > .topbar{
+  --dock-top:max(10px,env(safe-area-inset-top));
+  --dock-side:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+  top:var(--dock-top);
+  width:min(1740px,calc(100% - var(--dock-side) * 2));
+  margin:var(--dock-top) auto 0;
+  padding:10px 12px;
+  border:1px solid #9ed5f337;
+  border-radius:24px;
+  background:linear-gradient(165deg,#3144599e,#141b2ed9 64%,#182b38bf);
+  backdrop-filter:blur(20px) saturate(145%);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
+  box-shadow:inset 0 1px #e6f4ff33,inset 0 -1px #7cb4de22,0 8px 26px #0507144d;
+  transition:box-shadow .24s ease,border-color .24s ease;
+}
+.light-theme .app > .topbar{
+  border-color:#769eb85c;
+  background:linear-gradient(165deg,#ffffffda,#e1edf6ba);
+  box-shadow:inset 0 1px #fff,inset 0 -1px #9dc2da42,0 8px 24px #30496926;
+}
 .app > .topbar.is-docked{
-  border-bottom-color:#72c9da75;
-  box-shadow:inset 0 -1px #8cdbe83b,0 8px 26px #05071480;
+  border-color:#72c9da75;
+  box-shadow:inset 0 1px #ddf5ff48,inset 0 -1px #8cdbe83b,0 12px 32px #05071480;
 }
 .light-theme .app > .topbar.is-docked{
   border-bottom-color:#6292a975;
@@ -5419,6 +5438,12 @@ body[data-christmas] .app > .topbar.is-docked{border-bottom-color:#dab278d9}
   font:400 16px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 @media(max-width:720px){
+  .app > .topbar{
+    --dock-top:max(6px,env(safe-area-inset-top));
+    --dock-side:max(6px,env(safe-area-inset-left),env(safe-area-inset-right));
+    border-radius:19px;
+  }
+  .app > .topbar.is-mobile-header{padding:7px 8px}
   .topbar.is-mobile-header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;min-height:60px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;overflow:visible}
   .topbar.is-mobile-header .brand-zone{display:flex;align-items:center;flex:1;flex-wrap:nowrap;gap:5px;width:auto;max-width:none;min-width:0;overflow:visible}
   .is-mobile-header .brand{flex:none;width:38px;height:42px;min-height:42px;padding:7px}
@@ -6045,11 +6070,6 @@ body:has(.home-menu-page,.route-three-fronts) {
     linear-gradient(135deg, #eee8f9, #edf3fa 56%, #e3f4f0);
 }
 .light-theme body:has(.home-menu-page) .bg-orb { opacity: 0; }
-.light-theme body:has(.home-menu-page) .topbar {
-  background: #edf1f9f5;
-  border-bottom-color: #c6d0e1;
-  box-shadow: 0 5px 18px #4758761a;
-}
 .light-theme body:has(.home-menu-page) .brand svg { color: #087d76; }
 .light-theme .home-music-feature {
   background: radial-gradient(ellipse at 80% 80%, #ade8e2b3, transparent 60%),
@@ -11112,16 +11132,15 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 @keyframes christmas-blink{0%,40%,45%,94%,100%{transform:scaleY(1)}43%,97%{transform:scaleY(.13)}}
 @keyframes christmas-scarf{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
 
-body[data-christmas] .topbar{
+body[data-christmas] .app > .topbar{
   isolation:isolate;
   --winter-art-opacity:.93;
   --winter-control-surface:#222d30;
   --winter-status-surface:#1a332e;
   background:
-    radial-gradient(ellipse at 48% -15%,#4c6059a6,transparent 72%),
-    linear-gradient(110deg,#263034,#24292e 58%,#25312f);
+    radial-gradient(ellipse at 48% -15%,#6b8a7b63,transparent 72%),
+    linear-gradient(110deg,#25352ed9,#242b32cf 58%,#263b34cd);
   border-bottom-color:#aab8a476;
-  box-shadow:inset 0 1px #d4eee820,0 5px 22px #03081655;
 }
 .christmas-header-trim{
   position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;
@@ -11165,14 +11184,13 @@ body[data-christmas] .room-header{
 }
 .light-theme body[data-christmas] .brand{background-image:linear-gradient(112deg,#e1f3ea,#fff2dd)}
 .light-theme body[data-christmas] .brand svg{color:#7b5118}
-.light-theme body[data-christmas] .topbar{
+.light-theme body[data-christmas] .app > .topbar{
   --winter-art-opacity:.67;
   --winter-control-surface:#f5f7f0;
   --winter-status-surface:#dcf4e3;
   background:
-    radial-gradient(ellipse at 50% 100%,#b4d2c2,transparent 70%),
-    linear-gradient(100deg,#f0ede2,#dbe9df 55%,#ebe3d5);
-  box-shadow:0 4px 18px #3c634f29;
+    radial-gradient(ellipse at 50% 100%,#b4d2c288,transparent 70%),
+    linear-gradient(100deg,#f0ede2df,#dbe9dfd9 55%,#ebe3d5df);
 }
 .light-theme body[data-christmas] .topbar .top-actions > .icon-btn,
 .light-theme body[data-christmas] .topbar .account-button,
