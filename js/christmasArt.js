@@ -50,6 +50,13 @@ export function christmasCornerArt(side) {
   </svg>`;
 }
 
+const snowdrift = `<svg class="christmas-snowdrift" viewBox="0 0 140 24" preserveAspectRatio="none">
+  <path d="M0 24C12 21 14 15 29 13S43 11 56 6 76 1 89 6 103 11 115 13 130 21 140 24Z" fill="currentColor"/>
+  <path d="M13 24q18-8 39-5t39-2q18-5 38 7Z" fill="#92bdd7" opacity=".48"/>
+  <path d="M41 13q10-2 17-6 14-7 27 0-15-2-26 3Z" fill="#fff" opacity=".75"/>
+</svg>`;
+export const christmasSnowdriftsArt = `<div class="christmas-snowdrifts">${snowdrift.repeat(4)}</div>`;
+
 export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 114 111">
   <ellipse cx="57" cy="103" rx="44" ry="5" fill="#6c96bd" opacity=".24"/>
   <g stroke="#96664b" stroke-width="3.8" stroke-linecap="round" fill="none">
