@@ -11115,6 +11115,8 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 body[data-christmas] .topbar{
   isolation:isolate;
   --winter-art-opacity:.93;
+  --winter-control-surface:#222d30;
+  --winter-status-surface:#1a332e;
   background:
     radial-gradient(ellipse at 48% -15%,#4c6059a6,transparent 72%),
     linear-gradient(110deg,#263034,#24292e 58%,#25312f);
@@ -11126,6 +11128,7 @@ body[data-christmas] .topbar{
   pointer-events:none;user-select:none;
   background:url("../assets/icons/christmas-topbar.svg") center / auto 114% repeat-x;
   opacity:var(--winter-art-opacity);
+  mask-image:linear-gradient(to bottom,#000 0%,#0007 32%,#0006 67%,#000 100%);
 }
 .christmas-header-trim::after{
   content:"";position:absolute;inset:0;
@@ -11147,6 +11150,15 @@ body[data-christmas] .topbar .mobile-header-toggle{
   border-color:#d6bc8d54;
   background-image:linear-gradient(145deg,#263a36e8,#282e37eb);
 }
+body[data-christmas] .topbar :is(.brand,.level-progress-button,.top-actions > .icon-btn,.account-button,.mobile-header-toggle){
+  background-color:var(--winter-control-surface)!important;
+}
+body[data-christmas] .topbar :is(.online-count-pill,.money){
+  background-color:var(--winter-status-surface);
+}
+body[data-christmas] .topbar .money.muted-money{
+  background-color:var(--winter-control-surface);
+}
 body[data-christmas] .room-header{
   border-color:#dcbe8465;
   box-shadow:inset 0 2px 0 #f6c88738,0 9px 24px #060f1940;
@@ -11155,6 +11167,8 @@ body[data-christmas] .room-header{
 .light-theme body[data-christmas] .brand svg{color:#7b5118}
 .light-theme body[data-christmas] .topbar{
   --winter-art-opacity:.67;
+  --winter-control-surface:#f5f7f0;
+  --winter-status-surface:#dcf4e3;
   background:
     radial-gradient(ellipse at 50% 100%,#b4d2c2,transparent 70%),
     linear-gradient(100deg,#f0ede2,#dbe9df 55%,#ebe3d5);
