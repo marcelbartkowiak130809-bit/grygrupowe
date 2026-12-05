@@ -115,22 +115,21 @@
   --snowman-width:clamp(70px,6.5vw,97px);
 }
 .christmas-snowdrifts{
-  position:absolute;inset:auto 0 0;height:25px;
+  position:absolute;inset:auto 0 0;height:34px;
   color:#e7f4fb;
 }
 .christmas-snowdrift{
   position:absolute;bottom:0;
-  width:clamp(40px,7vw,125px);height:44%;
   opacity:.72;
 }
 .christmas-snowdrift:nth-child(1){
-  left:calc(var(--snowman-left) - 25px);
-  width:calc(var(--snowman-width) + 52px);height:100%;
+  left:calc(var(--snowman-left) - 39px);
+  width:calc(var(--snowman-width) + 92px);height:100%;
   opacity:.94;
 }
-.christmas-snowdrift:nth-child(2){left:30%;scale:-1 1}
-.christmas-snowdrift:nth-child(3){left:63%;width:clamp(38px,5vw,90px);height:32%}
-.christmas-snowdrift:nth-child(4){right:5.5%;height:66%;scale:-1 1}
+.christmas-snowdrift:nth-child(2){left:34%;width:clamp(92px,10vw,166px);height:34%}
+.christmas-snowdrift:nth-child(3){left:61%;width:clamp(36px,4vw,70px);height:55%}
+.christmas-snowdrift:nth-child(4){right:5.5%;width:clamp(66px,7vw,126px);height:70%}
 .light-theme .christmas-snowdrifts{
   color:#d5e8f4;
 }
@@ -235,8 +234,8 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
   .christmas-swag-bottom{width:121px;right:-33px;bottom:8px}
   .christmas-snow i:nth-child(n+19){display:none}
   .christmas-decor{--snowman-left:59px}
-  .christmas-snowdrifts{height:17px}
-  .christmas-snowdrift:nth-child(1){left:calc(var(--snowman-left) - 13px);width:75px}
+  .christmas-snowdrifts{height:22px}
+  .christmas-snowdrift:nth-child(1){left:calc(var(--snowman-left) - 20px);width:106px}
   .christmas-snowdrift:nth-child(2),.christmas-snowdrift:nth-child(3){display:none}
   .christmas-snowdrift:nth-child(4){right:12%}
   .christmas-snowman{bottom:5px;scale:.67}

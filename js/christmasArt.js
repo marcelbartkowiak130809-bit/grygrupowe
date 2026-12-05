@@ -50,12 +50,21 @@ export function christmasCornerArt(side) {
   </svg>`;
 }
 
-const snowdrift = `<svg class="christmas-snowdrift" viewBox="0 0 140 24" preserveAspectRatio="none">
-  <path d="M0 24C12 21 14 15 29 13S43 11 56 6 76 1 89 6 103 11 115 13 130 21 140 24Z" fill="currentColor"/>
-  <path d="M13 24q18-8 39-5t39-2q18-5 38 7Z" fill="#92bdd7" opacity=".48"/>
-  <path d="M41 13q10-2 17-6 14-7 27 0-15-2-26 3Z" fill="#fff" opacity=".75"/>
-</svg>`;
-export const christmasSnowdriftsArt = `<div class="christmas-snowdrifts">${snowdrift.repeat(4)}</div>`;
+const snowdrifts = [
+  ["M0 24C21 22 17 16 39 15Q52 15 65 7C82-5 101 4 111 13Q124 16 140 24Z",
+   "M13 24Q35 18 58 20T101 18Q118 16 132 24Z"],
+  ["M0 24C22 23 30 18 53 17S78 9 95 8Q111 8 123 17L140 24Z",
+   "M21 24Q47 20 73 21T114 17L134 24Z"],
+  ["M0 24Q17 21 24 13T52 4C69 1 68 13 88 16S115 16 140 24Z",
+   "M11 24Q31 14 56 19T103 20L131 24Z"],
+  ["M0 24C18 22 23 7 42 8Q57 8 66 13C88 14 95 4 110 11Q122 13 140 24Z",
+   "M13 24Q35 14 55 18T98 17Q117 15 132 24Z"],
+];
+export const christmasSnowdriftsArt = `<div class="christmas-snowdrifts">${snowdrifts.map(([shape, shadow]) =>
+  `<svg class="christmas-snowdrift" viewBox="0 0 140 24" preserveAspectRatio="none">
+    <path d="${shape}" fill="currentColor"/>
+    <path d="${shadow}" fill="#92bdd7" opacity=".48"/>
+  </svg>`).join("")}</div>`;
 
 export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 114 111">
   <ellipse cx="57" cy="103" rx="44" ry="5" fill="#6c96bd" opacity=".24"/>
