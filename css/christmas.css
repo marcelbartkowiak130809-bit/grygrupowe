@@ -100,7 +100,11 @@
   transform-origin:0 21%;
   animation:christmas-pine-sway 7s ease-in-out infinite;
 }
-.christmas-swag-top{top:clamp(63px,4.7vw,87px);left:-21px}
+.christmas-swag-top{
+  top:calc(var(--site-header-height,80px) + 32px);
+  left:-21px;
+  rotate:13deg;
+}
 .christmas-swag-bottom{right:-22px;bottom:15px;transform-origin:100% 21%;rotate:7deg}
 .christmas-ornament{
   transform-origin:0 0;
@@ -242,7 +246,7 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
 }
 @media(max-width:680px){
   .christmas-header-trim{background-position:54% center}
-  .christmas-swag-top{width:113px;left:-32px;top:53px}
+  .christmas-swag-top{width:113px;left:-32px;top:calc(var(--site-header-height,64px) + 24px);rotate:10deg}
   .christmas-swag-bottom{width:121px;right:-33px;bottom:8px}
   .christmas-snow i:nth-child(n+19){display:none}
   .christmas-decor{--snowman-left:59px}
