@@ -1,11 +1,10 @@
-import { adventDay, adventDoors, adventStatus, adventDecorationById } from "./advent.js?v=20261201-1";
+import { adventDay, adventDoors, adventStatus, adventDecorationById } from "./advent.js?v=20261206-1";
 import { cosmeticPreview } from "./cosmetics.js?v=20261201-1";
 import { equipmentById } from "./equipment.js?v=20261201-1";
 
 const number = new Intl.NumberFormat("pl-PL");
 const gift = '<span class="advent-gift" aria-hidden="true"><i></i><b></b><em></em></span>';
 const taskText = {
-  visit: () => "Wejdź na stronę",
   games: count => `Ukończ ${count} ${count === 1 ? "grę" : count <= 4 ? "gry" : "gier"} w pokoju w grudniu`,
   modes: count => `Ukończ gry w ${count} różnych trybach w grudniu`,
 };
@@ -32,7 +31,7 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
       <button type="button" class="advent-close" aria-label="Zamknij kalendarz">×</button>
     </header>
     <div class="advent-content">
-      <p class="advent-intro">Zaległe prezenty możesz odebrać do końca 24 grudnia. Gry z botami też liczą się do zadań.</p>
+      <p class="advent-intro">Dzisiejszy prezent odbierzesz od razu. Zaległe odbierzesz do końca 24 grudnia po wykonaniu zadań. Ukończone w grudniu gry z botami też się liczą.</p>
       <div class="advent-grid"></div>
       <section class="advent-task"></section>
       <p class="advent-feedback" role="status"></p>
@@ -50,7 +49,7 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
   const flight = dialog.querySelector(".advent-flight");
   const prize = dialog.querySelector(".advent-prize");
   let busy = false;
-  let selected = adventDoors.find(door => adventStatus(door, getProfile(), now()).ready)?.day || adventDay(now()) || 1;
+  let selected = adventDay(now()) || 1;
   let openedDay = 0;
   const trigger = document.activeElement;
   const pause = ms => new Promise(resolve => setTimeout(resolve, motion.matches ? 0 : ms));
@@ -73,9 +72,9 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
     const description = state.claimed ? "Prezent odebrany"
       : !adventDay(time) ? "Kalendarz jest dostępny od 1 do 24 grudnia."
       : state.locked ? `Otworzy się ${selected} grudnia`
-      : taskText[door.metric](door.target);
+      : state.requiresQuest ? taskText[door.metric](door.target) : "Dzisiejszy prezent";
     details.innerHTML = `<div><small>${selected} grudnia</small><h3>${description}</h3>
-      ${state.ready ? "<p>Kliknij świecący prezent, aby go otworzyć.</p>" : ""}
+      ${state.ready ? `<p>${state.requiresQuest ? "Zadanie wykonane." : "Bez zadania."} Kliknij świecący prezent, aby go otworzyć.</p>` : ""}
       ${!state.claimed && !state.locked && !state.ready ? `<progress value="${state.progress}" max="${door.target}" aria-label="Postęp zadania"></progress> <b>${state.progress}/${door.target}</b>` : ""}</div>
       ${state.claimed ? `<div class="advent-loot">${rewardList(door.prize)}</div>` : ""}`;
   }

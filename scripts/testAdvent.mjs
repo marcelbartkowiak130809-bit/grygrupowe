@@ -10,10 +10,29 @@ test("the 24 doors follow Warsaw dates and earlier doors can be opened up to Chr
   assert.equal(adventDay(Date.parse("2026-11-30T23:00:00Z")), 1);
   assert.equal(adventDay(adventEnd - 1), 24);
   assert.equal(adventDay(adventEnd), 0);
-  assert.equal(adventStatus(adventDoors[0], {}, adventEnd - 1).ready, true);
+  assert.equal(adventStatus(adventDoors[0], {}, adventEnd - 1).ready, false);
   assert.equal(adventStatus(adventDoors[1], {}, adventStart).locked, true);
   assert.equal(adventStatus(adventDoors[0], {}, adventEnd).ready, false);
   assert.deepEqual(adventDoors.map(door => door.day), Array.from({ length:24 }, (_, i) => i + 1));
+});
+
+test("today's gift is free and the same gift requires its quest after midnight", () => {
+  const door = adventDoors[5];
+  const december6 = Date.parse("2026-12-06T00:00:00+01:00");
+  const december7 = Date.parse("2026-12-07T00:00:00+01:00");
+  assert.equal(adventStatus(door, {}, december6 - 1).locked, true);
+  assert.equal(adventStatus(door, {}, december6).requiresQuest, false);
+  const reward = grantAdventDoor(door, {}, december7 - 1, grantProgression);
+  assert.equal(reward.ownedCosmetics.xmasPeppermint, true);
+  assert.equal(adventStatus(door, {}, december7).requiresQuest, true);
+  assert.equal(grantAdventDoor(door, {}, december7, grantProgression), null);
+  assert.equal(grantAdventDoor(door, reward, december7, grantProgression), null);
+  const history = { gameHistory:[
+    { id:"one", mode:"quiz", playedAt:adventStart },
+    { id:"two", mode:"memory", playedAt:december6 },
+  ] };
+  assert.equal(grantAdventDoor(door, history, december7, grantProgression).ownedCosmetics.xmasPeppermint, true);
+  assert.equal(grantAdventDoor(adventDoors[6], {}, december7, grantProgression).potionInventory["xp-i"], 2);
 });
 
 test("prizes are distinct and calendar cosmetics cover every wardrobe category", () => {

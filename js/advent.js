@@ -39,7 +39,7 @@ const potion = (id, quantity = 1) => ({ potions:{ [id]:quantity } });
 const door = (day, metric, target, prize) => ({ day, metric, target, prize });
 
 export const adventDoors = [
-  door(1, "visit", 1, cosmetic("xmasSantaHat")),
+  door(1, "games", 1, cosmetic("xmasSantaHat")),
   door(2, "games", 1, { coins:300 }),
   door(3, "games", 1, potion("coins-i")),
   door(4, "games", 1, cosmetic("xmasRibbonNick")),
@@ -70,16 +70,18 @@ export function adventDay(now) {
 }
 
 export function adventStatus(door, profile, now) {
+  const day = adventDay(now);
+  const claimed = Boolean(profile?.adventClaims?.[door.day]);
+  const locked = !day || door.day > day;
+  const requiresQuest = !locked && door.day < day;
+  if (!requiresQuest) return { progress:0, claimed, locked, requiresQuest, ready:!claimed && !locked };
+
   const history = Array.isArray(profile?.gameHistory) ? profile.gameHistory : [];
   const played = history.filter(game => game?.playedAt >= adventStart && game.playedAt <= now);
-  const value = door.metric === "visit" ? 1
-    : door.metric === "modes" ? new Set(played.map(game => game.mode).filter(Boolean)).size
+  const value = door.metric === "modes" ? new Set(played.map(game => game.mode).filter(Boolean)).size
     : new Set(played.map(game => game.id).filter(Boolean)).size;
   const progress = Math.min(value, door.target);
-  const claimed = Boolean(profile?.adventClaims?.[door.day]);
-  const day = adventDay(now);
-  const locked = !day || door.day > day;
-  return { progress, claimed, locked, ready:!claimed && !locked && progress >= door.target };
+  return { progress, claimed, locked, requiresQuest, ready:!claimed && progress >= door.target };
 }
 
 export function grantAdventDoor(door, profile, now, grantProgression) {
