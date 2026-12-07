@@ -45,11 +45,11 @@ const stageName = {
 };
 const hintLabel = {known:"✓ Pasuje", unknown:"○ Do oceny", invalid:"× Odrzucono"};
 
-function answersForm(game, uid, categories) {
+function answersForm(game, uid, categories, letter) {
   const sent = Boolean(game.answers?.[uid]);
   const broken = cityStopMode(game)===cityStopModes.off;
-  const fields = categories.map(([id,name,symbol],index)=>`<label for="city-answer-${id}"><span>${symbol} ${name}</span><input id="city-answer-${id}" name="${id}" maxlength="60" autocomplete="off" enterkeyhint="${index===categories.length-1?"done":"next"}" ${sent?"readonly":""}></label>`);
-  return `<form class="city-answer-form" data-city-answers><div class="city-answer-grid">${fields.join("")}</div>
+  const fields = categories.map(([id,name,symbol],index)=>`<label for="city-answer-${id}"><span>${symbol} ${name}</span><input id="city-answer-${id}" name="${id}" placeholder="${letter}" aria-describedby="city-letter-guidance" maxlength="60" autocomplete="off" enterkeyhint="${index===categories.length-1?"done":"next"}" ${sent?"readonly":""}></label>`);
+  return `<form class="city-answer-form" data-city-answers><span id="city-letter-guidance" hidden>Wpisz odpowiedź na literę ${letter}.</span><div class="city-answer-grid">${fields.join("")}</div>
     <div class="city-answer-actions">
       <button class="primary" type="submit" ${sent?"disabled":""} data-city-submit>${sent?"Odpowiedzi zapisane":"Oddaj odpowiedzi"}</button>
       <button class="city-stop-button${broken?" is-broken":""}" type="button" data-city-stop disabled aria-label="${broken?"STOP wyłączony":"STOP · skróć rundę"}" aria-describedby="city-stop-wait"><span>STOP</span>${broken?`<svg class="city-stop-cracks" viewBox="0 0 112 44" preserveAspectRatio="none" aria-hidden="true"><path d="M75 -2 69 9 74 13 61 19 67 25 57 32 59 38 53 46 M61 19 51 18 42 13 35 15 26 9 20 9 9 2 M67 25 79 24 83 28 93 26 101 32 114 33 M42 13 41 6 36 -2 M57 32 46 32 40 39 29 40 22 46 M83 28 86 37 94 44" /></svg>`:""}</button>
@@ -124,7 +124,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const stopped = writing && Boolean(game.stoppedBy);
   const submittedCount = players.filter(uid=>game.answers?.[uid]).length;
   const body = drawing ? '<div class="city-draw-board" aria-label="Losowanie litery"><div class="city-draw-halo"></div><strong data-city-reel></strong></div>'
-    : writing ? answersForm(game,currentUser,categories)
+    : writing ? answersForm(game,currentUser,categories,letter)
     : finished ? `<div class="city-finale"><span aria-hidden="true">🏆</span><h2>${game.winners?.length ? game.winners.map(nick).join(", ") + (game.winners.length===1?" wygrywa!":" remisują!") : "Koniec gry"}</h2>
       ${room.hostUid===currentUser?'<button type="button" class="primary" data-city-lobby>Wróć do pokoju</button>':'<p class="city-note">Host może wrócić do pokoju.</p>'}</div>`
     : roundAnswers(game,players,currentUser,categories,profile,state.reviewDraft);
@@ -152,24 +152,54 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   const stopNotice=form?.querySelector("#city-stop-wait");
   const stopUnlockAt=writing ? cityStopUnlockAt(game) : 0;
   const draftKey=`city-draft:${game.siteGameId}:${game.round}:${currentUser}`;
-  const values=()=>Object.fromEntries(new FormData(form));
+  const startsWithLetter = value => value === "" || value.normalize("NFC")[0]?.toLocaleUpperCase("pl-PL") === letter;
+  const values=()=>Object.fromEntries([...new FormData(form)].filter(([,value])=>startsWithLetter(value)));
   if (form) {
+    const accepted = state.acceptedAnswers ??= new WeakMap();
     if (previous!==state || sent) {
       let draft=game.answers?.[currentUser];
       if (!draft) {
         try { draft=JSON.parse(sessionStorage.getItem(draftKey)); } catch {}
       }
-      for (const input of form.querySelectorAll("input")) input.value=draft?.[input.name]||"";
+      for (const input of form.querySelectorAll("input")) {
+        const value = draft?.[input.name] || "";
+        input.value = sent || startsWithLetter(value) ? value : "";
+        accepted.set(input, {value:input.value, start:input.value.length, end:input.value.length});
+      }
       if (sent) {
         try { sessionStorage.removeItem(draftKey); } catch {}
       }
     }
     form.onbeforeinput=event=>{
-      if (actions.cityNow()>=game.phaseEndsAt) event.preventDefault();
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement)) return;
+      if (actions.cityNow()>=game.phaseEndsAt) {
+        event.preventDefault();
+        return;
+      }
+      if (event.isComposing || !startsWithLetter(input.value)) return;
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      accepted.set(input, {value:input.value,start,end});
+      if (event.inputType === "insertText" && event.data &&
+          !startsWithLetter(input.value.slice(0,start) + event.data + input.value.slice(end))) {
+        event.preventDefault();
+      }
     };
-    form.oninput=()=>{
+    const saveInput = event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || event.isComposing) return;
+      if (!startsWithLetter(input.value)) {
+        const previous = accepted.get(input) ?? {value:"",start:0,end:0};
+        input.value = previous.value;
+        input.setSelectionRange(previous.start, previous.end);
+        return;
+      }
+      accepted.set(input, {value:input.value,start:input.selectionStart,end:input.selectionEnd});
       try { sessionStorage.setItem(draftKey,JSON.stringify(values())); } catch {}
     };
+    form.oninput = saveInput;
+    form.oncompositionend = saveInput;
     form.onsubmit=event=>{event.preventDefault();if (actions.cityNow()<game.phaseEndsAt) void send("submit",values());};
     stopButton.onclick=()=>{
       const now=actions.cityNow();

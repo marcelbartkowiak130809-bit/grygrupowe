@@ -92,6 +92,7 @@
 .city-answer-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 10px; }
 .city-answer-grid label { display: grid; gap: 5px; min-width: 0; margin: 0; color: var(--city-ink); font-weight: 700; }
 .city-page .city-answer-grid input { min-width: 0; width: 100%; min-height: 42px; margin: 0; background: var(--city-tile); color: var(--city-ink); border-color: var(--city-line); }
+.city-page .city-answer-grid input::placeholder { color: var(--city-muted); opacity: .8; }
 .city-answer-grid input:focus { outline: 2px solid var(--city-accent); outline-offset: 1px; }
 .city-stage form > button { margin-top: 14px; }
 .city-answer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
