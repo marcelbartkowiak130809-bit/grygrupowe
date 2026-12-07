@@ -2,10 +2,10 @@ import {cardById,cardText,factions} from './cards.mjs?v=7';
 import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 import {botMove} from './bot.mjs?v=10';
-import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=15';
+import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=16';
 import {replayFrames} from './replay.mjs?v=2';
 import {bindCardDrag} from './cardDrag.mjs?v=2';
-import {attackImpactMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=5';
+import {attackImpactMs,attackWindupMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=6';
 import {clearQuickReactions,renderQuickReactions} from '../quickReactions.js?v=20261202-10';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
@@ -90,6 +90,9 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   let lastHeartbeat = 0;
   let queuedRequest;
   let timer;
+  let combat;
+  let combatTimer;
+  const pendingViews = [];
   let announcedResult = false;
   let filter = 'all';
   let rarity = 'all';
@@ -101,11 +104,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   let resumeAvailable = Boolean(practice?.phase==='battle');
 
   const now = () => Date.now()+offset;
-  const isMyTurn = () => !replay && view?.phase==='battle' && !view.opening && view.active===view.you;
+  const isMyTurn = () => !combat && !replay && view?.phase==='battle' && !view.opening && view.active===view.you;
   const ownSide = () => view.you;
   const dismissChoice = () => { selection = null; targets = new Map(); options = []; };
 
   function getStatus() {
+    if (combat) return combat.resolved ? combat.result : combat.title;
     if (!isMyTurn()) return view.phase==='finished' ? '' : 'Rywal planuje ruch.';
     if (selection?.type==='attack') return selection.counters.length ?
       'Wybierz cel albo kliknij podświetloną taktykę, by ją rozproszyć.' : 'Wybierz podświetlony cel.';
@@ -160,9 +164,10 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         canReserve:selection?.type==='card' && isMyTurn() && canReserveCard(view,view.you,selection.index),
         canClue:selection?.type==='card' && actions.some(action=>action.type==='clue' && action.index===selection.index),
         canRecall:selection?.index===-1 && actions.some(action=>action.type==='recall'),
-        selected:selection,status:frame?'Przeglądasz zakończoną partię.':getStatus(),choices:options,error,busy
+        selected:selection,status:frame?'Przeglądasz zakończoną partię.':getStatus(),choices:options,error,busy:busy || Boolean(combat)
       });
       root.querySelector('.tf-hand').scrollLeft = scroll;
+      paintCombatFocus();
     }
     if (focus && !dialog.open) {
       const replacement = [...root.querySelectorAll('[data-do]')].find(element => ['do','index','side','key']
@@ -193,12 +198,100 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   const point = element => element ? centerOf(element.getBoundingClientRect()) : null;
 
   const anchor = (side,key) => root.querySelector(`[data-anchor="${side}:${key}"]`);
+  const combatRecoveryMs = 680;
+
+  function paintCombatFocus() {
+    if (!combat) return;
+    root.querySelector('.tf-battle-room')?.classList.add('tf-combat-focus');
+    for (const [side,key,role] of combat.anchors) {
+      const node = anchor(side,key);
+      if (node) node.dataset.combatFocus = role;
+    }
+  }
+
+  function clearCombat() {
+    clearTimeout(combatTimer);
+    pendingViews.length = 0;
+    combat = undefined;
+  }
+
+  function presentCombat(next, origin, source) {
+    const {type,side,key,to,card} = source;
+    const attack = type === 'attack';
+    const targetSide = attack ? 1-side : side;
+    const targetKey = attack ? to : key;
+    const targetCard = cardById[view.players[targetSide].board[targetKey]?.card];
+    const targetName = targetCard?.name || (targetKey===-1 && attack
+      ? (targetSide===view.you ? 'Twój zamek' : 'Zamek rywala') : '');
+    const title = attack ? [cardById[card].name,targetName].filter(Boolean).join(' → ') :
+      type === 'tactic-break' ? `Rozproszenie · ${cardById[card].name}` :
+      type === 'spell' ? cardById[card].name : 'Efekty na stole';
+    const outcomeLabels = {hit:'obrażenia', 'base-hit':'obrażenia zamku', heal:'leczenie', shield:'osłona', fall:'pokonane jednostki'};
+    const totals = new Map();
+    for (const effect of next.effects) {
+      const label = outcomeLabels[effect.type];
+      if (label) totals.set(label,(totals.get(label) || 0) + (effect.amount ?? 1));
+    }
+    const outcome = next.effects.some(effect=>effect.type==='spell' && effect.card==='trap') ? ['Pułapka'] : [];
+    for (const [label,total] of totals) outcome.push(`${label} ${total}`);
+    const anchors = [[targetSide,targetKey,type==='tactic-break' ? 'source' : 'target']];
+    if (attack) anchors.push([side,key,'source']);
+    combat = {revision:next.revision,title,result:outcome.length ? `${title} · ${outcome.join(' · ')}` : title, anchors,resolved:false};
+    error = '';
+    dismissChoice();
+    render();
+    if (attack) windUpAttack(source,next.effects);
+
+    combatTimer = setTimeout(()=>{
+      combat.resolved = true;
+      for (const effect of next.effects) {
+        if (outcomeLabels[effect.type] && !anchors.some(([side,key])=>side===effect.side && key===effect.key)) {
+          anchors.push([effect.side,effect.key,'target']);
+        }
+      }
+      commitView(next,origin);
+      combatTimer = setTimeout(()=>{
+        const {turnStarted} = combat;
+        combat = undefined;
+        if (!pendingViews.length) {
+          render();
+          if (turnStarted) announceTurn();
+        }
+        while (!combat && pendingViews.length) updateView(...pendingViews.shift());
+        if (!combat) schedule();
+      },combatRecoveryMs);
+    },reduced.matches ? 220 : attack ? attackImpactMs : 350);
+  }
+
+  function windUpAttack({side,key,to,card}, effects) {
+    sound('attack-'+card,reduced.matches ? 0 : attackWindupMs);
+    const cell = anchor(side,key);
+    const start = point(cell);
+    const contact = effects.find(effect=>effect.side===1-side && ['hit','base-hit','shield'].includes(effect.type));
+    const end = point(anchor(1-side,contact?.key ?? to));
+    if (reduced.matches || !start || !end) return;
+    const style = cardEffect(card);
+    if (contact) strike(effectsRoot,start,end,style);
+    const attacker = cell.querySelector('.tf-card');
+    if (!attacker) return;
+    const ranged = ['arrow','comet','shards','spark','surge','bubble'].includes(style.motion);
+    attacker.style.setProperty('--lunge-x',Math.round((end.x-start.x)*(ranged ? .07 : .28))+'px');
+    attacker.style.setProperty('--lunge-y',Math.round((end.y-start.y)*(ranged ? .08 : .36))+'px');
+    attacker.style.setProperty('--lunge-duration',attackImpactMs+'ms');
+    attacker.classList.add('tf-lunge');
+    if (ranged) attacker.classList.add('tf-ranged');
+  }
   function sound(name,delay=0) {
     const current = generation;
     if (!delay) return playSound(soundUrl(name));
     setTimeout(()=>{
       if (current === generation) playSound(soundUrl(name));
     },delay);
+  }
+
+  function announceTurn() {
+    sound('turn');
+    announce('Twoja tura','#b1ffe0');
   }
 
   function particle(className,{x,y},text='',fromArt='',lifetime=1000) {
@@ -302,8 +395,8 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     const attacking = effects.some(effect=>effect.type==='attack');
     const summoning = effects.some(effect=>effect.type==='summon');
     const placementDelay = origin?.dropped ? 180 : placementImpactMs;
-    const castDelay = attacking ? attackImpactMs : summoning ? placementDelay : 100;
-    reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,attacking,placementDelay);
+    const castDelay = combat ? 0 : summoning ? placementDelay : 100;
+    reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,combat ? 0 : 70,placementDelay);
     const heard = new Set();
     const followUp = name => {
       if (heard.has(name)) return;
@@ -315,7 +408,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     }
 
     for (const effect of effects) {
-      const {type,side,key,amount,card,to,element} = effect;
+      const {type,side,key,amount,card,element} = effect;
       const cell = anchor(side,key);
       const old = oldAnchors.get(`${side}:${key}`);
       const target = type==='spell' && key===-1 ? point(root.querySelector('[data-scene]')) : point(cell) || (old && centerOf(old.bounds));
@@ -328,7 +421,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       }
       if (type==='tactic-break') {
         sound('shield');
-        announce(`Rozproszono: ${cardById[card].name}`,'#d7f0ff',null,'Jednostka wykorzystała atak na zdjęcie taktyki.');
+        if (!combat) announce(`Rozproszono: ${cardById[card].name}`,'#d7f0ff',null,'Jednostka wykorzystała atak na zdjęcie taktyki.');
         if (!reduced.matches && target) burst(effectsRoot,target,cardEffect('barrier'),'impact');
         continue;
       }
@@ -348,20 +441,11 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         continue;
       }
       if (type==='attack') {
-        const style = cardEffect(card);
-        sound('attack-'+card,reduced.matches?0:80);
-        const oldTarget = oldAnchors.get(`${1-side}:${to}`);
-        const end = point(anchor(1-side,to)) || (oldTarget && centerOf(oldTarget.bounds));
-        if (reduced.matches || !target || !end) continue;
-        strike(effectsRoot,target,end,style);
-        const attacker = cell?.querySelector('.tf-card');
-        if (attacker) {
-          const ranged = ['arrow','comet','shards','spark','surge','bubble'].includes(style.motion);
-          attacker.style.setProperty('--lunge-x',Math.round((end.x-target.x)*(ranged ? .07 : .28))+'px');
-          attacker.style.setProperty('--lunge-y',Math.round((end.y-target.y)*(ranged ? .08 : .36))+'px');
-          attacker.classList.add('tf-lunge');
-          if (ranged) attacker.classList.add('tf-ranged');
-        }
+        const contact = effects.find(item=>item.side===1-side && ['hit','base-hit','shield'].includes(item.type));
+        if (!contact) continue;
+        const oldTarget = oldAnchors.get(`${1-side}:${contact.key}`);
+        const end = point(anchor(1-side,contact.key)) || (oldTarget && centerOf(oldTarget.bounds));
+        if (!reduced.matches && end) burst(effectsRoot,end,cardEffect(card),'attack');
         continue;
       }
       if (type==='summon' || type==='spell' || type==='trap-set') {
@@ -442,6 +526,25 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   }
 
   function updateView(next,origin) {
+    if (combat) {
+      const latestRevision = pendingViews.at(-1)?.[0].revision ?? combat.revision;
+      if (next.revision > latestRevision) pendingViews.push([next,origin]);
+      return;
+    }
+    if (view && next.revision > view.revision && !view.opening) {
+      const focus = next.effects.find(effect=>effect.type==='attack') ||
+        next.effects.find(effect=>['spell','tactic-break'].includes(effect.type)) ||
+        (!next.effects.some(effect=>effect.type==='summon') &&
+          next.effects.find(effect=>['hit','base-hit','heal','shield','fall'].includes(effect.type)));
+      if (focus) {
+        presentCombat(next,origin,focus);
+        return;
+      }
+    }
+    commitView(next,origin);
+  }
+
+  function commitView(next,origin) {
     const previous = view;
     if (previous && next.revision < previous.revision) return;
     const changed = !view || next.revision !== view.revision || view.phase !== next.phase;
@@ -474,15 +577,15 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       dealCards();
     } else if (previous) {
       if (next.turn !== previous.turn && next.active === next.you && next.phase==='battle') {
-        sound('turn');
-        announce('Twoja tura','#b1ffe0');
+        if (combat) combat.turnStarted = true;
+        else announceTurn();
       }
       animate(next.effects,origin,oldAnchors,rivalHand);
       const frozen = next.players.flatMap((player,side)=>Object.values(player.board)
         .filter(unit=>unit.freezeUntil>next.turn && !(previous.players[side].board[unit.key]?.freezeUntil>previous.turn))
         .map(unit=>anchor(side,unit.key))).filter(Boolean);
       if (frozen.length) {
-        const delay = next.effects.some(effect=>effect.type==='attack') ? attackImpactMs :
+        const delay = combat ? 0 :
           next.effects.some(effect=>effect.type==='summon') ? (origin?.dropped?180:placementImpactMs) : 100;
         sound('unit-freeze',delay);
         for (const card of frozen) {
@@ -499,7 +602,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         if (view!==next || generation!==current) return;
         if (next.winner!==-1) sound(next.winner===next.you?'victory':'defeat');
         showResult();
-      },reduced.matches?0:570);
+      },combat ? combatRecoveryMs : reduced.matches?0:570);
     }
   }
 
@@ -536,6 +639,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       searching = '';
       mode = 'online';
       if (matchId!==response.id) {
+        clearCombat();
         matchId = response.id;
         view = null;
         announcedResult = false;
@@ -558,6 +662,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       return;
     }
     if (mode==='online' && view) {
+      clearCombat();
       clearQuickReactions(scope);
       view = null;
       mode = null;
@@ -576,11 +681,12 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
 
   function schedule() {
     stopTimer();
+    if (combat) return;
     const current = generation;
     if (mode==='online' && (searching || view?.phase==='battle')) {
       timer = setTimeout(async ()=>{
         if (current!==generation) return;
-        if (busy) return schedule();
+        if (busy || combat) return schedule();
         try {
           const heartbeat = searching && Date.now()-lastHeartbeat>13000;
           const response = await (heartbeat ? queueRequest({kind:'join'}) : request({kind:'status'}));
@@ -609,6 +715,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
 
   async function startOnline(resume=false) {
     generation++;
+    clearCombat();
     const current = generation;
     stopTimer();
     mode='online';
@@ -642,6 +749,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
 
   function startPractice(resume=true) {
     generation++;
+    clearCombat();
     stopTimer();
     offset=0;
     storage.set('online',null);
@@ -684,6 +792,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   function toMenu() {
     clearQuickReactions(scope);
     generation++;
+    clearCombat();
     stopTimer();
     mode=null;
     view=null;
@@ -699,7 +808,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   }
 
   async function act(action,dropOrigin) {
-    if (!action || busy || replay || !view || (!isMyTurn() && action.type!=='leave' &&
+    if (!action || busy || combat || replay || !view || (!isMyTurn() && action.type!=='leave' &&
         !(action.type==='mulligan' && view.opening && !view.opening.ready[view.you]))) return;
     const originSelector = selection?.index===-1 ? '[data-do="clue-card"]' : `[data-do="hand"][data-index="${selection?.index}"]`;
     const origin = dropOrigin || (selection?.type==='card' ? root.querySelector(originSelector)?.getBoundingClientRect() : null);
@@ -713,7 +822,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       if (current!==generation) return;
       busy=false;
       receive(response,origin);
-      if (view?.revision===revision) {
+      if ((response.match?.revision ?? view?.revision)===revision) {
         error='Ten ruch nie jest już dostępny.';
         if (dialog.open) dialog.close();
         dismissChoice();
@@ -846,6 +955,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     const button=event.target.closest('[data-do]');
     if (!button || button.disabled) return;
     const {do:action,index,side,key}=button.dataset;
+    if (combat && ['target','hand','clue-card','leave'].includes(action)) return;
     if (replay && !['replay-prev','replay-next','replay-turn','replay-close','target','terrain','hand','tactic-info','discard','clue-card','clue-rival','trap-info','close'].includes(action)) return;
     const position = replay?.[replayIndex]?.position || view;
     switch(action) {
@@ -964,7 +1074,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     const remaining=Math.max(0,Math.ceil((view.deadline-now())/1000));
     clock.textContent=remaining+' s';
     clock.closest('.tf-battle-room')?.classList.toggle('tf-pressure',remaining<=8);
-    if (!remaining && mode==='practice') applyPractice(view.active,{type:'timeout'});
+    if (!remaining && mode==='practice' && !combat) applyPractice(view.active,{type:'timeout'});
   },250);
 
   render();
@@ -973,6 +1083,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     clearQuickReactions(scope);
     const wasSearching = mode === 'online' && Boolean(queuedRequest || searching === 'Szukam rywala…');
     generation++;
+    clearCombat();
     stopTimer();
     clearInterval(clockInterval);
     listeners.abort();

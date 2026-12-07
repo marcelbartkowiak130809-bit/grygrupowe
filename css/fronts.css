@@ -447,6 +447,11 @@
 .tf-table-row[data-field~="boulder"]{--field-boulder:radial-gradient(ellipse at bottom,#bc8f673e,transparent 72%)}
 .fronts .tf-slot{position:relative;flex:0 1 auto;width:clamp(73px,14vw,101px);min-width:0;aspect-ratio: .74;padding:0;background:none;border:0;border-radius:9px;transform:translateY(var(--lift,0px)) rotate(var(--tilt,0deg));box-shadow:0 7px 9px #0007}
 .fronts .tf-slot:hover{transform:translateY(-5px) rotate(0deg);z-index:2}
+.tf-combat-focus :is(.tf-slot,.tf-castle):not([data-combat-focus]){opacity:.68}
+.tf-combat-focus [data-combat-focus]{outline:2px solid #ffc0a5;outline-offset:3px}
+.tf-combat-focus [data-combat-focus="source"]{outline-color:#ffe6a4;z-index:3}
+.tf-combat-focus .tf-command .tf-status{color:#ffebbe;font-weight:750}
+.light-theme .tf-combat-focus .tf-command .tf-status{color:#694314}
 .tf-slot .tf-card{width:100%;height:100%;box-shadow:none;padding:3px;gap:2px;min-height:0}
 .tf-slot .tf-artwork{flex:1;min-height:0;aspect-ratio:auto}
 .tf-slot[data-conditions~="shield"] .tf-card{border-color:#a6e9f9}
@@ -536,7 +541,7 @@
 .tf-fx-burst:is([data-shape="spiral"],[data-shape="surge"]) .tf-fx-ring{border-style:dashed;animation-name:tf-fx-ward}
 .tf-fx-burst:is([data-shape="haze"],[data-shape="bubble"]) .tf-fx-ring{background:radial-gradient(ellipse,transparent 40%,currentColor);opacity:.38;border:0}
 .tf-fx-burst[data-shape="rain"] .tf-fx-spark{animation-name:tf-fx-rain}
-.tf-fx-strike{z-index:2;margin:-17px 0 0 -21px;width:42px;height:34px;font:900 30px/1 system-ui;text-align:center;text-shadow:0 0 8px #fff,0 0 21px currentColor;animation:tf-fx-travel var(--travel-time) 90ms cubic-bezier(.44,.07,.63,1) both}
+.tf-fx-strike{z-index:2;margin:-17px 0 0 -21px;width:42px;height:34px;font:900 30px/1 system-ui;text-align:center;text-shadow:0 0 8px #fff,0 0 21px currentColor;animation:tf-fx-travel var(--travel-time) var(--travel-delay) cubic-bezier(.44,.07,.63,1) both}
 .tf-fx-strike::after{content:"";position:absolute;left:-30px;top:50%;width:40px;height:3px;background:linear-gradient(90deg,transparent,currentColor);box-shadow:0 0 8px currentColor}
 .tf-fx-strike:is([data-shape="arrow"],[data-shape="rush"],[data-shape="comet"],[data-shape="spark"])::after{left:-55px;width:65px;height:5px}
 .tf-fx-strike:is([data-shape="slash"],[data-shape="claw"])::after{width:33px;height:14px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:50%;background:none}
@@ -576,12 +581,11 @@
   font-size:clamp(.85rem,2.7vw,1.3rem);animation-duration:1.85s;
 }
 .tf-banner-tactic small{color:#fff3dd;font:650 clamp(.65rem,2vw,.82rem)/1.25 system-ui;text-shadow:none}
-.tf-lunge{animation:tf-lunge .51s ease-in-out}
+.tf-lunge{animation:tf-lunge var(--lunge-duration) ease-in-out both}
 .tf-lunge.tf-ranged{--attack-scale:1.07}
 @keyframes tf-lunge{
-  18%{translate:calc(var(--lunge-x) * -.35) calc(var(--lunge-y) * -.35);scale:.95}
-  50%{translate:var(--lunge-x) var(--lunge-y);scale:var(--attack-scale,1.15);filter:brightness(1.26)}
-  77%{translate:calc(var(--lunge-x) * -.08) calc(var(--lunge-y) * -.08);scale:.99}
+  40%{translate:calc(var(--lunge-x) * -.35) calc(var(--lunge-y) * -.35);scale:.95}
+  100%{translate:var(--lunge-x) var(--lunge-y);scale:var(--attack-scale,1.15);filter:brightness(1.26)}
 }
 @keyframes tf-banner-fade{0%{opacity:0;transform:translateY(9px) scale(.87)}24%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.04)}}
 @keyframes tf-spell{0%,100%{opacity:0;scale:.45}35%{opacity:.92;scale:1}}

@@ -206,7 +206,7 @@ export function battle(state,{now,targets,canAttack,playable,selected,status,cho
       <div class="tf-command" ${error?'role="alert"':'aria-live="polite"'}>
         <span class="tf-turn">${done?'Koniec':active?'Twoja tura':'Tura rywala'} <b>· ${Math.ceil(state.turn/2)}</b></span>
         <span class="tf-energy-text">❖ <b>${yours.energy}/${yours.maxEnergy}</b> energii</span>
-        <span>${escape(error || status)}</span>
+        <span class="tf-status">${escape(error || status)}</span>
         ${choices.map(({label,index})=>`<button type="button" class="tf-end tf-confirm-card" data-do="choice" data-index="${index}">${label}</button>`).join('')}
         ${selected?.type==='card'?'<button type="button" class="tf-quiet" data-do="hand-info">Powiększ kartę</button>':''}
         ${canReserve?'<button type="button" class="tf-quiet" data-do="reserve">Odłóż · +1 energii</button>':''}
