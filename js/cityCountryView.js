@@ -44,6 +44,12 @@ const stageName = {
   "city-summary":"Punkty za rundę", result:"Wyniki",
 };
 const hintLabel = {known:"✓ Pasuje", unknown:"○ Do oceny", invalid:"× Odrzucono"};
+const voteLabels = {
+  accepted: ["✓", "Bez zastrzeżeń"],
+  rejected: ["×", "Głos za odrzuceniem"],
+  pending: ["…", "Jeszcze sprawdza"],
+  missing: ["–", "Brak głosu"],
+};
 
 function answersForm(game, uid, categories, letter) {
   const sent = Boolean(game.answers?.[uid]);
@@ -60,6 +66,7 @@ function answersForm(game, uid, categories, letter) {
 function roundAnswers(game, players, uid, categories, profile, draft) {
   const review = game.phase === "city-review";
   const saved = game.reviews?.[uid];
+  const humanPlayers = players.filter(player => !isBotId(player));
   const letter = game.letters[game.round - 1];
   const identities = new Map(players.map(player=>{
     const playerProfile=profile(player);
@@ -68,6 +75,17 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
       : avatarHtml(playerProfile,"city-review-avatar",{disableIdle:true});
     return [player,{name:escapeHtml(playerProfile.nick||"Gracz"),avatar}];
   }));
+  const votesFor = (author, category) => {
+    const votes = humanPlayers.filter(voter => voter !== author).map(voter => {
+      const ballot = game.reviews?.[voter];
+      const status = ballot ? (ballot[author]?.[category] === true ? "rejected" : "accepted")
+        : review ? "pending" : "missing";
+      const [symbol, label] = voteLabels[status];
+      const name = voter === uid ? "Ty" : identities.get(voter).name;
+      return `<span class="city-vote is-${status}" title="${label}"><b role="img" aria-label="${label}">${symbol}</b><span>${name}</span></span>`;
+    });
+    return votes.length ? `<div class="city-answer-votes" role="group" aria-label="Głosy graczy">${votes.join("")}</div>` : "";
+  };
   const totals = !review ? `<ul class="city-round-totals" aria-label="Zdobyte punkty w rundzie">${players.map(player=>{
     const points=Object.values(game.points?.[player]||{}).reduce((sum,value)=>sum+value,0);
     return `<li><span>${identities.get(player).name}</span><strong>+${points} pkt</strong></li>`;
@@ -90,14 +108,14 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
             <strong class="${rejected?"city-rejected":""}">${value?escapeHtml(value):"—"}</strong>
             ${showHint ? `<small class="city-answer-hint is-${hint.status}">${review?`<b>${hintLabel[hint.status]}</b>`:""}${escapeHtml(hint.description)}</small>` : ""}
             ${note && !(showHint && hint.status==="invalid")?`<small>${note}</small>`:""}
+            ${valid ? votesFor(player,id) : ""}
           </div>
           ${review && valid && player!==uid ? `<label class="city-flag"><input type="checkbox" data-city-flag="${id}" data-city-target="${escapeHtml(player)}" aria-label="Zgłoś odpowiedź ${escapeHtml(value)} gracza ${playerName}" ${(saved||draft)?.[player]?.[id]?"checked":""} ${saved?"disabled":""}><span>Odrzuć</span></label>` : ""}
           ${!review ? `<strong class="city-answer-points${points===10?" is-unique":points===5?" is-repeat":""}">${points} pkt</strong>` : ""}
         </li>`;
       }).join("")}</ul></article>`).join("");
-  const humanPlayers=players.filter(player=>!isBotId(player));
   return `<form class="city-round-results" data-city-review>
-    ${review ? `<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.${game.cityHints!==false?" Białe hasła mogą być poprawne.":""}</p>` : totals}
+    ${review ? `<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. Głosy pojawiają się po potwierdzeniu. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.${game.cityHints!==false?" Białe hasła mogą być poprawne.":""}</p>` : totals}
     <div class="city-results-scroll" tabindex="0" role="region" aria-label="Odpowiedzi według kategorii"><div class="city-results-grid">${cards}</div></div>
     ${review ? `<div class="city-review-footer">
       <small aria-live="polite">${humanPlayers.filter(player=>game.reviews?.[player]).length}/${humanPlayers.length} graczy potwierdziło</small>

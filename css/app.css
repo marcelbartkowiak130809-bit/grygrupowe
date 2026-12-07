@@ -8518,6 +8518,21 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 .city-answer-hint.is-known b { color: var(--city-accent); background: #42caaa19; }
 .city-answer-hint.is-unknown b { color: var(--city-ink); background: #9aacdc1a; }
 .city-answer-hint.is-invalid b { color: var(--city-bad); background: #ef54721a; }
+.city-answer-votes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.city-vote {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--city-line);
+  border-radius: 6px;
+  color: var(--city-muted);
+  font-size: .7rem;
+}
+.city-vote.is-accepted { color: var(--city-accent); background: #42caaa19; }
+.city-vote.is-rejected { color: var(--city-bad); background: #ef54721a; }
 .city-flag { display: grid; position: relative; margin: 0; }
 .city-flag input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .city-flag span {
