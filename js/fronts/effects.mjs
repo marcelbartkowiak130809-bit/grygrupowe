@@ -49,7 +49,7 @@ export function cardEffect(id,element) {
 export const soundUrl = name => `/assets/fronts/sfx/${name}.wav`;
 export const attackWindupMs = 220;
 export const attackImpactMs = 520;
-export const placementImpactMs = 390;
+export const placementImpactMs = 475;
 
 const spellAtmospheres = {
   hail:'hail', rain:'rain', cleanse:'rain', fog:'mist', gust:'mist',

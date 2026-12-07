@@ -2,10 +2,10 @@ import {cardById,cardText,factions} from './cards.mjs?v=7';
 import {activeTactics,applyAction,attackPlays,blockedByBoulder,canReserveCard,cardPlays,createMatch,disruptPlays,factionRules,fieldAttack,hydrateMatch,legalActions,matchView,occupied,openingMs,planningRules,playCost,tableLimit,turnMs} from './engine.mjs?v=10';
 import {battlefieldFor,transformationThreshold} from './battlefield.mjs?v=2';
 import {botMove} from './bot.mjs?v=10';
-import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=16';
+import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from './view.mjs?v=17';
 import {replayFrames} from './replay.mjs?v=2';
-import {bindCardDrag} from './cardDrag.mjs?v=2';
-import {attackImpactMs,attackWindupMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=6';
+import {bindCardDrag} from './cardDrag.mjs?v=3';
+import {attackImpactMs,attackWindupMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=7';
 import {clearQuickReactions,renderQuickReactions} from '../quickReactions.js?v=20261202-10';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
@@ -93,6 +93,8 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   let combat;
   let combatTimer;
   const pendingViews = [];
+  const cardFlights = new Map();
+  const dropSettleMs = 285;
   let announcedResult = false;
   let filter = 'all';
   let rarity = 'all';
@@ -127,10 +129,6 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
 
   function render() {
     cancelCardDrag();
-    for (const flight of effectsRoot.querySelectorAll('.tf-card-flight')) {
-      flight.getAnimations().forEach(animation=>animation.cancel());
-      flight.remove();
-    }
     const hand = root.querySelector('.tf-hand');
     const scroll = hand?.scrollLeft || 0;
     const active = root.contains(document.activeElement) ? document.activeElement.dataset : null;
@@ -168,6 +166,17 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       });
       root.querySelector('.tf-hand').scrollLeft = scroll;
       paintCombatFocus();
+    }
+    for (const [flight, entry] of cardFlights) {
+      const destination = view && !replay && entry.generation===generation &&
+        root.querySelector(`[data-flight="${entry.key}"]`);
+      if (!destination) {
+        entry.cleanup();
+        flight.cancel();
+      } else {
+        entry.destination = destination;
+        destination.classList.add('tf-in-flight');
+      }
     }
     if (focus && !dialog.open) {
       const replacement = [...root.querySelectorAll('[data-do]')].find(element => ['do','index','side','key']
@@ -312,41 +321,56 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     if (!to.width || !to.height) return false;
     const start = centerOf(from), end = centerOf(to);
     const x = end.x-start.x, y = end.y-start.y;
-    const arc = Math.min(42,Math.hypot(x,y)*.16);
+    const distance = Math.hypot(x,y);
+    const arc = Math.min(settle ? 24 : 46,distance*(settle ? .10 : .15));
+    const style = getComputedStyle(destination);
+    const matrix = new DOMMatrixReadOnly(style.transform==='none' ? undefined : style.transform);
+    const endAngle = Math.atan2(matrix.b,matrix.a)*180/Math.PI + (parseFloat(style.rotate) || 0);
+    const radians = endAngle*Math.PI/180;
+    const sin = Math.abs(Math.sin(radians)), cos = Math.abs(Math.cos(radians));
+    const width = (to.width*cos-to.height*sin)/(cos*cos-sin*sin);
+    const height = (to.height*cos-to.width*sin)/(cos*cos-sin*sin);
+    const visualWidth = width>0 && Number.isFinite(width) ? width : to.width;
+    const visualHeight = height>0 && Number.isFinite(height) ? height : to.height;
     const sprite = document.createElement('div');
     sprite.className = 'tf-card-flight';
     if (destination.matches('.tf-slot')) sprite.classList.add('tf-flight-table');
+    if (destination.matches('[data-do="hand"]')) sprite.classList.add('tf-flight-hand');
     if (destination.closest('.tf-shelf-slot')) sprite.classList.add('tf-flight-shelf');
-    sprite.style.cssText = `left:${start.x-to.width/2}px;top:${start.y-to.height/2}px;width:${to.width}px;height:${to.height}px`;
+    sprite.style.cssText = `left:${start.x-visualWidth/2}px;top:${start.y-visualHeight/2}px;width:${visualWidth}px;height:${visualHeight}px`;
     const face = destination.matches('.tf-card') ? destination : destination.querySelector('.tf-card');
     const visual = face ? `<span class="${face.className} tf-flight-face">${face.innerHTML}</span>` : '';
     sprite.innerHTML = `<div class="tf-flight-inner${fromBack && reveal?' tf-flight-flip':''}">${fromBack?back:''}${visual}</div>`;
     const artImage = sprite.querySelector('.tf-card-image');
-    if (artImage) artImage.loading = 'eager';
+    if (artImage) {
+      artImage.loading = 'eager';
+      artImage.decoding = 'async';
+    }
     effectsRoot.append(sprite);
     destination.classList.add('tf-in-flight');
-    const sx = Math.min(1.3,from.width/to.width), sy = Math.min(1.3,from.height/to.height);
-    const lean = x < 0 ? -1 : 1;
-    const flight = sprite.animate(settle ? [
-      {transform:`translate3d(0,0,0) scale(${sx},${sy})`,easing:'cubic-bezier(.17,.72,.26,1)'},
-      {transform:`translate3d(${x}px,${y}px,0) scale(1)`}
-    ] : [
-      {transform:`translate3d(0,0,0) rotate(${fromBack?9:0}deg) scale(${sx},${sy})`,opacity:1,easing:'cubic-bezier(.22,.6,.48,1)'},
-      {offset:.31,transform:`translate3d(${x*.25}px,${y*.26-arc}px,0) rotate(${-12*lean}deg) scale(${Math.min(1.12,(sx+1)/2)},${Math.min(1.12,(sy+1)/2)})`,easing:'cubic-bezier(.36,.03,.35,1)'},
-      {offset:.83,transform:`translate3d(${x*.95}px,${y*.96-5}px,0) rotate(${4*lean}deg) scale(1.04)`,easing:'ease-out'},
-      {transform:`translate3d(${x}px,${y}px,0) rotate(0) scale(1)`}
-    ],{duration,delay,fill:'both'});
+    const sx = from.width/visualWidth, sy = from.height/visualHeight;
+    const lean = Math.sign(x)*(settle ? 3 : 10);
+    const frames = Array.from({length:13},(_,index)=>{
+      const t = index/12;
+      const lift = 4*t*(1-t);
+      const tilt = endAngle*t + lean*lift;
+      return {transform:`translate3d(${x*t}px,${y*t-arc*lift}px,0) rotate(${tilt}deg) scale(${sx+(1-sx)*t},${sy+(1-sy)*t})`};
+    });
+    const flight = sprite.animate(frames,{duration,delay,easing:'cubic-bezier(.3,.55,.3,1)',fill:'both'});
     if (fromBack && reveal) sprite.firstElementChild.animate(
-      [{transform:'rotateY(0deg)'},{transform:'rotateY(0deg)',offset:.22},{transform:'rotateY(180deg)',offset:.78},{transform:'rotateY(180deg)'}],
-      {duration,delay,fill:'both'}
+      [{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}],
+      {duration:duration*.67,delay:delay+duration*.13,easing:'ease-in-out',fill:'both'}
     );
-    const cleanup = ()=>{
+    const entry = {key:destination.dataset.flight,destination,generation,cleanup};
+    cardFlights.set(flight,entry);
+    function cleanup() {
+      cardFlights.delete(flight);
       sprite.remove();
-      destination.classList.remove('tf-in-flight');
-    };
+      entry.destination.classList.remove('tf-in-flight');
+    }
     flight.onfinish = ()=>{
       cleanup();
-      if (destination.isConnected) onLand?.(end);
+      if (entry.destination.isConnected) onLand?.(point(entry.destination));
     };
     flight.oncancel = cleanup;
     return true;
@@ -356,7 +380,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     const deck = root.querySelector('[data-deck]');
     sound('draw',delay);
     if (flyCard(deck?.getBoundingClientRect(),destination,{
-      reveal,fromBack:true,delay,duration:520,
+      reveal,fromBack:true,delay,duration:610,
       onLand:end=>burst(effectsRoot,end,{color:'#ffdea6',glyph:'·',motion:'flutter'},'draw')
     })) {
       deck.animate?.([{translate:'0 0'},{translate:'-2px -3px',offset:.27},{translate:'0 0'}],{duration:245,delay});
@@ -366,8 +390,8 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   function dealCards() {
     const own = [...root.querySelectorAll('.tf-hand .tf-card')];
     const opposing = [...root.querySelectorAll('.tf-hidden-hand .tf-card-back')];
-    own.forEach((card,index)=>flyDraw(card,true,index*125+65));
-    opposing.forEach((card,index)=>flyDraw(card,false,index*125));
+    own.forEach((card,index)=>flyDraw(card,true,index*155+75));
+    opposing.forEach((card,index)=>flyDraw(card,false,index*155));
   }
 
   function announce(text,color,portrait,detail='') {
@@ -394,7 +418,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   function animate(effects,origin,oldAnchors,rivalHand) {
     const attacking = effects.some(effect=>effect.type==='attack');
     const summoning = effects.some(effect=>effect.type==='summon');
-    const placementDelay = origin?.dropped ? 180 : placementImpactMs;
+    const placementDelay = origin?.dropped ? dropSettleMs : placementImpactMs;
     const castDelay = combat ? 0 : summoning ? placementDelay : 100;
     reactRoom(root.querySelector('.tf-battle-room'),effects,view.you,combat ? 0 : 70,placementDelay);
     const heard = new Set();
@@ -586,7 +610,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
         .map(unit=>anchor(side,unit.key))).filter(Boolean);
       if (frozen.length) {
         const delay = combat ? 0 :
-          next.effects.some(effect=>effect.type==='summon') ? (origin?.dropped?180:placementImpactMs) : 100;
+          next.effects.some(effect=>effect.type==='summon') ? (origin?.dropped?dropSettleMs:placementImpactMs) : 100;
         sound('unit-freeze',delay);
         for (const card of frozen) {
           card.style.setProperty('--freeze-delay',delay+'ms');
@@ -1088,6 +1112,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     clearInterval(clockInterval);
     listeners.abort();
     effectsRoot.remove();
+    for (const flight of cardFlights.keys()) flight.cancel();
     if (dialog.open) dialog.close();
     if (wasSearching) {
       void Promise.resolve(queuedRequest).catch(()=>{}).then(()=>request({kind:'cancel'})).then(response=>{
