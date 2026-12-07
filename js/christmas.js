@@ -2,9 +2,41 @@ import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christm
 
 const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const snowStorageKey = "grygrupowe-christmas-snow";
+export const snowLevels = [
+  {label:"Wyłączony", flakes:0},
+  {label:"Mało", flakes:18},
+  {label:"Dużo", flakes:43},
+];
+let snowLevel = 2;
+try {
+  const saved = localStorage.getItem(snowStorageKey);
+  if (saved !== null && snowLevels[Number(saved)]) snowLevel = Number(saved);
+} catch {}
 let layer;
 let sky;
 let flightTimer;
+
+export function getSnowLevel() { return snowLevel; }
+
+export function setSnowLevel(level) {
+  if (!snowLevels[level]) return;
+  snowLevel = level;
+  try { localStorage.setItem(snowStorageKey, String(level)); } catch {}
+  if (layer) syncSnow(layer.firstElementChild);
+}
+
+function syncSnow(snow) {
+  const count = snowLevels[snowLevel].flakes;
+  snow.dataset.level = snowLevel;
+  while (snow.childElementCount > count) snow.lastElementChild.remove();
+  for (let index = snow.childElementCount; index < count; index++) {
+    const flake = document.createElement("i");
+    const duration = 10 + index % 12;
+    flake.style.cssText = `--x:${(index * 37 + 3) % 100}%;--size:${2 + index % 4}px;--fall:${duration}s;--start:-${(index * 7) % duration}s;--drift:${(index % 7 - 3) * 13}px`;
+    snow.append(flake);
+  }
+}
 
 function trySleighFlight() {
   if (document.hidden || reducedMotion.matches || Math.random() >= .02) return;
@@ -58,13 +90,7 @@ export function updateChristmas(screen, now) {
   layer.innerHTML = `<div class="christmas-snow"></div>
     ${christmasCornerArt("top")}${christmasCornerArt("bottom")}
     ${christmasSnowdriftsArt}${christmasSnowmanArt}`;
-  const snow = layer.firstElementChild;
-  for (let index = 0; index < 36; index++) {
-    const flake = document.createElement("i");
-    const duration = 10 + index % 12;
-    flake.style.cssText = `--x:${(index * 37 + 3) % 100}%;--size:${2 + index % 4}px;--fall:${duration}s;--start:-${(index * 7) % duration}s;--drift:${(index % 7 - 3) * 13}px`;
-    snow.append(flake);
-  }
+  syncSnow(layer.firstElementChild);
   document.body.append(layer);
   sky = document.createElement("div");
   sky.className = "christmas-sleigh-sky";

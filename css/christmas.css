@@ -73,6 +73,14 @@ body[data-christmas]{
 @keyframes christmas-runner-float{50%{transform:translateY(-1.6px)}}
 
 .christmas-snow{position:absolute;inset:0;opacity:.72}
+.christmas-snow:empty{display:none}
+.settings-snow{display:grid;gap:4px;padding-block:6px 2px}
+.settings-snow-ticks{display:grid;grid-template-columns:repeat(3,1fr);color:var(--muted);font-size:.76rem}
+.settings-snow-ticks span:nth-child(2){text-align:center}
+.settings-snow-ticks span:last-child{text-align:right}
+.settings-snow[data-level="0"] .settings-snow-ticks span:first-child,
+.settings-snow[data-level="1"] .settings-snow-ticks span:nth-child(2),
+.settings-snow[data-level="2"] .settings-snow-ticks span:last-child{color:inherit;font-weight:800}
 .christmas-snow i{
   position:absolute;
   top:-8px;
@@ -306,7 +314,7 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
   body[data-christmas] .tf-battle-top::before{opacity:.22}
   .christmas-swag-top{width:113px;left:-32px;top:calc(var(--site-header-height,64px) + 24px);rotate:10deg}
   .christmas-swag-bottom{width:121px;right:-33px;bottom:8px}
-  .christmas-snow i:nth-child(n+19){display:none}
+  .christmas-snow i:nth-child(n+23),.christmas-snow[data-level="1"] i:nth-child(n+10){display:none}
   .christmas-decor{--snowman-left:59px}
   .christmas-snowdrifts{height:22px}
   .christmas-snowdrift:nth-child(1){left:calc(var(--snowman-left) - 20px);width:106px}
