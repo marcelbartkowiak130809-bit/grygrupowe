@@ -12,14 +12,14 @@ export function musicModeReady(mode) {
 
 export function loadMusicMode(mode) {
   if (mode === "playlista-cup") {
-    const path = "./playlistTournament.js?v=20261201-1";
+    const path = "./playlistTournament.js?v=20261208-11";
     cupRequest ||= import(cupRetries ? `${path}&retry=${cupRetries}` : path)
       .then(module => { cup = module; })
       .catch(error => { cupRequest = null; cupRetries++; throw error; });
     return cupRequest;
   }
   if (mode === "songspot" || mode === "songspot-solo") {
-    const path = "./songSpot.js?v=20261201-1";
+    const path = "./songSpot.js?v=20261208-11";
     songSpotRequest ||= import(songSpotRetries ? `${path}&retry=${songSpotRetries}` : path)
       .then(module => {
         songSpot = module;

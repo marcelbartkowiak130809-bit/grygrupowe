@@ -1,4 +1,4 @@
-import { $, avatarHtml, escapeHtml, icon } from "./utils.js?v=20261201-1";
+import { $, avatarHtml, escapeHtml, icon } from "./utils.js?v=20261208-11";
 
 const historyDate = value => {
   const date = new Date(Number.isFinite(Number(value)) ? Number(value) : value);

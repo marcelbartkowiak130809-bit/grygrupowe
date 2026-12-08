@@ -13,7 +13,12 @@ function harness(entries = new Map(), online = false) {
       match: async key => entries.get(typeof key === 'string' ? key : key.url),
       open: async () => ({ put: async (request, response) => writes.push([request.url, await response.text()]) }),
     },
-    fetch: async () => { if (!online) throw new Error('offline'); return new Response('asset'); },
+    fetch: async request => {
+      if (!online) throw new Error('offline');
+      const path = new URL(request.url).pathname;
+      const contentType = path.endsWith('.js') ? 'text/javascript' : 'text/plain';
+      return new Response('asset', { headers: { 'content-type': contentType } });
+    },
   });
   return {
     writes,

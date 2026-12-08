@@ -1,4 +1,4 @@
-import { normalizeAnswer } from "./utils.js?v=20261201-1";
+import { normalizeAnswer } from "./utils.js?v=20261208-11";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessDefaults = {rounds:10,flagSeconds:20};

@@ -15,6 +15,8 @@ const releaseOrder = [
   "board-memory",
   "zgadnij-cene",
   "guess-the-country",
+  "idealne-kolo",
+  "znajdz-roznice",
   "pokemon-last-letter",
   "board-domino",
   "pokemon-evolution",

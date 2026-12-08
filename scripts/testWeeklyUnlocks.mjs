@@ -27,7 +27,7 @@ test("queue contains each eligible game once, with a consistent local time acros
   });
   const seen = new Set();
   let state = weeklyUnlockSnapshot(firstUnlock - 1);
-  assert.equal(state.remaining, 21);
+  assert.equal(state.remaining, 23);
   while (state.next) {
     const { modeId, unlockAt } = state.next;
     assert.ok(!seen.has(modeId));
@@ -37,7 +37,9 @@ test("queue contains each eligible game once, with a consistent local time acros
     seen.add(modeId);
     state = weeklyUnlockSnapshot(unlockAt + hour);
   }
-  assert.equal(seen.size, 21);
+  assert.equal(seen.size, 23);
+  assert.equal(state.latest.modeId, "dokoncz-tekst");
+  assert.equal(state.latest.unlockAt, Date.parse("2027-04-24T18:00:00Z"));
   assert.equal(state.remaining, 0);
   assert.equal(state.nextChangeAt, undefined);
   for (const id of ["pojedynek-hitow", "minecraft-mob", "minecraft-journey", "minecraft-backpack",
@@ -48,14 +50,16 @@ test("queue contains each eligible game once, with a consistent local time acros
   assert.equal(isModeLocked("pokemon-dex", firstUnlock + 365 * 24 * hour), true);
 });
 
-test("Wiedza modes open in December and move later releases back two Saturdays", () => {
+test("the new solo games follow the next December premiere and shift later releases", () => {
   for (const [id, iso] of [
     ["board-memory", "2026-11-28T19:00:00Z"],
     ["zgadnij-cene", "2026-12-05T19:00:00Z"],
     ["guess-the-country", "2026-12-12T19:00:00Z"],
-    ["pokemon-last-letter", "2026-12-19T19:00:00Z"],
-    ["board-domino", "2026-12-26T19:00:00Z"],
-    ["pokemon-evolution", "2027-01-02T19:00:00Z"],
+    ["idealne-kolo", "2026-12-19T19:00:00Z"],
+    ["znajdz-roznice", "2026-12-26T19:00:00Z"],
+    ["pokemon-last-letter", "2027-01-02T19:00:00Z"],
+    ["board-domino", "2027-01-09T19:00:00Z"],
+    ["pokemon-evolution", "2027-01-16T19:00:00Z"],
   ]) {
     const timestamp = Date.parse(iso);
     assert.equal(weeklyModeRelease(id)?.unlockAt, timestamp);

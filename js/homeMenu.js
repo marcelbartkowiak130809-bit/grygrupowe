@@ -1,5 +1,5 @@
-import { libraryCategories, libraryModesFor } from './gameCategories.js?v=20261208-7';
-import { modeUnlockInfo } from './upcomingModes.js?v=20261122-7';
+import { libraryCategories, libraryModesFor } from './gameCategories.js?v=20261208-11';
+import { modeUnlockInfo } from './upcomingModes.js?v=20261208-11';
 
 export function homeMusicFeatureHtml() {
   return `<section class="home-music-feature" aria-labelledby="home-music-heading">

@@ -1,4 +1,4 @@
-import { normalizeAnswer } from "./utils.js?v=20261201-1";
+import { normalizeAnswer } from "./utils.js?v=20261208-11";
 
 export const randomBotChoice = items => items[Math.floor(Math.random() * items.length)];
 

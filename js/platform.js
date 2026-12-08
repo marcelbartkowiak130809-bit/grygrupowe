@@ -1,16 +1,16 @@
-import { gamesList } from "./games.js?v=20261208-7";
-import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261208-4";
-import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory, soloEntryId } from "./gameCategories.js?v=20261208-7";
-import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261208-7';
+import { gamesList } from "./games.js?v=20261208-11";
+import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261208-11";
+import { gameCategory, filterLibraryGames, libraryBadgeRanks, libraryCategories, libraryGameBadges, libraryGameTags, libraryModesFor, libraryModeCategory, soloEntryId } from "./gameCategories.js?v=20261208-11";
+import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261208-11';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261208-3";
-import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261122-7";
-import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-7";
-import { escapeHtml, icon } from "./utils.js?v=20261201-1";
-import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261122-7";
-import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-7";
-import { minecraftModeIcons } from "./minecraft.js?v=20261208-7";
+import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261208-11";
+import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261208-11";
+import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-11";
+import { escapeHtml, icon } from "./utils.js?v=20261208-11";
+import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261208-11";
+import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-11";
+import { minecraftModeIcons } from "./minecraft.js?v=20261208-11";
 import { categorySeoMetadata } from "./seoMetadata.js?v=20261127-1";
 
 const filters = [
@@ -26,6 +26,7 @@ const filters = [
 let pollCountdownTimer;
 let weeklyUnlockTimer;
 let modeUnlockAnnouncementTimer;
+let libraryStatsListener;
 const POLLS_ENABLED = false;
 
 function modeCategory(mode) {
@@ -103,6 +104,7 @@ export function renderCollectionModes(root, actions, categoryId, context = {}) {
   const layout = getMobileGameLayout();
   const modes = libraryModesFor(gamesList, id);
   const now = Date.now();
+  const ranks = currentLibraryRanks(now);
   if (id === "board") modes.sort((left,right)=>Number(isModeLocked(left.id,now))-Number(isModeLocked(right.id,now)));
   else if (["tiktok", "knowledge", "other"].includes(id)) modes.sort(compareMainModes);
   root.innerHTML = `<main class="page platform-page collection-selection-page ${id}-selection-page enter">
@@ -113,7 +115,7 @@ export function renderCollectionModes(root, actions, categoryId, context = {}) {
     </header>
     <section class="${mobileGamesSectionClass(layout)} ${id}-games-section" aria-label="Tryby w kategorii ${name}">
       <div class="collection-library-tools">${mobileGameLayoutSwitchHtml(layout)}</div>
-      <div class="games-grid">${modes.map(mode => gameCard({ ...mode, activity:activityStats[mode.id] },now,id)).join("")}</div>
+      <div class="games-grid">${modes.map(mode => gameCard({ ...mode, activity:activityStats[mode.id] },now,id,ranks)).join("")}</div>
     </section>
   </main>`;
   root.querySelector("#back-to-games").addEventListener("click", actions.goPlatform);
@@ -122,6 +124,7 @@ export function renderCollectionModes(root, actions, categoryId, context = {}) {
   bindModePlayActions(root, actions);
   bindGameCardInteractions(root);
   watchWeeklyUnlocks(root, actions);
+  watchLibraryStats(root);
   activatePublicAds(root, "platform");
 }
 
@@ -161,7 +164,25 @@ function bindMobileGameLayout(root) {
   root.querySelectorAll("[data-mobile-game-layout]").forEach(button => button.addEventListener("click", () => setLayout(button.dataset.mobileGameLayout)));
 }
 
-function syncWeeklyCards(root, actions, now) {
+function currentLibraryRanks(now) {
+  return libraryBadgeRanks(gamesList, now, window.__globalStats?.modeCounts);
+}
+
+function syncLibraryBadges(root, ranks) {
+  for (const card of root.querySelectorAll("[data-game-id]")) {
+    const mode = gamesList.find(item => item.id === card.dataset.gameId);
+    const top = card.querySelector(".game-card-top");
+    if (!mode || !top) continue;
+    const context = card.dataset.libraryContext;
+    for (const type of ["new", "popular"]) {
+      const badge = top.querySelector(`.game-badge-${type}`);
+      if (ranks[type].has(mode.id) && !badge) top.insertAdjacentHTML("beforeend", badgeTag(type, context));
+      else if (!ranks[type].has(mode.id)) badge?.remove();
+    }
+  }
+}
+
+function syncWeeklyCards(root, actions, now, ranks) {
   const activity = window.__activityStats || {};
   for (const card of root.querySelectorAll("[data-game-id]")) {
     const mode = gamesList.find(item => item.id === card.dataset.gameId);
@@ -169,7 +190,7 @@ function syncWeeklyCards(root, actions, now) {
     const { locked, celebrating } = modeUnlockInfo(mode.id, now);
     if (locked !== card.hasAttribute("data-mode-locked")) {
       const template = root.ownerDocument.createElement("template");
-      template.innerHTML = gameCard({ ...mode, activity: activity[mode.id] }, now, card.dataset.libraryContext || "");
+      template.innerHTML = gameCard({ ...mode, activity: activity[mode.id] }, now, card.dataset.libraryContext || "", ranks);
       const fresh = template.content.firstElementChild;
       const focused = card.contains(root.ownerDocument.activeElement);
       card.replaceWith(fresh);
@@ -293,14 +314,14 @@ function gameCardArtwork(mode, showArtwork, context) {
   return libraryCover(mode, context) || `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
 }
 
-function gameCard(mode, now = Date.now(), context = "") {
-  const unlock = modeUnlockInfo(mode.id, now), locked = unlock.locked, revealName = locked && isUnlockDay(unlock.unlockAt);
+function gameCard(mode, now, context, ranks) {
+  const unlock = modeUnlockInfo(mode.id, now), locked = unlock.locked, revealName = locked && isUnlockDay(unlock.unlockAt, now);
   const origin = context && libraryModeCategory(mode);
   const originLink = origin && origin.id !== context
     ? `<a class="library-card-origin library-category-${origin.id}" href="${origin.path}" data-home-category="${origin.id}" title="${origin.name}" aria-label="Kategoria: ${origin.name}">${origin.symbol}<span aria-hidden="true">↗</span></a>`
     : "";
   const soloModeId = soloEntryId(mode);
-  const soloAvailable = soloModeId && !isModeLocked(soloModeId);
+  const soloAvailable = soloModeId && !isModeLocked(soloModeId, now);
     const soloOnly = Boolean(soloModeId && !mode.supportsLobby);
   const playControls = soloModeId && !locked
     ? soloOnly
@@ -311,14 +332,14 @@ function gameCard(mode, now = Date.now(), context = "") {
     <div class="game-visual ${locked && !revealName ? "" : `game-visual-${mode.art}`}">
       ${mode.art === "board-chess" && !locked ? '<div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>' : ""}
       ${gameCardArtwork(mode, !locked || revealName, context)}
-      ${locked ? `<div class="coming-lock ${revealName ? "is-revealed" : ""}">${revealName ? `<small>DZIŚ O ${escapeHtml(formatUnlockTime(unlock.unlockAt))}</small>` : icon("lock", 50)}<b>${revealName ? "WKRÓTCE" : "???"}</b></div>` : ""}
+      ${locked ? `<div class="coming-lock ${revealName ? "is-revealed" : ""}">${revealName ? `<small>DZIŚ O ${escapeHtml(formatUnlockTime(unlock.unlockTime))}</small>` : icon("lock", 50)}<b>${revealName ? "WKRÓTCE" : "???"}</b></div>` : ""}
       ${originLink}
     </div>
     <div class="game-card-content">
-      <div class="game-card-top">${categoryTag(mode, context)}${mode.supportsLobby && libraryGameTags(mode).includes("solo") ? filterTag("TRYB SOLO", "game-badge game-badge-solo", context === "home" ? "solo" : "") : ""}${(mode.badges || []).map(type => badgeTag(type,context)).join("")}</div>
+      <div class="game-card-top">${categoryTag(mode, context)}${mode.supportsLobby && libraryGameTags(mode).includes("solo") ? filterTag("TRYB SOLO", "game-badge game-badge-solo", context === "home" ? "solo" : "") : ""}${libraryGameBadges(mode, ranks).map(type => badgeTag(type,context)).join("")}</div>
       <h2>${locked && !revealName ? "Nadchodzący tryb" : mode.name}</h2>
       <p class="muted">${locked && !revealName ? "Nowa rozgrywka pojawi się wkrótce." : mode.description}</p>
-      ${locked ? `<div class="unlock-date"><span>${revealName ? "Dzisiaj" : "Odblokowanie"}</span><b>${revealName ? `Od ${escapeHtml(formatUnlockTime(unlock.unlockAt))}` : escapeHtml(unlock.label)}</b></div>` : ""}
+      ${locked ? `<div class="unlock-date"><span>${revealName ? "Dzisiaj" : "Odblokowanie"}</span><b>${revealName ? `Od ${escapeHtml(formatUnlockTime(unlock.unlockTime))}` : escapeHtml(unlock.label)}</b></div>` : ""}
       <div class="game-card-activity"><span data-game-player-count>${mode.activity?.players||0} graczy</span><span data-game-lobby-count>${mode.activity?.lobbies||0} lobby</span></div><div class="game-card-footer"><span class="players-count">${icon("users", 17)} ${mode.players}</span>${playControls}</div>
     </div>
   </article>`;
@@ -361,7 +382,7 @@ function modeUnlockAnnouncementHtml(now = Date.now()) {
 
 function scheduleModeUnlockAnnouncementRefresh(actions, now = Date.now()) {
   clearTimeout(modeUnlockAnnouncementTimer);
-  const refreshTimes = gamesList.map(game => modeUnlockInfo(game.id, now)).filter(unlock => unlock.locked).flatMap(unlock => [unlock.unlockTime - 20 * 60 * 60 * 1000, unlock.unlockTime]);
+  const refreshTimes = gamesList.map(game => modeUnlockInfo(game.id, now)).filter(unlock => unlock.locked && !unlock.weekly).flatMap(unlock => [unlock.unlockTime - 20 * 60 * 60 * 1000, unlock.unlockTime]);
   const next = refreshTimes.filter(time => Number.isFinite(time) && time > now).sort((left, right) => left - right)[0];
   if (next) modeUnlockAnnouncementTimer = window.setTimeout(() => actions.refresh?.(), Math.max(1000, next - now + 500));
 }
@@ -467,7 +488,7 @@ function weeklyUnlockHtml(snapshot) {
   const title = mode ? `Odblokowano: ${escapeHtml(mode.name)}` : "Sobotnie odblokowania";
   const subtitle = mode
     ? next ? `Następne odblokowanie · ${nextDate}` : "Wszystkie tryby z kolejki są już dostępne."
-    : "Co sobotę o 20:00 odblokowuje się jeden losowo wybrany tryb.";
+    : "Co sobotę o 20:00 odblokowuje się kolejny tryb.";
   return `<section class="mode-unlock-announcement weekly-unlock-announcement ${celebrating ? "is-live" : ""}">
     ${celebrating ? '<div class="mode-unlock-fireworks" aria-hidden="true"><i></i><i></i><i></i></div>' : ""}
     <div class="mode-unlock-copy"><span class="mode-unlock-icon" aria-hidden="true">${celebrating ? "🎆" : mode ? "🔓" : "✨"}</span><div><h2>${title}</h2><p>${escapeHtml(subtitle)}</p></div></div>
@@ -475,7 +496,7 @@ function weeklyUnlockHtml(snapshot) {
   </section>`;
 }
 
-function watchWeeklyUnlocks(root, actions) {
+function watchWeeklyUnlocks(root, actions, refreshFilters) {
   clearTimeout(weeklyUnlockTimer);
   const now = Date.now();
   const snapshot = weeklyUnlockSnapshot(now);
@@ -493,10 +514,13 @@ function watchWeeklyUnlocks(root, actions) {
     });
     syncHomePicks(root, actions, now);
   }
-  syncWeeklyCards(root, actions, now);
+  const ranks = currentLibraryRanks(now);
+  refreshFilters?.(now, ranks);
+  syncWeeklyCards(root, actions, now, ranks);
+  syncLibraryBadges(root, ranks);
   if (snapshot.nextChangeAt) {
     weeklyUnlockTimer = setTimeout(() => {
-      if (root.isConnected) watchWeeklyUnlocks(root, actions);
+      if (root.isConnected) watchWeeklyUnlocks(root, actions, refreshFilters);
     }, Math.max(0, snapshot.nextChangeAt - Date.now()));
   }
 }
@@ -532,7 +556,7 @@ function homePicksHtml({latest, recommended}, staticPage = false) {
   </section>` : ""}`;
 }
 
-function bindLibraryFilters(root, actions, initialActivity) {
+function bindLibraryFilters(root, actions, initialActivity, startOnlineServices) {
   const search = root.querySelector("#game-search-input");
   const grid = root.querySelector(".games-grid");
   const categories = root.querySelector(".library-filter-categories");
@@ -541,9 +565,13 @@ function bindLibraryFilters(root, actions, initialActivity) {
   const chips = [...root.querySelectorAll("[data-game-filter]")];
   let filter = "main";
   let rendered;
-  const render = () => {
+  const render = (now = Date.now(), ranks = currentLibraryRanks(now)) => {
     const showCategories = filter === "main" && !search.value.trim();
-    const matches = filterLibraryGames(gamesList,filter,search.value).sort(compareMainModes);
+    const matches = filterLibraryGames(gamesList,filter,search.value,ranks);
+    if (filter === "popular" || filter === "new") {
+      const orderedIds = [...ranks[filter]];
+      matches.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
+    } else matches.sort(compareMainModes);
     const key = matches.map(mode => mode.id).join(",");
     categories.hidden = !showCategories;
     mobileLayout.hidden = showCategories || !matches.length;
@@ -551,8 +579,8 @@ function bindLibraryFilters(root, actions, initialActivity) {
     empty.hidden = showCategories || Boolean(matches.length);
     if (rendered === key) return;
     rendered = key;
-    const now = Date.now(), activity = window.__activityStats || initialActivity;
-    grid.innerHTML = matches.map(mode => gameCard({ ...mode, activity:activity[mode.id] },now,"home")).join("");
+    const activity = window.__activityStats || initialActivity;
+    grid.innerHTML = matches.map(mode => gameCard({ ...mode, activity:activity[mode.id] },now,"home",ranks)).join("");
     bindModePlayActions(grid,actions);
   };
   const select = id => {
@@ -563,6 +591,7 @@ function bindLibraryFilters(root, actions, initialActivity) {
       chip.setAttribute("aria-pressed",String(active));
     });
     render();
+    if (filter !== "main") startOnlineServices?.();
   };
   chips.forEach(chip => chip.addEventListener("click", () => select(chip.dataset.gameFilter)));
   grid.addEventListener("click", event => {
@@ -572,8 +601,27 @@ function bindLibraryFilters(root, actions, initialActivity) {
     select(id);
     chips.find(chip => chip.dataset.gameFilter === id)?.focus();
   });
-  search.addEventListener("input", render);
+  search.addEventListener("input", () => {
+    render();
+    if (search.value.trim()) startOnlineServices?.();
+  });
   render();
+  return render;
+}
+
+function watchLibraryStats(root, refreshFilters) {
+  libraryStatsListener?.abort();
+  const listener = new AbortController();
+  libraryStatsListener = listener;
+  window.addEventListener("site-stats-updated", () => {
+    if (!root.isConnected) {
+      listener.abort();
+      return;
+    }
+    const now = Date.now(), ranks = currentLibraryRanks(now);
+    refreshFilters?.(now, ranks);
+    syncLibraryBadges(root, ranks);
+  }, { signal:listener.signal });
 }
 
 function platformMarkup({ mobileLayout, now, weekly = "", picks = "", context = {}, currentPollState = null, staticPage = false }) {
@@ -635,7 +683,7 @@ export function renderPlatform(root, actions, context = {}) {
   if (countdown && visiblePoll() && !currentPollState.ended) {
     pollCountdownTimer = setInterval(() => { if (!countdown.isConnected) return clearInterval(pollCountdownTimer); countdown.textContent = countdownText(countdown.dataset.pollCountdown); }, 1000);
   }
-  bindLibraryFilters(root, actions, activityStats);
+  const refreshFilters = bindLibraryFilters(root, actions, activityStats, context.startOnlineServices);
   bindHomeMenu(root, actions);
   bindMobileGameLayout(root);
   root.querySelectorAll("[data-unlock-mode]").forEach(button=>button.addEventListener("click", event => actions.selectGame(event.currentTarget.dataset.unlockMode)));
@@ -660,6 +708,7 @@ export function renderPlatform(root, actions, context = {}) {
   });
   bindPublicLinks(root, actions);
   activatePublicAds(root, "platform");
-  watchWeeklyUnlocks(root, actions);
+  watchWeeklyUnlocks(root, actions, refreshFilters);
+  watchLibraryStats(root, refreshFilters);
   scheduleModeUnlockAnnouncementRefresh(actions);
 }

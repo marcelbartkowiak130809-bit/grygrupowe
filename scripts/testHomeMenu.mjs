@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {homeModePicks,bindHomeMenu,categoryTilesHtml} from '../js/homeMenu.js';
-import {filterLibraryGames,libraryModesFor,libraryModeCategory,soloEntryId,supportsSoloPractice} from '../js/gameCategories.js';
+import {filterLibraryGames,libraryBadgeRanks,libraryModesFor,libraryModeCategory,soloEntryId,supportsSoloPractice} from '../js/gameCategories.js';
 import {gamesList} from '../js/games.js';
 import {Router} from '../js/router.js';
 test('all categories are present in the library and each visible mode appears in its primary category',()=>{
@@ -54,15 +54,22 @@ test('TikTok is a collection of the original hits and games keep their primary c
  assert.ok(libraryModesFor(gamesList,'music').includes(find('songspot')));
 });
 test('non-category filters and search reach individual modes inside categories',()=>{
- const modes=filterLibraryGames(gamesList,'new','');
- assert.ok(modes.some(mode=>mode.id==='minecraft-journey'));
- assert.ok(modes.some(mode=>mode.id==='songspot'));
- assert.ok(modes.every(mode=>mode.badges.includes('new')&&!mode.hiddenFromLibrary));
  assert.ok(!filterLibraryGames(gamesList,'main','').some(mode=>mode.id==='songspot'||mode.id==='impostor'));
  assert.equal(filterLibraryGames(gamesList,'all','').length,gamesList.filter(mode=>!mode.hiddenFromLibrary).length);
  assert.ok(filterLibraryGames(gamesList,'all','zgadnij utwor').some(mode=>mode.id==='songspot'));
  assert.ok(filterLibraryGames(gamesList,'solo','muzyka').some(mode=>mode.id==='songspot'));
  assert.deepEqual(filterLibraryGames(gamesList,'category',''),[]);
+});
+test('new follows the three latest releases while popular counts logged solo and room games',()=>{
+ const launch=Date.parse('2026-12-19T19:00:00Z');
+ const counts={songspot:2,'songspot-solo':10,quiz:10,impostor:9,family:8,'znajdz-roznice':99};
+ const before=libraryBadgeRanks(gamesList,launch-1,counts);
+ const after=libraryBadgeRanks(gamesList,launch,counts);
+ assert.deepEqual([...before.new],['guess-the-country','zgadnij-cene','panstwa-miasta']);
+ assert.deepEqual([...after.new],['idealne-kolo','guess-the-country','zgadnij-cene']);
+ assert.deepEqual([...after.popular],['songspot','quiz','impostor']);
+ assert.deepEqual(filterLibraryGames(gamesList,'popular','zgadnij',after).map(mode=>mode.id),['songspot']);
+ assert.deepEqual([...libraryBadgeRanks(gamesList,launch).popular],[]);
 });
 test('Udowodnij comes first in Wiedza and the category is available as a direct route',()=>{
  const expected=['udowodnij','dorysuj-wykres','zgadnij-cene','guess-the-country','najblizej-prawdy','quiz','mathematics','family'];

@@ -1,3 +1,5 @@
+import { isModeLocked, modeReleaseTime } from "./upcomingModes.js?v=20261208-11";
+
 const tabletopGames = new Set(["bomba", "5-sekund", "wavelength", "hangman", "charades", "word-chain", "kim-jestem"]);
 
 export const libraryCategories = [
@@ -31,18 +33,43 @@ const normalize = value => String(value || "").toLocaleLowerCase("pl-PL").normal
 export const supportsSoloPractice = mode => Boolean(mode?.supportsLobby && mode.minPlayers === 1 && !mode.soloModeId);
 export const soloEntryId = mode => mode?.soloModeId || (supportsSoloPractice(mode) ? mode.id : "");
 
-export function libraryGameTags(mode) {
+export function libraryBadgeRanks(games, now = Date.now(), modeCounts = {}) {
+  const available = games.filter(mode => !mode.hiddenFromLibrary && !isModeLocked(mode.id, now));
+  const newest = available.map(mode => ({ id:mode.id, time:modeReleaseTime(mode) }))
+    .filter(({ time }) => Number.isFinite(time) && time <= now)
+    .sort((a, b) => b.time - a.time);
+  const mostPlayed = available.map(mode => ({
+    id:mode.id,
+    count:(Number(modeCounts[mode.id]) || 0) +
+      (mode.soloModeId && mode.soloModeId !== mode.id ? Number(modeCounts[mode.soloModeId]) || 0 : 0),
+  })).filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+  return {
+    new:new Set(newest.slice(0, 3).map(({ id }) => id)),
+    popular:new Set(mostPlayed.slice(0, 3).map(({ id }) => id)),
+  };
+}
+
+export function libraryGameBadges(mode, ranks) {
+  return [
+    ...(ranks?.new.has(mode.id) ? ["new"] : []),
+    ...(ranks?.popular.has(mode.id) ? ["popular"] : []),
+    ...(mode.badges || []),
+  ];
+}
+
+export function libraryGameTags(mode, ranks) {
   const audience = ["crew","everyone"].includes(mode.audience)
     ? mode.audience
     : mode.supportsSolo && !mode.supportsLobby ? "" : "everyone";
-  return [audience, ...(mode.supportsSolo || soloEntryId(mode) ? ["solo"] : []), ...(mode.badges || [])].filter(Boolean);
+  return [audience, ...(mode.supportsSolo || soloEntryId(mode) ? ["solo"] : []), ...libraryGameBadges(mode, ranks)].filter(Boolean);
 }
 
-export function filterLibraryGames(games, filter, input) {
+export function filterLibraryGames(games, filter, input, ranks) {
   const query = normalize(input);
   if (filter === "category" || (filter === "main" && !query)) return [];
   return games.filter(mode => {
-    if (mode.hiddenFromLibrary || (!["all","main"].includes(filter) && !libraryGameTags(mode).includes(filter))) return false;
+    if (mode.hiddenFromLibrary || (!["all","main"].includes(filter) && !libraryGameTags(mode, ranks).includes(filter))) return false;
     if (!query) return true;
     const categories = libraryCategories
       .filter(category => gameCategory(mode) === category.id || mode.collections?.includes(category.id))

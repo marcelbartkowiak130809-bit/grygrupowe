@@ -1,5 +1,5 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261201-1";
-import { hasGamePass } from "./gamePasses.js?v=20261201-1";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-11";
+import { hasGamePass } from "./gamePasses.js?v=20261208-11";
 
 export const wavelengthDefaults = { rounds:8, roundTime:60 };
 const pairs = [

@@ -1,4 +1,4 @@
-import { weeklyModeRelease } from "./weeklyUnlocks.js?v=20261122-7";
+import { weeklyModeRelease } from "./weeklyUnlocks.js?v=20261208-11";
 
 // Główne tryby mają własną, niezależną kolejkę premier.
 export const MODE_UNLOCKS_ENABLED = true;
@@ -76,11 +76,16 @@ export function isModeLocked(modeId, now = Date.now()) {
   return modeUnlockInfo(modeId, now).locked;
 }
 
+export function modeReleaseTime(mode) {
+  return weeklyModeRelease(mode.id)?.unlockAt ||
+    Date.parse(upcomingModeUnlocks[mode.id] || mode.releasedAt);
+}
+
 export function lockedModeMessage(mode) {
   const unlock = modeUnlockInfo(mode.id);
   return unlock.manuallyLocked
     ? "Ten tryb jest obecnie zablokowany. Termin ponownego odblokowania zostanie ogłoszony."
     : unlock.weekly
-      ? "Ten tryb jest w kolejce. Co sobotę o 20:00 odblokowujemy jeden losowo wybrany tryb."
+      ? "Ten tryb jest w kolejce. Co sobotę o 20:00 odblokowujemy kolejny tryb."
       : `Ten tryb nie jest jeszcze dostępny. Odblokowanie: ${unlock.label}.`;
 }

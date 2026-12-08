@@ -1,59 +1,59 @@
-import { renderGame } from "./game.js?v=20261208-3";
-import { impostorDefaults, renderImpostorGameStable as renderImpostorGame } from "./impostor.js?v=20261208-3";
-import { identityDefaults, renderIdentityGame } from "./identity.js?v=20261201-1";
-import { otherQuestionDefaults, renderOtherQuestionGame } from "./otherQuestion.js?v=20261201-1";
-import { renderWouldYouRather } from "./wouldYouRather.js?v=20261208-3";
-import { mostLikelyDefaults, renderMostLikelyGame } from "./mostLikely.js?v=20261201-1";
-import { friendshipDefaults, renderFriendshipTestGame } from "./friendshipTest.js?v=20261201-1";
-import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261203-3";
-import { bombDefaults, renderBombGame } from "./bomb.js?v=20261201-1";
-import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261201-1";
+import { renderGame } from "./game.js?v=20261208-11";
+import { impostorDefaults, renderImpostorGameStable as renderImpostorGame } from "./impostor.js?v=20261208-11";
+import { identityDefaults, renderIdentityGame } from "./identity.js?v=20261208-11";
+import { otherQuestionDefaults, renderOtherQuestionGame } from "./otherQuestion.js?v=20261208-11";
+import { renderWouldYouRather } from "./wouldYouRather.js?v=20261208-11";
+import { mostLikelyDefaults, renderMostLikelyGame } from "./mostLikely.js?v=20261208-11";
+import { friendshipDefaults, renderFriendshipTestGame } from "./friendshipTest.js?v=20261208-11";
+import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261208-11";
+import { bombDefaults, renderBombGame } from "./bomb.js?v=20261208-11";
+import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261208-11";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261122-6";
-import { renderPriceGuessGame } from "./priceGuessView.js?v=20261208-3";
-import { countryGuessDefaults, countryGuessMode } from "./countryGuess.js?v=20261201-1";
-import { renderCountryGuessGame } from "./countryGuessView.js?v=20261208-3";
-import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261201-1";
-import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261201-1";
-import { clockDefaults, renderClockGame } from "./clock.js?v=20261208-7";
-import { pokemonDefaults, renderPokemonGame } from "./pokemon.js?v=20261208-3";
-import { wavelengthDefaults, renderWavelengthGame } from "./wavelength.js?v=20261201-1";
+import { renderPriceGuessGame } from "./priceGuessView.js?v=20261208-11";
+import { countryGuessDefaults, countryGuessMode } from "./countryGuess.js?v=20261208-11";
+import { renderCountryGuessGame } from "./countryGuessView.js?v=20261208-11";
+import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261208-11";
+import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261208-11";
+import { clockDefaults, renderClockGame } from "./clock.js?v=20261208-11";
+import { pokemonDefaults, renderPokemonGame } from "./pokemon.js?v=20261208-11";
+import { wavelengthDefaults, renderWavelengthGame } from "./wavelength.js?v=20261208-11";
 import { chartForecastDefaults, chartForecastMode } from "./chartForecast.js?v=20261121-20";
-import { chartForecastSoloMode, renderChartForecastGame } from "./chartForecastView.js?v=20261208-3";
-import { quizDefaults, renderQuizGame } from "./quiz.js?v=20261201-1";
-import { mathematicsDefaults, renderMathematicsGame } from "./mathematics.js?v=20261201-1";
-import { markerDefaults, renderMarkerGame } from "./marker.js?v=20261201-1";
-import { sequenceDefaults, renderSequenceGame } from "./sequence.js?v=20261201-1";
-import { familyDefaults, renderFamilyGame } from "./family.js?v=20261201-1";
-import { wordChainDefaults, renderWordChainGame } from "./wordChain.js?v=20261201-1";
-import { numberMysteryDefaults, renderNumberMysteryGame } from "./numberMystery.js?v=20261201-1";
-import { uniqueAnswerDefaults, renderUniqueAnswerGame } from "./uniqueAnswer.js?v=20261201-1";
-import { connectDefaults, renderConnectGame } from "./connect.js?v=20261201-1";
-import { liarDefaults, renderLiarGame } from "./liar.js?v=20261201-1";
-import { falseMessageDefaults, renderFalseMessageGame } from "./falseMessage.js?v=20261201-1";
-import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=20261201-1";
-import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261201-1";
-import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261201-1";
-import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261201-1";
-import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261201-1";
+import { chartForecastSoloMode, renderChartForecastGame } from "./chartForecastView.js?v=20261208-11";
+import { quizDefaults, renderQuizGame } from "./quiz.js?v=20261208-11";
+import { mathematicsDefaults, renderMathematicsGame } from "./mathematics.js?v=20261208-11";
+import { markerDefaults, renderMarkerGame } from "./marker.js?v=20261208-11";
+import { sequenceDefaults, renderSequenceGame } from "./sequence.js?v=20261208-11";
+import { familyDefaults, renderFamilyGame } from "./family.js?v=20261208-11";
+import { wordChainDefaults, renderWordChainGame } from "./wordChain.js?v=20261208-11";
+import { numberMysteryDefaults, renderNumberMysteryGame } from "./numberMystery.js?v=20261208-11";
+import { uniqueAnswerDefaults, renderUniqueAnswerGame } from "./uniqueAnswer.js?v=20261208-11";
+import { connectDefaults, renderConnectGame } from "./connect.js?v=20261208-11";
+import { liarDefaults, renderLiarGame } from "./liar.js?v=20261208-11";
+import { falseMessageDefaults, renderFalseMessageGame } from "./falseMessage.js?v=20261208-11";
+import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=20261208-11";
+import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261208-11";
+import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261208-11";
+import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-11";
+import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261208-11";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-3";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-11";
 import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261208-7";
-import { renderLastBackpack } from './lastBackpack.js?v=20261201-1';
-import { mixMode, renderMixGame } from "./mixGames.js?v=20261208-7";
+import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261208-11";
+import { renderLastBackpack } from './lastBackpack.js?v=20261208-11';
+import { mixMode, renderMixGame } from "./mixGames.js?v=20261208-11";
 import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261202-16";
-import { renderCityCountry } from "./cityCountryView.js?v=20261208-1";
-import { renderAlexJourney } from './alexJourney.js?v=20261201-1';
-import { charadesDefaults, renderCharadesGame } from "./charades.js?v=20261201-1";
-import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261204-1";
+import { renderCityCountry } from "./cityCountryView.js?v=20261208-11";
+import { renderAlexJourney } from './alexJourney.js?v=20261208-11';
+import { charadesDefaults, renderCharadesGame } from "./charades.js?v=20261208-11";
+import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261208-11";
 
 export const gamesRegistry = {
   [mixMode]: {
     id:mixMode, name:"Miks gier", description:"Głosujcie na kategorię lub losujcie z całej puli. Każda wygrana gra to punkt. Kto pierwszy zdobędzie trzy?",
     help:["Przed rundą zagłosujcie na kategorię albo wybierzcie pełne losowanie.", "Wylosowaną grę rozgrywacie w tym samym pokoju.", "Jeden zwycięzca zdobywa punkt. Przy remisie nikt go nie dostaje.", "Pierwszy gracz z trzema punktami wygrywa."],
     players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, supportsBots:false,
-    symbol:"🎲", art:"mix-games", audience:"other", badges:["new"], render:renderMixGame, defaultSettings:{},
+    symbol:"🎲", art:"mix-games", audience:"other", releasedAt:"2026-11-29T19:37:03+01:00", render:renderMixGame, defaultSettings:{},
   },
   udowodnij: {
     id: "udowodnij",
@@ -87,7 +87,7 @@ export const gamesRegistry = {
     symbol: "🕵️",
     art: "impostor",
     audience: "everyone",
-    badges: ["popular"], collections: ["tiktok"],
+    collections: ["tiktok"],
     render: renderImpostorGame,
     defaultSettings: impostorDefaults,
   },
@@ -105,7 +105,7 @@ export const gamesRegistry = {
     symbol: "❓",
     art: "identity",
     audience: "everyone",
-    badges: ["popular", "newQuestions"],
+    badges: ["newQuestions"],
     render: renderIdentityGame,
     defaultSettings: identityDefaults,
   },
@@ -210,7 +210,6 @@ export const gamesRegistry = {
     symbol: "💣",
     art: "bomb",
     audience: "crew",
-    badges: [],
     render: renderBombGame,
     defaultSettings: bombDefaults,
   },
@@ -219,7 +218,7 @@ export const gamesRegistry = {
     description:"Przewiduj dalszy ciąg prawdziwych danych i porównuj swój wykres z liniami znajomych.",
     help:["Przeciągnij od punktu startowego do końca wykresu.","Każdy fragment możesz przerysować albo cofnąć ostatnią zmianę.","Najwyższa średnia trafność ze wszystkich rund wygrywa."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, allowReports:true,
-    supportsLobby:true, supportsSolo:true, soloModeId:chartForecastSoloMode, supportsBots:true, symbol:"📈", art:"chart-forecast", audience:"knowledge", badges:["new"],
+    supportsLobby:true, supportsSolo:true, soloModeId:chartForecastSoloMode, supportsBots:true, symbol:"📈", art:"chart-forecast", audience:"knowledge",
     render:renderChartForecastGame, defaultSettings:chartForecastDefaults,
   },
   [chartForecastSoloMode]: {
@@ -232,20 +231,20 @@ export const gamesRegistry = {
     id:"idealne-kolo", name:"Idealne figury",
     description:"Narysuj koło, kwadrat lub trójkąt jednym ruchem i pobij rekord dla każdej figury.",
     players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
-    symbol:"◎", art:"perfect-circle", audience:"other", badges:["new"],
+    symbol:"◎", art:"perfect-circle", audience:"other",
   },
   "znajdz-roznice": {
     id:"znajdz-roznice", name:"Znajdź różnice",
     description:"Porównaj dwie ilustracje i zaznacz wszystkie szczegóły, które się zmieniły.",
     players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
-    symbol:"🔍", art:"spot-differences", audience:"other", badges:["new"],
+    symbol:"🔍", art:"spot-differences", audience:"other",
   },
   [priceGuessMode]: {
     id:priceGuessMode,name:"Zgadnij cenę",
     description:"Ile kosztuje ten samochód, kubek albo zestaw LEGO? Zgaduj ceny w złotówkach.",
     help:["Każdy podaje jeden strzał w złotówkach.","Po rundzie zobaczysz cenę referencyjną i źródło.","Punkt zdobywa każdy, kto był najbliżej ceny."],
     players:"2–8 osób",minPlayers:2,maxPlayers:8,allowReports:true,
-    supportsLobby:true,supportsSolo:false,symbol:"🏷️",art:"price-guess",audience:"knowledge",badges:["new"],
+    supportsLobby:true,supportsSolo:false,symbol:"🏷️",art:"price-guess",audience:"knowledge",
     render:renderPriceGuessGame,defaultSettings:priceGuessDefaults,
   },
   [countryGuessMode]: {
@@ -253,7 +252,7 @@ export const gamesRegistry = {
     description:"Zgadnij kraj po fladze. Pierwsza poprawna odpowiedź zdobywa punkt.",
     help:["Wpisz nazwę kraju po polsku lub angielsku.","Jeśli nie trafisz, próbuj dalej do końca rundy.","Wygrywa osoba z największą liczbą odgadniętych flag."],
     players:"2–8 osób",minPlayers:2,maxPlayers:8,allowReports:true,
-    supportsLobby:true,supportsSolo:false,symbol:"🌍",art:"country-guess",audience:"knowledge",badges:["new"],
+    supportsLobby:true,supportsSolo:false,symbol:"🌍",art:"country-guess",audience:"knowledge",
     render:renderCountryGuessGame,defaultSettings:countryGuessDefaults,
   },
   "najblizej-prawdy": {
@@ -270,7 +269,6 @@ export const gamesRegistry = {
     symbol: "🎯",
     art: "truth",
     audience: "everyone",
-    badges: [],
     collections: ["knowledge"],
     render: renderClosestTruthGame,
     defaultSettings: closestTruthDefaults,
@@ -289,7 +287,6 @@ export const gamesRegistry = {
     symbol: "🏆",
     art: "ranking",
     audience: "crew",
-    badges: [],
     render: renderRankingGame,
     defaultSettings: rankingDefaults,
   },
@@ -307,7 +304,6 @@ export const gamesRegistry = {
     symbol: "⏱️",
     art: "five",
     audience: "everyone",
-    badges: [],
     render: renderFiveSecondsGame,
     defaultSettings: fiveSecondsDefaults,
   },
@@ -330,175 +326,175 @@ export const gamesRegistry = {
     defaultSettings: clockDefaults,
   },
   "pokemon-dex": {
-    id: "pokemon-dex", name: "Najbliższy numer Pokédex", description: "Wpisz Pokémona z numerem jak najbliższym wylosowanemu celowi.", help: ["Gra losuje numer National Dex.", "Wpisz nazwę Pokémona, bez podawania numeru.", "Najmniejsza różnica wygrywa rundę."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"#", art:"pokemon-dex", audience:"pokemon", badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-dex"],
+    id: "pokemon-dex", name: "Najbliższy numer Pokédex", description: "Wpisz Pokémona z numerem jak najbliższym wylosowanemu celowi.", help: ["Gra losuje numer National Dex.", "Wpisz nazwę Pokémona, bez podawania numeru.", "Najmniejsza różnica wygrywa rundę."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"#", art:"pokemon-dex", audience:"pokemon", render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-dex"],
   },
   "pokemon-last-letter": {
-    id: "pokemon-last-letter", name: "Ostatnia litera", description: "Budujcie łańcuch Pokémonów, pilnując ostatniej litery.", help: ["Pierwszy gracz podaje dowolnego Pokémona.", "Następny musi zacząć od ostatniej litery poprzedniej nazwy.", "Powtórki są niedozwolone."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"↗", art:"pokemon-letter", audience:"pokemon", badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-last-letter"],
+    id: "pokemon-last-letter", name: "Ostatnia litera", description: "Budujcie łańcuch Pokémonów, pilnując ostatniej litery.", help: ["Pierwszy gracz podaje dowolnego Pokémona.", "Następny musi zacząć od ostatniej litery poprzedniej nazwy.", "Powtórki są niedozwolone."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"↗", art:"pokemon-letter", audience:"pokemon", render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-last-letter"],
   },
   "pokemon-evolution": {
-    id: "pokemon-evolution", name: "Evolution Race", description: "Znajdź kolejną lub końcową ewolucję szybciej od innych.", help: ["Gra pokazuje bazowego Pokémona.", "Wpisz nazwę Pokémona z tej samej linii ewolucji.", "Każda odpowiedź ma limit czasu."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"↻", art:"pokemon-evolution", audience:"pokemon", badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-evolution"],
+    id: "pokemon-evolution", name: "Evolution Race", description: "Znajdź kolejną lub końcową ewolucję szybciej od innych.", help: ["Gra pokazuje bazowego Pokémona.", "Wpisz nazwę Pokémona z tej samej linii ewolucji.", "Każda odpowiedź ma limit czasu."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"↻", art:"pokemon-evolution", audience:"pokemon", render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-evolution"],
   },
   "pokemon-auction": {
-    id: "pokemon-auction", name: "Licytacja teamu", description: "Licytuj Pokémony i zbuduj drużynę z najwyższym BST.", help: ["Każdy gracz dostaje ten sam budżet.", "Podbijaj cenę o jedną monetę. Po każdym ruchu rywale mają 7 sekund na przebicie.", "Pas zamyka udział w bieżącej aukcji. BST poznasz po jej zakończeniu."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"$", art:"pokemon-auction", audience:"pokemon", badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-auction"],
+    id: "pokemon-auction", name: "Licytacja teamu", description: "Licytuj Pokémony i zbuduj drużynę z najwyższym BST.", help: ["Każdy gracz dostaje ten sam budżet.", "Podbijaj cenę o jedną monetę. Po każdym ruchu rywale mają 7 sekund na przebicie.", "Pas zamyka udział w bieżącej aukcji. BST poznasz po jej zakończeniu."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"$", art:"pokemon-auction", audience:"pokemon", render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-auction"],
   },
   "pokemon-types": {
-    id: "pokemon-types", name: "Typy na start", description: "Wybierzcie typy i znajdźcie Pokémona pasującego do kombinacji.", help: ["Każdy gracz wybiera jeden typ.", "Po ujawnieniu kombinacji wpisujecie poprawnego Pokémona.", "Brakująca kombinacja odblokowuje ponowny wybór."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"✦", art:"pokemon-types", audience:"pokemon", badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-types"],
+    id: "pokemon-types", name: "Typy na start", description: "Wybierzcie typy i znajdźcie Pokémona pasującego do kombinacji.", help: ["Każdy gracz wybiera jeden typ.", "Po ujawnieniu kombinacji wpisujecie poprawnego Pokémona.", "Brakująca kombinacja odblokowuje ponowny wybór."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"✦", art:"pokemon-types", audience:"pokemon", render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-types"],
   },
   "pokemon-match-type": {
-    id: "pokemon-match-type", name: "Dopasuj typ", description: "Rozpoznaj wszystkie typy pokazanego Pokémona szybciej od innych.", help: ["Wszyscy widzą tego samego Pokémona.", "Zaznacz wszystkie jego typy.", "Błędna odpowiedź zabiera serce."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"◈", art:"pokemon-types", audience:"pokemon", badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-match-type"],
+    id: "pokemon-match-type", name: "Dopasuj typ", description: "Rozpoznaj wszystkie typy pokazanego Pokémona szybciej od innych.", help: ["Wszyscy widzą tego samego Pokémona.", "Zaznacz wszystkie jego typy.", "Błędna odpowiedź zabiera serce."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"◈", art:"pokemon-types", audience:"pokemon", render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-match-type"],
   },
   "pokemon-type-draw": {
     id:"pokemon-type-draw", name:"Losowanie typów", description:"Jeden lub dwa losowe typy. Kto pierwszy wpisze pasującego Pokémona?",
     help:["Poczekaj na zatrzymanie losowania.", "Wpisz Pokémona, który ma wszystkie wylosowane typy. Błędną odpowiedź możesz poprawić.", "Pierwsza poprawna odpowiedź daje punkt i kończy rundę."],
     allowReports:true, players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"🎲", art:"pokemon-types", audience:"pokemon",
-    badges:["new"], render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-type-draw"],
+    render:renderPokemonGame, defaultSettings:pokemonDefaults["pokemon-type-draw"],
   },
   wavelength: {
-    id: "wavelength", name: "Wavelength", description: "Naprowadź ekipę na ukryty punkt między dwoma przeciwieństwami.", help: ["Opisujący widzi ukryty cel i podaje jedno słowo lub krótkie zdanie.", "Pozostali wspólnie ustawiają wskaźnik na skali.", "Host zatwierdza ustawienie, a wynik zależy od odległości od celu."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"◌", art:"wavelength", audience:"everyone", badges:["new"], render:renderWavelengthGame, defaultSettings:wavelengthDefaults,
+    id: "wavelength", name: "Wavelength", description: "Naprowadź ekipę na ukryty punkt między dwoma przeciwieństwami.", help: ["Opisujący widzi ukryty cel i podaje jedno słowo lub krótkie zdanie.", "Pozostali wspólnie ustawiają wskaźnik na skali.", "Host zatwierdza ustawienie, a wynik zależy od odległości od celu."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"◌", art:"wavelength", audience:"everyone", render:renderWavelengthGame, defaultSettings:wavelengthDefaults,
   },
   "number-mystery": {
-    id: "number-mystery", name: "Tajemnicza liczba", description: "Zadawaj nieoczywiste pytania i spróbuj odgadnąć swój ukryty numer.", help: ["Każdy gracz dostaje losowy numer od 1 do 150 i widzi numer przeciwnika, ale nie swój.", "Pytania są pośrednie — nie wpisuj w nich liczb ani ich nazw.", "Wybierz własne pytania, gotową bazę albo oba sposoby naraz.", "Możesz wygrać od razu po trafieniu albo po ustalonej liczbie rund."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🔢", art:"number-mystery", audience:"everyone", badges: ["new"], collections: ["tiktok"], render:renderNumberMysteryGame, defaultSettings:numberMysteryDefaults,
+    id: "number-mystery", name: "Tajemnicza liczba", description: "Zadawaj nieoczywiste pytania i spróbuj odgadnąć swój ukryty numer.", help: ["Każdy gracz dostaje losowy numer od 1 do 150 i widzi numer przeciwnika, ale nie swój.", "Pytania są pośrednie — nie wpisuj w nich liczb ani ich nazw.", "Wybierz własne pytania, gotową bazę albo oba sposoby naraz.", "Możesz wygrać od razu po trafieniu albo po ustalonej liczbie rund."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🔢", art:"number-mystery", audience:"everyone", collections: ["tiktok"], render:renderNumberMysteryGame, defaultSettings:numberMysteryDefaults,
   },
   "unique-answer": {
     id: "unique-answer", name: "Bez powtórek", description: "Odpowiedz na wspólne pytanie tak, żeby nikt nie podał tego samego.", help: ["Wszyscy dostają jedno pytanie i wpisują po jednej odpowiedzi.", "Każda powtórzona odpowiedź zabiera życie wszystkim, którzy jej użyli.", "Po utracie wszystkich żyć gracz odpada, a ostatnia osoba w grze wygrywa.", "Przy 5–8 graczach host może sam wymyślać pytania."], allowReports:true, players:"3-8 osób", minPlayers:3, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"🧩", art:"unique-answer", audience:"everyone", collections: ["tiktok"], render:renderUniqueAnswerGame, defaultSettings:uniqueAnswerDefaults,
   },
   "polacz-nas": {
-    id: "polacz-nas", name: "Połącz nas", description: "Podajcie po słowie i szukajcie wspólnego skojarzenia, aż oboje wpiszecie to samo.", help: ["W pierwszej rundzie każde z was wpisuje dowolne słowo w tajemnicy.", "Po odsłonięciu oboje wpisujecie po jednym słowie, które łączy poprzednią parę.", "Różne odpowiedzi tworzą nową parę. Gdy wpiszecie to samo, oboje wygrywacie."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🔗", art:"connect", audience:"everyone", collections:["tiktok"], badges:["new"], render:renderConnectGame, defaultSettings:connectDefaults,
+    id: "polacz-nas", name: "Połącz nas", description: "Podajcie po słowie i szukajcie wspólnego skojarzenia, aż oboje wpiszecie to samo.", help: ["W pierwszej rundzie każde z was wpisuje dowolne słowo w tajemnicy.", "Po odsłonięciu oboje wpisujecie po jednym słowie, które łączy poprzednią parę.", "Różne odpowiedzi tworzą nową parę. Gdy wpiszecie to samo, oboje wygrywacie."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🔗", art:"connect", audience:"everyone", collections:["tiktok"], render:renderConnectGame, defaultSettings:connectDefaults,
   },
   klamca: {
-    id: "klamca", name: "Kłamca", description: "Wszyscy odpowiadają na to samo pytanie, ale jedna osoba musi skłamać. Znajdźcie kłamcę.", help: ["Wszyscy dostają to samo pytanie o opinię albo doświadczenie.", "Jedna osoba widzi tajną instrukcję i musi odpowiedzieć kłamstwem.", "Po odpowiedziach czytacie wypowiedzi i głosujecie, kto jest Kłamcą.", "Trafiony gracz daje głosującym punkt, a niewykryty Kłamca dostaje 2 punkty."], allowReports: true, players: "3-8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎭", art: "impostor", audience: "everyone", badges: ["new"], collections: ["tiktok"], render: renderLiarGame, defaultSettings: liarDefaults,
+    id: "klamca", name: "Kłamca", description: "Wszyscy odpowiadają na to samo pytanie, ale jedna osoba musi skłamać. Znajdźcie kłamcę.", help: ["Wszyscy dostają to samo pytanie o opinię albo doświadczenie.", "Jedna osoba widzi tajną instrukcję i musi odpowiedzieć kłamstwem.", "Po odpowiedziach czytacie wypowiedzi i głosujecie, kto jest Kłamcą.", "Trafiony gracz daje głosującym punkt, a niewykryty Kłamca dostaje 2 punkty."], allowReports: true, players: "3-8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎭", art: "impostor", audience: "everyone", collections: ["tiktok"], render: renderLiarGame, defaultSettings: liarDefaults,
   },
   "falszywa-wiadomosc": {
-    id: "falszywa-wiadomosc", name: "Fałszywa wiadomość", description: "Co napisałby twój znajomy w absurdalnej sytuacji? Podszyj się pod niego i daj się nabrać.", help: ["W każdej rundzie jeden gracz zostaje bohaterem sytuacji.", "Pozostali piszą anonimowe wiadomości, które bohater może wysłać.", "Bohater wybiera wiadomość najbardziej pasującą do niego, a jej autor zdobywa punkt.", "Każdy dostaje swoją rundę bohatera, a na końcu wygrywa najlepszy autor wiadomości."], allowReports: true, players: "3-8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "📱", art: "chat", audience: "everyone", badges: ["new"], collections: ["tiktok"], render: renderFalseMessageGame, defaultSettings: falseMessageDefaults,
+    id: "falszywa-wiadomosc", name: "Fałszywa wiadomość", description: "Co napisałby twój znajomy w absurdalnej sytuacji? Podszyj się pod niego i daj się nabrać.", help: ["W każdej rundzie jeden gracz zostaje bohaterem sytuacji.", "Pozostali piszą anonimowe wiadomości, które bohater może wysłać.", "Bohater wybiera wiadomość najbardziej pasującą do niego, a jej autor zdobywa punkt.", "Każdy dostaje swoją rundę bohatera, a na końcu wygrywa najlepszy autor wiadomości."], allowReports: true, players: "3-8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "📱", art: "chat", audience: "everyone", collections: ["tiktok"], render: renderFalseMessageGame, defaultSettings: falseMessageDefaults,
   },
   quiz: {
-    id: "quiz", name: "Quiz", description: "Sprawdźcie wiedzę w trybie Casual albo zmierzcie się w teleturniejowej rywalizacji.", help: ["Najpierw wybierzcie wariant Casual albo Rywalizacja.", "Casual pozwala hostowi ustawić liczbę i czas pytań.", "Rywalizacja dobiera graczy do szybkiego meczu 2–4 osób."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"?", art:"quiz", audience:"everyone", badges:["new"], collections:["knowledge"], render:renderQuizGame, defaultSettings:quizDefaults,
+    id: "quiz", name: "Quiz", description: "Sprawdźcie wiedzę w trybie Casual albo zmierzcie się w teleturniejowej rywalizacji.", help: ["Najpierw wybierzcie wariant Casual albo Rywalizacja.", "Casual pozwala hostowi ustawić liczbę i czas pytań.", "Rywalizacja dobiera graczy do szybkiego meczu 2–4 osób."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"?", art:"quiz", audience:"everyone", collections:["knowledge"], render:renderQuizGame, defaultSettings:quizDefaults,
   },
   mathematics: {
-    id: "mathematics", name: "Matematyka", description: "Rozwiązujcie proceduralnie generowane zadania i ścigajcie się o poprawne odpowiedzi.", help: ["Host wybiera liczbę pytań, czas, sposób odpowiedzi i typy zadań.", "Pytania rosną z poziomem trudności wraz z numerem pytania.", "Pierwsza poprawna odpowiedź daje punkt."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"∑", art:"mathematics", audience:"everyone", badges:["new"], collections:["knowledge"], render:renderMathematicsGame, defaultSettings:mathematicsDefaults,
+    id: "mathematics", name: "Matematyka", description: "Rozwiązujcie proceduralnie generowane zadania i ścigajcie się o poprawne odpowiedzi.", help: ["Host wybiera liczbę pytań, czas, sposób odpowiedzi i typy zadań.", "Pytania rosną z poziomem trudności wraz z numerem pytania.", "Pierwsza poprawna odpowiedź daje punkt."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"∑", art:"mathematics", audience:"everyone", collections:["knowledge"], render:renderMathematicsGame, defaultSettings:mathematicsDefaults,
   },
   marker: {
-id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik znajdzie liczbę. Zapełnij swoją planszę jako pierwszy.", help: ["Wybierz liczbę na planszy. Przeciwnik od razu zaczyna jej szukać.", "W tym samym czasie rysuj po dwie duże, przecinające się kreski w pustych polach swojej planszy. Krzyżyki zapisują się automatycznie.", "Znalezienie liczby zamienia role. Każdy zachowuje swoje krzyżyki. Wygrywa pierwszy, który zapełni całe własne pole."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"✎", art:"marker", audience:"everyone", badges:["new"], collections:["tiktok"], render:renderMarkerGame, defaultSettings:markerDefaults,
+id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik znajdzie liczbę. Zapełnij swoją planszę jako pierwszy.", help: ["Wybierz liczbę na planszy. Przeciwnik od razu zaczyna jej szukać.", "W tym samym czasie rysuj po dwie duże, przecinające się kreski w pustych polach swojej planszy. Krzyżyki zapisują się automatycznie.", "Znalezienie liczby zamienia role. Każdy zachowuje swoje krzyżyki. Wygrywa pierwszy, który zapełni całe własne pole."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"✎", art:"marker", audience:"everyone", collections:["tiktok"], render:renderMarkerGame, defaultSettings:markerDefaults,
   },
   sequence: {
-    id: "sequence", name: "Zgadnij sekwencję", description: "Twórzcie tajne sekwencje kolorów i łamcie kod przeciwnika.", help: ["Każdy gracz tworzy własną sekwencję dla przeciwnika.", "Po każdej próbie widzicie tylko liczbę kolorów na poprawnym miejscu.", "Nie pokazujemy, które pozycje są prawidłowe."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"◎", art:"sequence", audience:"everyone", badges:["new"], collections:["tiktok"], render:renderSequenceGame, defaultSettings:sequenceDefaults,
+    id: "sequence", name: "Zgadnij sekwencję", description: "Twórzcie tajne sekwencje kolorów i łamcie kod przeciwnika.", help: ["Każdy gracz tworzy własną sekwencję dla przeciwnika.", "Po każdej próbie widzicie tylko liczbę kolorów na poprawnym miejscu.", "Nie pokazujemy, które pozycje są prawidłowe."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"◎", art:"sequence", audience:"everyone", collections:["tiktok"], render:renderSequenceGame, defaultSettings:sequenceDefaults,
   },
   family: {
-    id: "family", name: "Familiada", description: "Odgadujcie najpopularniejsze odpowiedzi i zdobywajcie punkty z tablicy.", help: ["Gra losuje pytanie i odpowiedzi z ukrytej tablicy.", "Po każdej odpowiedzi pokazujemy tylko miejsce i wartość trafienia.", "Host wybiera sposób zmiany gracza oraz liczbę rund."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"★", art:"family", audience:"everyone", badges:["new"], collections:["knowledge"], render:renderFamilyGame, defaultSettings:familyDefaults,
+    id: "family", name: "Familiada", description: "Odgadujcie najpopularniejsze odpowiedzi i zdobywajcie punkty z tablicy.", help: ["Gra losuje pytanie i odpowiedzi z ukrytej tablicy.", "Po każdej odpowiedzi pokazujemy tylko miejsce i wartość trafienia.", "Host wybiera sposób zmiany gracza oraz liczbę rund."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"★", art:"family", audience:"everyone", collections:["knowledge"], render:renderFamilyGame, defaultSettings:familyDefaults,
   },
   "word-chain": {
-    id: "word-chain", name: "Łańcuch słów", description: "Budujcie łańcuch słów, pilnując ostatniej litery.", help: ["Pierwsze słowo jest losowane z dużego słownika.", "Każde kolejne słowo zaczyna się ostatnią literą poprzedniego.", "Host może włączyć język angielski oraz kontrolowane powtórki."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"↔", art:"word-chain", audience:"everyone", badges:["new"], render:renderWordChainGame, defaultSettings:wordChainDefaults,
+    id: "word-chain", name: "Łańcuch słów", description: "Budujcie łańcuch słów, pilnując ostatniej litery.", help: ["Pierwsze słowo jest losowane z dużego słownika.", "Każde kolejne słowo zaczyna się ostatnią literą poprzedniego.", "Host może włączyć język angielski oraz kontrolowane powtórki."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"↔", art:"word-chain", audience:"everyone", render:renderWordChainGame, defaultSettings:wordChainDefaults,
   },
   charades: {
-    id: "charades", name: "Kalambury", description: "Pokazuj hasła gestami, a reszta ekipy niech zgaduje, zanim skończy się czas.", help: ["W każdej rundzie jedna osoba dostaje tajne hasło i pokazuje je bez słów.", "Pozostali gracze wpisują swoje typy — każdy ma jedną próbę na rundę.", "Poprawna odpowiedź daje punkty zgadującemu i osobie pokazującej.", "Role zmieniają się po każdym haśle, a wynik zobaczycie na wspólnym podium."], allowReports: true, players: "3–8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎭", art: "charades", audience: "crew", badges: ["new"], collections: ["tiktok"], render: renderCharadesGame, defaultSettings: charadesDefaults,
+    id: "charades", name: "Kalambury", description: "Pokazuj hasła gestami, a reszta ekipy niech zgaduje, zanim skończy się czas.", help: ["W każdej rundzie jedna osoba dostaje tajne hasło i pokazuje je bez słów.", "Pozostali gracze wpisują swoje typy — każdy ma jedną próbę na rundę.", "Poprawna odpowiedź daje punkty zgadującemu i osobie pokazującej.", "Role zmieniają się po każdym haśle, a wynik zobaczycie na wspólnym podium."], allowReports: true, players: "3–8 osób", minPlayers: 3, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎭", art: "charades", audience: "crew", collections: ["tiktok"], render: renderCharadesGame, defaultSettings: charadesDefaults,
   },
   hangman: {
-    id: "hangman", name: "Wisielec", description: "Odkrywajcie ukryte hasła. Trafiona litera pozwala zgadywać dalej.", help: ["W każdej rundzie zgadujecie jedno wspólne hasło.", "Po trafieniu litery dostajesz pełny czas na kolejny ruch. Pomyłka lub upływ czasu przekazuje kolejkę.", "Za odgadnięcie hasła przed szóstą pomyłką zdobywasz punkty.", "Po ustalonej liczbie haseł wygrywa osoba z najwyższym wynikiem."], allowReports: true, players: "2–8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🪢", art: "hangman", audience: "crew", badges: ["new"], render: renderHangmanGame, defaultSettings: hangmanDefaults,
+    id: "hangman", name: "Wisielec", description: "Odkrywajcie ukryte hasła. Trafiona litera pozwala zgadywać dalej.", help: ["W każdej rundzie zgadujecie jedno wspólne hasło.", "Po trafieniu litery dostajesz pełny czas na kolejny ruch. Pomyłka lub upływ czasu przekazuje kolejkę.", "Za odgadnięcie hasła przed szóstą pomyłką zdobywasz punkty.", "Po ustalonej liczbie haseł wygrywa osoba z najwyższym wynikiem."], allowReports: true, players: "2–8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🪢", art: "hangman", audience: "crew", render: renderHangmanGame, defaultSettings: hangmanDefaults,
   },
   "tajna-zasada": {
-    id: "tajna-zasada", name: "Tajna zasada", description: "Podawaj przykłady, odkrywaj wzór i odgadnij tajną zasadę przeciwnika jako pierwszy.", help: ["Obaj gracze widzą wspólną kategorię, ale każdy zapisuje własną tajną zasadę.", "Na zmianę podawajcie przykłady i zatwierdzajcie ręcznie, czy pasują do Waszej zasady.", "Możesz zgadywać zasadę według ustawionego harmonogramu albo wtedy, gdy jesteś gotowy.", "Wygrywa osoba, której zgadywanie zostanie zaakceptowane."], allowReports: true, players: "2 osoby", minPlayers: 2, maxPlayers: 2, supportsLobby: true, supportsSolo: false, symbol: "🧠", art: "secret-rule", audience: "everyone", badges: ["new"], collections: ["tiktok"], render: renderSecretRuleGame, defaultSettings: secretRuleDefaults,
+    id: "tajna-zasada", name: "Tajna zasada", description: "Podawaj przykłady, odkrywaj wzór i odgadnij tajną zasadę przeciwnika jako pierwszy.", help: ["Obaj gracze widzą wspólną kategorię, ale każdy zapisuje własną tajną zasadę.", "Na zmianę podawajcie przykłady i zatwierdzajcie ręcznie, czy pasują do Waszej zasady.", "Możesz zgadywać zasadę według ustawionego harmonogramu albo wtedy, gdy jesteś gotowy.", "Wygrywa osoba, której zgadywanie zostanie zaakceptowane."], allowReports: true, players: "2 osoby", minPlayers: 2, maxPlayers: 2, supportsLobby: true, supportsSolo: false, symbol: "🧠", art: "secret-rule", audience: "everyone", collections: ["tiktok"], render: renderSecretRuleGame, defaultSettings: secretRuleDefaults,
   },
   "minecraft-sprint": {
-    id: "minecraft-sprint", name: "Minecraft Sprint", description: "Szybkie pytania o Minecrafta. Odpowiadaj pierwszy, zanim czas zniknie.", help: ["W każdej rundzie jeden gracz dostaje pytanie o Minecrafta.", "Pytania rosną od prostych mechanik do zaawansowanych szczegółów.", "Poprawna odpowiedź daje punkt, a po krótkim ujawnieniu kolej przechodzi dalej."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "⛏️", art: "minecraft-sprint", audience: "minecraft", badges: ["new"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-sprint"],
+    id: "minecraft-sprint", name: "Minecraft Sprint", description: "Szybkie pytania o Minecrafta. Odpowiadaj pierwszy, zanim czas zniknie.", help: ["W każdej rundzie jeden gracz dostaje pytanie o Minecrafta.", "Pytania rosną od prostych mechanik do zaawansowanych szczegółów.", "Poprawna odpowiedź daje punkt, a po krótkim ujawnieniu kolej przechodzi dalej."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "⛏️", art: "minecraft-sprint", audience: "minecraft", render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-sprint"],
   },
   "minecraft-backpack": {
     id:"minecraft-backpack", name:"Ostatni plecak", description:"70 graficznych łamigłówek: buduj, craftuj, steruj tłokami, odkrywaj skarby, ulepszaj ekwipunek i otwórz portal Endu.",
     majorUpdateAt: Date.parse("2026-11-19T12:45:00+01:00"),
     help:["Wybierz przedmiot z plecaka i przeciągnij na planszę albo do craftingu 3×3.","Na telefonie możesz też dotknąć przedmiotu, a potem pola.","Zbuduj przejście, oświetl kopalnię i przywróć zasilanie. Błędne ruchy nie zużywają przedmiotów.","Składniki można odzyskać. Receptury znajdziesz pod warsztatem."],
-    players:"Tryb solo",minPlayers:1,maxPlayers:1,supportsLobby:false,supportsSolo:true,symbol:"⛏️",art:"minecraft-crafting",audience:"minecraft",badges:["new"],render:renderLastBackpack,soloRender:renderLastBackpack,defaultSettings:{},
+    players:"Tryb solo",minPlayers:1,maxPlayers:1,supportsLobby:false,supportsSolo:true,symbol:"⛏️",art:"minecraft-crafting",audience:"minecraft",render:renderLastBackpack,soloRender:renderLastBackpack,defaultSettings:{},
   },
   "minecraft-journey": {
     id:"minecraft-journey",name:"Droga do Alex",description:"Poprowadź Steve’a przez kopalnię, zbrojownię i Wieżę Kruków. Rozwiązuj zagadki i znajdź Alex.",
     help:["Klikaj surowce na planszy. Wybrany przedmiot użyjesz kliknięciem w świat.","Zawartość plecaka i wszystkie zmiany świata zostają między sceneriami.","Craftuj narzędzia, buduj i rozwiązuj problemy. Możesz wracać do odkrytych miejsc.","Dodatkowe skrzynie, drewno i prowiant ułatwią dalszą podróż."],
-    players:"Przygoda solo",minPlayers:1,maxPlayers:1,supportsLobby:false,supportsSolo:true,symbol:"⛏️",art:"minecraft-biome",audience:"minecraft",badges:["new"],render:renderAlexJourney,soloRender:renderAlexJourney,defaultSettings:{},
+    players:"Przygoda solo",minPlayers:1,maxPlayers:1,supportsLobby:false,supportsSolo:true,symbol:"⛏️",art:"minecraft-biome",audience:"minecraft",render:renderAlexJourney,soloRender:renderAlexJourney,defaultSettings:{},
   },
   "minecraft-crafting": {
-    id: "minecraft-crafting", name: "Crafting Rush", description: "Rozpoznaj recepturę albo składniki szybciej niż reszta ekipy.", help: ["Gra pokazuje przedmiot i pytanie o jego recepturę albo składniki.", "Wpisujesz krótką odpowiedź, a system akceptuje również popularne polskie i angielskie nazwy.", "Każdy poprawny crafting daje punkt."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "🛠️", art: "minecraft-crafting", audience: "minecraft", badges: ["new"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-crafting"],
+    id: "minecraft-crafting", name: "Crafting Rush", description: "Rozpoznaj recepturę albo składniki szybciej niż reszta ekipy.", help: ["Gra pokazuje przedmiot i pytanie o jego recepturę albo składniki.", "Wpisujesz krótką odpowiedź, a system akceptuje również popularne polskie i angielskie nazwy.", "Każdy poprawny crafting daje punkt."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "🛠️", art: "minecraft-crafting", audience: "minecraft", render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-crafting"],
   },
   "minecraft-mob": {
-    id: "minecraft-mob", name: "Zgadnij Moba", description: "Poznaj moba po zachowaniu, ataku i miejscu występowania.", help: ["Rozpoznaj moba po opisie.", "Wpisz nazwę po polsku albo angielsku — działają najczęstsze warianty.", "Trudniejsze poziomy sięgają Netheru, Endu i najnowszych mobów."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "👾", art: "minecraft-mob", audience: "minecraft", badges: ["new"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-mob"],
+    id: "minecraft-mob", name: "Zgadnij Moba", description: "Poznaj moba po zachowaniu, ataku i miejscu występowania.", help: ["Rozpoznaj moba po opisie.", "Wpisz nazwę po polsku albo angielsku — działają najczęstsze warianty.", "Trudniejsze poziomy sięgają Netheru, Endu i najnowszych mobów."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "👾", art: "minecraft-mob", audience: "minecraft", render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-mob"],
   },
   "minecraft-biome": {
-    id: "minecraft-biome", name: "Jaki to biom?", description: "Odczytaj klimat, roślinność i bloki — zgadnij biom Minecrafta.", help: ["Opis i ikona bloku prowadzą cię od Overworldu do Netheru i Endu.", "Akceptowane są polskie nazwy oraz angielskie nazwy biomów.", "Ekspert dorzuca rzadsze biomy, takie jak Deep Dark i Dripstone Caves."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "🌍", art: "minecraft-biome", audience: "minecraft", badges: ["new"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-biome"],
+    id: "minecraft-biome", name: "Jaki to biom?", description: "Odczytaj klimat, roślinność i bloki — zgadnij biom Minecrafta.", help: ["Opis i ikona bloku prowadzą cię od Overworldu do Netheru i Endu.", "Akceptowane są polskie nazwy oraz angielskie nazwy biomów.", "Ekspert dorzuca rzadsze biomy, takie jak Deep Dark i Dripstone Caves."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "🌍", art: "minecraft-biome", audience: "minecraft", render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-biome"],
   },
   "minecraft-truth": {
-    id: "minecraft-truth", name: "Minecraft czy kłamstwo?", description: "Oceń minecraftowe ciekawostki i sprawdź, kto zna prawdziwe mechaniki.", help: ["Wszyscy odpowiadają jednocześnie: Prawda albo Fałsz.", "Po zebraniu odpowiedzi pokazujemy właściwą odpowiedź i krótkie wyjaśnienie.", "To dobry tryb solo z wynikiem, ale działa też jako szybka rywalizacja."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "📖", art: "minecraft-truth", audience: "minecraft", badges: ["new"], collections: ["tiktok"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-truth"],
+    id: "minecraft-truth", name: "Minecraft czy kłamstwo?", description: "Oceń minecraftowe ciekawostki i sprawdź, kto zna prawdziwe mechaniki.", help: ["Wszyscy odpowiadają jednocześnie: Prawda albo Fałsz.", "Po zebraniu odpowiedzi pokazujemy właściwą odpowiedź i krótkie wyjaśnienie.", "To dobry tryb solo z wynikiem, ale działa też jako szybka rywalizacja."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "📖", art: "minecraft-truth", audience: "minecraft", collections: ["tiktok"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-truth"],
   },
   "minecraft-redstone": {
-    id: "minecraft-redstone", name: "Awaria Redstone", description: "Napraw obwód, rozgryź mechanikę i zostań inżynierem ekipy.", help: ["W każdej rundzie dostajesz jedno pytanie logiczne o redstone.", "Wybierasz rozwiązanie spośród odpowiedzi, od podstawowych po eksperckie.", "Po odpowiedzi pokazujemy wyjaśnienie, żeby gra uczyła, a nie tylko punktowała."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "🔴", art: "minecraft-redstone", audience: "minecraft", badges: ["new"], render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-redstone"],
+    id: "minecraft-redstone", name: "Awaria Redstone", description: "Napraw obwód, rozgryź mechanikę i zostań inżynierem ekipy.", help: ["W każdej rundzie dostajesz jedno pytanie logiczne o redstone.", "Wybierasz rozwiązanie spośród odpowiedzi, od podstawowych po eksperckie.", "Po odpowiedzi pokazujemy wyjaśnienie, żeby gra uczyła, a nie tylko punktowała."], allowReports: true, players: "1–8 osób", minPlayers: 1, maxPlayers: 8, supportsLobby: true, supportsSolo: true, symbol: "🔴", art: "minecraft-redstone", audience: "minecraft", render: renderMinecraftGame, defaultSettings: minecraftDefaults["minecraft-redstone"],
   },
   "board-zgadnij-kto": {
     id:"board-zgadnij-kto", name:"Zgadnij kto?", description:"Zadawaj pytania o zdjęcie, odwracaj karty i odkryj, kogo wylosował rywal.",
     help:["Każdy widzi swoją tajną kartę i zgaduje kartę przypisanego rywala.","W swojej turze zadaj pytanie, na które można odpowiedzieć tak lub nie. Jeśli szczegółu nie widać na zdjęciu, rywal może to zaznaczyć.","Klikaj karty, żeby odkładać wykluczone osoby. Możesz też powiększyć zdjęcie.","Pierwsze trafienie wygrywa mecz. Błędny typ kończy turę."],
     allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false,
-    symbol:"🕵️", art:"board-guess-people", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-zgadnij-kto"],
+    symbol:"🕵️", art:"board-guess-people", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-zgadnij-kto"],
   },
   "board-chinczyk": {
-    id:"board-chinczyk", name:"Chińczyk", description:"Rzucaj kostką, wyprowadzaj pionki i zbijaj rywali, zanim oni zrobią to samo.", help:["Rzuć kostką i wyprowadź pionek po wyrzuceniu szóstki.","Zbijaj pionki rywali, wracając je do bazy.","Wszystkie cztery pionki w domu oznaczają zwycięstwo."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🎲", art:"board-ludo", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-chinczyk"],
+    id:"board-chinczyk", name:"Chińczyk", description:"Rzucaj kostką, wyprowadzaj pionki i zbijaj rywali, zanim oni zrobią to samo.", help:["Rzuć kostką i wyprowadź pionek po wyrzuceniu szóstki.","Zbijaj pionki rywali, wracając je do bazy.","Wszystkie cztery pionki w domu oznaczają zwycięstwo."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🎲", art:"board-ludo", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-chinczyk"],
   },
   "board-slowotwor": {
-    id:"board-slowotwor", name:"Słowotwór", description:"Układaj słowa z własnych liter i zbieraj punkty za najciekawsze zagrania.", help:["W swojej turze ułóż słowo wyłącznie z liter na stojaku.","Dłuższe słowa dają więcej punktów.","Po ustalonej liczbie kolejek wygrywa najlepszy słowny strateg."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🔤", art:"board-words", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-slowotwor"],
+    id:"board-slowotwor", name:"Słowotwór", description:"Układaj słowa z własnych liter i zbieraj punkty za najciekawsze zagrania.", help:["W swojej turze ułóż słowo wyłącznie z liter na stojaku.","Dłuższe słowa dają więcej punktów.","Po ustalonej liczbie kolejek wygrywa najlepszy słowny strateg."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🔤", art:"board-words", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-slowotwor"],
   },
   "board-statki": {
-    id:"board-statki", name:"Statki", description:"Ukryj flotę, namierzaj pola przeciwnika i zatop wszystkie jego statki.", help:["Najpierw wybierz siedem pól dla swojej floty.","Następnie strzelaj naprzemiennie w planszę rywala.","Pierwszy kapitan, który trafi wszystkie pola, wygrywa."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🚢", art:"board-ships", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-statki"],
+    id:"board-statki", name:"Statki", description:"Ukryj flotę, namierzaj pola przeciwnika i zatop wszystkie jego statki.", help:["Najpierw wybierz siedem pól dla swojej floty.","Następnie strzelaj naprzemiennie w planszę rywala.","Pierwszy kapitan, który trafi wszystkie pola, wygrywa."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🚢", art:"board-ships", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-statki"],
   },
   "board-reversi": {
-    id:"board-reversi", name:"Reversi", description:"Otaczaj pionki przeciwnika i przejmuj planszę kawałek po kawałku.", help:["Kładź pionki tak, aby zamknąć linię pionków przeciwnika.","Zamknięte pionki zmieniają kolor.","Na koniec wygrywa osoba z większą liczbą pól."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"⚫", art:"board-reversi", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-reversi"],
+    id:"board-reversi", name:"Reversi", description:"Otaczaj pionki przeciwnika i przejmuj planszę kawałek po kawałku.", help:["Kładź pionki tak, aby zamknąć linię pionków przeciwnika.","Zamknięte pionki zmieniają kolor.","Na koniec wygrywa osoba z większą liczbą pól."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"⚫", art:"board-reversi", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-reversi"],
   },
   [chessMode]: {
-    ...chessInfo, help:chessInfo.rules, symbol:"♞", audience:"board", badges:["new"],
+    ...chessInfo, help:chessInfo.rules, symbol:"♞", audience:"board",
     allowReports:true, supportsLobby:true, supportsSolo:false, supportsBots:true,
     render:renderBoardGame, defaultSettings:boardModeDefaults[chessMode],
   },
   [letterTableMode]: {
-    ...letterTableInfo, help:letterTableInfo.rules, symbol:letterTableInfo.icon, audience:"board", badges:["new"],
+    ...letterTableInfo, help:letterTableInfo.rules, symbol:letterTableInfo.icon, audience:"board",
     allowReports:true, supportsLobby:true, supportsSolo:false, supportsBots:false,
     render:renderBoardGame, defaultSettings:boardModeDefaults[letterTableMode],
   },
   "board-warcaby": {
-    id:"board-warcaby", name:"Warcaby", description:"Planuj bicia, rób damki i zablokuj wszystkie pionki przeciwnika.", help:["Pionki poruszają się po ciemnych polach po skosie.","Bicie jest obowiązkowe, a dojście do końca robi damkę.","Wygrywa gracz, który zbije albo zablokuje rywala."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"♟️", art:"board-checkers", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-warcaby"],
+    id:"board-warcaby", name:"Warcaby", description:"Planuj bicia, rób damki i zablokuj wszystkie pionki przeciwnika.", help:["Pionki poruszają się po ciemnych polach po skosie.","Bicie jest obowiązkowe, a dojście do końca robi damkę.","Wygrywa gracz, który zbije albo zablokuje rywala."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"♟️", art:"board-checkers", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-warcaby"],
   },
   "board-cztery": {
-    id:"board-cztery", name:"Cztery w rzędzie", description:"Wrzuć cztery pionki w jednej linii — poziomo, pionowo albo po skosie.", help:["Wybierz kolumnę, a pionek spadnie na najniższe wolne pole.","Układaj linie i blokuj ruchy przeciwnika.","Pierwsza linia czterech wygrywa."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🔴", art:"board-connect", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-cztery"],
+    id:"board-cztery", name:"Cztery w rzędzie", description:"Wrzuć cztery pionki w jednej linii — poziomo, pionowo albo po skosie.", help:["Wybierz kolumnę, a pionek spadnie na najniższe wolne pole.","Układaj linie i blokuj ruchy przeciwnika.","Pierwsza linia czterech wygrywa."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"🔴", art:"board-connect", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-cztery"],
   },
   "board-memory": {
-    id:"board-memory", name:"Memory", description:"Odkrywaj pary, zapamiętuj położenie kart i zbuduj największy wynik.", help:["Odkryj dwie karty w swojej turze.","Trafiona para daje punkt i dodatkową kolejkę.","Po odkryciu wszystkich par wygrywa najwyższy wynik."], allowReports:true, players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"🧠", art:"board-memory", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-memory"],
+    id:"board-memory", name:"Memory", description:"Odkrywaj pary, zapamiętuj położenie kart i zbuduj największy wynik.", help:["Odkryj dwie karty w swojej turze.","Trafiona para daje punkt i dodatkową kolejkę.","Po odkryciu wszystkich par wygrywa najwyższy wynik."], allowReports:true, players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"🧠", art:"board-memory", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-memory"],
   },
   [cityCountryMode]: {
     id:cityCountryMode, name:"Państwa–miasta", description:"Wylosujcie literę i wpiszcie państwa, miasta oraz inne hasła. Najwięcej punktów dają odpowiedzi, których nikt nie powtórzył.",
     help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pierwszy pełny zestaw przyspiesza odliczanie do ×2, skracając pozostały czas o połowę.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, supportsBots:true, standardRoomOnly:true,
-    symbol:"🔠", art:"city-country", audience:"board", badges:["new"], render:renderCityCountry, defaultSettings:cityCountryDefaults,
+    symbol:"🔠", art:"city-country", audience:"board", releasedAt:"2026-11-29T20:45:19+01:00", render:renderCityCountry, defaultSettings:cityCountryDefaults,
   },
   "board-domino": {
-    id:"board-domino", name:"Domino", description:"Dokładaj kostki do łańcucha, dobieraj sprytnie i pozbądź się ręki jako pierwszy.", help:["Dokładaj kostkę do lewego albo prawego końca łańcucha.","Jeśli nie masz ruchu, dobierz kostkę z talii.","Gdy nikt nie może już zagrać, wygrywa najlżejsza ręka."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🁫", art:"board-domino", audience:"board", badges:["new"], render:renderBoardGame, defaultSettings:boardModeDefaults["board-domino"],
+    id:"board-domino", name:"Domino", description:"Dokładaj kostki do łańcucha, dobieraj sprytnie i pozbądź się ręki jako pierwszy.", help:["Dokładaj kostkę do lewego albo prawego końca łańcucha.","Jeśli nie masz ruchu, dobierz kostkę z talii.","Gdy nikt nie może już zagrać, wygrywa najlżejsza ręka."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🁫", art:"board-domino", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-domino"],
   },
   "pojedynek-hitow": {
-    id: "pojedynek-hitow", name: "Pojedynek hitów", description: "Wybierzcie piosenki pod wspólny temat i przekonajcie ekipę, który numer wygrywa.", help: ["Wszyscy wybierają po jednym utworze z wyszukiwarki — bez kopiowania linków.", "Po wyborze słuchacie krótkich podglądów i głosujecie na najlepszy numer.", "Każdy głos trafia na jedną piosenkę, a remis daje punkt wszystkim zwycięzcom.", "Po kilku rundach wygrywa osoba z największą liczbą punktów."], allowReports: true, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎵", art: "music-duel", audience: "music", badges: ["new"], collections: ["tiktok"], render: renderMusicDuelGame, defaultSettings: musicDuelDefaults,
+    id: "pojedynek-hitow", name: "Pojedynek hitów", description: "Wybierzcie piosenki pod wspólny temat i przekonajcie ekipę, który numer wygrywa.", help: ["Wszyscy wybierają po jednym utworze z wyszukiwarki — bez kopiowania linków.", "Po wyborze słuchacie krótkich podglądów i głosujecie na najlepszy numer.", "Każdy głos trafia na jedną piosenkę, a remis daje punkt wszystkim zwycięzcom.", "Po kilku rundach wygrywa osoba z największą liczbą punktów."], allowReports: true, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: false, symbol: "🎵", art: "music-duel", audience: "music", collections: ["tiktok"], render: renderMusicDuelGame, defaultSettings: musicDuelDefaults,
   },
   "bitwa-hitow": {
-    id: "bitwa-hitow", name: "Bitwa hitów", description: "Dwóch graczy wybiera numery, a reszta ekipy rozstrzyga, który hit jest lepszy.", help: ["W każdej rundzie losujemy dwóch muzycznych reprezentantów.", "Wybrani gracze wyszukują swoje piosenki, a pozostali słuchają obu propozycji.", "Publiczność głosuje na jeden numer; osoby wybierające piosenki nie głosują.", "Szanse niewylosowanych rosną z każdą rundą, więc każdy ma swoją kolej."], allowReports: true, players: "4-100 osób", minPlayers: 4, maxPlayers: 100, supportsLobby: true, supportsSolo: false, symbol: "🎶", art: "music-arena", audience: "music", badges: ["new"], collections: ["tiktok"], render: renderMusicArenaGame, defaultSettings: musicArenaDefaults,
+    id: "bitwa-hitow", name: "Bitwa hitów", description: "Dwóch graczy wybiera numery, a reszta ekipy rozstrzyga, który hit jest lepszy.", help: ["W każdej rundzie losujemy dwóch muzycznych reprezentantów.", "Wybrani gracze wyszukują swoje piosenki, a pozostali słuchają obu propozycji.", "Publiczność głosuje na jeden numer; osoby wybierające piosenki nie głosują.", "Szanse niewylosowanych rosną z każdą rundą, więc każdy ma swoją kolej."], allowReports: true, players: "4-100 osób", minPlayers: 4, maxPlayers: 100, supportsLobby: true, supportsSolo: false, symbol: "🎶", art: "music-arena", audience: "music", collections: ["tiktok"], render: renderMusicArenaGame, defaultSettings: musicArenaDefaults,
   },
   "popularnosc-hitow": {
-    id: "popularnosc-hitow", name: "Kto ma więcej?", description: "Porównujcie piosenki albo artystów i zgadnijcie, kto ma większą popularność.", help: ["W każdej rundzie widzicie dwie piosenki albo dwóch artystów z dużej bazy.", "Wybieracie, która opcja ma więcej wyświetleń lub miesięcznych słuchaczy.", "Liczby są ukryte do momentu ujawnienia, a każdy trafny wybór daje punkt.", "W trybie Reversed punkt zdobywa wybór z mniejszą liczbą. Możecie też zagrać solo ze streakiem."], allowReports: true, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "popularnosc-solo", symbol: "📈", art: "music-duel", audience: "music", badges: ["new"], collections: ["tiktok"], render: renderPopularityGame, defaultSettings: popularityDefaults,
+    id: "popularnosc-hitow", name: "Kto ma więcej?", description: "Porównujcie piosenki albo artystów i zgadnijcie, kto ma większą popularność.", help: ["W każdej rundzie widzicie dwie piosenki albo dwóch artystów z dużej bazy.", "Wybieracie, która opcja ma więcej wyświetleń lub miesięcznych słuchaczy.", "Liczby są ukryte do momentu ujawnienia, a każdy trafny wybór daje punkt.", "W trybie Reversed punkt zdobywa wybór z mniejszą liczbą. Możecie też zagrać solo ze streakiem."], allowReports: true, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "popularnosc-solo", symbol: "📈", art: "music-duel", audience: "music", collections: ["tiktok"], render: renderPopularityGame, defaultSettings: popularityDefaults,
   },
   "popularnosc-solo": {
-    id: "popularnosc-solo", name: "Kto ma więcej? · Solo", description: "Zgaduj popularność piosenek lub artystów i buduj rekordową serię.", help: ["Porównujesz dwie opcje bez presji czasu.", "Możesz przełączać wyświetlenia, słuchaczy piosenek albo słuchaczy artystów.", "Po każdym wyborze od razu dostajesz następną parę, a jedna pomyłka kończy serię."], allowReports: false, players: "Tryb solo", minPlayers: 1, maxPlayers: 1, supportsLobby: false, supportsSolo: true, symbol: "🔥", art: "choice", audience: "music", badges: ["new"], hiddenFromLibrary: true, render: renderPopularitySolo, defaultSettings: popularityDefaults,
+    id: "popularnosc-solo", name: "Kto ma więcej? · Solo", description: "Zgaduj popularność piosenek lub artystów i buduj rekordową serię.", help: ["Porównujesz dwie opcje bez presji czasu.", "Możesz przełączać wyświetlenia, słuchaczy piosenek albo słuchaczy artystów.", "Po każdym wyborze od razu dostajesz następną parę, a jedna pomyłka kończy serię."], allowReports: false, players: "Tryb solo", minPlayers: 1, maxPlayers: 1, supportsLobby: false, supportsSolo: true, symbol: "🔥", art: "choice", audience: "music", hiddenFromLibrary: true, render: renderPopularitySolo, defaultSettings: popularityDefaults,
   },
   "dokoncz-tekst": {
-    id: "dokoncz-tekst", name: "Dokończ tekst", description: "Posłuchaj śpiewanego wersu, a po zatrzymaniu wpisz jego kolejną linię i zbuduj serię trafień solo albo z ekipą.", help: ["W każdej rundzie słuchacie krótkiego preview piosenki.", "Tekst pojawia się razem ze śpiewem, a po kilku sekundach zatrzymuje się na pełnym poprzednim wersie.", "Poniżej widzisz blanki kolejnej linii i wpisujesz odpowiedź — liczy się każda poprawna litera.", "Możesz grać z ekipą albo uruchomić osobny tryb solo z rekordem i leaderboardem."], allowReports: true, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "dokoncz-tekst", symbol: "✍️", art: "music-lyrics", audience: "music", badges: ["new"], collections: ["tiktok"], render: renderLyricsGame, soloRender: renderLyricsSolo, defaultSettings: lyricsDefaults,
+    id: "dokoncz-tekst", name: "Dokończ tekst", description: "Posłuchaj śpiewanego wersu, a po zatrzymaniu wpisz jego kolejną linię i zbuduj serię trafień solo albo z ekipą.", help: ["W każdej rundzie słuchacie krótkiego preview piosenki.", "Tekst pojawia się razem ze śpiewem, a po kilku sekundach zatrzymuje się na pełnym poprzednim wersie.", "Poniżej widzisz blanki kolejnej linii i wpisujesz odpowiedź — liczy się każda poprawna litera.", "Możesz grać z ekipą albo uruchomić osobny tryb solo z rekordem i leaderboardem."], allowReports: true, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "dokoncz-tekst", symbol: "✍️", art: "music-lyrics", audience: "music", collections: ["tiktok"], render: renderLyricsGame, soloRender: renderLyricsSolo, defaultSettings: lyricsDefaults,
   },
   songspot: {
-    id: "songspot", name: "Zgadnij utwór", description: "Rozpoznajcie tę samą piosenkę po krótkim fragmencie i zdobądźcie punkty za szybkość.", help: ["W pokoju wszyscy słuchają tego samego utworu i wpisują własną odpowiedź.", "Każda runda zaczyna się od 0,1 s i ma stałą sekwencję: 0,5 s, 2 s, 8 s oraz 15 s.", "Przycisk Skip przechodzi do następnego czasu tego samego utworu; dopiero Skip po 15 s kończy odsłuch.", "Po ostatniej rundzie zobaczycie pełne wyniki oraz zapis każdej piosenki i odpowiedzi."], allowReports: false, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "songspot-solo", symbol: "🎧", art: "music-songspot", audience: "music", badges: ["new"], collections: ["tiktok"], render: renderSongSpotGame, defaultSettings: songSpotDefaults,
+    id: "songspot", name: "Zgadnij utwór", description: "Rozpoznajcie tę samą piosenkę po krótkim fragmencie i zdobądźcie punkty za szybkość.", help: ["W pokoju wszyscy słuchają tego samego utworu i wpisują własną odpowiedź.", "Każda runda zaczyna się od 0,1 s i ma stałą sekwencję: 0,5 s, 2 s, 8 s oraz 15 s.", "Przycisk Skip przechodzi do następnego czasu tego samego utworu; dopiero Skip po 15 s kończy odsłuch.", "Po ostatniej rundzie zobaczycie pełne wyniki oraz zapis każdej piosenki i odpowiedzi."], allowReports: false, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "songspot-solo", symbol: "🎧", art: "music-songspot", audience: "music", collections: ["tiktok"], render: renderSongSpotGame, defaultSettings: songSpotDefaults,
   },
   "playlista-cup": {
     id: "playlista-cup", name: "Turniej hitów", description: "Losuj 8–128 piosenek, odsłuchaj każdą parę i wybieraj zwycięzców aż do finału.",
     help: ["Wybierz 8, 16, 32, 64 lub 128 losowych utworów i pulę polską, globalną albo mieszaną.", "Długość każdego odsłuchu możesz ustawić na 5, 10, 15, 20 lub 30 sekund.", "Przy każdym zestawie zobaczysz szacowany czas gry; duże turnieje mają ostrzeżenia.", "Wybieraj zwycięzców kolejnych par aż do finału. Podsumowanie pokazuje wszystkie wybory."],
     allowReports: false, players: "Tryb solo", minPlayers: 1, maxPlayers: 1, supportsLobby: false, supportsSolo: true,
-    symbol: "🏆", art: "music-arena", audience: "music", badges: ["new"], render: renderPlaylistTournament, soloRender: renderPlaylistTournament, defaultSettings: {},
+    symbol: "🏆", art: "music-arena", audience: "music", render: renderPlaylistTournament, soloRender: renderPlaylistTournament, defaultSettings: {},
   },
   "songspot-solo": {
-    id: "songspot-solo", name: "Zgadnij utwór · Solo", description: "Rozpoznaj piosenkę po krótkim preview i buduj streak.", help: ["Każdy utwór zaczyna się od 0,1 s, a potem możesz przechodzić do 0,5 s, 2 s, 8 s i 15 s.", "Każdy próg możesz odtwarzać wielokrotnie — Skip przechodzi do następnego czasu tego samego utworu.", "Skip na ostatnim progu albo błędna odpowiedź kończy serię, a trafienie prowadzi do następnej rundy.", "Dostępne są osobne katalogi globalny i polski."], allowReports: false, players: "Tryb solo", minPlayers: 1, maxPlayers: 1, supportsLobby: false, supportsSolo: true, symbol: "🎧", art: "music-songspot", audience: "music", badges: ["new"], hiddenFromLibrary: true, render: renderSongSpotSolo, soloRender: renderSongSpotSolo, defaultSettings: songSpotDefaults,
+    id: "songspot-solo", name: "Zgadnij utwór · Solo", description: "Rozpoznaj piosenkę po krótkim preview i buduj streak.", help: ["Każdy utwór zaczyna się od 0,1 s, a potem możesz przechodzić do 0,5 s, 2 s, 8 s i 15 s.", "Każdy próg możesz odtwarzać wielokrotnie — Skip przechodzi do następnego czasu tego samego utworu.", "Skip na ostatnim progu albo błędna odpowiedź kończy serię, a trafienie prowadzi do następnej rundy.", "Dostępne są osobne katalogi globalny i polski."], allowReports: false, players: "Tryb solo", minPlayers: 1, maxPlayers: 1, supportsLobby: false, supportsSolo: true, symbol: "🎧", art: "music-songspot", audience: "music", hiddenFromLibrary: true, render: renderSongSpotSolo, soloRender: renderSongSpotSolo, defaultSettings: songSpotDefaults,
   },
 };
 
