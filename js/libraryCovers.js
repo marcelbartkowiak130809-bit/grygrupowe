@@ -532,6 +532,9 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-kwadraty": `<div class="other-cover board-cover bc-squares" aria-hidden="true">
+    <span class="bc-squares-sheet"><i>K</i><i>W</i><b data-cover-motion></b></span>
+  </div>`,
   "board-domino": `<div class="other-cover board-cover bc-domino" aria-hidden="true">
     <div class="bc-domino-row">${dominoTile(1,3)}${dominoTile(3,2)}${dominoTile(2,4,true)}</div>
     <i class="bc-domino-join" data-cover-motion></i><i class="bc-domino-spark" data-cover-motion>✨</i>

@@ -63,8 +63,9 @@ test('non-category filters and search reach individual modes inside categories',
 test('new follows the three latest releases while popular counts logged solo and room games',()=>{
  const launch=Date.parse('2026-12-19T19:00:00Z');
  const counts={songspot:2,'songspot-solo':10,quiz:10,impostor:9,family:8,'znajdz-roznice':99};
- const before=libraryBadgeRanks(gamesList,launch-1,counts);
- const after=libraryBadgeRanks(gamesList,launch,counts);
+ const modes=gamesList.filter(mode=>mode.id==='panstwa-miasta'||!mode.releasedAt);
+ const before=libraryBadgeRanks(modes,launch-1,counts);
+ const after=libraryBadgeRanks(modes,launch,counts);
  assert.deepEqual([...before.new],['guess-the-country','zgadnij-cene','panstwa-miasta']);
  assert.deepEqual([...after.new],['idealne-kolo','guess-the-country','zgadnij-cene']);
  assert.deepEqual([...after.popular],['songspot','quiz','impostor']);

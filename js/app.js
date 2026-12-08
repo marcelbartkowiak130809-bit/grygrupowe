@@ -21,7 +21,7 @@ import { claimAdventDatabase } from "./firebase.js?v=20261208-13";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261208-13";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261208-13";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261208-13";
-import { gamesList, getGameMode } from "./games.js?v=20261208-13";
+import { gamesList, getGameMode } from "./games.js?v=20261208-15";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261208-13";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261208-13";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261208-13";
@@ -74,17 +74,17 @@ let stopMobileHeader = () => {};
 let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
-import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261208-13";
+import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261208-15";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261208-13";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-13";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-13";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-15";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-15";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-13";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-15";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261208-13";
-import { playerMini, renderRoom } from "./room.js?v=20261208-13";
+import { playerMini, renderRoom } from "./room.js?v=20261208-15";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261208-13";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261208-13";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261208-13";
@@ -92,7 +92,7 @@ import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261208-1
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261208-13";
 import { loadPresenceUsers } from "./firebase.js?v=20261208-13";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261208-13";
+import { scheduleBot } from "./botController.js?v=20261208-15";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261208-13";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261208-13";
 import { potionPackById } from "./potionPacks.js?v=20261208-13";
@@ -1141,6 +1141,7 @@ const additionalModeRewardConfig = Object.freeze({
   [countryGuessMode]: {point:5,scoreCap:12,winner:20,xp:35},
   "board-cztery": { participation:50, point:12, scoreCap:8, winner:70, xp:60 },
   "board-memory": { participation:45, point:10, scoreCap:8, winner:65, xp:55 },
+  "board-kwadraty": { participation:45, point:9, scoreCap:10, winner:65, xp:55 },
   "board-domino": { participation:45, point:9, scoreCap:10, winner:65, xp:55 },
   "board-zgadnij-kto": { participation:25, point:5, scoreCap:1, winner:30, xp:35 },
 
@@ -2056,7 +2057,7 @@ function repairGameStateForPlayers(room) {
     const minPlayers = Math.max(2, Number(mode.minPlayers) || 2);
     if (order.length < minPlayers && !["result", "gameSummary"].includes(game.phase)) {
       game.phase = "result"; game.finished = true; game.phaseEndsAt = 0; game.winners = order.length === 1 ? [...order] : []; game.winner = game.winners[0] || "";
-      if (game.winners.length) game.scores[game.winners[0]] = (Number(game.scores[game.winners[0]]) || 0) + 1;
+      if (game.winners.length && room.gameMode !== "board-kwadraty") game.scores[game.winners[0]] = (Number(game.scores[game.winners[0]]) || 0) + 1;
       changed = true;
     }
     if (!Number.isFinite(Number(game.turnIndex)) || Number(game.turnIndex) < 0 || Number(game.turnIndex) >= Math.max(1, order.length)) { game.turnIndex = 0; changed = true; }
@@ -3435,6 +3436,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     const memory=room.gameMode==="board-memory";
     return mutateRoomGame((game,current)=>{
       if(expected.phase&&game.phase!==expected.phase)return "Stan gry już się zmienił.";
+      if(expected.squaresMove != null && game.moveCount !== expected.squaresMove)return "Ktoś już wykonał ruch.";
       if(memory&&expected.memoryMoment&&memoryMomentKey(game)!==expected.memoryMoment)return "Karty już się zmieniły.";
       if(expected.phaseEndsAt&&Number(game.phaseEndsAt)!==Number(expected.phaseEndsAt)&&(action==="timeout"||current.gameMode===letterTableMode))return "Czas na ten ruch już minął.";
       return BoardEngine.action(game,state.currentUser,action,payload,current.players,current.settings);
@@ -3470,7 +3472,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   boardRestart(){
     const room=activeRoom();
     if(!room||room.hostUid!==state.currentUser||room.gameMode?.startsWith("board-")!==true) return message("Tylko host może rozpocząć ponowny mecz.","info");
-    const replayable=["board-szachy",letterTableMode].includes(room.gameMode);
+    const replayable=["board-szachy","board-kwadraty",letterTableMode].includes(room.gameMode);
     const after=room.gameMode===letterTableMode ? current=>{ current.status="playing"; } : undefined;
     return mutateRoomGame((game,current)=>{
       if(game.phase!=="result") return "Mecz jeszcze trwa.";
@@ -4021,7 +4023,7 @@ function renderNow(options = {}) {
   if (!chartForecast) stopChartForecastView();
   const chess = screen === "game" && markerRoom?.gameMode === "board-szachy";
   const preserveChess = softRender && chess && oldView?.querySelector("[data-chess-game]");
-  const preserveMemory = softRender && screen === "game" && markerRoom?.gameMode === "board-memory" && oldView?.querySelector(".board-game-page");
+  const preservePatchedBoard = softRender && screen === "game" && ["board-memory","board-kwadraty"].includes(markerRoom?.gameMode) && oldView?.querySelector(".board-game-page");
   const preserveHangman = previousScope === scope && screen === "game" && markerRoom?.gameMode === "hangman" && oldView?.querySelector(".hangman-page");
   const cityCountry = screen === "game" && markerRoom?.gameMode === cityCountryMode;
   const preserveCityCountry = cityCountry && previousScope === scope && oldView?.querySelector(".city-page");
@@ -4050,7 +4052,7 @@ function renderNow(options = {}) {
   const preservePriceGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===priceGuessMode && oldView?.querySelector("[data-price-game]");
   const preserveCountryGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===countryGuessMode && oldView?.querySelector("[data-country-game]");
   const preserveMix = softRender && screen === "game" && markerRoom?.gameMode === mixMode && oldView?.querySelector(".mix-page");
-  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preserveMemory || preserveHangman || preserveCityCountry || preserveChartForecast || preservePerfectCircle || preserveSpotDifferences || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveSongSpot || preserveMix ? oldView : document.createElement("div");
+  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preservePatchedBoard || preserveHangman || preserveCityCountry || preserveChartForecast || preservePerfectCircle || preserveSpotDifferences || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveSongSpot || preserveMix ? oldView : document.createElement("div");
   if (oldView !== view) {
     if (oldView) oldView.replaceWith(view);
     else root.append(view);
@@ -4073,7 +4075,7 @@ function renderNow(options = {}) {
   if (!keepsTrackAudio) Audio.stopAllTrackAudio({clearPlayback:true});
   Audio.setMusicSuppressed((screen === "game" && ["popularnosc-hitow", "pojedynek-hitow", "bitwa-hitow", "dokoncz-tekst", "songspot"].includes(activeMode)) || (screen === "solo" && ["popularnosc-solo", "dokoncz-tekst", "songspot", "songspot-solo", "playlista-cup"].includes(state.selectedGameMode)));
   if(!wouldYouRather) stopWouldYouRather();
-  if (!preserveRoom && !preserveAuctionResult && !preserveAuctionBattle && !preserveQuizCasual && !preserveTypeRace && !preserveChess && !preserveMemory && !preserveHangman && !preserveCityCountry && !preserveChartForecast && !preserveLetterTable && !preserveWouldYouRather) view.className = `route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} ${softRender || onPrerenderedRoute ? "soft-route" : "initial-route"}`;
+  if (!preserveRoom && !preserveAuctionResult && !preserveAuctionBattle && !preserveQuizCasual && !preserveTypeRace && !preserveChess && !preservePatchedBoard && !preserveHangman && !preserveCityCountry && !preserveChartForecast && !preserveLetterTable && !preserveWouldYouRather) view.className = `route-view route-${String(screen).replace(/[^a-z0-9_-]/gi, "-")} ${softRender || onPrerenderedRoute ? "soft-route" : "initial-route"}`;
   if(screen!=="game") { identityVoiceChat.stop(); stopMinecraftTimer(); stopLyricsTimer(); stopLyricsSoloTimer(); }
   if(!["platform","room","game"].includes(screen)&&!screen.startsWith("public:"))deactivatePublicAds();
   if (screen === "three-fronts") {

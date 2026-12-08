@@ -36,7 +36,8 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-13";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261208-13";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-13";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-15";
+import { squaresInfo, squaresMode } from "./squares.js?v=20261208-15";
 import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261208-13";
@@ -465,6 +466,11 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pierwszy pełny zestaw przyspiesza odliczanie do ×2, skracając pozostały czas o połowę.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, supportsBots:true, standardRoomOnly:true,
     symbol:"🔠", art:"city-country", audience:"board", releasedAt:"2026-11-29T20:45:19+01:00", render:renderCityCountry, defaultSettings:cityCountryDefaults,
+  },
+  [squaresMode]: {
+    ...squaresInfo, help:squaresInfo.rules, symbol:squaresInfo.icon, audience:"board",
+    releasedAt:"2026-12-08T19:20:00+01:00",
+    allowReports:true, supportsLobby:true, supportsSolo:false, render:renderBoardGame, defaultSettings:boardModeDefaults[squaresMode],
   },
   "board-domino": {
     id:"board-domino", name:"Domino", description:"Dokładaj kostki do łańcucha, dobieraj sprytnie i pozbądź się ręki jako pierwszy.", help:["Dokładaj kostkę do lewego albo prawego końca łańcucha.","Jeśli nie masz ruchu, dobierz kostkę z talii.","Gdy nikt nie może już zagrać, wygrywa najlżejsza ręka."], allowReports:true, players:"2–4 osoby", minPlayers:2, maxPlayers:4, supportsLobby:true, supportsSolo:false, symbol:"🁫", art:"board-domino", audience:"board", render:renderBoardGame, defaultSettings:boardModeDefaults["board-domino"],
