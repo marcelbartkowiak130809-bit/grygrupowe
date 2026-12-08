@@ -532,6 +532,7 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-znikajace-biurko": `<div class="other-cover board-cover bc-desk" aria-hidden="true"><div class="bc-desk-items"><span>📒</span><span class="bc-desk-missing" data-cover-motion>✏️</span><span>🎲</span></div></div>`,
   "board-skladana-historyjka": `<div class="other-cover board-cover bc-folded-story" aria-hidden="true"><svg viewBox="0 0 152 108">
     <path d="M17 25h99v63H17z" fill="#c69d6c" stroke="#e8c89f" stroke-width="2"/>
     <path d="M27 21h105v63H27z" fill="#f3deb7" stroke="#fdf1d5" stroke-width="2"/>
