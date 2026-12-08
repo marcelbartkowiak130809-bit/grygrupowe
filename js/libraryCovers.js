@@ -532,6 +532,12 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-kapsle": `<div class="other-cover board-cover bc-caps" aria-hidden="true"><svg viewBox="0 0 180 100">
+    <path d="M22 75h55l47-49h33" fill="none" stroke="#f7edc9" stroke-width="37" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 75h55l47-49h33" fill="none" stroke="#343c43" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 75h55l47-49h33" fill="none" stroke="#f7edc988" stroke-width="1" stroke-dasharray="4 5"/>
+    <g class="bc-caps-disc" data-cover-motion><circle cx="34" cy="74" r="13" fill="#58c2d2" stroke="#e1f4dd" stroke-width="4" stroke-dasharray="2 2"/><circle cx="34" cy="74" r="6" fill="#adedef"/></g>
+  </svg></div>`,
   "board-kolko-krzyzyk": `<div class="other-cover board-cover bc-tic" aria-hidden="true"><svg viewBox="0 0 115 102" fill="none" stroke-linecap="round">
     <path d="M37 5v92m38-92v92M9 34h94m-94 34h94" stroke="#dacaf178" stroke-width="2"/>
     <g stroke="#c3eaff" stroke-width="5"><path d="m15 13 13 13m0-13L15 26m35 18 13 13m0-13L50 57"/><path class="bc-tic-mark" data-cover-motion pathLength="1" d="m87 77 13 13m0-13L87 90"/></g>

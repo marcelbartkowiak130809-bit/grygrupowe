@@ -21,7 +21,7 @@ import { claimAdventDatabase } from "./firebase.js?v=20261208-13";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261208-13";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261208-13";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261208-13";
-import { gamesList, getGameMode } from "./games.js?v=20261208-17";
+import { gamesList, getGameMode } from "./games.js?v=20261208-18";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261208-13";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261208-13";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261208-13";
@@ -74,17 +74,17 @@ let stopMobileHeader = () => {};
 let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
-import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261208-17";
+import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261208-18";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261208-13";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-17";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-17";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-18";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-18";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-17";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-18";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261208-13";
-import { playerMini, renderRoom } from "./room.js?v=20261208-17";
+import { playerMini, renderRoom } from "./room.js?v=20261208-18";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261208-13";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261208-13";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261208-13";
@@ -92,7 +92,7 @@ import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261208-1
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261208-13";
 import { loadPresenceUsers } from "./firebase.js?v=20261208-13";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261208-17";
+import { scheduleBot } from "./botController.js?v=20261208-18";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261208-13";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261208-13";
 import { potionPackById } from "./potionPacks.js?v=20261208-13";
@@ -1141,6 +1141,7 @@ const additionalModeRewardConfig = Object.freeze({
   [countryGuessMode]: {point:5,scoreCap:12,winner:20,xp:35},
   "board-cztery": { participation:50, point:12, scoreCap:8, winner:70, xp:60 },
   "board-memory": { participation:45, point:10, scoreCap:8, winner:65, xp:55 },
+  "board-kapsle": { participation:45, point:10, scoreCap:1, winner:65, xp:55 },
   "board-kolko-krzyzyk": { participation:30, point:10, scoreCap:1, winner:45, xp:45 },
   "board-kropki": { participation:45, point:9, scoreCap:10, winner:65, xp:55 },
   "board-kwadraty": { participation:45, point:9, scoreCap:10, winner:65, xp:55 },
@@ -3474,7 +3475,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   boardRestart(){
     const room=activeRoom();
     if(!room||room.hostUid!==state.currentUser||room.gameMode?.startsWith("board-")!==true) return message("Tylko host może rozpocząć ponowny mecz.","info");
-    const replayable=["board-szachy","board-kwadraty","board-kropki","board-kolko-krzyzyk",letterTableMode].includes(room.gameMode);
+    const replayable=["board-szachy","board-kwadraty","board-kropki","board-kolko-krzyzyk","board-kapsle",letterTableMode].includes(room.gameMode);
     const after=room.gameMode===letterTableMode ? current=>{ current.status="playing"; } : undefined;
     return mutateRoomGame((game,current)=>{
       if(game.phase!=="result") return "Mecz jeszcze trwa.";
@@ -4025,7 +4026,7 @@ function renderNow(options = {}) {
   if (!chartForecast) stopChartForecastView();
   const chess = screen === "game" && markerRoom?.gameMode === "board-szachy";
   const preserveChess = softRender && chess && oldView?.querySelector("[data-chess-game]");
-  const preservePatchedBoard = softRender && screen === "game" && ["board-memory","board-kwadraty","board-kropki","board-kolko-krzyzyk"].includes(markerRoom?.gameMode) && oldView?.querySelector(".board-game-page");
+  const preservePatchedBoard = softRender && screen === "game" && ["board-memory","board-kwadraty","board-kropki","board-kolko-krzyzyk","board-kapsle"].includes(markerRoom?.gameMode) && oldView?.querySelector(".board-game-page");
   const preserveHangman = previousScope === scope && screen === "game" && markerRoom?.gameMode === "hangman" && oldView?.querySelector(".hangman-page");
   const cityCountry = screen === "game" && markerRoom?.gameMode === cityCountryMode;
   const preserveCityCountry = cityCountry && previousScope === scope && oldView?.querySelector(".city-page");
