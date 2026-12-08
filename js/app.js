@@ -21,7 +21,7 @@ import { claimAdventDatabase } from "./firebase.js?v=20261202-5";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261202-5";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261202-5";
 import { gameCategory, libraryCategories } from "./gameCategories.js?v=20261118-30";
-import { gamesList, getGameMode } from "./games.js?v=20261207-2";
+import { gamesList, getGameMode } from "./games.js?v=20261208-1";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261201-1";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261202-5";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261202-5";
@@ -77,14 +77,14 @@ let renderedTopBar = "";
 import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261202-9";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261201-1";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261207-2";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261207-2";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-1";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-1";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261207-2";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-1";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261124-6";
-import { playerMini, renderRoom } from "./room.js?v=20261207-2";
+import { playerMini, renderRoom } from "./room.js?v=20261208-1";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261201-1";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261201-1";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261201-1";
@@ -1450,7 +1450,7 @@ function routeFromUrlIfNeeded() {
     if (isModeLocked(mode.id)) { setUrlRoute("", ""); message(lockedModeMessage(mode), "info"); Router.go("platform"); return true; }
     state.selectedGameMode = initialUrlRoute.mode; persistSession(); setModeUrl(state.selectedGameMode);
     const destination = mode.supportsSolo && !mode.supportsLobby ? "solo" : "lobby";
-    if (["minecraft-journey",chartForecastSoloMode,"co-wolisz"].includes(mode.id)) { Router.go("solo"); return true; }
+    if (["minecraft-journey",chartForecastSoloMode,"co-wolisz","idealne-kolo"].includes(mode.id)) { Router.go("solo"); return true; }
     if (profile()) Router.go(destination);
     else if (!state.inviteAuthPrompted && !document.querySelector(".auth-modal")) { state.inviteAuthPrompted = true; state.afterLogin = destination; actions.openAuth({ title:`Zaloguj się, aby zagrać w ${mode.name}` }); }
     return true;
@@ -3940,6 +3940,8 @@ function renderNow(options = {}) {
   const chartForecastSolo = screen === "solo" && state.selectedGameMode === chartForecastSoloMode;
   const chartForecast = chartForecastSolo || (screen === "game" && gameplayRoom?.gameMode === chartForecastMode);
   const preserveChartForecast = softRender && chartForecast && oldView?.querySelector("[data-chart-forecast]");
+  const perfectCircle = screen === "solo" && state.selectedGameMode === "idealne-kolo";
+  const preservePerfectCircle = perfectCircle && previousScope === scope && oldView?.querySelector(".circle-page");
   stopChartForecastTimer();
   stopPriceGuessTimer();
   stopCountryGuessTimer();
@@ -3975,7 +3977,7 @@ function renderNow(options = {}) {
   const preservePriceGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===priceGuessMode && oldView?.querySelector("[data-price-game]");
   const preserveCountryGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===countryGuessMode && oldView?.querySelector("[data-country-game]");
   const preserveMix = softRender && screen === "game" && markerRoom?.gameMode === mixMode && oldView?.querySelector(".mix-page");
-  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preserveMemory || preserveHangman || preserveCityCountry || preserveChartForecast || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveSongSpot || preserveMix ? oldView : document.createElement("div");
+  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preserveMemory || preserveHangman || preserveCityCountry || preserveChartForecast || preservePerfectCircle || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveSongSpot || preserveMix ? oldView : document.createElement("div");
   if (oldView !== view) {
     if (oldView) oldView.replaceWith(view);
     else root.append(view);
@@ -4040,6 +4042,15 @@ function renderNow(options = {}) {
     }));
   }
   if(screen.startsWith("public:")) return finish(renderPublicPage(view,screen,actions));
+  if (perfectCircle) {
+    if (preservePerfectCircle) return finish();
+    return finish(import("./perfectCircle.js?v=1").then(({renderPerfectCircle}) => {
+      if (view.isConnected) renderPerfectCircle(view, () => actions.goLibraryCategory("knowledge"));
+    }).catch(() => {
+      if (!view.isConnected) return;
+      view.innerHTML = '<main class="page"><section class="panel"><h1>Idealne koło</h1><p role="status">Nie udało się wczytać gry. Odśwież stronę, aby spróbować ponownie.</p><a href="/wiedza">← Wiedza</a></section></main>';
+    }));
+  }
   const requestedMusic = screen === "solo" ? state.selectedGameMode : ["room", "game"].includes(screen) ? activeMode : "";
   if (!musicModeReady(requestedMusic)) return finish(renderMusicLoader(view, requestedMusic));
   if(chartForecastSolo) return finish(renderChartForecastSolo(view,()=>actions.goLibraryCategory("knowledge")));
@@ -4315,7 +4326,7 @@ window.addEventListener("offline", () => { state.networkOnline = false; updateCo
 const entryUrl = window.location.href;
 const entryMode = initialUrlRoute.mode && getGameMode(initialUrlRoute.mode);
 const launchLocalSolo = !initialUrlRoute.room && !state.activeRoomId && entryMode?.supportsSolo &&
-  !entryMode.supportsLobby && !isModeLocked(entryMode.id) && (profile() || ["minecraft-journey",chartForecastSoloMode,"co-wolisz"].includes(entryMode.id));
+  !entryMode.supportsLobby && !isModeLocked(entryMode.id) && (profile() || ["minecraft-journey",chartForecastSoloMode,"co-wolisz","idealne-kolo"].includes(entryMode.id));
 let onlineServicesReady;
 function startOnlineServices() {
   onlineServicesReady ??= initFirebaseAuth().catch(() => false).then(online => {

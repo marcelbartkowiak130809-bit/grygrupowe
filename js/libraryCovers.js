@@ -149,6 +149,14 @@ const chartFrames = new WeakMap();
 const flagCoverOptions = [["jp","Japonia"],["br","Brazylia"],["se","Szwecja"],["ca","Kanada"]];
 const flagUrl = code => `/assets/country-flags/${code}.svg`;
 const knowledgeCovers = {
+  "idealne-kolo": `<div class="circle-cover" aria-hidden="true">
+    <svg viewBox="0 0 170 100" fill="none">
+      <path d="M37 20v60m24-60v60m24-60v60m24-60v60m24-60v60M37 26h96M37 50h96M37 74h96" stroke="#9aeaff" opacity=".19"/>
+      <circle class="cover-guide" cx="85" cy="50" r="34"/>
+      <path class="cover-trail" pathLength="100" stroke-width="4" d="M110 27C99 13 79 11 63 23S44 56 60 72s40 16 53 0c9-11 11-27 4-37"/>
+      <circle class="cover-tip" cx="85" cy="50" r="3"/>
+    </svg>
+  </div>`,
   "dorysuj-wykres": `<div class="other-cover knowledge-cover knowledge-chart" aria-hidden="true">
     <div class="knowledge-chart-board">
       <svg viewBox="0 0 216 96" preserveAspectRatio="none" aria-hidden="true">

@@ -43,7 +43,7 @@ import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=2026120
 import { renderLastBackpack } from './lastBackpack.js?v=20261201-1';
 import { mixMode, renderMixGame } from "./mixGames.js?v=20261201-1";
 import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261202-16";
-import { renderCityCountry } from "./cityCountryView.js?v=20261207-2";
+import { renderCityCountry } from "./cityCountryView.js?v=20261208-1";
 import { renderAlexJourney } from './alexJourney.js?v=20261201-1';
 import { charadesDefaults, renderCharadesGame } from "./charades.js?v=20261201-1";
 import { hangmanDefaults, renderHangmanGame } from "./hangman.js?v=20261204-1";
@@ -227,6 +227,12 @@ export const gamesRegistry = {
     description:"Dorysuj pięć wykresów i sprawdź swoją średnią trafność.",
     players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
     symbol:"📈", art:"chart-forecast", audience:"knowledge", hiddenFromLibrary:true,
+  },
+  "idealne-kolo": {
+    id:"idealne-kolo", name:"Idealne koło",
+    description:"Narysuj koło jednym ruchem, porównaj je z idealnym okręgiem i pobij swój rekord.",
+    players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
+    symbol:"◎", art:"perfect-circle", audience:"knowledge", badges:["new"],
   },
   [priceGuessMode]: {
     id:priceGuessMode,name:"Zgadnij cenę",
