@@ -1,4 +1,4 @@
-import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=4";
+import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=5";
 
 export function differenceAt(spots, x, y) {
   let closest = -1;

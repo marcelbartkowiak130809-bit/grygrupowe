@@ -200,6 +200,14 @@ const sceneDetails = [
 export const differenceLevels = locations.flatMap((location,index) => location.palettes.map((palette,variant) =>
   ({ id:index*3+variant, location, palette, variant, details:sceneDetails[index] })));
 
+// Shared poses add variety to both pictures before applying the actual differences.
+const naturalPoses = {
+  fish: [[-14,1],[9,-1],[27,1],[-28,-1],[4,1],[-8,-1]],
+  bird: [[-21,1],[16,1],[-5,1],[28,1]],
+  gull: [[-16,1],[12,-1],[-7,-1],[24,1]],
+};
+const straightUp = new Set(["cloud","pine","tree","cactus","plant","bottle","lamp","lantern","jar","buoy","flag"]);
+
 export function makeDifferencePair({id, location, palette, variant, details}) {
   const count = 4 + variant;
   const changes = new Map();
@@ -210,16 +218,26 @@ export function makeDifferencePair({id, location, palette, variant, details}) {
     changes.set(index,(changes.size+id)%4);
   }
   const paletteFor = index => location.colors[(index+variant)%location.colors.length];
-  const draw = (kind,x,y,scale,color,angle=0) =>
-    `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${sprites[kind](color)}</g>`;
-  const base = location.backdrop(palette) + location.props.map(([kind,x,y,scale=1],index)=>
-    draw(kind,x,y,scale,paletteFor(index))).join("");
-  const render = altered => base + details.map(([kind,x,y,scale=.67],index)=>{
-    const change = altered ? changes.get(index) : undefined;
+  function draw([kind,x,y],scale,index,change) {
     if (change === 0) return "";
+    const poses = naturalPoses[kind];
+    let [angle,facing] = poses?.[(index+variant)%poses.length] ?? [0,1];
+    if (change === 3) {
+      if (kind === "fish" || kind === "gull") {
+        facing *= -1;
+        angle *= -1;
+      } else {
+        angle += (index%2 ? -1 : 1) * (straightUp.has(kind) ? 58 : 72);
+      }
+    }
     const color = paletteFor(index+(change===1 ? 2 : 0));
-    return draw(kind,x,y,scale*(change===2 ? .71 : 1),color,change===3 ? (kind==="bead" ? 65 : 40) : 0);
-  }).join("");
+    const size = scale * (change===2 ? .53 : 1);
+    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size*facing} ${size})">${sprites[kind](color)}</g>`;
+  }
+  const base = location.backdrop(palette) + location.props.map((prop,index)=>
+    draw(prop,prop[3] ?? 1,index)).join("");
+  const render = altered => base + details.map((detail,index)=>
+    draw(detail,detail[3] ?? .67,index,altered ? changes.get(index) : undefined)).join("");
   return {
     name:location.name,
     images:[render(false),render(true)],
