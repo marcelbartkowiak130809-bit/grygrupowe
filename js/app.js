@@ -4133,7 +4133,7 @@ function renderNow(options = {}) {
   }
   if (spotDifferences) {
     if (preserveSpotDifferences) return finish();
-    return finish(import("./spotDifferences.js?v=5").then(({renderSpotDifferences}) => {
+    return finish(import("./spotDifferences.js?v=6").then(({renderSpotDifferences}) => {
       if (view.isConnected) renderSpotDifferences(view, {back:() => actions.goLibraryCategory("other"), playSound:name => Audio.play(name)});
     }).catch(() => {
       if (!view.isConnected) return;

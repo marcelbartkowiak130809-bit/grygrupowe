@@ -66,6 +66,16 @@ const sprites = {
   bead:c=>ellipse(0,1,9,7,c)+ellipse(-2,-2,2,2,shine)+ellipse(0,1,1.5,1.5,ink),
   acorn:c=>ellipse(0,2,6,9,c)+path("M-8-3Q0-13 8-3L6 0H-6Z","#80586a")+line("M0-8l3-4",leaf),
   button:c=>ellipse(0,0,8,8,c)+line("M-2-2l4 4m0-4-4 4",cream,1.5),
+  butterfly:c=>ellipse(-7,-5,9,7,c)+ellipse(7,-5,9,7,c)+ellipse(-5,5,6,6,c)+ellipse(5,5,6,6,c)+line("M0-8v16m0-15-4-5m4 5 4-5",ink,2)+ellipse(-8,-5,2,2,shine)+ellipse(8,-5,2,2,shine),
+  bee:c=>ellipse(-4,-7,7,5,"#def6f3")+ellipse(4,-7,6,5,"#def6f3")+ellipse(0,1,13,7,c)+path("M-6-5H-2L-3 7h-5zM2-6h5L6 8H2Z",ink)+ellipse(9,-1,1.4,1.4,ink),
+  penguin:c=>ellipse(0,14,13,3,shade)+ellipse(0,0,11,15,c)+ellipse(3,5,7,9,cream)+ellipse(5,-5,1.6,1.6,ink)+path("M8-3l8 3-8 3zM-5 12l-5 4h7zm8 0 7 4H2z","#dfab62"),
+  skater:c=>ellipse(3,14,10,3,shade)+line("M-5 12h16l4-3m-14-1v4m7-4v4","#cedeeb",2)+path("M-7-15H4V0L14 3v6H-7Z",c)+line("M-5-8h7m-7 4h7m-7 4h7",cream,1.5),
+  flask:c=>path("M-5-15h10v12l9 15q1 4-4 4h-20q-5 0-4-4l9-15z","#c2e0eb")+path("M-11 7q9-4 22 0l3 6q0 3-4 3h-20q-4 0-4-3Z",c)+rect(-7,-17,14,4,ink,2)+ellipse(2,10,2,2,shine),
+  brush:c=>line("M-9 13 6-4","#7b544e",4)+path("M4-4q-3-7 10-13 3 12-6 15Z",c)+line("M4-5l4 4",cream,2),
+  cart:c=>rect(-16,-9,32,14,c,3)+line("M-13 4h28m0-13 7-5",ink,2)+ellipse(-10,9,4,4,ink)+ellipse(10,9,4,4,ink)+line("M-10-6h20",shine,2),
+  pumpkin:c=>ellipse(0,2,15,10,c)+ellipse(0,2,7,9,c)+line("M-6-5q-5 7 0 14m12-14q5 7 0 14",shine,1.3)+line("M0-7q-2-4 4-7",leaf,2.4),
+  bridgeSign:c=>line("M0-9v24",ink,2.5)+path("M-12-10H7l6 5-6 5h-19z",c)+line("M-8-5h13",cream,1.5),
+  cupola:c=>rect(-13,-3,26,15,c,2)+path("M-16-3 0-15 16-3Z",c)+rect(-3,2,6,10,ink,2)+line("M0-15v-5",cream,2),
 };
 
 const sky = (color,horizon="#fff6c1") => rect(0,0,480,300,color)+
@@ -197,19 +207,69 @@ const sceneDetails = [
   [["gull",153,70],["bird",245,68],["cloud",290,40],["gull",397,89],["buoy",233,145],["boat",284,155,.7],["gull",430,145],["buoy",402,173],["bird",187,123],["bell",106,158],["sprig",28,235],["pebble",83,260],["bloom",152,206],["bloom",120,271],["shell",210,267],["buoy",270,225],["shell",306,246],["buoy",401,268]],
 ];
 
-export const differenceLevels = locations.flatMap((location,index) => location.palettes.map((palette,variant) =>
-  ({ id:index*3+variant, location, palette, variant, details:sceneDetails[index] })));
+const newLocations = [
+  {name:"Łąka pełna motyli", palettes:["#bfdde6","#edd2bc","#d5c9e6","#c0dfd6"], colors:["#e195aa","#efbf70","#7faaa2","#9d98d0"],
+    backdrop:c=>sky(c)+hills("#a0bf99","#82a98d")+path("M0 281q91-32 160-13t320-28v60H0Z","#e5cda9")+grass("#538b6c7f"),
+    props:[["tree",45,152,1.3],["tree",435,165],["cloud",95,65],["kite",298,57],["bloom",106,228],["bloom",357,210],["butterfly",167,172],["butterfly",290,151],["basket",209,259],["mushroom",417,259]],
+    details:[["bird",165,56],["bee",221,91],["cloud",330,97],["butterfly",92,121],["butterfly",223,142],["bee",355,126],["gull",416,86],["bloom",65,208],["bee",136,197],["butterfly",199,204],["sprig",240,209],["bee",284,201],["butterfly",326,184],["bloom",393,204],["sprig",46,264],["acorn",131,267],["bloom",270,258],["butterfly",344,261]]},
+  {name:"Lodowisko przy schronisku", palettes:["#a8c9e1","#c5c6e8","#b8dedc","#dabdd6"], colors:["#dd8b9b","#7995bf","#e9bc72","#679e9b"],
+    backdrop:c=>sky(c)+path("M0 163 75 54l58 89L231 48l69 89 87-61 93 86v138H0z","#91a7c7")+path("M49 93l26-39 24 39-23-8zM196 82l35-34 25 36-25-10z","#f4f4ec")+hills("#d1e0e7","#f2f4eb")+ellipse(244,239,173,47,"#abcfe2")+ellipse(244,237,164,41,"#c6e4ee")+line("M125 233q44-14 109-8m37 22q65 2 105-9","#89b7ce",2)+rect(311,105,66,51,"#ad847e")+path("M298 114l47-33 42 33z","#775e7c")+rect(332,122,16,30,"#f8cb8f",2),
+    props:[["pine",53,172],["pine",129,158],["pine",430,152],["penguin",120,214],["penguin",232,202],["penguin",351,240],["skater",180,250],["skater",291,231],["lantern",54,246],["present",422,257]],
+    details:[["cloud",164,42],["bird",263,50],["cloud",414,54],["star",94,71],["pine",95,151],["pine",265,148],["flag",390,158],["pine",456,192],["penguin",82,194],["skater",155,204],["penguin",206,226],["penguin",260,263],["penguin",326,207],["skater",382,224],["scarf",111,264],["bell",204,276],["lantern",308,269],["present",449,228]]},
+  {name:"Laboratorium kolorów", palettes:["#a7c3d6","#c6b8dc","#abd0bb","#debfcd"], colors:["#83b1d0","#dd94ac","#a9c887","#e6bd77"],
+    backdrop:c=>interior(c,"#99a1b5")+rect(44,40,354,104,"#547185",6)+rect(51,46,340,90,"#355769",3)+line("M61 113q10-14 27 0t27-8m86-45h48m-48 12h38m-38 12h58m58 3 19-17m-5 0h5v5","#9fd6d6",2)+board(185,"#627991")+rect(157,223,168,45,"#bac8ca",6),
+    props:[["telescope",76,151],["flask",151,157],["flask",234,151,1.22],["flask",367,151],["lamp",424,156],["clock",420,70],["book",269,175],["gear",71,247],["bottle",372,253],["box",437,253]],
+    details:[["bead",73,69],["flask",111,76],["gear",154,95],["star",274,68],["flask",291,106],["gear",348,103],["jar",438,116],["flask",114,159],["jar",187,166],["brush",307,168],["bottle",337,164],["jar",391,179],["box",115,232],["gear",144,264],["flask",205,244],["flask",255,249],["bottle",303,255],["bead",405,272]]},
+  {name:"Ogród lampionów", palettes:["#3f5479","#604b78","#426a73","#645576"], colors:["#f0ab73","#aed3a1","#d694b4","#e6cd83"],
+    backdrop:c=>sky(c,"#fae8b5")+hills("#678380","#446d69")+path("M0 273q121-60 241-25t239 5v47H0Z","#8b8b83")+line("M0 48q111 77 236 28t244-19","#263453",2)+line("M104 237q102-56 221-7m-211 10q93-41 202-6","#b7a294",3)+grass("#bed3a274"),
+    props:[["tree",44,161],["tree",435,159],["lantern",96,81],["lantern",224,83],["lantern",343,67],["lantern",406,61],["bloom",141,191],["bloom",360,208],["basket",129,257],["mug",402,258]],
+    details:[["lantern",49,70],["star",137,45],["lantern",163,91],["star",186,49],["lantern",280,75],["star",311,43],["lantern",452,67],["owl",69,150],["bloom",112,153],["butterfly",173,157],["lantern",225,160],["butterfly",281,161],["bloom",330,160],["sprig",52,251],["bottle",179,258],["lantern",231,264],["bloom",312,269],["sprig",446,247]]},
+  {name:"Sad w porze zbiorów", palettes:["#c2d8be","#edc8aa","#d7c8df","#b9dbe5"], colors:["#c98179","#e9b568","#82a88c","#9685b7"],
+    backdrop:c=>sky(c)+hills("#a8b68c","#91ab86")+path("M0 254q49-29 131-10t349-38v94H0Z","#d2b393")+grass("#648c677a")+line("M9 200q201 7 459-23m-459 43q225 3 459-24","#a08272",3),
+    props:[["tree",48,141,1.35],["tree",177,116,1.1],["tree",312,142,1.2],["tree",437,130,1.35],["cart",157,229,1.25],["basket",232,204],["basket",399,229],["pumpkin",91,244],["pumpkin",315,245],["bloom",418,266]],
+    details:[["cloud",100,53],["bird",228,57],["kite",340,65],["fruit",42,122],["fruit",65,141],["fruit",173,100],["bird",208,125],["fruit",312,122],["fruit",424,114],["fruit",451,126],["bee",96,187],["pumpkin",125,197],["fruit",185,260],["fruit",260,242],["jar",280,208],["cart",345,205],["fruit",380,268],["pumpkin",454,218]]},
+  {name:"Pokój perkusisty", palettes:["#b6a8c9","#c2b9d5","#a9c3cf","#d5b3b0"], colors:["#d798a2","#81aaa3","#efbd77","#999bd0"],
+    backdrop:c=>interior(c,"#938398")+rect(50,36,380,110,"#7d6f91",8)+line("M59 66h362m-362 25h362m-362 25h362","#aaa2b9",1.3)+ellipse(237,254,175,25,"#b7a0b7")+ellipse(237,254,158,20,"#c4a8ba")+rect(184,173,100,64,"#a76d88",10)+ellipse(234,202,41,29,"#685775")+ellipse(234,202,34,23,"#d1acbd")+line("M77 229v-53m-23-1h46m280 60v-62m-24 0h47","#6e5f76",4)+ellipse(77,172,26,6,"#d3ad79")+ellipse(379,170,28,6,"#d3ad79"),
+    props:[["picture",86,79],["picture",382,74],["clock",239,60],["lamp",439,194],["cushion",127,234],["book",317,242],["basket",50,264],["mug",281,263],["box",414,265],["plant",322,151]],
+    details:[["bell",134,55],["star",175,84],["picture",131,111],["bell",207,116],["wheel",270,103],["star",319,58],["wreath",341,110],["star",414,113],["book",52,123],["brush",104,201],["jar",155,177],["brush",214,165],["button",249,188],["bottle",291,190],["scarf",350,210],["jar",162,268],["bead",204,268],["box",367,259]]},
+  {name:"Plaża po odpływie", palettes:["#b5d8e6","#eac2af","#c9c4df","#bddccd"], colors:["#d98580","#deb16d","#80aebc","#a597cb"],
+    backdrop:c=>sky(c)+rect(0,125,480,175,"#78b3be")+waves("#e1f4d2a0")+path("M0 200q126 24 245 0t235 18v82H0Z","#eed4a5")+path("M56 265q12-25 53-23t75 11q21 20-60 24t-68-12zm231-23q-4-15 58-19t56 15q5 14-50 13t-64-9z","#a4c9c4")+pebbles("#b39d8475"),
+    props:[["boat",82,148],["boat",373,157],["gull",280,91],["crab",127,249],["crab",325,223],["shell",214,261,1.1],["star",273,264],["parasol",432,231],["basket",396,269],["kite",163,57]],
+    details:[["cloud",72,52],["gull",115,91],["bird",207,72],["gull",421,94],["buoy",139,156],["buoy",218,169],["buoy",274,144],["gull",331,123],["shell",45,230],["pebble",84,268],["shell",173,229],["crab",154,278],["shell",238,219],["pebble",266,230],["shell",317,276],["star",365,227],["shell",450,270],["pebble",454,196]]},
+  {name:"Szwalnia na rogu", palettes:["#dbbbc6","#b9c9d4","#d4c8b3","#b9cebe"], colors:["#a4a8d7","#df8fa0","#77ada3","#e4b46e"],
+    backdrop:c=>interior(c,"#aa8d9d")+window("#adc9df")+rect(43,54,104,75,"#906f88",5)+rect(333,54,104,75,"#906f88",5)+line("M54 82h82m-82 24h82m207-24h83m-83 24h83","#d5afac",3)+board(189,"#8a6c85")+ellipse(242,270,131,18,"#c8a9b5")+path("M198 178h53v-20h35q15 0 15-21v-15h-75q-23 0-23 22Z","#788ca7")+ellipse(293,145,12,12,"#afbbc9"),
+    props:[["scarf",62,161],["scarf",125,155],["cushion",174,169],["jar",325,164],["lamp",410,162],["basket",60,248],["cushion",121,261],["box",227,251],["scarf",330,243],["present",431,262]],
+    details:[["button",66,70],["bead",105,71],["button",137,101],["bead",355,71],["button",394,69],["jar",420,96],["button",81,115],["bead",115,191],["brush",154,136],["button",196,206],["bead",246,175],["jar",352,166],["button",386,214],["jar",93,226],["scarf",162,242],["bead",273,267],["cushion",366,268],["button",449,220]]},
+  {name:"Podróż przez kanion", palettes:["#dbb9a2","#d7afd0","#abd0db","#e9c6a9"], colors:["#db8d72","#aaba85","#f0bf77","#8d91bf"],
+    backdrop:c=>sky(c)+path("M0 165l48-65h66l46 32 19 39h62l29-48 84-26 76 48 50 13v142H0z","#b58281")+path("M0 184l112-84 30 48 30 36 96-9 86-78 16 77 110 30v96H0z","#cc9c88")+path("M0 249q113-13 195-52t285 38v39q-161-70-285-39T0 281z","#82abb4")+line("M66 239q116-22 146-39m65 23q95-15 175 22","#c3d8d1",2)+pebbles("#a77c745c"),
+    props:[["cactus",49,171],["cactus",126,152],["cactus",404,176],["cactus",461,226],["tent",116,257],["tent",336,256],["flag",78,231],["boat",267,219],["cart",420,263],["cloud",114,51]],
+    details:[["bird",61,67],["cloud",211,58],["gull",315,76],["kite",417,54],["pebble",74,138],["cactus",164,176],["pebble",204,150],["cactus",261,154],["bridgeSign",310,167],["cactus",356,156],["pebble",434,201],["lantern",169,252],["sprig",195,275],["bottle",220,255],["buoy",227,209],["pebble",280,270],["lantern",370,268],["cactus",443,274]]},
+  {name:"Na dachach starego miasta", palettes:["#c2bad8","#e2b9a8","#a9c7d0","#cab0c3"], colors:["#d88682","#e3b976","#88b3b4","#a298cf"],
+    backdrop:c=>sky(c)+hills("#9c98b3","#8f8da9")+rect(0,197,480,103,"#b099a7")+
+      Array.from({length:5},(_,i)=>{const x=i*102-17,y=154-i%2*22;return rect(x,y,105,150,i%2?"#a9869b":"#c89e9c")+path(`M${x-4} ${y+4}l56-42 57 42Z`,i%2?"#866384":"#9d6680")+rect(x+13,y+20,17,28,"#f0d7b1",3)+rect(x+64,y+20,17,28,"#a5bacd",3)+line(`M${x+16} ${y+34}h11m42 0h11`,"#685e79",2);}).join("")+
+      line("M0 250h480m-480 17h480","#7c6a84",2),
+    props:[["gull",102,56],["gull",308,66],["kite",190,57],["cupola",116,104],["cupola",338,105],["flag",442,125],["plant",54,218],["plant",218,219],["lantern",320,234],["basket",417,263]],
+    details:[["cloud",48,53],["bird",145,79],["balloon",248,49],["gull",353,89],["bird",431,69],["bell",77,133],["flag",161,127],["bird",221,103],["bell",264,129],["gull",373,129],["clock",116,174],["wreath",184,198],["wreath",293,171],["scarf",392,190],["box",48,267],["plant",153,265],["bottle",233,268],["lantern",367,260]]},
+];
+
+export const differenceLevels = [...locations, ...newLocations].flatMap((location,index) =>
+  location.palettes.map((palette,variant) => ({ location, palette, variant, details:location.details ?? sceneDetails[index] })))
+  .map((level,id)=>({ ...level,id }));
 
 // Shared poses add variety to both pictures before applying the actual differences.
 const naturalPoses = {
   fish: [[-14,1],[9,-1],[27,1],[-28,-1],[4,1],[-8,-1]],
   bird: [[-21,1],[16,1],[-5,1],[28,1]],
   gull: [[-16,1],[12,-1],[-7,-1],[24,1]],
+  butterfly: [[-24,1],[18,1],[-9,-1],[30,1]],
+  bee: [[-18,1],[11,-1],[24,1],[-28,-1]],
+  penguin: [[-6,1],[4,-1],[8,1],[-3,-1]],
 };
 const straightUp = new Set(["cloud","pine","tree","cactus","plant","bottle","lamp","lantern","jar","buoy","flag"]);
+const changesFacing = new Set(["fish","gull","bee","penguin"]);
 
 export function makeDifferencePair({id, location, palette, variant, details}) {
-  const count = 4 + variant;
+  const count = 4 + Math.min(variant, 2);
   const changes = new Map();
   for (let step=0; step<details.length && changes.size<count; step++) {
     const index = (id*7 + step*5)%details.length;
@@ -223,7 +283,7 @@ export function makeDifferencePair({id, location, palette, variant, details}) {
     const poses = naturalPoses[kind];
     let [angle,facing] = poses?.[(index+variant)%poses.length] ?? [0,1];
     if (change === 3) {
-      if (kind === "fish" || kind === "gull") {
+      if (changesFacing.has(kind)) {
         facing *= -1;
         angle *= -1;
       } else {
