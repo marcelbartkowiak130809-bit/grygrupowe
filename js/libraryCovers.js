@@ -532,6 +532,12 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-kropki": `<div class="other-cover board-cover bc-dots" aria-hidden="true"><svg viewBox="0 0 110 86">
+    <path d="M12 12h86M12 34h86M12 56h86M12 78h86M20 5v76M42 5v76M64 5v76M86 5v76" stroke="#fff4"/>
+    <path class="bc-dots-path" data-cover-motion d="M42 34 64 12 86 34 86 56 64 78 42 56Z"/>
+    <g fill="#7be8d6"><circle cx="42" cy="34" r="5"/><circle cx="42" cy="56" r="5"/><circle cx="64" cy="78" r="5"/><circle cx="86" cy="56" r="5"/><circle cx="86" cy="34" r="5"/><circle class="bc-dots-last" data-cover-motion cx="64" cy="12" r="5"/></g>
+    <g fill="#ffd1df"><circle cx="64" cy="34" r="5"/><circle cx="64" cy="56" r="5"/><circle cx="20" cy="56" r="5"/></g>
+  </svg></div>`,
   "board-kwadraty": `<div class="other-cover board-cover bc-squares" aria-hidden="true">
     <span class="bc-squares-sheet"><i>K</i><i>W</i><b data-cover-motion></b></span>
   </div>`,

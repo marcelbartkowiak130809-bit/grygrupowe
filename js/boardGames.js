@@ -12,10 +12,13 @@ import { renderLetterTable } from "./letterTableView.js?v=20261208-13";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261208-15";
 
+import { createDotsGame, dotsAction, dotsDefaults, dotsInfo, dotsMode, dotsSizes, renderDotsBoard } from "./dots.js?v=20261208-16";
+
 export const boardModeDefinitions = [
   chessInfo,
   letterTableInfo,
   squaresInfo,
+  dotsInfo,
   { id:"board-chinczyk", name:"Chińczyk", icon:"🎲", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Rzucaj kostką, wyprowadzaj pionki i zbijaj rywali, zanim oni zrobią to samo.", rules:["Szóstka wyprowadza pionek z bazy.","Po wyrzuceniu szóstki dostajesz dodatkowy rzut.","Pierwszy gracz z czterema pionkami w domu wygrywa."], art:"board-ludo" },
   { id:"board-slowotwor", name:"Słowotwór", icon:"🔤", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Układaj słowa z własnych liter i zbieraj punkty za najciekawsze zagrania.", rules:["Wykorzystuj tylko litery ze swojego stojaka.","Dłuższe słowa i pełny stojak dają więcej punktów.","Jeśli nie masz pomysłu, możesz spasować i dobrać nowe litery."], art:"board-words" },
   { id:"board-statki", name:"Statki", icon:"🚢", players:"2 osoby", minPlayers:2, maxPlayers:2, description:"Ukryj flotę, namierzaj pola przeciwnika i zatop wszystkie jego statki.", rules:["Wybierz dokładnie siedem pól dla swojej floty.","Strzelaj na zmianę — trafione i chybione pola zostają oznaczone.","Zatopienie wszystkich siedmiu pól rywala kończy mecz."], art:"board-ships" },
@@ -31,6 +34,7 @@ export const boardModeDefaults = {
   [letterTableMode]:letterTableDefaults,
   [GUESS_PEOPLE_MODE]:guessPeopleDefaults,
   [squaresMode]:squaresDefaults,
+  [dotsMode]:dotsDefaults,
   "board-chinczyk": { turnTime:45 },
   "board-slowotwor": { turnTime:45, rounds:6 },
   "board-statki": { turnTime:60 },
@@ -58,6 +62,7 @@ export function sanitizeBoardSettings(raw = {}, modeId = "") {
   if (modeId === "board-slowotwor") settings.rounds = clamp(settings.rounds, 3, 12, 6);
   if (modeId === "board-memory") settings.pairs = clamp(settings.pairs, 4, 12, 8);
   if (modeId === squaresMode) settings.boardSize = squaresSizes.includes(Number(settings.boardSize)) ? Number(settings.boardSize) : squaresDefaults.boardSize;
+  if (modeId === dotsMode) settings.boardSize = dotsSizes.includes(Number(settings.boardSize)) ? Number(settings.boardSize) : dotsDefaults.boardSize;
   return settings;
 }
 
@@ -66,7 +71,7 @@ function startTurn(game, index, settings) {
   if (!players.length) return;
   game.turnIndex = ((Number(index) || 0) + players.length) % players.length;
   game.currentUid = players[game.turnIndex];
-  game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode].includes(game.boardMode) ? serverNow() : Date.now());
+  game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode,dotsMode].includes(game.boardMode) ? serverNow() : Date.now());
 }
 
 function finishGame(game, winners = [], finalScores = null) {
@@ -154,6 +159,7 @@ export function createBoardGame(modeId, players, rawSettings = {}) {
   else if(modeId === "board-cztery") game=createConnectFour(players,settings);
   else if(modeId === "board-memory") game=createMemory(players,settings);
   else if(modeId === squaresMode) game=createSquaresGame(playersFor(players,4),settings,serverNow());
+  else if(modeId === dotsMode) game=createDotsGame(playersFor(players,2),settings,serverNow());
   else game=createDomino(players,settings);
   return { ...game, passUses:{}, purchaseUses:{} };
 }
@@ -644,7 +650,7 @@ export const BoardEngine = {
       game.players=activePlayers;
       game.scores=objectOrEmpty(game.scores);
       activePlayers.forEach(player=>{if(!Number.isFinite(Number(game.scores[player])))game.scores[player]=0;});
-      finishGame(game,activePlayers.length===1?activePlayers:[],game.boardMode===squaresMode?game.scores:null);
+      finishGame(game,activePlayers.length===1?activePlayers:[],[squaresMode,dotsMode].includes(game.boardMode)?game.scores:null);
       return;
     }
     game.players=nextPlayers.length?nextPlayers:previousPlayers;game.scores=objectOrEmpty(game.scores);game.players.forEach(player=>{if(!Number.isFinite(Number(game.scores[player])))game.scores[player]=0;});
@@ -652,17 +658,18 @@ export const BoardEngine = {
     if(game.boardMode===letterTableMode)return letterTableAction(game,uid,action,payload,serverNow(),settings,finishGame);
     if(game.phase==="playing"&&game.currentUid&&!game.players.includes(game.currentUid)){
       startTurn(game,Number(game.turnIndex)||0,settings);
-      if(game.boardMode===squaresMode)return;
+      if([squaresMode,dotsMode].includes(game.boardMode))return;
     }
     if(action === "board-extend-time") {
       const placementTurn=game.boardMode==="board-statki"&&game.phase==="placement"&&!game.placementSubmitted?.[uid];
       if(!placementTurn&&(game.phase!=="playing"||game.currentUid!==uid))return "Możesz wydłużyć tylko własny ruch.";
       const currentEnd=Number(game.phaseEndsAt||0);
-      if(!Number.isFinite(currentEnd)||currentEnd<=(["board-memory",squaresMode].includes(game.boardMode)?serverNow():Date.now()))return "Czas na ten ruch już minął.";
+      if(!Number.isFinite(currentEnd)||currentEnd<=(["board-memory",squaresMode,dotsMode].includes(game.boardMode)?serverNow():Date.now()))return "Czas na ten ruch już minął.";
       game.phaseEndsAt=currentEnd+15000;
       return;
     }
     if(game.boardMode===squaresMode)return squaresAction(game,uid,action,payload,settings,serverNow(),finishGame);
+    if(game.boardMode===dotsMode)return dotsAction(game,uid,action,payload,settings,serverNow(),finishGame);
     if(action === "timeout")return timeoutBoard(game,uid,settings);
     if(game.boardMode==="board-chinczyk")return ludoAction(game,uid,action,payload,settings);
     if(game.boardMode==="board-slowotwor")return wordAction(game,uid,action,payload,settings);
@@ -684,10 +691,10 @@ export const BoardEngine = {
 
 export function renderBoardLobbySettings(room, isHost) {
   const mode=room.gameMode,s=sanitizeBoardSettings(room.settings,mode), timeOptions=[15,30,45,60,90,120];
-  if (mode === squaresMode) return `<div class="board-lobby-settings">
-    <label class="setting-row">Rozmiar planszy<select data-board-setting="boardSize" ${isHost?"":"disabled"}>${squaresSizes.map(size=>`<option value="${size}" ${s.boardSize===size?"selected":""}>${size} × ${size} pól</option>`).join("")}</select></label>
-    <label class="setting-row">Czas na kreskę<select data-board-setting="turnTime" ${isHost?"":"disabled"}>${timeOptions.map(time=>`<option value="${time}" ${s.turnTime===time?"selected":""}>${time} s</option>`).join("")}</select></label>
-    <p class="tiny">Po upływie czasu gra dorysuje jedną kreskę.</p>
+  if (mode === squaresMode || mode === dotsMode) return `<div class="board-lobby-settings">
+    <label class="setting-row">Rozmiar planszy<select data-board-setting="boardSize" ${isHost?"":"disabled"}>${(mode===dotsMode?dotsSizes:squaresSizes).map(size=>`<option value="${size}" ${s.boardSize===size?"selected":""}>${size} × ${size} pól</option>`).join("")}</select></label>
+    <label class="setting-row">Czas na ruch<select data-board-setting="turnTime" ${isHost?"":"disabled"}>${timeOptions.map(time=>`<option value="${time}" ${s.turnTime===time?"selected":""}>${time} s</option>`).join("")}</select></label>
+    <p class="tiny">${mode === dotsMode ? "Upływ czasu liczy się jako pas." : "Po upływie czasu gra dorysuje jedną kreskę."}</p>
   </div>`;
   if (mode === GUESS_PEOPLE_MODE || mode === chessMode) {
     const select = (key, label, options) => `<label class="setting-row"><span>${label}</span><select data-board-setting="${key}" ${isHost ? "" : "disabled"}>${options.map(([value, text]) => `<option value="${value}" ${s[key] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
@@ -706,11 +713,11 @@ export function renderBoardLobbySettings(room, isHost) {
 
 let boardTimerId=0;
 const pendingMemoryMoves = new WeakSet();
-const pendingSquaresMoves = new WeakSet();
+const pendingPaperMoves = new WeakSet();
 export function stopBoardGameTimer(){clearInterval(boardTimerId);boardTimerId=0;}
 const safeName=(accounts,uid)=>escapeHtml(accounts[uid]?.nick||"Gracz");
 const boardButton=(action,payload,label,disabled=false,extra="")=>`<button class="${disabled?"ghost":"primary"} board-action-button" data-board-action="${action}" data-board-payload="${escapeHtml(String(payload ?? ""))}" ${disabled?"disabled":""} ${extra}>${label}</button>`;
-const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(["board-memory",squaresMode].includes(game.boardMode)?serverNow():Date.now()))/1000))}s</b></div>`:"";
+const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(["board-memory",squaresMode,dotsMode].includes(game.boardMode)?serverNow():Date.now()))/1000))}s</b></div>`:"";
 const boardScores=(game,accounts)=>`<div class="board-score-row">${game.players.map(uid=>`<article class="${uid===game.currentUid&&game.phase==="playing"?"is-current":""}">${playerMiniHtml(accounts[uid])}<strong>${Number(game.scores?.[uid]||0)} pkt</strong></article>`).join("")}</div>`;
 const boardRules=info=>`<details class="board-rules"><summary>Jak grać?</summary><div>${arrayOrEmpty(info.rules).map((rule,index)=>`<p><b>${index+1}</b>${escapeHtml(rule)}</p>`).join("")}</div></details>`;
 function boardCommerceHtml(game,room,accounts,currentUser){
@@ -905,7 +912,12 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   stopBoardGameTimer();
   const game=room.game, info=boardInfo(game.boardMode||room.gameMode), expected={phase:game.phase,phaseEndsAt:game.phaseEndsAt};
   const squares = game.boardMode === squaresMode;
-  if (squares) expected.squaresMove = game.moveCount;
+  const dots = game.boardMode === dotsMode;
+  const paper = squares || dots;
+  if (paper) {
+    expected.paperMove = game.moveCount;
+    expected.paperGame = game.siteGameId;
+  }
   if (room.gameMode === chessMode) {
     const tick=renderChessGame(root,{room,accounts,currentUser},actions);
     if (game.phase==="playing") boardTimerId=window.setInterval(tick,200);
@@ -951,11 +963,14 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   const oldSquares = squares && root.querySelector(".squares-stage");
   const squaresAnimation = oldSquares && game.moveCount > 0 &&
     (Number(oldSquares.dataset.squaresMove) < game.moveCount || Boolean(oldSquares.querySelector(".is-new")));
-  let body=squares?renderSquaresBoard(game,accounts,currentUser,boardTimer(game),squaresAnimation):game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
-  if (squares && game.phase === "result") body += renderBoardResult(game,accounts);
-  const html=`<main class="page board-game-page board-shell enter${memory ? " memory-game-page" : ""}">${checkers?"":`${squares?"":boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
-  if(memory || squares) {
-    const key=JSON.stringify([room.roomId, currentUser, game.siteGameId || game.startedAt || game.cards?.map(card=>card.id), squares ? squaresMode : game.phase]);
+  const oldDots = dots && root.querySelector(".dots-stage");
+  const dotsAnimation = oldDots && game.moveCount > 0 &&
+    (Number(oldDots.dataset.paperMove) < game.moveCount || Boolean(oldDots.querySelector(".is-new")));
+  let body=dots?renderDotsBoard(game,accounts,currentUser,boardTimer(game),dotsAnimation):squares?renderSquaresBoard(game,accounts,currentUser,boardTimer(game),squaresAnimation):game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
+  if (paper && game.phase === "result") body += renderBoardResult(game,accounts);
+  const html=`<main class="page board-game-page board-shell enter${memory ? " memory-game-page" : ""}">${checkers?"":`${paper?"":boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
+  if(memory || paper) {
+    const key=JSON.stringify([room.roomId, currentUser, game.siteGameId || game.startedAt || game.cards?.map(card=>card.id), paper ? game.boardMode : game.phase]);
     patchRoomView(root,key,html);
   } else {
     root.innerHTML=html;
@@ -974,29 +989,42 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     bindMemory(root,game,actions,{phase:expected.phase,memoryMoment:memoryMomentKey(game)});
     return;
   }
-  if (squares && game.phase === "playing") {
-    const board = root.querySelector(".squares-board");
+  if (paper && game.phase === "playing") {
+    const board = root.querySelector(squares ? ".squares-board" : ".dots-grid");
     const timer = root.querySelector("[data-board-timer]");
-    board.onclick = async event => {
-      const edge = event.target.closest("[data-squares-edge]");
-      if (!edge || edge.disabled || pendingSquaresMoves.has(root)) return;
-      pendingSquaresMoves.add(root);
+    const submit = async (control, action, payload, keyboard) => {
+      if (!control || control.disabled || pendingPaperMoves.has(root)) return;
+      pendingPaperMoves.add(root);
       try {
-        await actions.boardAction("squares-line",edge.dataset.squaresEdge,expected);
-        if (event.detail === 0 && document.activeElement === document.body) {
+        await actions.boardAction(action,payload,expected);
+        if (keyboard && document.activeElement === document.body) {
           board.querySelector('button[tabindex="0"]:not(:disabled)')?.focus({preventScroll:true});
         }
       }
-      finally { pendingSquaresMoves.delete(root); }
+      finally { pendingPaperMoves.delete(root); }
     };
+    board.onclick = event => {
+      const control = event.target.closest(squares ? "[data-squares-edge]" : "[data-paper-place]");
+      if (control) void submit(control,squares ? "squares-line" : "dots-place",control.dataset.squaresEdge ?? control.dataset.paperPlace,event.detail === 0);
+    };
+    const pass = root.querySelector("[data-paper-pass]");
+    if (pass) pass.onclick = () => submit(pass,"dots-pass","",false);
     board.onkeydown = event => {
-      const delta = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[event.key];
+      const verticalStep = dots ? game.size : 1;
+      const delta = {ArrowLeft:-1, ArrowUp:-verticalStep, ArrowRight:1, ArrowDown:verticalStep}[event.key];
       if (!delta) return;
       const available = [...board.querySelectorAll("button:not(:disabled)")];
       if (!available.length) return;
       event.preventDefault();
-      const index = available.indexOf(event.target);
-      const next = available[(index+delta+available.length)%available.length];
+      let next;
+      if (dots) {
+        const total = game.size ** 2, position = Number(event.target.dataset.paperPlace);
+        for (let distance = 1; distance < total && !next; distance++) {
+          const target = (position + delta * distance + total ** 2) % total;
+          next = available.find(point => Number(point.dataset.paperPlace) === target);
+        }
+      }
+      next ||= available[(available.indexOf(event.target)+Math.sign(delta)+available.length)%available.length];
       for (const edge of available) edge.tabIndex = edge === next ? 0 : -1;
       next.focus({preventScroll:true});
     };

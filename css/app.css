@@ -11229,6 +11229,67 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 @keyframes bc-squares-close { 0%,24%{scale:1 0;opacity:0} 35%{opacity:1} 78%,100%{scale:1 1;opacity:1} }
 
 
+/* source: dots.css */
+.dots-stage { --dot-teal:#076d7c; --dot-plum:#a42e57; }
+.dots-teal { --dot-ink:var(--dot-teal); }
+.dots-plum { --dot-ink:var(--dot-plum); }
+.dots-paper {
+  padding:clamp(10px,2.4vw,25px);
+  border:1px solid #c0ae84;
+  border-radius:17px;
+  background:#f7efdb;
+  box-shadow:inset 0 0 35px #98764524,0 5px 0 #9c8b6a,0 12px 25px #0004;
+}
+.dots-grid {
+  display:grid; position:relative; isolation:isolate;
+  grid-template-columns:repeat(var(--dots-size),minmax(0,1fr));
+  grid-template-rows:repeat(var(--dots-size),minmax(0,1fr));
+  width:min(100%,520px); margin:auto; aspect-ratio:1;
+}
+.dots-lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+.dots-grid-rules { fill:none; stroke:#647f9a; stroke-opacity:.43; stroke-width:1px; vector-effect:non-scaling-stroke; }
+.dots-link { stroke:var(--dot-ink); stroke-width:2px; vector-effect:non-scaling-stroke; stroke-opacity:.68; }
+.dots-link.is-new { animation:dots-connect .32s ease-out both; }
+.dots-grid .dots-point {
+  position:relative; display:grid; place-items:center;
+  min-width:0; min-height:0; padding:0; margin:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none; transform:none; opacity:1;
+  touch-action:manipulation; cursor:crosshair;
+}
+.dots-grid .dots-point:disabled { cursor:default; }
+.dots-grid .dots-point:not(:disabled):is(:hover,:focus-visible) { background:#126f8c28; }
+.dots-grid .dots-point:focus-visible { z-index:3; outline:2px solid #076d7c; outline-offset:-2px; }
+.dots-chip {
+  display:block; z-index:2; width:clamp(7px,50%,19px); aspect-ratio:1; border-radius:50%;
+  background:var(--dot-ink); box-shadow:inset 0 -2px #0003,0 1px 3px #0004;
+}
+.dots-point.is-new .dots-chip { animation:dots-ink .38s cubic-bezier(.15,.7,.25,1.3) both; }
+.dots-chip.is-taken { opacity:.63; box-shadow:0 0 0 2px #f7efdb; }
+.dots-area { position:absolute; inset:0; background:var(--dot-ink); opacity:.22; }
+.dots-point.is-new .dots-area { animation:dots-flood .55s ease-out both; }
+.dots-score i { background:var(--dot-ink); }
+.dots-stage .squares-scores small { color:inherit; opacity:.8; }
+@keyframes dots-ink { 0%{scale:.2} 57%{scale:1.15} 100%{scale:1} }
+@keyframes dots-flood { from{opacity:0;scale:.35} to{opacity:.22;scale:1} }
+@keyframes dots-connect { from{stroke-dasharray:0 1} to{stroke-dasharray:1 0} }
+@media(max-width:640px) {
+  .dots-stage .squares-scores > :is(button,small) { grid-column:1/-1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dots-link.is-new,.dots-point.is-new :is(.dots-chip,.dots-area) { animation:none; }
+}
+
+.bc-dots { background:linear-gradient(125deg,#203f58,#47507b 55%,#5f3867); }
+.bc-dots svg { width:115px; height:95px; overflow:visible; rotate:-9deg; }
+.bc-dots-path { fill:#54d9c638;stroke:#7be8d6;stroke-width:3;stroke-linejoin:round; --other-motion:bc-dots-close 1.4s ease both; }
+.bc-dots-last { transform-origin:64px 10px; --other-motion:bc-dots-place 1.4s ease both; }
+@keyframes bc-dots-close {
+  0%,35% { stroke-dasharray:32 120; fill:transparent; }
+  75%,100% { stroke-dasharray:152 0; fill:#54d9c638; }
+}
+@keyframes bc-dots-place { 0%,30% { scale:.3;opacity:0; } 55%,100% { scale:1;opacity:1; } }
+
+
 /* source: christmas.css */
 body[data-christmas]{
   --winter-ice:#b6eaff;
