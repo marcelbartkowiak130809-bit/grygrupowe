@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "../js/differenceScenes.js";
-import { differenceAt } from "../js/spotDifferences.js";
+import { differenceAt, restoreDifferenceOrder } from "../js/spotDifferences.js";
 
-test("all 24 pairs have four to six distinct, reachable difference markers", () => {
+test("all 60 pairs have four to six distinct, reachable difference markers", () => {
   const illustrations = new Set();
   for (const level of differenceLevels) {
     const {images, spots} = makeDifferencePair(level);
@@ -16,5 +16,15 @@ test("all 24 pairs have four to six distinct, reachable difference markers", () 
     }
     assert.equal(differenceAt(spots,0,0), -1);
   }
-  assert.equal(illustrations.size, 24);
+  assert.equal(illustrations.size, 60);
+  assert.equal(new Set(differenceLevels.map(level=>level.location.name)).size, 20);
+});
+
+test("an existing run retains its order and gains all the new pairs", () => {
+  const order = Array.from({length:24}, (_, index)=>23-index);
+  const restored = restoreDifferenceOrder({order,round:23}, differenceLevels);
+  assert.deepEqual(restored.slice(0,24).map(level=>level.id), order);
+  assert.equal(restored[23].id, 0);
+  assert.equal(new Set(restored.map(level=>level.id)).size, 60);
+  assert.equal(restoreDifferenceOrder({order:[0,0],round:1}, differenceLevels), null);
 });

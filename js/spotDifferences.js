@@ -1,4 +1,4 @@
-import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=2";
+import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=3";
 
 export function differenceAt(spots, x, y) {
   let closest = -1;
@@ -22,6 +22,15 @@ function shuffledLevels() {
   return levels;
 }
 
+export function restoreDifferenceOrder(saved, levels) {
+  const {order, round} = saved ?? {};
+  if (!Array.isArray(order) || !Number.isInteger(round) || round < 0 || round >= order.length) return null;
+  const known = new Map(levels.map(level=>[level.id,level]));
+  const seen = new Set(order);
+  if (seen.size !== order.length || !order.every(id=>known.has(id))) return null;
+  return [...order.map(id=>known.get(id)), ...levels.filter(level=>!seen.has(level.id))];
+}
+
 const svgNode = (tag, attributes) => {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [key,value] of Object.entries(attributes)) node.setAttribute(key, value);
@@ -35,10 +44,9 @@ export function renderSpotDifferences(root, {back, playSound}) {
   let restored = null;
   try {
     const saved = JSON.parse(sessionStorage.getItem(progressKey));
-    if (saved && Array.isArray(saved.order) && saved.order.length === levels.length &&
-        new Set(saved.order).size === levels.length && saved.order.every(id=>differenceLevels[id]?.id===id) &&
-        Number.isInteger(saved.round) && saved.round >= 0 && saved.round < levels.length) {
-      levels = saved.order.map(id=>differenceLevels[id]);
+    const restoredOrder = restoreDifferenceOrder(saved,levels);
+    if (restoredOrder) {
+      levels = restoredOrder;
       round = saved.round;
       restored = saved;
     }

@@ -38,6 +38,23 @@ const sprites = {
   paw:c=>ellipse(0,5,10,7,c)+ellipse(-11,-3,4,5,c)+ellipse(-4,-10,4,5,c)+ellipse(5,-10,4,5,c)+ellipse(12,-2,4,5,c),
   present:c=>rect(-15,-9,30,22,c,3)+rect(-17,-10,34,6,c,2)+rect(-3,-9,6,22,cream)+line("M0-10q-15-2-8-8 5-4 8 8 4-12 9-8 6 6-9 8",cream),
   lamp:c=>ellipse(0,21,15,3,shade)+line("M0 20V-11m-9 31h18","#60526d",4)+path("M-10-25H10L17-6H-17Z",c)+line("M-14-7h28",cream),
+  cactus:c=>ellipse(0,21,14,4,shade)+line("M0 18v-38m0 22q-14 3-14-12m14 7q13 2 14-13",c,7)+line("M-1 13v-24m8 6q4 0 5-6",shine,1.3),
+  lantern:c=>line("M-6-12v-3q6-10 12 0v3",ink,2)+rect(-10,-13,20,27,ink,4)+rect(-7,-8,14,17,c,2)+path("M0-5q8 11 0 11-7-1 0-11Z",cream),
+  basket:c=>ellipse(0,13,16,3,shade)+line("M-10-2q2-22 20 0","#7f5347",3)+path("M-16-3H16L11 12H-11Z",c)+line("M-12 2h24m-20 5h16M-6-2l2 13m6-13v13m5-13-2 13",shine,1.2),
+  kite:c=>path("M0-22 16-6 0 12-16-6Z",c)+line("M0-21v33m-15-17h30M0 12q-11 8 0 12",cream,1.5)+path("M-5 18l11-3-7 8Z",c),
+  balloon:c=>line("M0 4q-5 9 2 16",ink,1.3)+ellipse(0,-9,10,14,c)+path("M0 3l-3 4h6Z",c)+ellipse(-3,-14,2.4,4,shine),
+  bell:c=>path("M-11 8q5-4 5-12t6-11q6 0 6 11t5 12Z",c)+ellipse(0,8,11,3,shine)+ellipse(0,12,3,3,c)+line("M0-14v-5",ink),
+  bottle:c=>rect(-4,-18,8,10,c,2)+rect(-9,-12,18,28,c,4)+rect(-5,-21,10,5,"#aa7355",2)+rect(-7,-1,14,9,cream,2)+line("M-5-8v4",shine),
+  telescope:c=>line("M0 3-12 19M0 3l13 16M0 3v16",ink,3)+path("M-17 1-13 9 17-6 12-16Z",c)+line("M13-15l6 10m-29 6 17-9",cream,2.5),
+  pebble:c=>ellipse(0,9,17,4,shade)+path("M-17 7-11-6 4-10 15-3 17 7Z",c)+path("M-11-6 4-10 15-3 0-1Z",shine),
+  crab:c=>line("M-9 4l-7 4m7-3-5 7m23-8 7 4m-7-3 5 7M-9 0l-7-7m25 7 7-7",c,2.5)+ellipse(0,3,10,7,c)+ellipse(-15,-8,5,4,c)+ellipse(15,-8,5,4,c)+ellipse(-4,-2,1.6,2,ink)+ellipse(4,-2,1.6,2,ink),
+  gear:c=>path("M-4-17H4L5-12 9-10 14-12 18-5 14-1V3L18 6 14 13 9 11 5 13 4 17H-4L-5 13-9 11-14 13-18 6-14 3V-1L-18-5-14-12-9-10-5-12Z",c)+ellipse(0,0,6,6,ink)+ellipse(-2,-9,3,1,shine),
+  clock:c=>ellipse(0,0,15,15,c)+ellipse(0,0,11,11,cream)+line("M0-7V0l5 4",ink,2)+ellipse(0,0,1.7,1.7,ink),
+  wheel:c=>ellipse(0,0,18,18,c)+ellipse(0,0,13,13,ink)+line("M0-12v24m-12-12h24m-8-8 16 16m0-16-16 16",c,1.2)+ellipse(0,0,4,4,cream),
+  wreath:c=>ellipse(0,0,16,15,c)+ellipse(0,0,9,8,"#626185")+ellipse(-9,-8,2.5,2.5,"#e87f89")+ellipse(11,-5,2,2,"#f9d27f")+path("M-2 10l-8-3v11l10-4 10 4V7Z",cream),
+  fishbowl:c=>path("M-14-12H14Q24 14 7 17H-7Q-24 14-14-12Z","#b6dce9")+path("M-15-4q14-5 31 0 5 13-8 18H-8q-12-4-7-18z",c)+ellipse(1,5,5,3,cream)+path("M-3 5-9 0v10Z",cream)+ellipse(2,3,1,1,ink),
+  owl:c=>path("M-12-12l5 3q7-4 14 0l5-3v15q0 12-12 12T-12 3Z",c)+ellipse(-5,-3,5,5,cream)+ellipse(5,-3,5,5,cream)+ellipse(-5,-3,2,2,ink)+ellipse(5,-3,2,2,ink)+path("M-3 1h6L0 6Z","#e8ab57"),
+  scarf:c=>path("M-13-8h26v7H4v15h-7V-1h-10z",c)+line("M-8-7v4m4-4v4m2 14h5M7-7v4",shine,1.6),
 };
 
 const sky = (color,horizon="#fff6c1") => rect(0,0,480,300,color)+
@@ -86,6 +103,58 @@ const locations = [
   {name:"Zimowe podwórko", palettes:["#b5cfe7","#d5c1e0","#b6dce0"], colors:["#789ebc","#d48991","#70ae9f","#e5b874"],
     backdrop:c=>sky(c,"#fff4db")+hills("#cddcec","#edf3f5")+path("M0 250Q119 201 480 231v69H0Z","#dcebf1")+pebbles("#bbd4e5"),
     props:[["cloud",72,48],["bird",304,67],["pine",57,171,1.15],["pine",425,168,1.3],["flag",141,189],["present",206,217],["present",305,224],["paw",83,261,.8],["mug",251,263],["star",374,255,.85]]},
+  {name:"Pustynny biwak", palettes:["#eac2a3","#e6a692","#d4b8cb"], colors:["#86a173","#cc795c","#775f9c","#e4bc69"],
+    backdrop:c=>sky(c,"#ffe8a5")+path("M0 177 66 116h54l33 41 38 3 48 30V300H0Z","#b87972")+hills("#db9d72","#e9bc83")+path("M0 269Q203 191 480 258v42H0Z","#f1cc93")+pebbles("#bf907a74"),
+    props:[["bird",84,59],["cloud",224,38],["cactus",436,164],["cactus",63,218,1.15],["tent",153,217],["lantern",227,233,.82],["pebble",53,270],["bottle",306,249],["basket",373,218],["flag",422,257]]},
+  {name:"Wieczór w bibliotece", palettes:["#b0a3b9","#c5a59e","#acabce"], colors:["#8ebfa4","#de9b83","#8ea7d7","#e8c879"],
+    backdrop:c=>interior(c,"#7f687d")+rect(27,30,426,110,"#796581",6)+rect(35,38,410,94,"#564d68",3)+
+      Array.from({length:28},(_,i)=>rect(41+i*14,81-((i*17)%32),10,45+(i*17)%32,["#907b9b","#b28b87","#688f90"][i%3],1)).join("")+window("#bfd2df")+board(192,"#8a6e78")+ellipse(249,272,153,16,"#a98391"),
+    props:[["bell",89,54,.68],["clock",393,57],["book",119,168],["lamp",56,164,.75],["mug",207,172],["plant",283,166],["book",380,169],["basket",90,260],["scarf",230,249],["owl",378,249]]},
+  {name:"Pociąg w dolinie", palettes:["#b9dbe8","#cfccd7","#c9dfbf"], colors:["#d77d69","#93a97c","#d8b15d","#748cba"],
+    backdrop:c=>sky(c)+hills("#9cbc9a","#6d9e85")+rect(0,245,480,55,"#a1a48e")+
+      Array.from({length:15},(_,i)=>rect(i*34-2,254,15,29,"#7b716e",2)).join("")+line("M0 258H480m-480 17h480","#4f5665",4)+
+      rect(94,149,262,76,"#98566b",10)+rect(84,141,289,12,"#5e526e",6)+rect(93,220,263,7,"#614f69")+rect(108,158,235,34,"#bfd9e7",6)+line("M158 159v31m55-31v31m59-31v31","#98566b",5),
+    props:[["cloud",99,46],["bird",277,58],["pine",420,143,1.14],["flag",49,203],["bell",236,207,.7],["wheel",125,232,.62],["wheel",318,232,.62],["plant",406,232],["basket",73,268,.8],["bottle",376,269,.8]]},
+  {name:"Lunapark po południu", palettes:["#b7ddeb","#e8bed3","#c9c4ec"], colors:["#e68ba2","#ebbe6f","#66b3b0","#988cc9"],
+    backdrop:c=>sky(c)+hills("#a6c8a9","#83aea1")+path("M0 255Q164 218 480 244v56H0Z","#e7c9a9")+rect(39,145,111,68,"#eaac9a",4)+
+      path("M24 153 94 100l72 53Z","#ba698b")+line("M48 148 94 108l43 40","#fad3b4",4)+rect(59,166,68,31,"#fbdfb3",3)+line("M264 194l25-58 24 58","#7d6a8a",5),
+    props:[["balloon",55,65],["bird",164,51],["kite",371,78,1.04],["wheel",289,131,1.68],["flag",94,111,.65],["cupcake",93,182,.78],["lantern",210,223],["fruit",57,262],["balloon",402,168],["present",365,255]]},
+  {name:"Port o zachodzie", palettes:["#ecb3a5","#d8b1ce","#c7bcdf"], colors:["#dfa766","#93c0a3","#a997cc","#cf7887"],
+    backdrop:c=>sky(c,"#ffdf9a")+rect(0,127,480,173,"#6391aa")+waves("#e8d8c688")+
+      path("M0 236H480V300H0Z","#957078")+line("M0 247h480m-480 17h480m-480 17h480","#745c70",3)+path("M401 130l10-65h24l10 65Z","#edccac")+rect(407,63,31,9,"#a56375",2)+rect(413,53,18,12,"#ffe497",2),
+    props:[["bird",80,72],["cloud",231,39],["boat",93,168,1.1],["boat",276,147,.8],["boat",350,200,1.13],["bottle",46,252],["crab",127,269,.82],["lantern",213,250],["basket",318,265],["flag",427,245,.85]]},
+  {name:"Zakątek z koi", palettes:["#a8c6b8","#d2c7af","#b8b2d8"], colors:["#de9478","#f4cd7d","#87bb9b","#b791c8"],
+    backdrop:c=>rect(0,0,480,300,c)+path("M13 154Q35 76 136 65T413 82 474 196 408 286H54Q10 255 13 154Z","#4d8c99")+waves("#bae6db52")+
+      path("M0 0h480v32Q354 79 296 38T0 60zm0 260q102 35 193 3t287-16v53H0z","#a5aa7d")+pebbles("#b2cc9c85"),
+    props:[["bloom",53,50],["tree",424,58,1.15],["fish",106,133],["fish",185,98,.85],["fish",298,128],["fish",386,185,1.1],["kelp",92,208],["shell",182,237],["lantern",272,254],["pebble",422,259]]},
+  {name:"Warsztat wynalazcy", palettes:["#a4b9c9","#bdaec4","#c2aa96"], colors:["#a4bed4","#e6af6b","#74bca4","#da8398"],
+    backdrop:c=>interior(c,"#8b7c88")+rect(45,28,389,126,"#586477",4)+
+      Array.from({length:24},(_,i)=>ellipse(57+i%12*33,43+Math.floor(i/12)*86,2,2,"#b5ccd2")).join("")+
+      board(182,"#885f6a")+rect(34,215,412,16,"#b38b7b",3)+line("M53 242h374m-331 16h280","#d0a79d",2),
+    props:[["gear",90,82],["gear",168,104,.82],["clock",247,86],["wheel",344,91],["lamp",56,161,.65],["bottle",139,160],["telescope",277,161],["gear",398,157],["book",157,263],["rocket",364,257,.8]]},
+  {name:"Jesienny targ", palettes:["#eed0a7","#dec1cc","#bfd1bb"], colors:["#d88168","#e8ba6e","#8bab79","#ae80ab"],
+    backdrop:c=>sky(c)+hills("#c9a882","#b38e87")+rect(54,128,165,95,"#a27374",4)+rect(254,129,169,94,"#9c7d80",4)+
+      path("M37 134 56 105H218l19 29zm200 0 19-28h164l21 28Z","#f0bf99")+
+      Array.from({length:9},(_,i)=>rect(43+i*44,129,22,10,"#c27779",2)).join("")+rect(0,230,480,70,"#d1af9b")+pebbles("#a77d7e74"),
+    props:[["bird",161,60],["cloud",283,43],["lantern",78,164,.74],["bloom",205,176],["fruit",126,198],["mug",337,175],["basket",389,196],["basket",70,260],["scarf",220,248],["present",340,261]]},
+  {name:"Balon nad miasteczkiem", palettes:["#aecfe8","#d8c3e6","#eacaba"], colors:["#dc8c91","#efd182","#91b7cf","#87ae99"],
+    backdrop:c=>sky(c)+hills("#9cbbbe","#8ea7a0")+
+      Array.from({length:9},(_,i)=>{const x=i*58-11,y=217-(i*17)%46;return rect(x,y,47,80,"#dcc19c",3)+path(`M${x-4} ${y+4}l27-19 27 19Z`,i%2?"#963f64":"#996780")+rect(x+9,y+15,10,12,"#8985a4",2)+rect(x+28,y+15,10,12,"#8985a4",2);}).join("")+
+      path("M0 267q207-25 480 0v33H0z","#b5a192"),
+    props:[["balloon",78,63,1.2],["balloon",205,90,1.35],["kite",342,63],["cloud",259,36],["bird",418,100],["flag",42,176],["bird",294,137,.7],["lantern",97,262],["basket",283,262],["plant",420,254]]},
+  {name:"Zaczarowana szklarnia", palettes:["#a7c7b1","#a9c5d1","#c4c6a9"], colors:["#89b88d","#d4939a","#edbf74","#999ad0"],
+    backdrop:c=>rect(0,0,480,300,c)+path("M-30 170 63 26h356l90 144v130H-30Z","#e6eed3aa")+line("M0 167 65 28h351l64 139M69 30v135m112-135v135m115-135v135m114-135v135M0 165h480","#699486",4)+
+      rect(0,203,480,97,"#b6aba0")+board(176,"#977c77")+grass("#647c6c56"),
+    props:[["wreath",81,86],["bird",338,76,.8],["plant",72,148],["bloom",131,155],["bloom",204,151],["plant",279,145,1.1],["bottle",409,148],["mushroom",108,249],["basket",231,257],["plant",389,242,1.15]]},
+  {name:"Pokój na dobranoc", palettes:["#a9a6cb","#baa0bb","#96b5c6"], colors:["#d491ad","#8bbdbe","#edbd77","#8e94bc"],
+    backdrop:c=>interior(c,"#96889f")+window("#6e7ea9")+ellipse(264,63,12,12,"#efe1ba")+
+      rect(45,154,158,63,"#987f9c",7)+rect(42,164,162,20,"#dbafc1",7)+rect(64,154,52,16,"#efcccb",5)+ellipse(213,265,154,19,"#c0a8c1"),
+    props:[["picture",71,77],["wreath",398,74],["star",122,51,.68],["lamp",380,193],["fishbowl",308,192],["owl",135,151,.75],["mug",257,204],["book",160,253],["scarf",271,268],["present",402,257]]},
+  {name:"Latarnia na urwisku", palettes:["#a6c7d6","#c0b9d4","#d7c0ad"], colors:["#db8583","#94bac9","#e6be78","#8fb192"],
+    backdrop:c=>sky(c)+rect(0,130,480,170,"#6394ab")+waves("#eef4d180")+
+      path("M0 219 76 184 167 186 223 218 213 300H0Z","#839094")+path("M0 257 104 232 171 240 214 225v75H0z","#6c7b86")+
+      path("M63 187 80 72h42l18 115Z","#eedab8")+path("m72 132 5-22h47l4 22zM78 83l2-11h42l2 11Z","#bb6b81")+rect(75,63,52,9,"#766482",2)+rect(86,44,31,19,"#ffd77d",3),
+    props:[["cloud",197,36],["bird",325,67],["boat",362,157,.9],["boat",431,223,.78],["flag",158,167],["pebble",60,237],["bloom",124,230],["lantern",175,255],["crab",272,267,.9],["shell",349,257]]},
 ];
 
 export const differenceLevels = locations.flatMap((location,index) => location.palettes.map((palette,variant) =>
