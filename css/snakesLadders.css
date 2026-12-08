@@ -1,0 +1,37 @@
+.snakes-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); align-items:start; gap:16px; }
+.snakes-field {
+  display:block; width:min(100%,520px); margin:auto; border:6px solid #305857; border-radius:17px;
+  background:#305857; box-shadow:0 6px 0 #203d40,0 12px 25px #0004;
+  --plain:#e4eed0;--alternate:#cee2bb;--track-ink:#254746;
+}
+.snakes-field-ruins { border-color:#6f513e; background:#6f513e; --plain:#eee1c4; --alternate:#e4cca4;--track-ink:#563c3a; }
+.snakes-cell rect { fill:var(--plain); }
+.snakes-cell text { fill:var(--track-ink); font:bold .21px system-ui; }
+.snakes-alternate rect { fill:var(--alternate); }
+.snakes-lift rect { fill:#a9d8b7; }
+.snakes-cell.snakes-slide rect { fill:#f9c9ad; }
+.snakes-goal rect { fill:#f7ce71; }
+.snakes-start rect { fill:#ade1e8; }
+g.snakes-slide path { fill:none; stroke:#ad4059;stroke-width:.2;stroke-linecap:round; }
+g.snakes-slide path.snakes-spots { stroke:#fdcaad; stroke-width:.04;stroke-dasharray:.015 .15; }
+g.snakes-slide circle { fill:#ad4059; }
+g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
+.snakes-ladder path { fill:none;stroke:#43744a;stroke-width:.055;stroke-linecap:round; }
+.snakes-token circle { fill:var(--token); stroke:#162d38; stroke-width:.04; }
+.snakes-token text { fill:#172637; text-anchor:middle; font:bold .18px system-ui; }
+.snakes-controls { display:grid; gap:10px; }
+.snakes-dice { width:68px; height:68px; display:grid;place-items:center;justify-self:center; font-size:48px;line-height:1; color:#2c3457; background:#ffedd2; border-radius:13px; box-shadow:0 4px #ad826b; }
+.snakes-roster { display:grid;gap:6px; }
+.snakes-roster div { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;gap:7px; padding:6px 8px; border:1px solid #aebede45; border-radius:8px; }
+.snakes-roster span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.snakes-roster i { display:grid;place-items:center; min-width:19px;height:19px;border-radius:50%; font-style:normal;font-weight:800;font-size:.73rem;color:#172637;background:var(--token); }
+@media(max-width:640px) {
+  .snakes-layout { grid-template-columns:1fr; }
+  .snakes-controls { grid-template-columns:auto minmax(0,1fr);align-items:center; }
+  .snakes-dice { width:48px;height:48px;font-size:35px; }
+  .snakes-roster { grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.bc-snakes { background:linear-gradient(135deg,#455e4b,#2d4d69); }
+.bc-snakes svg { width:145px;height:101px;rotate:-7deg; }
+.bc-snakes-token { --other-motion:bc-snakes-climb 1.4s ease both; }
+@keyframes bc-snakes-climb { 0%,15%{translate:0 0} 35%{translate:6px -9px} 58%{translate:19px -27px} 78%,100%{translate:35px -49px} }

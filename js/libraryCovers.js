@@ -532,6 +532,13 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-weze-drabiny": `<div class="other-cover board-cover bc-snakes" aria-hidden="true"><svg viewBox="0 0 145 100">
+    <rect x="17" y="6" width="111" height="88" rx="8" fill="#c5daa8"/>
+    <path d="M17 35h111M17 64h111M54 6v88M91 6v88" fill="none" stroke="#8da773"/>
+    <path d="M82 22C126 28 81 53 114 76" fill="none" stroke="#b4585a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M29 77 64 28m-24 55 35-49M35 69l10 6m-2-17 10 6m-2-18 10 6m-2-18 10 6" fill="none" stroke="#486c44" stroke-width="3" stroke-linecap="round"/>
+    <circle class="bc-snakes-token" data-cover-motion cx="35" cy="80" r="8" fill="#4fcada" stroke="#25435c" stroke-width="2"/>
+  </svg></div>`,
   "board-znikajace-biurko": `<div class="other-cover board-cover bc-desk" aria-hidden="true"><div class="bc-desk-items"><span>📒</span><span class="bc-desk-missing" data-cover-motion>✏️</span><span>🎲</span></div></div>`,
   "board-skladana-historyjka": `<div class="other-cover board-cover bc-folded-story" aria-hidden="true"><svg viewBox="0 0 152 108">
     <path d="M17 25h99v63H17z" fill="#c69d6c" stroke="#e8c89f" stroke-width="2"/>

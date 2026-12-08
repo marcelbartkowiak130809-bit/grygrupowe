@@ -26,6 +26,8 @@ import { bindStoryCopy, createFoldedStory, foldedStoryAction, foldedStoryDefault
 
 import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261209-1";
 
+import { bindSnakesGame, createSnakesGame, renderSnakesGame, snakesAction, snakesBoards, snakesDefaults, snakesInfo, snakesMode } from "./snakesLadders.js?v=20261209-2";
+
 export const boardModeDefinitions = [
   chessInfo,
   letterTableInfo,
@@ -37,6 +39,7 @@ export const boardModeDefinitions = [
   noYesInfo,
   foldedStoryInfo,
   missingDeskInfo,
+  snakesInfo,
   { id:"board-chinczyk", name:"Chińczyk", icon:"🎲", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Rzucaj kostką, wyprowadzaj pionki i zbijaj rywali, zanim oni zrobią to samo.", rules:["Szóstka wyprowadza pionek z bazy.","Po wyrzuceniu szóstki dostajesz dodatkowy rzut.","Pierwszy gracz z czterema pionkami w domu wygrywa."], art:"board-ludo" },
   { id:"board-slowotwor", name:"Słowotwór", icon:"🔤", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Układaj słowa z własnych liter i zbieraj punkty za najciekawsze zagrania.", rules:["Wykorzystuj tylko litery ze swojego stojaka.","Dłuższe słowa i pełny stojak dają więcej punktów.","Jeśli nie masz pomysłu, możesz spasować i dobrać nowe litery."], art:"board-words" },
   { id:"board-statki", name:"Statki", icon:"🚢", players:"2 osoby", minPlayers:2, maxPlayers:2, description:"Ukryj flotę, namierzaj pola przeciwnika i zatop wszystkie jego statki.", rules:["Wybierz dokładnie siedem pól dla swojej floty.","Strzelaj na zmianę — trafione i chybione pola zostają oznaczone.","Zatopienie wszystkich siedmiu pól rywala kończy mecz."], art:"board-ships" },
@@ -59,6 +62,7 @@ export const boardModeDefaults = {
   [noYesMode]:noYesDefaults,
   [foldedStoryMode]:foldedStoryDefaults,
   [missingDeskMode]:missingDeskDefaults,
+  [snakesMode]:snakesDefaults,
   "board-chinczyk": { turnTime:45 },
   "board-slowotwor": { turnTime:45, rounds:6 },
   "board-statki": { turnTime:60 },
@@ -108,6 +112,7 @@ export function sanitizeBoardSettings(raw = {}, modeId = "") {
       settings[key] = allowed.includes(value) ? value : missingDeskDefaults[key];
     }
   }
+  if (modeId === snakesMode && !Object.hasOwn(snakesBoards,settings.snakesBoard)) settings.snakesBoard = snakesDefaults.snakesBoard;
   return settings;
 }
 
@@ -116,7 +121,7 @@ function startTurn(game, index, settings) {
   if (!players.length) return;
   game.turnIndex = ((Number(index) || 0) + players.length) % players.length;
   game.currentUid = players[game.turnIndex];
-  game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode].includes(game.boardMode) ? serverNow() : Date.now());
+  game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode].includes(game.boardMode) ? serverNow() : Date.now());
 }
 
 function finishGame(game, winners = [], finalScores = null) {
@@ -211,6 +216,7 @@ export function createBoardGame(modeId, players, rawSettings = {}) {
   else if(modeId === noYesMode) game=createNoYesGame(playersFor(players,6),settings,serverNow());
   else if(modeId === foldedStoryMode) game=createFoldedStory(playersFor(players,8),settings,serverNow());
   else if(modeId === missingDeskMode) game=createMissingDesk(playersFor(players,8),settings,serverNow());
+  else if(modeId === snakesMode) game=createSnakesGame(playersFor(players,4),settings,serverNow());
   else game=createDomino(players,settings);
   return { ...game, passUses:{}, purchaseUses:{} };
 }
@@ -719,7 +725,7 @@ export const BoardEngine = {
       const placementTurn=game.boardMode==="board-statki"&&game.phase==="placement"&&!game.placementSubmitted?.[uid];
       if(!placementTurn&&(game.phase!=="playing"||game.currentUid!==uid))return "Możesz wydłużyć tylko własny ruch.";
       const currentEnd=Number(game.phaseEndsAt||0);
-      if(!Number.isFinite(currentEnd)||currentEnd<=(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode].includes(game.boardMode)?serverNow():Date.now()))return "Czas na ten ruch już minął.";
+      if(!Number.isFinite(currentEnd)||currentEnd<=(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode].includes(game.boardMode)?serverNow():Date.now()))return "Czas na ten ruch już minął.";
       game.phaseEndsAt=currentEnd+15000;
       return;
     }
@@ -731,6 +737,7 @@ export const BoardEngine = {
     if(game.boardMode===noYesMode)return noYesAction(game,uid,action,payload,settings,serverNow(),finishGame);
     if(game.boardMode===foldedStoryMode)return foldedStoryAction(game,uid,action,payload,settings,serverNow(),finishGame);
     if(game.boardMode===missingDeskMode)return missingDeskAction(game,uid,action,payload,settings,serverNow(),finishGame);
+    if(game.boardMode===snakesMode)return snakesAction(game,uid,action,settings,serverNow(),finishGame);
     if(action === "timeout")return timeoutBoard(game,uid,settings);
     if(game.boardMode==="board-chinczyk")return ludoAction(game,uid,action,payload,settings);
     if(game.boardMode==="board-slowotwor")return wordAction(game,uid,action,payload,settings);
@@ -753,8 +760,12 @@ export const BoardEngine = {
 
 export function renderBoardLobbySettings(room, isHost) {
   const mode=room.gameMode,s=sanitizeBoardSettings(room.settings,mode), timeOptions=[15,30,45,60,90,120];
-  if ([cupTossMode,noYesMode,foldedStoryMode,missingDeskMode].includes(mode)) {
+  if ([cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode].includes(mode)) {
     const select = (key,label,options) => `<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>${options.map(([value,name])=>`<option value="${value}" ${s[key]===value?"selected":""}>${name}</option>`).join("")}</select></label>`;
+    if (mode === snakesMode) return `<div class="board-lobby-settings">
+      ${select("snakesBoard","Plansza",Object.entries(snakesBoards).map(([id,board])=>[id,board.name]))}
+      ${select("turnTime","Czas na rzut",timeOptions.map(time=>[time,`${time} s`]))}
+    </div>`;
     if (mode === missingDeskMode) return `<div class="board-lobby-settings">
       ${select("deskChanges","Co się zmienia?",[["mixed","Znikanie i zamiana"],["missing","Tylko znikanie"],["swap","Tylko zamiana"]])}
       ${select("deskSize","Przedmioty na biurku",[6,9,12].map(count=>[count,count]))}
@@ -807,7 +818,7 @@ const pendingPaperMoves = new WeakSet();
 export function stopBoardGameTimer(){clearInterval(boardTimerId);boardTimerId=0;}
 const safeName=(accounts,uid)=>escapeHtml(accounts[uid]?.nick||"Gracz");
 const boardButton=(action,payload,label,disabled=false,extra="")=>`<button class="${disabled?"ghost":"primary"} board-action-button" data-board-action="${action}" data-board-payload="${escapeHtml(String(payload ?? ""))}" ${disabled?"disabled":""} ${extra}>${label}</button>`;
-const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode].includes(game.boardMode)?serverNow():Date.now()))/1000))}s</b></div>`:"";
+const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode].includes(game.boardMode)?serverNow():Date.now()))/1000))}s</b></div>`:"";
 const boardScores=(game,accounts)=>`<div class="board-score-row">${game.players.map(uid=>`<article class="${uid===game.currentUid&&game.phase==="playing"?"is-current":""}">${playerMiniHtml(accounts[uid])}<strong>${Number(game.scores?.[uid]||0)} pkt</strong></article>`).join("")}</div>`;
 const boardRules=info=>`<details class="board-rules"><summary>Jak grać?</summary><div>${arrayOrEmpty(info.rules).map((rule,index)=>`<p><b>${index+1}</b>${escapeHtml(rule)}</p>`).join("")}</div></details>`;
 function boardCommerceHtml(game,room,accounts,currentUser){
@@ -1008,12 +1019,13 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   const paper = squares || dots || tic;
   const caps = game.boardMode === capsMode;
   const cups = game.boardMode === cupTossMode;
-  const projectile = caps || cups;
+  const snakes = game.boardMode === snakesMode;
+  const animatedMove = caps || cups || snakes;
   const noYes = game.boardMode === noYesMode;
   const story = game.boardMode === foldedStoryMode;
   const previousStoryStep = story ? root.querySelector(".folded-story")?.dataset.paperMove : undefined;
   const desk = game.boardMode === missingDeskMode;
-  const keepBoard = paper || projectile || noYes || story || desk;
+  const keepBoard = paper || animatedMove || noYes || story || desk;
   if (keepBoard) {
     expected.paperMove = game.moveCount;
     expected.paperGame = game.siteGameId;
@@ -1066,7 +1078,7 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   const oldGrid = (dots || tic) && root.querySelector(".dots-stage,.tic-stage");
   const gridAnimation = oldGrid && game.moveCount > 0 &&
     (Number(oldGrid.dataset.paperMove) < game.moveCount || Boolean(oldGrid.querySelector(".is-new")));
-  let body=desk?renderMissingDesk(game,accounts,currentUser,boardTimer(game)):story?renderFoldedStory(game,accounts,currentUser,boardTimer(game)):noYes?renderNoYes(game,sanitizeBoardSettings(room.settings,noYesMode),accounts,currentUser,boardTimer(game)):cups?renderCupToss(game,accounts,currentUser,boardTimer(game)):caps?renderCaps(game,accounts,currentUser,boardTimer(game)):tic?renderTicTacToe(game,accounts,currentUser,boardTimer(game),gridAnimation):dots?renderDotsBoard(game,accounts,currentUser,boardTimer(game),gridAnimation):squares?renderSquaresBoard(game,accounts,currentUser,boardTimer(game),squaresAnimation):game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
+  let body=snakes?renderSnakesGame(game,accounts,currentUser,boardTimer(game)):desk?renderMissingDesk(game,accounts,currentUser,boardTimer(game)):story?renderFoldedStory(game,accounts,currentUser,boardTimer(game)):noYes?renderNoYes(game,sanitizeBoardSettings(room.settings,noYesMode),accounts,currentUser,boardTimer(game)):cups?renderCupToss(game,accounts,currentUser,boardTimer(game)):caps?renderCaps(game,accounts,currentUser,boardTimer(game)):tic?renderTicTacToe(game,accounts,currentUser,boardTimer(game),gridAnimation):dots?renderDotsBoard(game,accounts,currentUser,boardTimer(game),gridAnimation):squares?renderSquaresBoard(game,accounts,currentUser,boardTimer(game),squaresAnimation):game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
   if (keepBoard && !story && game.phase === "result") body += renderBoardResult(game,accounts);
   const html=`<main class="page board-game-page board-shell enter${memory ? " memory-game-page" : ""}">${checkers?"":`${keepBoard?"":boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
   if(memory || keepBoard) {
@@ -1201,11 +1213,14 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     tick();
     return;
   }
-  if (projectile && game.phase === "playing") {
+  if (snakes) bindSnakesGame(root,game,currentUser,serverNow,(action,payload) => actions.boardAction(action,payload,expected));
+  if (animatedMove && game.phase === "playing") {
     const timer = root.querySelector("[data-board-timer]");
+    const dice = root.querySelector("[data-snakes-roll]");
     const tick = () => {
       if (!timer.isConnected) return stopBoardGameTimer();
       const now = serverNow();
+      if (dice) dice.disabled = game.currentUid !== currentUser || now < (game.turnOpensAt || 0);
       const remaining = game.phaseEndsAt-now;
       const label = `${Math.max(0,Math.ceil((game.phaseEndsAt-Math.max(now,game.turnOpensAt || 0))/1000))}s`;
       if (timer.textContent !== label) timer.textContent = label;
