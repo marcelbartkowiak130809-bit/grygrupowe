@@ -1,4 +1,4 @@
-import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=1";
+import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=2";
 
 export function differenceAt(spots, x, y) {
   let closest = -1;
@@ -27,11 +27,24 @@ const svgNode = (tag, attributes) => {
   for (const [key,value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
+const progressKey = "grygrupowe-znajdz-roznice-v1";
 
-export function renderSpotDifferences(root, back) {
+export function renderSpotDifferences(root, {back, playSound}) {
   let levels = shuffledLevels();
   let round = 0;
+  let restored = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(progressKey));
+    if (saved && Array.isArray(saved.order) && saved.order.length === levels.length &&
+        new Set(saved.order).size === levels.length && saved.order.every(id=>differenceLevels[id]?.id===id) &&
+        Number.isInteger(saved.round) && saved.round >= 0 && saved.round < levels.length) {
+      levels = saved.order.map(id=>differenceLevels[id]);
+      round = saved.round;
+      restored = saved;
+    }
+  } catch {}
   let pair, found;
+  let hinted = -1;
   let cursor = { x:sceneWidth / 2, y:sceneHeight / 2 };
   root.innerHTML = `<main class="page differences-page">
     <header class="differences-header">
@@ -41,12 +54,15 @@ export function renderSpotDifferences(root, back) {
     <section class="panel differences-panel" aria-labelledby="differences-scene">
       <div class="differences-heading">
         <div><h2 id="differences-scene"></h2><p data-differences-round></p></div>
-        <div class="differences-meter"><b data-differences-count></b><small>Znaleziona różnica zapala się na obu obrazkach.</small></div>
+        <div class="differences-meter"><b data-differences-count></b><small>Znalezione różnice</small></div>
       </div>
       <div class="differences-pair"></div>
       <div class="differences-footer">
         <p data-differences-feedback role="status"></p>
-        <button class="primary" type="button" data-differences-next disabled>Następna para →</button>
+        <div class="differences-actions">
+          <button class="ghost" type="button" data-differences-hint>Podpowiedź</button>
+          <button class="primary" type="button" data-differences-next disabled>Następna para →</button>
+        </div>
       </div>
     </section>
   </main>`;
@@ -54,10 +70,19 @@ export function renderSpotDifferences(root, back) {
   const feedback = root.querySelector("[data-differences-feedback]");
   const count = root.querySelector("[data-differences-count]");
   const next = root.querySelector("[data-differences-next]");
+  const hint = root.querySelector("[data-differences-hint]");
+  const validSpot = index => Number.isInteger(index) && index >= 0 && index < pair.spots.length;
 
-  function startRound() {
+  function save() {
+    try { sessionStorage.setItem(progressKey, JSON.stringify({
+      order:levels.map(level=>level.id), round, found:[...found], hinted,
+    })); } catch {}
+  }
+
+  function startRound(saved) {
     pair = makeDifferencePair(levels[round]);
-    found = new Set();
+    found = new Set(Array.isArray(saved?.found) ? saved.found.filter(validSpot) : []);
+    hinted = validSpot(saved?.hinted) ? saved.hinted : -1;
     cursor = { x:sceneWidth / 2, y:sceneHeight / 2 };
     root.querySelector("#differences-scene").textContent = pair.name;
     root.querySelector("[data-differences-round]").textContent = `Para ${round + 1} z ${levels.length}`;
@@ -69,10 +94,10 @@ export function renderSpotDifferences(root, back) {
         <g class="differences-cursor" aria-hidden="true"><circle r="8"/><path d="M-12 0h6m12 0h6M0-12v6m0 12v6"/></g>
       </svg></figure>`).join("");
     updateCursor();
-    count.textContent = `0 / ${pair.spots.length}`;
-    feedback.textContent = "Kliknij miejsce, które różni się między obrazkami.";
-    next.disabled = true;
-    next.textContent = "Następna para →";
+    for (const index of found) mark(index);
+    if (hinted !== -1 && !found.has(hinted)) showHint();
+    paintProgress();
+    save();
   }
 
   function updateCursor() {
@@ -81,12 +106,40 @@ export function renderSpotDifferences(root, back) {
     }
   }
 
+  function mark(index) {
+    const {x:cx,y:cy,r} = pair.spots[index];
+    for (const group of panels.querySelectorAll(".differences-marks")) {
+      group.append(svgNode("circle", {cx,cy,r,class:"differences-hit"}));
+    }
+  }
+
+  function showHint() {
+    const {x,y,r} = pair.spots[hinted];
+    const group = panels.querySelector(".differences-marks");
+    const cx = Math.max(50, Math.min(sceneWidth - 50, Math.round(x / 28) * 28));
+    const cy = Math.max(50, Math.min(sceneHeight - 50, Math.round(y / 28) * 28));
+    group.append(svgNode("circle", {cx,cy,r:r+29,class:"differences-hint-area"}));
+  }
+
+  function paintProgress() {
+    count.textContent = `${found.size} / ${pair.spots.length}`;
+    const complete = found.size === pair.spots.length;
+    feedback.textContent = complete
+      ? round === levels.length - 1 ? "Wszystkie pary ukończone!" : "Wszystkie różnice znalezione!"
+      : found.size ? `Pozostało ${pair.spots.length - found.size}.` : "Wskaż różnicę na dowolnym obrazku.";
+    next.disabled = !complete;
+    hint.disabled = complete || hinted !== -1;
+    hint.textContent = hinted === -1 ? "Podpowiedź" : "Podpowiedź użyta";
+    next.textContent = complete && round === levels.length - 1 ? "Zagraj od nowa" : "Następna para →";
+  }
+
   function pick(board, x, y) {
     if (found.size === pair.spots.length) return;
     const index = differenceAt(pair.spots, x, y);
     if (index < 0) {
       feedback.textContent = "Tutaj obrazki są takie same.";
-      const marker = svgNode("circle", {cx:x,cy:y,r:8,class:"differences-miss"});
+      panels.querySelector(".differences-miss")?.remove();
+      const marker = svgNode("path", {d:`M${x-4} ${y-4}l8 8m-8 0 8-8`,class:"differences-miss"});
       board.querySelector(".differences-marks").append(marker);
       setTimeout(() => marker.remove(), 420);
       return;
@@ -96,17 +149,11 @@ export function renderSpotDifferences(root, back) {
       return;
     }
     found.add(index);
-    const {x:cx,y:cy,r} = pair.spots[index];
-    for (const group of panels.querySelectorAll(".differences-marks")) {
-      group.append(svgNode("circle", {cx,cy,r,class:"differences-hit"}));
-    }
-    count.textContent = `${found.size} / ${pair.spots.length}`;
-    const complete = found.size === pair.spots.length;
-    feedback.textContent = complete
-      ? round === levels.length - 1 ? "Wszystkie pary ukończone!" : "Wszystkie różnice znalezione!"
-      : `Trafienie! Pozostało ${pair.spots.length - found.size}.`;
-    next.disabled = !complete;
-    if (complete && round === levels.length - 1) next.textContent = "Zagraj od nowa";
+    if (hinted === index) panels.querySelector(".differences-hint-area")?.remove();
+    mark(index);
+    paintProgress();
+    save();
+    playSound?.(next.disabled ? "toggleOn" : "success");
   }
 
   panels.addEventListener("click", event => {
@@ -116,6 +163,17 @@ export function renderSpotDifferences(root, back) {
     if (!matrix) return;
     const {x,y} = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
     pick(board,x,y);
+  });
+  hint.addEventListener("click", () => {
+    if (hint.disabled) return;
+    hinted = pair.spots.findIndex((_,index)=>!found.has(index));
+    showHint();
+    paintProgress();
+    feedback.textContent = "Sprawdź zaznaczony obszar na pierwszym obrazku.";
+    save();
+    const first = panels.querySelector("svg");
+    first.scrollIntoView({block:"nearest"});
+    first.focus({preventScroll:true});
   });
   panels.addEventListener("keydown", event => {
     const board = event.target.closest("svg");
@@ -144,5 +202,5 @@ export function renderSpotDifferences(root, back) {
     panels.querySelector("svg").focus({preventScroll:true});
   });
   root.querySelector("[data-differences-back]").addEventListener("click", back);
-  startRound();
+  startRound(restored);
 }

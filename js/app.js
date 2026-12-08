@@ -4066,8 +4066,8 @@ function renderNow(options = {}) {
   }
   if (spotDifferences) {
     if (preserveSpotDifferences) return finish();
-    return finish(import("./spotDifferences.js?v=1").then(({renderSpotDifferences}) => {
-      if (view.isConnected) renderSpotDifferences(view, () => actions.goLibraryCategory("other"));
+    return finish(import("./spotDifferences.js?v=2").then(({renderSpotDifferences}) => {
+      if (view.isConnected) renderSpotDifferences(view, {back:() => actions.goLibraryCategory("other"), playSound:name => Audio.play(name)});
     }).catch(() => {
       if (!view.isConnected) return;
       view.innerHTML = '<main class="page"><section class="panel"><h1>Znajdź różnice</h1><p role="status">Nie udało się wczytać gry. Odśwież stronę, aby spróbować ponownie.</p><a href="/inne">← Inne</a></section></main>';
