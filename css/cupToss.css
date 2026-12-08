@@ -41,11 +41,3 @@
   .cup-aim-controls label { font-size:.83rem; }
 }
 @media(prefers-reduced-motion:reduce) { .cup-target { transition:none; } .cup-target.is-hit .cup-rim { animation:none; } }
-
-.bc-cup-toss { background:radial-gradient(ellipse at 55% 41%,#548888,#283b5f 78%); }
-.bc-cup-toss svg { width:176px; height:106px; }
-.bc-cup-toss-ball { --other-motion:bc-cup-toss 1.2s ease both; }
-@keyframes bc-cup-toss {
-  0%,6%{translate:0 0;opacity:1} 44%{translate:44px -40px} 74%{translate:87px -29px;opacity:1}
-  88%,100%{translate:92px -18px;opacity:0}
-}

@@ -33,9 +33,3 @@
 @keyframes desk-found { from{scale:.7} 60%{scale:1.15} to{scale:1} }
 @keyframes desk-curtain { from{scale:1 .1;opacity:.5} to{scale:1;opacity:1} }
 @media(prefers-reduced-motion:reduce) { .desk-object.is-changed span,.desk-curtain { animation:none; } }
-
-.bc-desk { background:repeating-linear-gradient(2deg,#ffffff13 0 1px,transparent 1px 13px),linear-gradient(125deg,#674337,#996549); }
-.bc-desk-items { display:flex; align-items:center; gap:15px; font-size:2rem; rotate:-7deg; }
-.bc-desk-items span { filter:drop-shadow(0 4px 3px #20131e70); }
-.bc-desk-items .bc-desk-missing { --other-motion:bc-desk-missing 1.4s ease both; }
-@keyframes bc-desk-missing { 0%,35%{translate:0;opacity:1} 75%,100%{translate:0 -16px;opacity:0} }

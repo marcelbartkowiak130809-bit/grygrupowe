@@ -32,10 +32,3 @@
 .tic-player i { background:var(--tic-ink); }
 @keyframes tic-mark-in { from{scale:.45;opacity:.35} to{scale:1;opacity:1} }
 @media(prefers-reduced-motion:reduce) { .tic-cell.is-new i { animation:none; } }
-
-.bc-tic { background:linear-gradient(125deg,#573b69,#48456a 55%,#2f5574); }
-.bc-tic svg { width:114px; height:103px; rotate:8deg; }
-.bc-tic-mark { stroke-dasharray:1; stroke-dashoffset:1; --other-motion:bc-tic-draw 1.4s ease both; }
-.bc-tic-win { opacity:0; --other-motion:bc-tic-line 1.4s ease both; }
-@keyframes bc-tic-draw { 0%,18%{stroke-dashoffset:1} 60%,100%{stroke-dashoffset:0} }
-@keyframes bc-tic-line { 0%,60%{opacity:0} 85%,100%{opacity:1} }

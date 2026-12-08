@@ -33,9 +33,3 @@
 .light-theme .no-yes-stage { --no-yes-bad:#9e2f57; --no-yes-good:#136554; }
 @keyframes no-yes-reveal { from{opacity:.5;translate:0 6px} to{opacity:1;translate:0 0} }
 @media(prefers-reduced-motion:reduce) { .no-yes-outcome { animation:none; } }
-
-.bc-no-yes { background:radial-gradient(ellipse at 50% 45%,#65518d,#292e53 86%); }
-.bc-no-yes svg { width:150px; height:106px; overflow:visible; rotate:-5deg; }
-.bc-no-yes text { font:900 19px system-ui; text-anchor:middle; }
-.bc-no-yes-cross { stroke-dasharray:1; stroke-dashoffset:1; --other-motion:bc-no-yes-cross 1.15s ease both; }
-@keyframes bc-no-yes-cross { 0%,35%{stroke-dashoffset:1} 78%,100%{stroke-dashoffset:0} }

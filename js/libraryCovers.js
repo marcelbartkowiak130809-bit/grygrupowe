@@ -1,3 +1,4 @@
+import { newBoardCovers } from "./newBoardCovers.js?v=20261209-3";
 import { escapeHtml } from "./utils.js?v=20261208-13";
 import { journeyPerson } from "./alexJourney.js?v=20261208-13";
 
@@ -532,54 +533,6 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
-  "board-weze-drabiny": `<div class="other-cover board-cover bc-snakes" aria-hidden="true"><svg viewBox="0 0 145 100">
-    <rect x="17" y="6" width="111" height="88" rx="8" fill="#c5daa8"/>
-    <path d="M17 35h111M17 64h111M54 6v88M91 6v88" fill="none" stroke="#8da773"/>
-    <path d="M82 22C126 28 81 53 114 76" fill="none" stroke="#b4585a" stroke-width="8" stroke-linecap="round"/>
-    <path d="M29 77 64 28m-24 55 35-49M35 69l10 6m-2-17 10 6m-2-18 10 6m-2-18 10 6" fill="none" stroke="#486c44" stroke-width="3" stroke-linecap="round"/>
-    <circle class="bc-snakes-token" data-cover-motion cx="35" cy="80" r="8" fill="#4fcada" stroke="#25435c" stroke-width="2"/>
-  </svg></div>`,
-  "board-znikajace-biurko": `<div class="other-cover board-cover bc-desk" aria-hidden="true"><div class="bc-desk-items"><span>📒</span><span class="bc-desk-missing" data-cover-motion>✏️</span><span>🎲</span></div></div>`,
-  "board-skladana-historyjka": `<div class="other-cover board-cover bc-folded-story" aria-hidden="true"><svg viewBox="0 0 152 108">
-    <path d="M17 25h99v63H17z" fill="#c69d6c" stroke="#e8c89f" stroke-width="2"/>
-    <path d="M27 21h105v63H27z" fill="#f3deb7" stroke="#fdf1d5" stroke-width="2"/>
-    <path d="M40 36h76m-76 9h52m-52 9h68m-68 9h53" stroke="#a58075" stroke-width="2" opacity=".8"/>
-    <path class="bc-story-flap" data-cover-motion d="M27 47h105L79 81Z" fill="#e1bb90" stroke="#ffecc6" stroke-width="2"/>
-  </svg></div>`,
-  "board-bez-tak-nie": `<div class="other-cover board-cover bc-no-yes" aria-hidden="true"><svg viewBox="0 0 150 102">
-    <path d="M7 25q0-12 12-12h63q13 0 13 12v18q0 12-13 12h-42l-16 13 3-13h-8Q7 55 7 43Z" fill="#bce2ef"/>
-    <text x="50" y="41" fill="#234260">TAK</text>
-    <path d="M63 63q0-11 11-11h57q12 0 12 11v16q0 11-12 11h-7l2 11-14-11H74Q63 90 63 79Z" fill="#ecc5e5"/>
-    <text x="103" y="79" fill="#56315b">NIE</text>
-    <path class="bc-no-yes-cross" data-cover-motion pathLength="1" d="m25 45 50-21m10 57 42-19" fill="none" stroke="#ad315c" stroke-width="4" stroke-linecap="round"/>
-  </svg></div>`,
-  "board-kubki": `<div class="other-cover board-cover bc-cup-toss" aria-hidden="true"><svg viewBox="0 0 180 100">
-    <path d="M37 68 155 59 176 85 10 92Z" fill="#c09265" stroke="#f1c99b" stroke-width="2"/>
-    <path d="M69 40 77 69Q90 76 103 67L109 40Z" fill="#62aabf"/><ellipse cx="89" cy="40" rx="20" ry="6" fill="#3c687d" stroke="#8dc4d3" stroke-width="3"/>
-    <path d="M112 46 120 79Q135 86 149 77L155 46Z" fill="#e37376"/><ellipse cx="133.5" cy="46" rx="21.5" ry="7" fill="#913d51" stroke="#f2a0a0" stroke-width="3"/>
-    <g class="bc-cup-toss-ball" data-cover-motion><circle cx="41" cy="71" r="13" fill="#dbe366"/><path d="M32 62q11 6 5 20m11-22q-5 9 5 16" fill="none" stroke="#fff9cc" stroke-width="2"/></g>
-  </svg></div>`,
-  "board-kapsle": `<div class="other-cover board-cover bc-caps" aria-hidden="true"><svg viewBox="0 0 180 100">
-    <path d="M22 75h55l47-49h33" fill="none" stroke="#f7edc9" stroke-width="37" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M22 75h55l47-49h33" fill="none" stroke="#343c43" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M22 75h55l47-49h33" fill="none" stroke="#f7edc988" stroke-width="1" stroke-dasharray="4 5"/>
-    <g class="bc-caps-disc" data-cover-motion><circle cx="34" cy="74" r="13" fill="#58c2d2" stroke="#e1f4dd" stroke-width="4" stroke-dasharray="2 2"/><circle cx="34" cy="74" r="6" fill="#adedef"/></g>
-  </svg></div>`,
-  "board-kolko-krzyzyk": `<div class="other-cover board-cover bc-tic" aria-hidden="true"><svg viewBox="0 0 115 102" fill="none" stroke-linecap="round">
-    <path d="M37 5v92m38-92v92M9 34h94m-94 34h94" stroke="#dacaf178" stroke-width="2"/>
-    <g stroke="#c3eaff" stroke-width="5"><path d="m15 13 13 13m0-13L15 26m35 18 13 13m0-13L50 57"/><path class="bc-tic-mark" data-cover-motion pathLength="1" d="m87 77 13 13m0-13L87 90"/></g>
-    <g stroke="#ffbad6" stroke-width="4"><circle cx="94" cy="19" r="7"/><circle cx="22" cy="83" r="7"/></g>
-    <path class="bc-tic-win" data-cover-motion d="m13 12 88 78" stroke="#ffd277" stroke-width="3"/>
-  </svg></div>`,
-  "board-kropki": `<div class="other-cover board-cover bc-dots" aria-hidden="true"><svg viewBox="0 0 110 86">
-    <path d="M12 12h86M12 34h86M12 56h86M12 78h86M20 5v76M42 5v76M64 5v76M86 5v76" stroke="#fff4"/>
-    <path class="bc-dots-path" data-cover-motion d="M42 34 64 12 86 34 86 56 64 78 42 56Z"/>
-    <g fill="#7be8d6"><circle cx="42" cy="34" r="5"/><circle cx="42" cy="56" r="5"/><circle cx="64" cy="78" r="5"/><circle cx="86" cy="56" r="5"/><circle cx="86" cy="34" r="5"/><circle class="bc-dots-last" data-cover-motion cx="64" cy="12" r="5"/></g>
-    <g fill="#ffd1df"><circle cx="64" cy="34" r="5"/><circle cx="64" cy="56" r="5"/><circle cx="20" cy="56" r="5"/></g>
-  </svg></div>`,
-  "board-kwadraty": `<div class="other-cover board-cover bc-squares" aria-hidden="true">
-    <span class="bc-squares-sheet"><i>K</i><i>W</i><b data-cover-motion></b></span>
-  </div>`,
   "board-domino": `<div class="other-cover board-cover bc-domino" aria-hidden="true">
     <div class="bc-domino-row">${dominoTile(1,3)}${dominoTile(3,2)}${dominoTile(2,4,true)}</div>
     <i class="bc-domino-join" data-cover-motion></i><i class="bc-domino-spark" data-cover-motion>✨</i>
@@ -610,6 +563,7 @@ const tournamentCover = `<div class="other-cover tiktok-cover tt-tournament" ari
 export function libraryCover(mode, context) {
   if (mode.id === "playlista-cup") return tournamentCover;
   if (mode.id === "charades" && context === "board") return boardCharadesCover;
+  if (newBoardCovers[mode.id]) return newBoardCovers[mode.id];
   if (boardCovers[mode.id]) return boardCovers[mode.id];
   if (tiktokCovers[mode.id]) return tiktokCovers[mode.id];
   if (knowledgeCovers[mode.id]) return knowledgeCovers[mode.id];

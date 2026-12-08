@@ -46,13 +46,3 @@
 @media(prefers-reduced-motion:reduce) {
   .dots-link.is-new,.dots-point.is-new :is(.dots-chip,.dots-area) { animation:none; }
 }
-
-.bc-dots { background:linear-gradient(125deg,#203f58,#47507b 55%,#5f3867); }
-.bc-dots svg { width:115px; height:95px; overflow:visible; rotate:-9deg; }
-.bc-dots-path { fill:#54d9c638;stroke:#7be8d6;stroke-width:3;stroke-linejoin:round; --other-motion:bc-dots-close 1.4s ease both; }
-.bc-dots-last { transform-origin:64px 10px; --other-motion:bc-dots-place 1.4s ease both; }
-@keyframes bc-dots-close {
-  0%,35% { stroke-dasharray:32 120; fill:transparent; }
-  75%,100% { stroke-dasharray:152 0; fill:#54d9c638; }
-}
-@keyframes bc-dots-place { 0%,30% { scale:.3;opacity:0; } 55%,100% { scale:1;opacity:1; } }

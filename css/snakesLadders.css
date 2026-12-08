@@ -31,7 +31,3 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   .snakes-dice { width:48px;height:48px;font-size:35px; }
   .snakes-roster { grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-.bc-snakes { background:linear-gradient(135deg,#455e4b,#2d4d69); }
-.bc-snakes svg { width:145px;height:101px;rotate:-7deg; }
-.bc-snakes-token { --other-motion:bc-snakes-climb 1.4s ease both; }
-@keyframes bc-snakes-climb { 0%,15%{translate:0 0} 35%{translate:6px -9px} 58%{translate:19px -27px} 78%,100%{translate:35px -49px} }

@@ -55,10 +55,3 @@
   .squares-score { padding:5px; gap:5px; }
 }
 @media(prefers-reduced-motion:reduce) { .squares-cell.is-new,.squares-line.is-new i { animation:none; } }
-
-.bc-squares { background-color:#dfdcbf; background-image:linear-gradient(#335e7138 1px,transparent 1px),linear-gradient(90deg,#335e7138 1px,transparent 1px);background-size:16px 16px; }
-.bc-squares-sheet { display:flex; gap:3px; rotate:-7deg; }
-.bc-squares-sheet i { display:grid; position:relative; place-items:center; width:47px; height:47px; border:3px solid #1c6073; border-radius:4px; color:#164353; font:bold 24px/1 system-ui; background:#6bb7c948; font-style:normal; }
-.bc-squares-sheet i:last-of-type { border-right-color:transparent; color:#a82752; background:#df8f982b; }
-.bc-squares-sheet b { position:absolute; right:0; top:0; height:100%; width:3px; border-radius:3px; background:#a82752; opacity:0; transform-origin:top; --other-motion:bc-squares-close 1.15s ease both; }
-@keyframes bc-squares-close { 0%,24%{scale:1 0;opacity:0} 35%{opacity:1} 78%,100%{scale:1 1;opacity:1} }

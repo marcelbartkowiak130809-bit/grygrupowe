@@ -29,7 +29,3 @@
 .caps-input-controls form { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
 .caps-input-controls label { display:grid; min-width:0; flex:1 1 124px; }
 .caps-input-controls input { width:100%; min-width:0; }
-.bc-caps { background:linear-gradient(135deg,#40585d,#716c5e); }
-.bc-caps svg { width:174px; height:102px; rotate:-9deg; }
-.bc-caps-disc { --other-motion:bc-caps-flick 1.25s ease both; }
-@keyframes bc-caps-flick { 0%,8%{translate:0 0} 27%{translate:-10px 0} 62%,100%{translate:65px -15px} }

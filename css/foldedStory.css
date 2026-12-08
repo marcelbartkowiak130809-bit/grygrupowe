@@ -46,8 +46,3 @@
 @keyframes story-fold { 0%{transform:perspective(600px) rotateX(-15deg);opacity:.55} 100%{transform:none;opacity:1} }
 @keyframes story-unfold { from{scale:1 .8;opacity:.5} to{scale:1 1;opacity:1} }
 @media(prefers-reduced-motion:reduce) { .story-paper.is-folded,.story-result[open] .story-unfold { animation:none; } }
-
-.bc-folded-story { background:radial-gradient(ellipse at 50% 40%,#927564,#493453 80%); }
-.bc-folded-story svg { width:163px; height:108px; rotate:-6deg; }
-.bc-story-flap { transform-origin:70px 47px; --other-motion:bc-story-fold 1.25s ease both; }
-@keyframes bc-story-fold { 0%,15%{scale:1 -1} 65%,100%{scale:1 1} }
