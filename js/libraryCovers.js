@@ -154,6 +154,8 @@ const knowledgeCovers = {
       <path d="M37 20v60m24-60v60m24-60v60m24-60v60m24-60v60M37 26h96M37 50h96M37 74h96" stroke="#9aeaff" opacity=".19"/>
       <circle class="cover-guide" cx="85" cy="50" r="34"/>
       <path class="cover-trail" pathLength="100" stroke-width="4" d="M110 27C99 13 79 11 63 23S44 56 60 72s40 16 53 0c9-11 11-27 4-37"/>
+      <rect x="14" y="35" width="25" height="25" rx="1" transform="rotate(-12 26 48)" stroke="#bacedf" stroke-width="2"/>
+      <path d="M144 33l15 29h-30z" transform="rotate(12 144 48)" stroke="#bacedf" stroke-width="2" stroke-linejoin="round"/>
       <circle class="cover-tip" cx="85" cy="50" r="3"/>
     </svg>
   </div>`,

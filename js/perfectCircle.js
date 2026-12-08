@@ -3,15 +3,55 @@ const center = size / 2;
 const lap = Math.PI * 2;
 const recordKey = "grygrupowe-idealne-kolo-record";
 const clamp = value => Math.max(0, Math.min(1, value));
+const figures = {
+  circle:{ label:"Koło", symbol:"○", sides:0 },
+  square:{ label:"Kwadrat", symbol:"□", sides:4 },
+  triangle:{ label:"Trójkąt", symbol:"△", sides:3 },
+};
 
-export function scoreCircle(points) {
+function fitPolygon(samples, sides, length) {
+  const sector = lap / sides;
+  const apothem = Math.cos(sector / 2);
+  let best;
+  function evaluate(rotation) {
+    let fitted = 0, expectedSquared = 0;
+    for (const { angle, radius, distance } of samples) {
+      const local = ((angle - rotation + lap) % sector) - sector / 2;
+      const expected = apothem / Math.cos(local);
+      fitted += radius * expected * distance;
+      expectedSquared += expected ** 2 * distance;
+    }
+    const radius = fitted / expectedSquared;
+    const explained = fitted * radius / length;
+    if (!best || explained > best.explained) best = { rotation, radius, explained };
+  }
+  const stride = sector / 48;
+  for (let step = 0; step < 48; step++) evaluate(step * stride);
+  const coarse = best.rotation;
+  for (let step = -12; step <= 12; step++) evaluate(coarse + step * stride / 12);
+  return best;
+}
+
+export function scoreCircle(points, figure = "circle") {
+  const sides = figures[figure].sides;
+  const samples = [];
   let length = 0, radiusSum = 0, radiusSquaredSum = 0;
   let swept = 0, traveled = 0;
   for (let index = 1; index < points.length; index++) {
     const [x0, y0] = points[index - 1];
     const [x1, y1] = points[index];
     const distance = Math.hypot(x1 - x0, y1 - y0);
-    const radius = Math.hypot((x0 + x1) / 2 - center, (y0 + y1) / 2 - center);
+    const x = (x0 + x1) / 2 - center, y = (y0 + y1) / 2 - center;
+    const radius = Math.hypot(x, y);
+    if (sides && distance) {
+      const steps = Math.ceil(distance / 6);
+      for (let step = 0; step < steps; step++) {
+        const t = (step + .5) / steps;
+        const sx = x0 + (x1 - x0) * t - center;
+        const sy = y0 + (y1 - y0) * t - center;
+        samples.push({ angle:Math.atan2(sy,sx), radius:Math.hypot(sx,sy), distance:distance/steps });
+      }
+    }
     length += distance;
     radiusSum += radius * distance;
     radiusSquaredSum += radius * radius * distance;
@@ -21,9 +61,11 @@ export function scoreCircle(points) {
     traveled += Math.abs(delta);
   }
   const radius = radiusSum / length;
-  if (!(radius >= 30 && radius <= 153) || points.length < 12 || length < 100) return null;
+  if (!(radius >= 30 && radius <= 153) || points.length < (sides ? sides+1 : 12) || length < 100) return null;
 
-  const deviation = Math.sqrt(Math.max(0, radiusSquaredSum / length - radius ** 2));
+  const fit = sides ? fitPolygon(samples, sides, length) : { radius, rotation:0, explained:radius ** 2 };
+  const meanSquared = sides ? samples.reduce((sum, sample) => sum + sample.radius ** 2 * sample.distance, 0) : radiusSquaredSum;
+  const deviation = Math.sqrt(Math.max(0, meanSquared / length - fit.explained));
   const [firstX, firstY] = points[0];
   const [lastX, lastY] = points.at(-1);
   const gap = Math.hypot(lastX - firstX, lastY - firstY);
@@ -32,22 +74,31 @@ export function scoreCircle(points) {
   const coverage = clamp(1 - Math.abs(Math.abs(swept) / lap - 1));
   const direction = clamp(1 - (traveled - Math.abs(swept)) / lap);
   const score = Math.round(1000 * (roundness * .7 + closure * .3) * coverage * direction) / 10;
-  return { score, radius, roundness, closure, coverage };
+  return { score, radius:fit.radius, rotation:fit.rotation, roundness, closure, coverage };
 }
 
 const format = new Intl.NumberFormat("pl-PL", { minimumFractionDigits:1, maximumFractionDigits:1 });
 
 export function renderPerfectCircle(root, back) {
-  let best = 0;
-  try { best = Math.max(0, Math.min(100, Number(localStorage.getItem(recordKey)) || 0)); } catch {}
+  let figure = "circle";
+  const keyFor = id => id === "circle" ? recordKey : `${recordKey}-${id}`;
+  const records = {};
+  for (const id of Object.keys(figures)) {
+    try { records[id] = Math.max(0, Math.min(100, Number(localStorage.getItem(keyFor(id))) || 0)); }
+    catch { records[id] = 0; }
+  }
   root.innerHTML = `<main class="page circle-page">
-    <header class="circle-header"><div><p class="eyebrow">Gra solo</p><h1>Idealne koło</h1></div>
-      <button class="ghost" type="button" data-circle-back>← Wiedza</button></header>
+    <header class="circle-header"><div><p class="eyebrow">Gra solo</p><h1>Idealne figury</h1></div>
+      <button class="ghost" type="button" data-circle-back>← Inne</button></header>
     <section class="panel circle-studio" aria-labelledby="circle-title">
       <div class="circle-play"><h2 id="circle-title">Jedno okrążenie</h2>
         <p>Obrysuj środek jednym ruchem. Zacznij w dowolnym miejscu i wróć do punktu startu.</p>
+        <div class="circle-figures" role="group" aria-label="Wybierz figurę">${Object.entries(figures).map(([id,{label,symbol}])=>
+          `<button class="ghost" type="button" data-circle-figure="${id}" aria-pressed="${id===figure}"><span aria-hidden="true">${symbol}</span> ${label}</button>`
+        ).join("")}</div>
         <svg class="circle-board" viewBox="0 0 320 320" role="img" aria-label="Pole rysowania z zaznaczonym środkiem">
           <circle class="circle-reference" cx="160" cy="160" r="0" visibility="hidden"/>
+          <polygon class="circle-reference" visibility="hidden"/>
           <path class="circle-crosshair" d="M151 160h18m-9-9v18"/>
           <circle class="circle-center" cx="160" cy="160" r="2.5"/>
           <path class="circle-stroke"/>
@@ -55,18 +106,21 @@ export function renderPerfectCircle(root, back) {
         </svg>
       </div>
       <div class="circle-results">
-        <div class="circle-result" role="status" aria-atomic="true"><span>Twój wynik</span><strong>—</strong><small>Narysuj koło, aby poznać wynik.</small></div>
-        <div class="circle-record"><span>Rekord na tym urządzeniu</span><b>${best ? format.format(best) + "%" : "—"}</b></div>
+        <div class="circle-result" role="status" aria-atomic="true"><span>Twój wynik</span><strong>—</strong><small>Narysuj figurę, aby poznać wynik.</small></div>
+        <div class="circle-record"><span>Rekord na tym urządzeniu</span><b></b></div>
         <button class="primary" type="button" data-circle-reset disabled>Spróbuj ponownie</button>
       </div>
     </section>
   </main>`;
   const board = root.querySelector(".circle-board");
   const stroke = board.querySelector(".circle-stroke");
-  const reference = board.querySelector(".circle-reference");
+  const reference = board.querySelector("circle.circle-reference");
+  const polygon = board.querySelector("polygon");
   const start = board.querySelector(".circle-start");
   const result = root.querySelector(".circle-result");
   const reset = root.querySelector("[data-circle-reset]");
+  const record = root.querySelector(".circle-record b");
+  const figureButtons = root.querySelectorAll("[data-circle-figure]");
   let pointer, bounds, points = [], path = "", frame = 0;
 
   function paint() {
@@ -82,9 +136,10 @@ export function renderPerfectCircle(root, back) {
     path = "";
     paint();
     reference.setAttribute("visibility", "hidden");
+    polygon.setAttribute("visibility", "hidden");
     start.setAttribute("visibility", "hidden");
     result.querySelector("strong").textContent = "—";
-    result.querySelector("small").textContent = "Narysuj koło, aby poznać wynik.";
+    result.querySelector("small").textContent = "Narysuj figurę, aby poznać wynik.";
     reset.disabled = true;
   }
 
@@ -122,23 +177,33 @@ export function renderPerfectCircle(root, back) {
     cancelAnimationFrame(frame);
     paint();
     reset.disabled = false;
-    const attempt = scoreCircle(points);
+    const attempt = scoreCircle(points, figure);
     if (!attempt) {
-      result.querySelector("small").textContent = "Narysuj większe koło wokół środka.";
+      result.querySelector("small").textContent = "Narysuj większą figurę wokół środka.";
       return;
     }
-    const { score, radius, coverage, closure } = attempt;
-    reference.setAttribute("r", radius.toFixed(2));
-    reference.setAttribute("visibility", "visible");
+    const { score, radius, rotation, coverage, closure } = attempt;
+    const sides = figures[figure].sides;
+    if (sides) {
+      const vertices = Array.from({length:sides}, (_, index) => {
+        const angle = rotation + lap * index / sides;
+        return `${center + radius * Math.cos(angle)},${center + radius * Math.sin(angle)}`;
+      });
+      polygon.setAttribute("points", vertices.join(" "));
+      polygon.setAttribute("visibility", "visible");
+    } else {
+      reference.setAttribute("r", radius.toFixed(2));
+      reference.setAttribute("visibility", "visible");
+    }
     result.querySelector("strong").textContent = format.format(score) + "%";
-    const newRecord = score > best;
+    const newRecord = score > records[figure];
     result.querySelector("small").textContent = coverage < .78 ? "Zrób dokładnie jedno okrążenie."
       : closure < .75 ? "Spróbuj zakończyć bliżej punktu startu."
       : newRecord ? "Nowy rekord!" : "Przerywana linia pokazuje idealny kształt.";
     if (newRecord) {
-      best = score;
-      root.querySelector(".circle-record b").textContent = format.format(best) + "%";
-      try { localStorage.setItem(recordKey, String(best)); } catch {}
+      records[figure] = score;
+      paintRecord();
+      try { localStorage.setItem(keyFor(figure), String(score)); } catch {}
     }
   });
   for (const type of ["pointercancel", "lostpointercapture"]) {
@@ -147,5 +212,18 @@ export function renderPerfectCircle(root, back) {
     });
   }
   reset.addEventListener("click", clear);
+  function paintRecord() {
+    record.textContent = records[figure] ? format.format(records[figure]) + "%" : "—";
+  }
+  for (const button of figureButtons) {
+    button.addEventListener("click", () => {
+      if (figure === button.dataset.circleFigure) return;
+      figure = button.dataset.circleFigure;
+      for (const entry of figureButtons) entry.setAttribute("aria-pressed", entry === button);
+      clear();
+      paintRecord();
+    });
+  }
+  paintRecord();
   root.querySelector("[data-circle-back]").addEventListener("click", back);
 }

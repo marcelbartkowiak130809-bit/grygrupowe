@@ -229,10 +229,10 @@ export const gamesRegistry = {
     symbol:"📈", art:"chart-forecast", audience:"knowledge", hiddenFromLibrary:true,
   },
   "idealne-kolo": {
-    id:"idealne-kolo", name:"Idealne koło",
-    description:"Narysuj koło jednym ruchem, porównaj je z idealnym okręgiem i pobij swój rekord.",
+    id:"idealne-kolo", name:"Idealne figury",
+    description:"Narysuj koło, kwadrat lub trójkąt jednym ruchem i pobij rekord dla każdej figury.",
     players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
-    symbol:"◎", art:"perfect-circle", audience:"knowledge", badges:["new"],
+    symbol:"◎", art:"perfect-circle", audience:"other", badges:["new"],
   },
   [priceGuessMode]: {
     id:priceGuessMode,name:"Zgadnij cenę",

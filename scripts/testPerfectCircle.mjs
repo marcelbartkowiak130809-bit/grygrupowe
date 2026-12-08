@@ -24,3 +24,14 @@ test("short marks and tiny circles are not scored", () => {
   assert.equal(scoreCircle([[140, 140], [176, 175]]), null);
   assert.equal(scoreCircle(ellipse(10, 10)), null);
 });
+
+test("regular polygons score above mismatched shapes at arbitrary rotations", () => {
+  const polygon = (sides, rx, ry) => Array.from({length:sides+1}, (_, index) => {
+    const angle = .62 + index * 2 * Math.PI / sides;
+    return [160 + rx * Math.cos(angle), 160 + ry * Math.sin(angle)];
+  });
+  assert.ok(scoreCircle(polygon(4,110,110),"square").score > 99);
+  assert.ok(scoreCircle(polygon(3,110,110).reverse(),"triangle").score > 99);
+  assert.ok(scoreCircle(polygon(4,110,60),"square").score < 80);
+  assert.ok(scoreCircle(ellipse(100,100),"triangle").score < 80);
+});

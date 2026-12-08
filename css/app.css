@@ -7515,6 +7515,10 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
   color:var(--circle-ink);
 }
 .circle-play p { margin:6px 0 14px; color:var(--circle-muted); line-height:1.45; }
+.circle-figures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+.circle-figures button { min-width:0; padding:7px 3px; white-space:nowrap; font-size:.84rem; }
+.circle-figures button span { font-size:1.18em; }
+.circle-page .circle-figures button[aria-pressed="true"] { border-color:var(--circle-stroke); color:var(--circle-stroke); background:var(--circle-grid); }
 .circle-board {
   display:block; width:min(100%, 430px); aspect-ratio:1; margin-inline:auto; border-radius:17px;
   box-shadow:inset 0 0 0 1px var(--circle-line);

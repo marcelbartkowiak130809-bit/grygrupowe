@@ -65,7 +65,7 @@ test('non-category filters and search reach individual modes inside categories',
  assert.deepEqual(filterLibraryGames(gamesList,'category',''),[]);
 });
 test('Udowodnij comes first in Wiedza and the category is available as a direct route',()=>{
- const expected=['udowodnij','dorysuj-wykres','idealne-kolo','zgadnij-cene','guess-the-country','najblizej-prawdy','quiz','mathematics','family'];
+ const expected=['udowodnij','dorysuj-wykres','zgadnij-cene','guess-the-country','najblizej-prawdy','quiz','mathematics','family'];
  const modes=libraryModesFor(gamesList,'knowledge');
  assert.deepEqual(modes.map(mode=>mode.id),expected);
  assert.equal(Router.appScreenFromPath('/wiedza'),'knowledge-select');
@@ -83,7 +83,7 @@ test('home recommendations support mobile and appear above the category grid',as
  assert.ok(!platform.includes('data-category-vote'));
  assert.ok(platform.indexOf('class="home-picks"') < platform.indexOf('aria-label="Kategorie gier"'));
 });
-test('Idealne koło appears in Wiedza as a solo-only game',()=>{
-  const mode=libraryModesFor(gamesList,"knowledge").find(game=>game.id==="idealne-kolo");
+test('Idealne figury appears in Inne as a solo-only game',()=>{
+  const mode=libraryModesFor(gamesList,"other").find(game=>game.id==="idealne-kolo");
   assert.ok(mode?.supportsSolo && !mode.supportsLobby);
 });
