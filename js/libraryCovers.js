@@ -532,6 +532,12 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-kubki": `<div class="other-cover board-cover bc-cup-toss" aria-hidden="true"><svg viewBox="0 0 180 100">
+    <path d="M37 68 155 59 176 85 10 92Z" fill="#c09265" stroke="#f1c99b" stroke-width="2"/>
+    <path d="M69 40 77 69Q90 76 103 67L109 40Z" fill="#62aabf"/><ellipse cx="89" cy="40" rx="20" ry="6" fill="#3c687d" stroke="#8dc4d3" stroke-width="3"/>
+    <path d="M112 46 120 79Q135 86 149 77L155 46Z" fill="#e37376"/><ellipse cx="133.5" cy="46" rx="21.5" ry="7" fill="#913d51" stroke="#f2a0a0" stroke-width="3"/>
+    <g class="bc-cup-toss-ball" data-cover-motion><circle cx="41" cy="71" r="13" fill="#dbe366"/><path d="M32 62q11 6 5 20m11-22q-5 9 5 16" fill="none" stroke="#fff9cc" stroke-width="2"/></g>
+  </svg></div>`,
   "board-kapsle": `<div class="other-cover board-cover bc-caps" aria-hidden="true"><svg viewBox="0 0 180 100">
     <path d="M22 75h55l47-49h33" fill="none" stroke="#f7edc9" stroke-width="37" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M22 75h55l47-49h33" fill="none" stroke="#343c43" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>

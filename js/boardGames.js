@@ -18,6 +18,8 @@ import { createTicTacToe, renderTicTacToe, ticTacToeAction, ticTacToeDefaults, t
 
 import { bindCaps, capsAction, capsDefaults, capsInfo, capsMode, capsTracks, createCapsGame, renderCaps } from "./caps.js?v=20261208-18";
 
+import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261208-19";
+
 export const boardModeDefinitions = [
   chessInfo,
   letterTableInfo,
@@ -25,6 +27,7 @@ export const boardModeDefinitions = [
   dotsInfo,
   ticTacToeInfo,
   capsInfo,
+  cupTossInfo,
   { id:"board-chinczyk", name:"Chińczyk", icon:"🎲", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Rzucaj kostką, wyprowadzaj pionki i zbijaj rywali, zanim oni zrobią to samo.", rules:["Szóstka wyprowadza pionek z bazy.","Po wyrzuceniu szóstki dostajesz dodatkowy rzut.","Pierwszy gracz z czterema pionkami w domu wygrywa."], art:"board-ludo" },
   { id:"board-slowotwor", name:"Słowotwór", icon:"🔤", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Układaj słowa z własnych liter i zbieraj punkty za najciekawsze zagrania.", rules:["Wykorzystuj tylko litery ze swojego stojaka.","Dłuższe słowa i pełny stojak dają więcej punktów.","Jeśli nie masz pomysłu, możesz spasować i dobrać nowe litery."], art:"board-words" },
   { id:"board-statki", name:"Statki", icon:"🚢", players:"2 osoby", minPlayers:2, maxPlayers:2, description:"Ukryj flotę, namierzaj pola przeciwnika i zatop wszystkie jego statki.", rules:["Wybierz dokładnie siedem pól dla swojej floty.","Strzelaj na zmianę — trafione i chybione pola zostają oznaczone.","Zatopienie wszystkich siedmiu pól rywala kończy mecz."], art:"board-ships" },
@@ -43,6 +46,7 @@ export const boardModeDefaults = {
   [dotsMode]:dotsDefaults,
   [ticTacToeMode]:ticTacToeDefaults,
   [capsMode]:capsDefaults,
+  [cupTossMode]:cupTossDefaults,
   "board-chinczyk": { turnTime:45 },
   "board-slowotwor": { turnTime:45, rounds:6 },
   "board-statki": { turnTime:60 },
@@ -73,6 +77,10 @@ export function sanitizeBoardSettings(raw = {}, modeId = "") {
   if (modeId === dotsMode) settings.boardSize = dotsSizes.includes(Number(settings.boardSize)) ? Number(settings.boardSize) : dotsDefaults.boardSize;
   if (modeId === ticTacToeMode) settings.boardSize = ticTacToeSizes.includes(Number(settings.boardSize)) ? Number(settings.boardSize) : ticTacToeDefaults.boardSize;
   if (modeId === capsMode && !Object.hasOwn(capsTracks,settings.capsTrack)) settings.capsTrack = capsDefaults.capsTrack;
+  if (modeId === cupTossMode) {
+    if (!Object.hasOwn(cupLayouts,settings.cupLayout)) settings.cupLayout = cupTossDefaults.cupLayout;
+    settings.rounds = cupTossRounds.includes(Number(settings.rounds)) ? Number(settings.rounds) : cupTossDefaults.rounds;
+  }
   return settings;
 }
 
@@ -81,7 +89,7 @@ function startTurn(game, index, settings) {
   if (!players.length) return;
   game.turnIndex = ((Number(index) || 0) + players.length) % players.length;
   game.currentUid = players[game.turnIndex];
-  game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode].includes(game.boardMode) ? serverNow() : Date.now());
+  game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode].includes(game.boardMode) ? serverNow() : Date.now());
 }
 
 function finishGame(game, winners = [], finalScores = null) {
@@ -172,6 +180,7 @@ export function createBoardGame(modeId, players, rawSettings = {}) {
   else if(modeId === dotsMode) game=createDotsGame(playersFor(players,2),settings,serverNow());
   else if(modeId === ticTacToeMode) game=createTicTacToe(playersFor(players,2),settings,serverNow());
   else if(modeId === capsMode) game=createCapsGame(playersFor(players,4),settings,serverNow());
+  else if(modeId === cupTossMode) game=createCupToss(playersFor(players,4),settings,serverNow());
   else game=createDomino(players,settings);
   return { ...game, passUses:{}, purchaseUses:{} };
 }
@@ -662,7 +671,7 @@ export const BoardEngine = {
       game.players=activePlayers;
       game.scores=objectOrEmpty(game.scores);
       activePlayers.forEach(player=>{if(!Number.isFinite(Number(game.scores[player])))game.scores[player]=0;});
-      finishGame(game,activePlayers.length===1?activePlayers:[],[squaresMode,dotsMode].includes(game.boardMode)?game.scores:null);
+      finishGame(game,activePlayers.length===1?activePlayers:[],[squaresMode,dotsMode,cupTossMode].includes(game.boardMode)?game.scores:null);
       return;
     }
     game.players=nextPlayers.length?nextPlayers:previousPlayers;game.scores=objectOrEmpty(game.scores);game.players.forEach(player=>{if(!Number.isFinite(Number(game.scores[player])))game.scores[player]=0;});
@@ -670,13 +679,13 @@ export const BoardEngine = {
     if(game.boardMode===letterTableMode)return letterTableAction(game,uid,action,payload,serverNow(),settings,finishGame);
     if(game.phase==="playing"&&game.currentUid&&!game.players.includes(game.currentUid)){
       startTurn(game,Number(game.turnIndex)||0,settings);
-      if([squaresMode,dotsMode].includes(game.boardMode))return;
+      if([squaresMode,dotsMode,cupTossMode].includes(game.boardMode))return;
     }
     if(action === "board-extend-time") {
       const placementTurn=game.boardMode==="board-statki"&&game.phase==="placement"&&!game.placementSubmitted?.[uid];
       if(!placementTurn&&(game.phase!=="playing"||game.currentUid!==uid))return "Możesz wydłużyć tylko własny ruch.";
       const currentEnd=Number(game.phaseEndsAt||0);
-      if(!Number.isFinite(currentEnd)||currentEnd<=(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode].includes(game.boardMode)?serverNow():Date.now()))return "Czas na ten ruch już minął.";
+      if(!Number.isFinite(currentEnd)||currentEnd<=(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode].includes(game.boardMode)?serverNow():Date.now()))return "Czas na ten ruch już minął.";
       game.phaseEndsAt=currentEnd+15000;
       return;
     }
@@ -684,6 +693,7 @@ export const BoardEngine = {
     if(game.boardMode===dotsMode)return dotsAction(game,uid,action,payload,settings,serverNow(),finishGame);
     if(game.boardMode===ticTacToeMode)return ticTacToeAction(game,uid,action,payload,settings,serverNow(),finishGame);
     if(game.boardMode===capsMode)return capsAction(game,uid,action,payload,settings,serverNow(),finishGame);
+    if(game.boardMode===cupTossMode)return cupTossAction(game,uid,action,payload,settings,serverNow(),finishGame);
     if(action === "timeout")return timeoutBoard(game,uid,settings);
     if(game.boardMode==="board-chinczyk")return ludoAction(game,uid,action,payload,settings);
     if(game.boardMode==="board-slowotwor")return wordAction(game,uid,action,payload,settings);
@@ -706,6 +716,14 @@ export const BoardEngine = {
 
 export function renderBoardLobbySettings(room, isHost) {
   const mode=room.gameMode,s=sanitizeBoardSettings(room.settings,mode), timeOptions=[15,30,45,60,90,120];
+  if (mode === cupTossMode) {
+    const select = (key,label,options) => `<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>${options.map(([value,name])=>`<option value="${value}" ${s[key]===value?"selected":""}>${name}</option>`).join("")}</select></label>`;
+    return `<div class="board-lobby-settings">
+      ${select("cupLayout","Ustawienie kubków",Object.entries(cupLayouts).map(([id,layout])=>[id,layout.name]))}
+      ${select("rounds","Próby na gracza",cupTossRounds.map(count=>[count,count]))}
+      ${select("turnTime","Czas na rzut",timeOptions.map(time=>[time,`${time} s`]))}
+    </div>`;
+  }
   if (mode === capsMode) return `<div class="board-lobby-settings">
     <label class="setting-row">Tor<select data-board-setting="capsTrack" ${isHost?"":"disabled"}>${Object.entries(capsTracks).map(([id,track])=>`<option value="${id}" ${s.capsTrack===id?"selected":""}>${track.name}</option>`).join("")}</select></label>
     <label class="setting-row">Czas na strzał<select data-board-setting="turnTime" ${isHost?"":"disabled"}>${timeOptions.map(time=>`<option value="${time}" ${s.turnTime===time?"selected":""}>${time} s</option>`).join("")}</select></label>
@@ -736,7 +754,7 @@ const pendingPaperMoves = new WeakSet();
 export function stopBoardGameTimer(){clearInterval(boardTimerId);boardTimerId=0;}
 const safeName=(accounts,uid)=>escapeHtml(accounts[uid]?.nick||"Gracz");
 const boardButton=(action,payload,label,disabled=false,extra="")=>`<button class="${disabled?"ghost":"primary"} board-action-button" data-board-action="${action}" data-board-payload="${escapeHtml(String(payload ?? ""))}" ${disabled?"disabled":""} ${extra}>${label}</button>`;
-const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode].includes(game.boardMode)?serverNow():Date.now()))/1000))}s</b></div>`:"";
+const boardTimer=game=>game.phaseEndsAt?`<div class="board-timer"><span>⏱</span><b data-board-timer>${Math.max(0,Math.ceil((Number(game.phaseEndsAt)-(["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode].includes(game.boardMode)?serverNow():Date.now()))/1000))}s</b></div>`:"";
 const boardScores=(game,accounts)=>`<div class="board-score-row">${game.players.map(uid=>`<article class="${uid===game.currentUid&&game.phase==="playing"?"is-current":""}">${playerMiniHtml(accounts[uid])}<strong>${Number(game.scores?.[uid]||0)} pkt</strong></article>`).join("")}</div>`;
 const boardRules=info=>`<details class="board-rules"><summary>Jak grać?</summary><div>${arrayOrEmpty(info.rules).map((rule,index)=>`<p><b>${index+1}</b>${escapeHtml(rule)}</p>`).join("")}</div></details>`;
 function boardCommerceHtml(game,room,accounts,currentUser){
@@ -935,7 +953,9 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   const tic = game.boardMode === ticTacToeMode;
   const paper = squares || dots || tic;
   const caps = game.boardMode === capsMode;
-  if (paper || caps) {
+  const cups = game.boardMode === cupTossMode;
+  const projectile = caps || cups;
+  if (paper || projectile) {
     expected.paperMove = game.moveCount;
     expected.paperGame = game.siteGameId;
   }
@@ -987,11 +1007,11 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
   const oldGrid = (dots || tic) && root.querySelector(".dots-stage,.tic-stage");
   const gridAnimation = oldGrid && game.moveCount > 0 &&
     (Number(oldGrid.dataset.paperMove) < game.moveCount || Boolean(oldGrid.querySelector(".is-new")));
-  let body=caps?renderCaps(game,accounts,currentUser,boardTimer(game)):tic?renderTicTacToe(game,accounts,currentUser,boardTimer(game),gridAnimation):dots?renderDotsBoard(game,accounts,currentUser,boardTimer(game),gridAnimation):squares?renderSquaresBoard(game,accounts,currentUser,boardTimer(game),squaresAnimation):game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
-  if ((paper || caps) && game.phase === "result") body += renderBoardResult(game,accounts);
-  const html=`<main class="page board-game-page board-shell enter${memory ? " memory-game-page" : ""}">${checkers?"":`${paper || caps?"":boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
-  if(memory || paper || caps) {
-    const key=JSON.stringify([room.roomId, currentUser, game.siteGameId || game.startedAt || game.cards?.map(card=>card.id), paper || caps ? game.boardMode : game.phase]);
+  let body=cups?renderCupToss(game,accounts,currentUser,boardTimer(game)):caps?renderCaps(game,accounts,currentUser,boardTimer(game)):tic?renderTicTacToe(game,accounts,currentUser,boardTimer(game),gridAnimation):dots?renderDotsBoard(game,accounts,currentUser,boardTimer(game),gridAnimation):squares?renderSquaresBoard(game,accounts,currentUser,boardTimer(game),squaresAnimation):game.phase==="result"?renderBoardResult(game,accounts):game.boardMode==="board-chinczyk"?renderLudo(game,accounts,currentUser):game.boardMode==="board-statki"?renderShips(game,accounts,currentUser,room):game.boardMode==="board-slowotwor"?renderWords(game,accounts,currentUser):game.boardMode==="board-reversi"?renderReversi(game,accounts,currentUser):game.boardMode==="board-warcaby"?renderCheckers(game,{...room.playerProfiles,...accounts},currentUser,checkersSelection.piece):game.boardMode==="board-cztery"?renderConnect(game,accounts,currentUser):game.boardMode==="board-memory"?renderMemory(game,accounts,currentUser):renderDomino(game,accounts,currentUser);
+  if ((paper || projectile) && game.phase === "result") body += renderBoardResult(game,accounts);
+  const html=`<main class="page board-game-page board-shell enter${memory ? " memory-game-page" : ""}">${checkers?"":`${paper || projectile?"":boardPlayerStripHtml(room.players,accounts,{scores:game.scores})}<section class="board-game-heading"><span class="board-game-heading-icon">${info.icon}</span><div><p class="eyebrow">PLANSZÓWKI · ${escapeHtml(info.name.toUpperCase())}</p><h2>${escapeHtml(info.description)}</h2></div></section>${boardRules(info)}`}${body}${checkers?boardRules(info):""}${boardCommerceHtml(game,room,accounts,currentUser)}${game.phase==="result"?`<div class="board-result-actions"><button class="primary" id="board-restart" ${room.hostUid===currentUser?"":"disabled"}>🔄 Zagraj ponownie</button><button class="ghost" id="board-lobby">Wróć do lobby</button></div>`:""}<button class="ghost leave-game" id="leave-room">Wyjdź z pokoju</button></main>`;
+  if(memory || paper || projectile) {
+    const key=JSON.stringify([room.roomId, currentUser, game.siteGameId || game.startedAt || game.cards?.map(card=>card.id), paper || projectile ? game.boardMode : game.phase]);
     patchRoomView(root,key,html);
   } else {
     root.innerHTML=html;
@@ -1011,7 +1031,8 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     return;
   }
   if (caps) bindCaps(root,game,currentUser,serverNow,(action,payload) => actions.boardAction(action,payload,expected));
-  if (caps && game.phase === "playing") {
+  if (cups) bindCupToss(root,game,currentUser,serverNow,(action,payload) => actions.boardAction(action,payload,expected));
+  if (projectile && game.phase === "playing") {
     const timer = root.querySelector("[data-board-timer]");
     const tick = () => {
       if (!timer.isConnected) return stopBoardGameTimer();
