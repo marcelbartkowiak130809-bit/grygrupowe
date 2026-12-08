@@ -1,16 +1,16 @@
-import { gamesList } from "./games.js?v=20261208-4";
+import { gamesList } from "./games.js?v=20261208-7";
 import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261208-4";
-import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
-import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
+import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory, soloEntryId } from "./gameCategories.js?v=20261208-7";
+import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261208-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261208-3";
 import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261122-7";
-import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-4";
+import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-7";
 import { escapeHtml, icon } from "./utils.js?v=20261201-1";
 import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261122-7";
-import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-4";
-import { minecraftModeIcons } from "./minecraft.js?v=20261201-1";
+import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-7";
+import { minecraftModeIcons } from "./minecraft.js?v=20261208-7";
 import { categorySeoMetadata } from "./seoMetadata.js?v=20261127-1";
 
 const filters = [
@@ -299,7 +299,7 @@ function gameCard(mode, now = Date.now(), context = "") {
   const originLink = origin && origin.id !== context
     ? `<a class="library-card-origin library-category-${origin.id}" href="${origin.path}" data-home-category="${origin.id}" title="${origin.name}" aria-label="Kategoria: ${origin.name}">${origin.symbol}<span aria-hidden="true">↗</span></a>`
     : "";
-    const soloModeId = mode.soloModeId || (mode.id === "popularnosc-hitow" ? "popularnosc-solo" : "");
+  const soloModeId = soloEntryId(mode);
   const soloAvailable = soloModeId && !isModeLocked(soloModeId);
     const soloOnly = Boolean(soloModeId && !mode.supportsLobby);
   const playControls = soloModeId && !locked

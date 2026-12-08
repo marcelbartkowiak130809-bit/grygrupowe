@@ -256,14 +256,14 @@ function summaryStage(room, accounts, game) {
   const max = Math.max(0, ...Object.values(game.scores || {}).map(Number));
   const winners = room.players.filter(uid => Number(game.scores?.[uid] || 0) === max);
   Effects.play("roundWin", `${room.roomId}:clock:summary`);
-  return `<section class="clock-stage clock-summary"><p class="eyebrow">KONIEC GRY</p><h1>${winners.map(uid => escapeHtml(accounts[uid]?.nick || "Gracz")).join(", ")} wygrywa czas</h1><div class="final-ranking">${room.players.slice().sort((a,b)=>Number(game.scores?.[b]||0)-Number(game.scores?.[a]||0)).map((uid,index)=>`<article class="${winners.includes(uid) ? "winner-card" : ""}"><b>#${index + 1}</b>${resultPlayerMiniHtml(accounts[uid], winners.includes(uid) ? "win" : "lose")}<strong>${Number(game.scores?.[uid] || 0)} pkt</strong></article>`).join("")}</div><button class="primary" id="clock-lobby">Wroc do lobby</button></section>`;
+  return `<section class="clock-stage clock-summary"><p class="eyebrow">KONIEC GRY</p><h1>${room.soloPractice ? "Twój wynik" : winners.map(uid => escapeHtml(accounts[uid]?.nick || "Gracz")).join(", ") + " wygrywa czas"}</h1><div class="final-ranking">${room.players.slice().sort((a,b)=>Number(game.scores?.[b]||0)-Number(game.scores?.[a]||0)).map((uid,index)=>`<article class="${winners.includes(uid) ? "winner-card" : ""}"><b>#${index + 1}</b>${resultPlayerMiniHtml(accounts[uid], winners.includes(uid) ? "win" : "lose")}<strong>${Number(game.scores?.[uid] || 0)} pkt</strong></article>`).join("")}</div><button class="primary" id="clock-lobby">${room.soloPractice ? "Zagraj ponownie" : "Wróć do lobby"}</button></section>`;
 }
 
 export function renderClockGame(root, { room, accounts, currentUser }, actions) {
   stopClockTimer();
   const game = normalize(room.game, room.players);
   const stage = game.phase === "countdown" ? countdownStage(room, accounts, currentUser, game) : game.phase === "running" ? runningStage(room, accounts, currentUser, game) : game.phase === "roundResult" ? resultStage(room, accounts, game) : summaryStage(room, accounts, game);
-  root.innerHTML = `<main class="page clock-page board-shell enter">${boardPlayerStripHtml(room.players, accounts, { scores:game.scores })}${stage}<button class="ghost leave-game" id="leave-room">Wyjdz z pokoju</button></main>`;
+  root.innerHTML = `<main class="page clock-page board-shell enter">${boardPlayerStripHtml(room.players, accounts, { scores:game.scores })}${stage}<button class="ghost leave-game" id="leave-room">${room.soloPractice ? "Zakończ solo" : "Wyjdź z pokoju"}</button></main>`;
   $("#leave-room")?.addEventListener("click", actions.leaveRoom);
   $("#clock-stop")?.addEventListener("click", () => actions.clockStop({ startedAt:game.startedAt }));
   root.querySelector("[data-clock-second-chance]")?.addEventListener("click", () => actions.clockSecondChance());

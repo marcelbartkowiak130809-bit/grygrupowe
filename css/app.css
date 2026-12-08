@@ -6842,6 +6842,13 @@ body:has(.home-menu-page,.route-three-fronts) {
 
 /* source: room.css */
 .room-page.compact-room { max-width:1140px; }
+.compact-room .compact-room-solo {
+  display:block; min-height:32px; margin-top:5px; padding:3px 4px; background:none; border:0;
+  color:#a0def8; font-size:.8rem; font-weight:750; text-align:left; text-underline-offset:3px;
+}
+.compact-room .compact-room-solo:hover,.compact-room .compact-room-solo:focus-visible { text-decoration:underline; }
+.light-theme .compact-room .compact-room-solo { color:#176283; }
+.lobby-play-options { display:flex; flex-wrap:wrap; gap:7px; }
 .compact-room .room-header {
   display:flex;
   align-items:center;

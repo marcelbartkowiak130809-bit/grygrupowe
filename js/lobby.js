@@ -1,8 +1,10 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261201-1";
-import { getGameMode } from "./games.js?v=20261208-4";
+import { getGameMode } from "./games.js?v=20261208-7";
+import { soloEntryId } from "./gameCategories.js?v=20261208-7";
+import { isModeLocked } from "./upcomingModes.js?v=20261122-7";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261201-1";
-import { minecraftModeIcons } from "./minecraft.js?v=20261201-1";
+import { minecraftModeIcons } from "./minecraft.js?v=20261208-7";
 import { musicRegionPicker } from "./music.js?v=20261201-1";
 
 const isBotId = uid => String(uid || "").startsWith("bot:");
@@ -262,6 +264,7 @@ function roomCard(room, mode) {
 
 export function renderLobby(root, { rooms, selectedGameMode, onlineBackend }, actions) {
   const mode = getGameMode(selectedGameMode);
+  const soloMode = soloEntryId(mode);
   const wavelengthHint = mode.id === "wavelength" && localStorage.getItem("wavelengthTutorialSeen") !== "1" ? '<span class="wavelength-info-hint">↗ Kliknij „i”, aby poznać zasady</span>' : "";
   const modeRooms = rooms.filter(room => room.gameMode === mode.id && room.status === "lobby" && (room.players || []).some(uid => !isBotId(uid)));
   const commerceHint = commerceSummaryHtml(mode.id, {}, { compact:true }) ? '<p class="commerce-mode-hint">✦ Ten tryb ma opcjonalne zakupy używane podczas rozgrywki. Host może je włączyć przy tworzeniu pokoju.</p>' : "";
@@ -277,7 +280,10 @@ export function renderLobby(root, { rooms, selectedGameMode, onlineBackend }, ac
       <div class="mode-hero-actions">${wavelengthHint}<button class="icon-btn info-button" id="mode-info" aria-label="Jak grać">i</button><button class="ghost" id="change-mode">Zmień tryb</button></div>
     </section>
     <section class="panel">
-      <div class="section-heading"><div><p class="eyebrow">NOWA ROZGRYWKA</p><h2>Stwórz pokój lub dołącz kodem</h2></div><button id="create-room" class="primary">${icon("userPlus", 18)} Stwórz pokój</button></div>
+      <div class="section-heading"><div><p class="eyebrow">NOWA ROZGRYWKA</p><h2>Stwórz pokój lub dołącz kodem</h2></div><div class="lobby-play-options">
+        ${soloMode && !isModeLocked(soloMode) ? '<button id="lobby-play-solo" class="ghost" type="button">Zagraj solo</button>' : ""}
+        <button id="create-room" class="primary">${icon("userPlus", 18)} Stwórz pokój</button>
+      </div></div>
       <div class="row lobby-code-row"><input id="join-code" placeholder="KOD POKOJU" maxlength="6"><input id="join-pass" placeholder="hasło, jeśli prywatny"><button id="join-code-button">Dołącz</button></div>
     </section>
     ${backendNote}
@@ -292,6 +298,7 @@ export function renderLobby(root, { rooms, selectedGameMode, onlineBackend }, ac
   });
   $("#mode-info").addEventListener("click", () => { if (mode.id === "wavelength") localStorage.setItem("wavelengthTutorialSeen", "1"); actions.showGameInfo(mode.id); });
   $("#create-room").addEventListener("click", actions.openCreateRoom);
+  root.querySelector("#lobby-play-solo")?.addEventListener("click", () => actions.selectSoloGame(soloMode));
   $("#join-code-button").addEventListener("click", () => actions.joinByCode($("#join-code").value, $("#join-pass").value));
   root.querySelectorAll("[data-join-room]").forEach(button => button.addEventListener("click", () => actions.joinRoom(button.dataset.joinRoom)));
 }

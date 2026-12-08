@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {homeModePicks,bindHomeMenu,categoryTilesHtml} from '../js/homeMenu.js';
-import {filterLibraryGames,libraryModesFor,libraryModeCategory} from '../js/gameCategories.js';
+import {filterLibraryGames,libraryModesFor,libraryModeCategory,soloEntryId,supportsSoloPractice} from '../js/gameCategories.js';
 import {gamesList} from '../js/games.js';
 import {Router} from '../js/router.js';
 test('all categories are present in the library and each visible mode appears in its primary category',()=>{
@@ -86,4 +86,15 @@ test('home recommendations support mobile and appear above the category grid',as
 test('Idealne figury appears in Inne as a solo-only game',()=>{
   const mode=libraryModesFor(gamesList,"other").find(game=>game.id==="idealne-kolo");
   assert.ok(mode?.supportsSolo && !mode.supportsLobby);
+});
+
+test('playable one-person rooms and native solo variants share library entry detection',()=>{
+  const practice=gamesList.filter(supportsSoloPractice);
+  assert.deepEqual(practice.map(mode=>mode.id).sort(),[
+    "minecraft-biome","minecraft-crafting","minecraft-mob","minecraft-redstone","minecraft-sprint","minecraft-truth","zegar",
+  ]);
+  const soloFilter=filterLibraryGames(gamesList,"solo","");
+  assert.ok(practice.every(mode=>soloFilter.includes(mode) && soloEntryId(mode)===mode.id));
+  assert.equal(soloEntryId(gamesList.find(mode=>mode.id==="songspot")),"songspot-solo");
+  assert.equal(soloEntryId(gamesList.find(mode=>mode.id==="board-szachy")),"");
 });

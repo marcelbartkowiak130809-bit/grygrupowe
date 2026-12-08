@@ -28,11 +28,14 @@ export function libraryModesFor(games, category) {
 }
 
 const normalize = value => String(value || "").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").trim();
+export const supportsSoloPractice = mode => Boolean(mode?.supportsLobby && mode.minPlayers === 1 && !mode.soloModeId);
+export const soloEntryId = mode => mode?.soloModeId || (supportsSoloPractice(mode) ? mode.id : "");
+
 export function libraryGameTags(mode) {
   const audience = ["crew","everyone"].includes(mode.audience)
     ? mode.audience
     : mode.supportsSolo && !mode.supportsLobby ? "" : "everyone";
-  return [audience, ...(mode.supportsSolo || mode.soloModeId ? ["solo"] : []), ...(mode.badges || [])].filter(Boolean);
+  return [audience, ...(mode.supportsSolo || soloEntryId(mode) ? ["solo"] : []), ...(mode.badges || [])].filter(Boolean);
 }
 
 export function filterLibraryGames(games, filter, input) {

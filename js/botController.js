@@ -18,7 +18,7 @@ import { applyChartForecastAction, chartForecastMode, currentForecastChart } fro
 import { chartForecastBotDueAt, chartForecastBotLine } from "./chartForecastBot.js?v=20261123-15";
 import { RankingEngine } from "./ranking.js?v=20261201-1";
 import { FiveSecondsEngine, fiveSecondsCategories } from "./fiveSeconds.js?v=20261201-1";
-import { ClockEngine } from "./clock.js?v=20261201-1";
+import { ClockEngine } from "./clock.js?v=20261208-7";
 import { PokemonEngine, pokemonAuctionCanBid, pokemonCandidates, typeRaceCandidates } from "./pokemon.js?v=20261208-3";
 import { auctionBattleBotAction, battleTeam } from "./pokemonAuctionBattle.js?v=20261123-10";
 import { auctionDuelNeedsBot } from "./pokemonAuctionDuel.js?v=20261123-10";
@@ -45,7 +45,7 @@ import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261208-3";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
 import { GUESS_PEOPLE_MODE } from "./guessPeople.js?v=20261201-1";
-import { MinecraftEngine, minecraftBotAnswer } from "./minecraft.js?v=20261201-1";
+import { MinecraftEngine, minecraftBotAnswer } from "./minecraft.js?v=20261208-7";
 import { serverNow } from "./firebase.js?v=20261208-3";
 import { gameMomentKey } from "./roomLifecycle.js";
 import { hangmanBotLetter, numberMysteryBotAction, randomBotChoice, sequenceBotGuess, shuffledBotChoices } from "./botDeduction.js?v=20261201-1";

@@ -1,6 +1,8 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261201-1";
-import { getGameMode } from "./games.js?v=20261208-4";
-import { mixMinCategories, mixMode } from "./mixGames.js?v=20261201-1";
+import { getGameMode } from "./games.js?v=20261208-7";
+import { soloEntryId } from "./gameCategories.js?v=20261208-7";
+import { isModeLocked } from "./upcomingModes.js?v=20261122-7";
+import { mixMinCategories, mixMode } from "./mixGames.js?v=20261208-7";
 import { cityCountryMode } from "./cityCountry.js?v=20261202-16";
 import { cityStopOptions, renderCityCountrySettings } from "./cityCountryView.js?v=20261208-2";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
@@ -18,7 +20,7 @@ import { countryGuessMode } from "./countryGuess.js?v=20261201-1";
 import { renderCountryGuessLobby } from "./countryGuessView.js?v=20261208-3";
 import { renderRankingLobbySettings } from "./ranking.js?v=20261201-1";
 import { renderFiveSecondsLobbySettings } from "./fiveSeconds.js?v=20261201-1";
-import { renderClockLobbySettings } from "./clock.js?v=20261201-1";
+import { renderClockLobbySettings } from "./clock.js?v=20261208-7";
 import { renderPokemonLobbySettings } from "./pokemon.js?v=20261208-3";
 import { renderWavelengthLobbySettings } from "./wavelength.js?v=20261201-1";
 import { chartForecastMode } from "./chartForecast.js?v=20261121-20";
@@ -37,7 +39,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261201-1";
 import { renderLiarLobbySettings } from "./liar.js?v=20261201-1";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261201-1";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261201-1";
-import { adSenseBlock } from "./publicPages.js?v=20261208-4";
+import { adSenseBlock } from "./publicPages.js?v=20261208-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261201-1";
@@ -46,7 +48,7 @@ import { renderLyricsLobbySettings } from "./lyrics.js?v=20261201-1";
 import { renderPopularityLobbySettings } from "./popularity.js?v=20261201-1";
 import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261201-1";
 import { renderBoardLobbySettings } from "./boardGames.js?v=20261208-3";
-import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261201-1";
+import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261208-7";
 
 const pokemonCardIds = { "pokemon-dex":25, "pokemon-last-letter":133, "pokemon-evolution":1, "pokemon-auction":149, "pokemon-types":7, "pokemon-match-type":4 };
 const modeEmojis = { wavelength:"🌈", quiz:"🎲", mathematics:"🧮", marker:"🖍️", sequence:"🔐", family:"📊", "word-chain":"🔗", charades:"🎭", hangman:"🪢", klamca:"🎭", "falszywa-wiadomosc":"📱", "tajna-zasada":"🧠", "pojedynek-hitow":"🎵", "bitwa-hitow":"🎶", "popularnosc-hitow":"📈", "dokoncz-tekst":"✍️" };
@@ -246,6 +248,8 @@ export function renderRoom(root, { room, accounts, currentUser }, actions) {
   const roomCapacity = Math.max(mode.minPlayers, Math.min(mode.maxPlayers, Number(room.maxPlayers) || mode.maxPlayers));
   const hasSpace = room.status === "lobby" && room.players.length < roomCapacity;
   const canStart = room.players.length >= mode.minPlayers;
+  const soloMode = soloEntryId(mode);
+  const showSolo = isHost && room.status === "lobby" && room.players.length === 1 && soloMode && !isModeLocked(soloMode);
   const activity = Array.isArray(room.activity) ? room.activity.slice().reverse() : [];
   const activityPanel = `<details class="panel room-activity-panel compact-room-activity" ${activity.length ? "" : "hidden"}><summary>Aktywność <span class="badge">${activity.length}</span></summary><div class="room-activity-list">${activity.map(item => `<div class="room-activity-item"><i></i><span>${escapeHtml(item.text)}</span><time>${new Date(Number(item.createdAt)||Date.now()).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}</time></div>`).join("")}</div></details>`;
   room.viewerUid = currentUser;
@@ -273,6 +277,7 @@ export function renderRoom(root, { room, accounts, currentUser }, actions) {
         </div>
         <ul class="room-player-list">${room.players.map(uid => roomPlayerRow(uid, room, accounts, currentUser, isHost, canReport)).join("")}</ul>
         <div class="compact-room-start">${isHost ? `<button class="primary" id="start-game" ${canStart ? "" : "disabled"}>${icon("play", 16)} Start gry</button>${canStart ? "" : `<small>Min. ${mode.minPlayers} graczy</small>`}` : '<small>Czekamy na hosta</small>'}</div>
+        ${showSolo ? '<button class="compact-room-solo" type="button" id="room-try-solo">Wypróbuj też solo ↗</button>' : ""}
       </section>
       <section class="panel lobby-settings">${roomSettingsHtml(mode, room, isHost, actions)}</section>
     </section>
@@ -292,4 +297,5 @@ export function renderRoom(root, { room, accounts, currentUser }, actions) {
   root.querySelectorAll("[data-bot-difficulty]").forEach(select => { select.onchange = event => actions.setBotDifficulty(select.dataset.botDifficulty, event.target.value); });
   root.querySelectorAll("[data-report-player]").forEach(button => { button.onclick = () => actions.openReportModal(button.dataset.reportPlayer); });
   { const button = root.querySelector("#start-game"); if (button) button.onclick = actions.startGame; }
+  { const button = root.querySelector("#room-try-solo"); if (button) button.onclick = () => actions.tryRoomSolo(room.roomId); }
 }
