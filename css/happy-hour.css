@@ -10,7 +10,6 @@
 .happy-hour-reopen:hover{transform:translateY(-2px);box-shadow:0 13px 28px rgba(124,45,18,.42)}
 .happy-hour-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .happy-hour-banner[hidden],.happy-hour-reopen[hidden]{display:none}
-.app.has-happy-hour-banner>.route-view{padding-top:calc(var(--happy-hour-height,0px) + 12px)}
 @keyframes happyHourIn{from{opacity:0;transform:translate(-50%,-12px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes happyHourIconIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 .modal-backdrop,.modal-backdrop:has(.account-modal){z-index:80}

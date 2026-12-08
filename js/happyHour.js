@@ -79,15 +79,12 @@ export function createHappyHourBanner(root, clock, announce, modeName) {
     const topbarRect = topbar?.getBoundingClientRect();
     const bottom = topbarRect ? Math.max(topbarRect.bottom, topbarRect.height) : 0;
     banner.style.setProperty("--happy-hour-top", `${Math.ceil(bottom + 12)}px`);
-    root.style.setProperty("--happy-hour-height", `${banner.offsetHeight}px`);
   }
 
   function setMinimized(minimized) {
     banner.hidden = minimized;
     reopen.hidden = !minimized;
-    root.classList.toggle("has-happy-hour-banner", !minimized);
-    if (minimized) root.style.removeProperty("--happy-hour-height");
-    else syncLayout();
+    if (!minimized) syncLayout();
   }
 
   function sync() {
@@ -99,8 +96,6 @@ export function createHappyHourBanner(root, clock, announce, modeName) {
       banner?.remove();
       reopen?.remove();
       banner = reopen = countdown = null;
-      root.classList.remove("has-happy-hour-banner");
-      root.style.removeProperty("--happy-hour-height");
       active = event;
       if (event) {
         root.insertAdjacentHTML("beforeend", happyHourBannerHtml(event, now, modeName));
@@ -122,7 +117,6 @@ export function createHappyHourBanner(root, clock, announce, modeName) {
         };
         if (window.ResizeObserver) {
           observer = new ResizeObserver(syncLayout);
-          observer.observe(banner);
         }
         const seenKey = `happy-hour-seen:${event.eventId}`;
         if (!localStorage.getItem(seenKey)) {
