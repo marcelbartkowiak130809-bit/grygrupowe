@@ -45,7 +45,7 @@ export function createMissingDesk(players,settings,now,random=Math.random) {
     return {items,changed,options,kind:swap?"swap":"missing"};
   });
   return {boardMode:missingDeskMode,players,rounds,round:0,stage:"look",phase:"playing",
-    phaseEndsAt:now+lookMs,moveCount:0,answers:{},scores:Object.fromEntries(players.map(uid=>[uid,0])),finished:false};
+    phaseEndsAt:now+lookMs,turnIndex:0,moveCount:0,answers:{},scores:Object.fromEntries(players.map(uid=>[uid,0])),finished:false};
 }
 
 export function missingDeskAction(game,uid,action,payload,settings,now,finish) {

@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261208-13";
-import { getGameMode } from "./games.js?v=20261208-22";
+import { getGameMode } from "./games.js?v=20261209-1";
 import { soloEntryId } from "./gameCategories.js?v=20261208-13";
 import { isModeLocked } from "./upcomingModes.js?v=20261208-13";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261208-13";
@@ -47,7 +47,7 @@ import { renderMusicDuelLobbySettings, renderMusicArenaLobbySettings } from "./m
 import { renderLyricsLobbySettings } from "./lyrics.js?v=20261208-13";
 import { renderPopularityLobbySettings } from "./popularity.js?v=20261208-13";
 import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261208-13";
-import { renderBoardLobbySettings } from "./boardGames.js?v=20261208-22";
+import { renderBoardLobbySettings } from "./boardGames.js?v=20261209-1";
 import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261208-13";
 
 const pokemonCardIds = { "pokemon-dex":25, "pokemon-last-letter":133, "pokemon-evolution":1, "pokemon-auction":149, "pokemon-types":7, "pokemon-match-type":4 };

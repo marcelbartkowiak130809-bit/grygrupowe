@@ -24,7 +24,7 @@ import { createNoYesGame, noYesAction, noYesDefaults, noYesInfo, noYesMode, noYe
 
 import { bindStoryCopy, createFoldedStory, foldedStoryAction, foldedStoryDefaults, foldedStoryInfo, foldedStoryMode, foldedStoryThemes, renderFoldedStory } from "./foldedStory.js?v=20261208-21";
 
-import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261208-22";
+import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261209-1";
 
 export const boardModeDefinitions = [
   chessInfo,

@@ -36,8 +36,8 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-13";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261208-13";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-22";
-import { missingDeskInfo, missingDeskMode } from "./missingDesk.js?v=20261208-22";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261209-1";
+import { missingDeskInfo, missingDeskMode } from "./missingDesk.js?v=20261209-1";
 import { foldedStoryInfo, foldedStoryMode } from "./foldedStory.js?v=20261208-21";
 import { noYesInfo, noYesMode } from "./noYes.js?v=20261208-20";
 import { cupTossInfo, cupTossMode } from "./cupToss.js?v=20261208-19";
