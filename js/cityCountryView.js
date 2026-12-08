@@ -1,7 +1,7 @@
 import { Audio } from "./audio.js?v=20261201-1";
 import { activeCityCategories, cityAnswerIssue, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { avatarHtml, escapeHtml } from "./utils.js?v=20261208-11";
+import { avatarHtml, escapeHtml } from "./utils.js?v=20261208-13";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
 import { cityBotWriting } from "./cityCountryBot.js?v=20261202-16";
 import { cityAnswerHint } from "./cityCountryHints.js?v=20261203-2";

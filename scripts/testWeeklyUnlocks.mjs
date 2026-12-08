@@ -50,7 +50,7 @@ test("queue contains each eligible game once, with a consistent local time acros
   assert.equal(isModeLocked("pokemon-dex", firstUnlock + 365 * 24 * hour), true);
 });
 
-test("the new solo games follow the next December premiere and shift later releases", () => {
+test("the December solo premieres and the swaps for checkers and ships use the assigned Saturdays", () => {
   for (const [id, iso] of [
     ["board-memory", "2026-11-28T19:00:00Z"],
     ["zgadnij-cene", "2026-12-05T19:00:00Z"],
@@ -59,7 +59,10 @@ test("the new solo games follow the next December premiere and shift later relea
     ["znajdz-roznice", "2026-12-26T19:00:00Z"],
     ["pokemon-last-letter", "2027-01-02T19:00:00Z"],
     ["board-domino", "2027-01-09T19:00:00Z"],
-    ["pokemon-evolution", "2027-01-16T19:00:00Z"],
+    ["board-warcaby", "2027-01-16T19:00:00Z"],
+    ["board-statki", "2027-01-30T19:00:00Z"],
+    ["pokemon-evolution", "2027-03-13T19:00:00Z"],
+    ["bitwa-hitow", "2027-04-10T18:00:00Z"],
   ]) {
     const timestamp = Date.parse(iso);
     assert.equal(weeklyModeRelease(id)?.unlockAt, timestamp);

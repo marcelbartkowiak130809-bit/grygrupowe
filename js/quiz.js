@@ -1,7 +1,7 @@
 import { easierFormerMediumQuestions, quizQuestionRows } from "../content/quiz/questions.js?v=20261127-10";
 import { casualWorldQuestionRows } from "../content/quiz/casualWorldQuestions.js?v=20261129-1";
 import { Audio } from "./audio.js?v=20261201-1";
-import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-11";
+import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
 
 export const quizDefaults = { quizVariant:"casual", questionCount:10, questionTime:60, difficulty:"all", lifelinesEnabled:false, alternativeScoring:false };
 const quizDifficultyLabels = { all:"Wszystkie", easy:"Łatwe", hard:"Trudne" };

@@ -1,4 +1,4 @@
-import { escapeHtml } from './utils.js?v=20261208-11';
+import { escapeHtml } from './utils.js?v=20261208-13';
 
 const prices = { hint: 100, nudge: 75, solution: 150 };
 

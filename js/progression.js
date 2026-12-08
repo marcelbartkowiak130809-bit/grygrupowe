@@ -1,6 +1,6 @@
 import { cosmeticPreview, cosmetics } from "./cosmetics.js?v=20261201-1";
 import { botTooltip } from "./bots.js?v=20261121-8";
-import { isModeLocked } from "./upcomingModes.js?v=20261208-11";
+import { isModeLocked } from "./upcomingModes.js?v=20261208-13";
 
 const reward = (level, type, value, label) => ({ level, type, value, label });
 

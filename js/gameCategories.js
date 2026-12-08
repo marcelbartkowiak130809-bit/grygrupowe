@@ -1,4 +1,4 @@
-import { isModeLocked, modeReleaseTime } from "./upcomingModes.js?v=20261208-11";
+import { isModeLocked, modeReleaseTime } from "./upcomingModes.js?v=20261208-13";
 
 const tabletopGames = new Set(["bomba", "5-sekund", "wavelength", "hangman", "charades", "word-chain", "kim-jestem"]);
 

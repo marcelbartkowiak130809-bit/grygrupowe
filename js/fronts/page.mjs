@@ -6,7 +6,7 @@ import {art,back,battle,cardFace,catalogBody,escape,landing,tacticDetails} from 
 import {replayFrames} from './replay.mjs?v=2';
 import {bindCardDrag} from './cardDrag.mjs?v=3';
 import {attackImpactMs,attackWindupMs,burst,cardEffect,placementImpactMs,reactRoom,soundUrl,strike} from './effects.mjs?v=7';
-import {clearQuickReactions,renderQuickReactions} from '../quickReactions.js?v=20261208-11';
+import {clearQuickReactions,renderQuickReactions} from '../quickReactions.js?v=20261208-13';
 
 // The former standalone HTML can still be cached at the address ending in a slash.
 if (document.getElementById('fronts-dialog')) location.replace('/trzy-fronty');

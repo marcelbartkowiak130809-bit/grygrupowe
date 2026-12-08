@@ -2,8 +2,8 @@ import { applyChartForecastAction, chartForecastDefaults, chartForecastRanking, 
 import { chartNumber, drawForecastSegment, forecastPointer, paintForecastChart } from "./chartForecastCanvas.js?v=20261121-17";
 import { chartForecastData } from "./chartForecastData.js?v=20261121-20";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-11";
-import { serverNow } from "./firebase.js?v=20261208-11";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
+import { serverNow } from "./firebase.js?v=20261208-13";
 
 const catalog = new Map(chartForecastData.map(chart => [chart.id, chart]));
 const colors = ["#49c5d9","#f6aa53","#cc88e8","#a2d357","#f27c95","#a6aaff","#eac94f","#68d8ab"];

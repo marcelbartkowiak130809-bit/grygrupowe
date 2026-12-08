@@ -1,4 +1,4 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-11";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
 import { impostorWords } from "../content/impostor/words.js";
 
 export const wordChainDefaults={answerTime:20,allowRepeats:false,repeatGap:3,acceptEnglish:false,hearts:3};

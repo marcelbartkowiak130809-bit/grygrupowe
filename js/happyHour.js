@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261208-11";
+import { escapeHtml } from "./utils.js?v=20261208-13";
 
 export const HAPPY_HOUR_CONFIG = {
   enabled: true,

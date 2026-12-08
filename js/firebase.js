@@ -1,6 +1,6 @@
-import { drawPotionPackItems, potionPackById } from "./potionPacks.js?v=20261208-11";
+import { drawPotionPackItems, potionPackById } from "./potionPacks.js?v=20261208-13";
 import { alexSpeedrunUpdate, alexTimeBoards } from "./alexSpeedrunState.js?v=20261118-20";
-import { consumePotion, equipmentById } from "./equipment.js?v=20261208-11";
+import { consumePotion, equipmentById } from "./equipment.js?v=20261208-13";
 import { isPresent, onlinePresenceIds, presenceTtlMs } from "./presenceActivity.js?v=20261202-5";
 
 const ACCOUNTS_KEY = "udowodnij_prototype_accounts_v1";

@@ -1,4 +1,4 @@
-import { modeUnlockInfo } from "./upcomingModes.js?v=20261208-11";
+import { modeUnlockInfo } from "./upcomingModes.js?v=20261208-13";
 
 const stagedModes = [
   { id: "bomba", name: "Bomba" },

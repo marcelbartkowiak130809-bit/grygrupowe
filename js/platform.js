@@ -1,16 +1,16 @@
-import { gamesList } from "./games.js?v=20261208-11";
-import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261208-11";
-import { gameCategory, filterLibraryGames, libraryBadgeRanks, libraryCategories, libraryGameBadges, libraryGameTags, libraryModesFor, libraryModeCategory, soloEntryId } from "./gameCategories.js?v=20261208-11";
-import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261208-11';
+import { gamesList } from "./games.js?v=20261208-13";
+import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261208-13";
+import { gameCategory, filterLibraryGames, libraryBadgeRanks, libraryCategories, libraryGameBadges, libraryGameTags, libraryModesFor, libraryModeCategory, soloEntryId } from "./gameCategories.js?v=20261208-13";
+import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261208-13';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261208-11";
-import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261208-11";
-import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-11";
-import { escapeHtml, icon } from "./utils.js?v=20261208-11";
-import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261208-11";
-import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-11";
-import { minecraftModeIcons } from "./minecraft.js?v=20261208-11";
+import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261208-13";
+import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261208-13";
+import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-13";
+import { escapeHtml, icon } from "./utils.js?v=20261208-13";
+import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261208-13";
+import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-13";
+import { minecraftModeIcons } from "./minecraft.js?v=20261208-13";
 import { categorySeoMetadata } from "./seoMetadata.js?v=20261127-1";
 
 const filters = [

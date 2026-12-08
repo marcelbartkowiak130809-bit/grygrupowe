@@ -1,6 +1,6 @@
-import {minecraftHintPanel,bindMinecraftHints} from './minecraftHints.js?v=20261208-11';
+import {minecraftHintPanel,bindMinecraftHints} from './minecraftHints.js?v=20261208-13';
 import {alexHintOptions} from './alexJourneyHints.js?v=20261119-25';
-import { escapeHtml } from './utils.js?v=20261208-11';
+import { escapeHtml } from './utils.js?v=20261208-13';
 import { backpackAnimate, backpackReducedMotion, patchBackpackView } from './backpackMotion.js?v=20261117-10';
 import { bindChapterMenu, chapterMenu } from './alexJourneyChapters.js?v=20261119-16';
 import { gameFullscreenButton, gameRotationHint, bindGamePresentation } from './gamePresentation.js?v=20261119-26';
