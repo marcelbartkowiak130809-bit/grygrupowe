@@ -532,6 +532,13 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-bez-tak-nie": `<div class="other-cover board-cover bc-no-yes" aria-hidden="true"><svg viewBox="0 0 150 102">
+    <path d="M7 25q0-12 12-12h63q13 0 13 12v18q0 12-13 12h-42l-16 13 3-13h-8Q7 55 7 43Z" fill="#bce2ef"/>
+    <text x="50" y="41" fill="#234260">TAK</text>
+    <path d="M63 63q0-11 11-11h57q12 0 12 11v16q0 11-12 11h-7l2 11-14-11H74Q63 90 63 79Z" fill="#ecc5e5"/>
+    <text x="103" y="79" fill="#56315b">NIE</text>
+    <path class="bc-no-yes-cross" data-cover-motion pathLength="1" d="m25 45 50-21m10 57 42-19" fill="none" stroke="#ad315c" stroke-width="4" stroke-linecap="round"/>
+  </svg></div>`,
   "board-kubki": `<div class="other-cover board-cover bc-cup-toss" aria-hidden="true"><svg viewBox="0 0 180 100">
     <path d="M37 68 155 59 176 85 10 92Z" fill="#c09265" stroke="#f1c99b" stroke-width="2"/>
     <path d="M69 40 77 69Q90 76 103 67L109 40Z" fill="#62aabf"/><ellipse cx="89" cy="40" rx="20" ry="6" fill="#3c687d" stroke="#8dc4d3" stroke-width="3"/>

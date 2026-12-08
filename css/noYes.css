@@ -1,0 +1,41 @@
+.no-yes-stage { --no-yes-good:#84ead3; --no-yes-bad:#ffb4c7; max-width:790px; margin-inline:auto; }
+.no-yes-stage .squares-heading { margin-bottom:12px; }
+.no-yes-taboos { display:flex; gap:7px; margin-bottom:7px; }
+.no-yes-taboos span {
+  display:inline-grid; place-items:center; min-width:46px; padding:3px 6px; border:1px solid #e293af70;
+  border-radius:8px; background:#a64b652a; color:var(--no-yes-bad); font-size:.78rem;
+  font-weight:900; letter-spacing:.08em; text-decoration:line-through;
+}
+.no-yes-stage blockquote {
+  margin:0 0 14px; padding:clamp(12px,3vw,23px); border-radius:12px; border-left:3px solid #65bdd9;
+  background:#4d8faf1a; font-size:clamp(1.05rem,3vw,1.35rem);
+  font-weight:750; overflow-wrap:anywhere;
+}
+.no-yes-prompts { display:grid; gap:7px; margin-bottom:12px; }
+.no-yes-prompts button { text-align:left; height:auto; min-height:43px; white-space:normal; }
+.no-yes-stage form { display:grid; gap:4px; margin-top:10px; }
+.no-yes-stage form label { font-size:.86rem; }
+.no-yes-stage form > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; }
+.no-yes-stage input { min-width:0; width:100%; }
+.no-yes-outcome {
+  display:grid; gap:4px; padding:14px; border:1px solid #da8cae65; border-radius:12px;
+  background:#882f561f; animation:no-yes-reveal .27s ease-out both;
+}
+.no-yes-outcome p { margin:0 0 4px; overflow-wrap:anywhere; font-size:1.04rem; }
+.no-yes-outcome strong { color:var(--no-yes-bad); }
+.no-yes-outcome.no-yes-clean { border-color:#67c9b271; background:#20816527; }
+.no-yes-clean strong { color:var(--no-yes-good); }
+.no-yes-stage progress { display:block; width:100%; height:9px; margin-top:8px; accent-color:#498fc8; }
+.no-yes-scores { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+.no-yes-scores span { padding:5px 8px; border:1px solid #aebede45; border-radius:9px; }
+.no-yes-scores b { margin-inline:4px; }
+.no-yes-scores small { opacity:.76; }
+.light-theme .no-yes-stage { --no-yes-bad:#9e2f57; --no-yes-good:#136554; }
+@keyframes no-yes-reveal { from{opacity:.5;translate:0 6px} to{opacity:1;translate:0 0} }
+@media(prefers-reduced-motion:reduce) { .no-yes-outcome { animation:none; } }
+
+.bc-no-yes { background:radial-gradient(ellipse at 50% 45%,#65518d,#292e53 86%); }
+.bc-no-yes svg { width:150px; height:106px; overflow:visible; rotate:-5deg; }
+.bc-no-yes text { font:900 19px system-ui; text-anchor:middle; }
+.bc-no-yes-cross { stroke-dasharray:1; stroke-dashoffset:1; --other-motion:bc-no-yes-cross 1.15s ease both; }
+@keyframes bc-no-yes-cross { 0%,35%{stroke-dashoffset:1} 78%,100%{stroke-dashoffset:0} }

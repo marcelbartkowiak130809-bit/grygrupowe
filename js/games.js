@@ -36,7 +36,8 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-13";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261208-13";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-19";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261208-20";
+import { noYesInfo, noYesMode } from "./noYes.js?v=20261208-20";
 import { cupTossInfo, cupTossMode } from "./cupToss.js?v=20261208-19";
 import { capsInfo, capsMode } from "./caps.js?v=20261208-18";
 import { ticTacToeInfo, ticTacToeMode } from "./ticTacToe.js?v=20261208-17";
@@ -470,6 +471,11 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pierwszy pełny zestaw przyspiesza odliczanie do ×2, skracając pozostały czas o połowę.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, supportsBots:true, standardRoomOnly:true,
     symbol:"🔠", art:"city-country", audience:"board", releasedAt:"2026-11-29T20:45:19+01:00", render:renderCityCountry, defaultSettings:cityCountryDefaults,
+  },
+  [noYesMode]: {
+    ...noYesInfo, help:noYesInfo.rules, symbol:noYesInfo.icon, audience:"board",
+    releasedAt:"2026-12-08T23:40:07+01:00",
+    allowReports:true, supportsLobby:true, supportsSolo:false, render:renderBoardGame, defaultSettings:boardModeDefaults[noYesMode],
   },
   [cupTossMode]: {
     ...cupTossInfo, help:cupTossInfo.rules, symbol:cupTossInfo.icon, audience:"board",
