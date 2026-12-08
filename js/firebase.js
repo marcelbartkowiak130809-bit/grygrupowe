@@ -536,6 +536,22 @@ export async function loadRemoteProfileState(uid) {
     return { ok:true, missing:!snapshot.exists(), profile:snapshot.val() || null };
   } catch { return { ok:false, missing:false, profile:null }; }
 }
+export async function syncFigureRecords(uid, records) {
+  if (!canUseRemote() || remoteAuth.currentUser.uid !== uid || remoteAuth.currentUser.isAnonymous) return null;
+  const best = scores => Object.fromEntries(["circle","square","triangle"].map(figure => {
+    const value = Number(scores?.[figure]) || 0;
+    return [figure, Math.round(Math.max(0, Math.min(100, value)) * 10) / 10];
+  }));
+  const local = best(records);
+  const ref = firebaseDatabaseApi.ref(remoteDatabase, `profiles/${uid}/figureRecords`);
+  try {
+    if (!Object.values(local).some(Boolean)) return best((await firebaseDatabaseApi.get(ref)).val());
+    const result = await firebaseDatabaseApi.runTransaction(ref, current =>
+      Object.fromEntries(Object.entries(best(current)).map(([figure, score]) =>
+        [figure, Math.max(score, local[figure])])), { applyLocally:false });
+    return result.committed ? best(result.snapshot.val()) : null;
+  } catch { return null; }
+}
 export async function claimAdventDatabase(uid, applyReward) {
   if (!canUseRemote() || remoteAuth.currentUser.uid !== uid || remoteAuth.currentUser.isAnonymous) {
     throw new Error("Advent claim requires the signed-in profile");

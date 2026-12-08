@@ -1,15 +1,15 @@
-import { gamesList } from "./games.js?v=20261208-2";
+import { gamesList } from "./games.js?v=20261208-3";
 import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261208-2";
 import { gameCategory, filterLibraryGames, libraryCategories, libraryGameTags, libraryModesFor, libraryModeCategory } from "./gameCategories.js?v=20261118-30";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261122-7';
 import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261202-5";
+import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261208-3";
 import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261122-7";
-import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-2";
+import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261208-3";
 import { escapeHtml, icon } from "./utils.js?v=20261201-1";
 import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261122-7";
-import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-2";
+import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261208-3";
 import { minecraftModeIcons } from "./minecraft.js?v=20261201-1";
 import { categorySeoMetadata } from "./seoMetadata.js?v=20261127-1";
 

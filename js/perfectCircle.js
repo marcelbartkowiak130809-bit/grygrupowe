@@ -79,13 +79,21 @@ export function scoreCircle(points, figure = "circle") {
 
 const format = new Intl.NumberFormat("pl-PL", { minimumFractionDigits:1, maximumFractionDigits:1 });
 
-export function renderPerfectCircle(root, back) {
+export function renderPerfectCircle(root, {back, accountId, syncRecords}) {
   let figure = "circle";
   const keyFor = id => id === "circle" ? recordKey : `${recordKey}-${id}`;
   const records = {};
+  const localKey = id => accountId ? `${keyFor(id)}:account:${accountId}` : keyFor(id);
   for (const id of Object.keys(figures)) {
-    try { records[id] = Math.max(0, Math.min(100, Number(localStorage.getItem(keyFor(id))) || 0)); }
-    catch { records[id] = 0; }
+    records[id] = 0;
+    try {
+      records[id] = Math.max(0, Math.min(100, Number(localStorage.getItem(localKey(id))) || 0));
+      if (accountId && localStorage.getItem(keyFor(id)) !== null) {
+        records[id] = Math.max(records[id], Math.min(100, Number(localStorage.getItem(keyFor(id))) || 0));
+        localStorage.setItem(localKey(id), String(records[id]));
+        localStorage.removeItem(keyFor(id));
+      }
+    } catch {}
   }
   root.innerHTML = `<main class="page circle-page">
     <header class="circle-header"><div><p class="eyebrow">Gra solo</p><h1>Idealne figury</h1></div>
@@ -107,7 +115,7 @@ export function renderPerfectCircle(root, back) {
       </div>
       <div class="circle-results">
         <div class="circle-result" role="status" aria-atomic="true"><span>Twój wynik</span><strong>—</strong><small>Narysuj figurę, aby poznać wynik.</small></div>
-        <div class="circle-record"><span>Rekord na tym urządzeniu</span><b></b></div>
+        <div class="circle-record"><span>${accountId ? "Rekord na koncie" : "Rekord na tym urządzeniu"}</span><b></b>${accountId ? '<small class="circle-sync" role="status"></small>' : ""}</div>
         <button class="primary" type="button" data-circle-reset disabled>Spróbuj ponownie</button>
       </div>
     </section>
@@ -120,8 +128,42 @@ export function renderPerfectCircle(root, back) {
   const result = root.querySelector(".circle-result");
   const reset = root.querySelector("[data-circle-reset]");
   const record = root.querySelector(".circle-record b");
+  const syncStatus = root.querySelector(".circle-sync");
   const figureButtons = root.querySelectorAll("[data-circle-figure]");
   let pointer, bounds, points = [], path = "", frame = 0;
+  let syncing = false, syncAgain = false;
+
+  function cacheRecord(id) {
+    try { localStorage.setItem(localKey(id), String(records[id])); } catch {}
+  }
+
+  async function sync() {
+    if (!syncRecords) return;
+    if (syncing) { syncAgain = true; return; }
+    syncing = true;
+    syncStatus.textContent = "Synchronizuję…";
+    try {
+      const saved = await syncRecords({...records});
+      if (saved) {
+        for (const id of Object.keys(figures)) {
+          if (saved[id] > records[id]) {
+            records[id] = saved[id];
+            cacheRecord(id);
+          }
+        }
+        paintRecord();
+      }
+      syncStatus.textContent = saved ? "" : "Zapis lokalny · oczekuje na synchronizację";
+    } catch {
+      syncStatus.textContent = "Zapis lokalny · oczekuje na synchronizację";
+    } finally {
+      syncing = false;
+      if (syncAgain) {
+        syncAgain = false;
+        void sync();
+      }
+    }
+  }
 
   function paint() {
     frame = 0;
@@ -203,7 +245,8 @@ export function renderPerfectCircle(root, back) {
     if (newRecord) {
       records[figure] = score;
       paintRecord();
-      try { localStorage.setItem(keyFor(figure), String(score)); } catch {}
+      cacheRecord(figure);
+      void sync();
     }
   });
   for (const type of ["pointercancel", "lostpointercapture"]) {
@@ -225,5 +268,7 @@ export function renderPerfectCircle(root, back) {
     });
   }
   paintRecord();
+  board.addEventListener("figure-records-online", () => void sync());
+  void sync();
   root.querySelector("[data-circle-back]").addEventListener("click", back);
 }

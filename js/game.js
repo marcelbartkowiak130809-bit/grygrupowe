@@ -2,7 +2,7 @@ import { categories } from "./categories.js?v=20261127-10";
 import { escapeHtml, icon, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261201-1";
 import { Audio } from "./audio.js?v=20261201-1";
 import { canonicalAnswerKey } from "../content/udowodnij/expandedPools.js?v=20260604-8";
-import { serverNow } from "./firebase.js?v=20261202-5";
+import { serverNow } from "./firebase.js?v=20261208-3";
 
 let timerId;
 let lastCountdown;
