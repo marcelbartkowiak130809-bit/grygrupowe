@@ -234,6 +234,12 @@ export const gamesRegistry = {
     players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
     symbol:"◎", art:"perfect-circle", audience:"other", badges:["new"],
   },
+  "znajdz-roznice": {
+    id:"znajdz-roznice", name:"Znajdź różnice",
+    description:"Porównaj dwie ilustracje i zaznacz wszystkie szczegóły, które się zmieniły.",
+    players:"Tryb solo", minPlayers:1, maxPlayers:1, supportsLobby:false, supportsSolo:true,
+    symbol:"🔍", art:"spot-differences", audience:"other", badges:["new"],
+  },
   [priceGuessMode]: {
     id:priceGuessMode,name:"Zgadnij cenę",
     description:"Ile kosztuje ten samochód, kubek albo zestaw LEGO? Zgaduj ceny w złotówkach.",

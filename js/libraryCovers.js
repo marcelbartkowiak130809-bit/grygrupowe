@@ -19,6 +19,16 @@ const mixCoverOptions = [
 ];
 
 const otherCovers = {
+  "znajdz-roznice": `<div class="differences-cover" aria-hidden="true">
+    <svg viewBox="0 0 220 96">
+      <rect x="7" y="12" width="97" height="72" rx="8" fill="#b5dfeb"/>
+      <rect x="116" y="12" width="97" height="72" rx="8" fill="#b5dfeb"/>
+      <path d="M7 64q23-19 48-7t49-4v23q0 8-8 8H15q-8 0-8-8zm109 0q23-19 48-7t49-4v23q0 8-8 8h-81q-8 0-8-8z" fill="#74ad87"/>
+      <circle cx="80" cy="33" r="10" fill="#ffd68a"/><circle cx="189" cy="33" r="10" fill="#f3a5bf"/>
+      <path d="m22 67 19-30 20 30zm109 0 19-30 20 30z" fill="#d58c64"/>
+      <circle class="differences-hit" cx="80" cy="33" r="15"/><circle class="differences-hit" cx="189" cy="33" r="15"/>
+    </svg>
+  </div>`,
   "miks-gier": `<div class="other-cover mix-cover" aria-hidden="true">
     <i class="mix-cover-wave" data-cover-motion></i>
     <div class="mix-cover-icons" data-cover-motion>${mixCoverOptions.map(([icon,color],index)=>
