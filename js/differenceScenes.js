@@ -55,6 +55,17 @@ const sprites = {
   fishbowl:c=>path("M-14-12H14Q24 14 7 17H-7Q-24 14-14-12Z","#b6dce9")+path("M-15-4q14-5 31 0 5 13-8 18H-8q-12-4-7-18z",c)+ellipse(1,5,5,3,cream)+path("M-3 5-9 0v10Z",cream)+ellipse(2,3,1,1,ink),
   owl:c=>path("M-12-12l5 3q7-4 14 0l5-3v15q0 12-12 12T-12 3Z",c)+ellipse(-5,-3,5,5,cream)+ellipse(5,-3,5,5,cream)+ellipse(-5,-3,2,2,ink)+ellipse(5,-3,2,2,ink)+path("M-3 1h6L0 6Z","#e8ab57"),
   scarf:c=>path("M-13-8h26v7H4v15h-7V-1h-10z",c)+line("M-8-7v4m4-4v4m2 14h5M7-7v4",shine,1.6),
+  sprig:c=>line("M-9 10 5-9m-8 12-6-4m10 0 7 0",leaf,2)+ellipse(-7,-3,4,3,c)+ellipse(7,-2,5,3,c)+ellipse(5,-10,4,5,c),
+  cushion:c=>path("M-13-8q13 4 26 0l-2 8 2 8q-13-4-26 0l2-8z",c)+line("M-9-5 9 5m-6-9 4 2",shine,1.4),
+  bun:c=>ellipse(0,7,13,3,shade)+path("M-13 6Q-10-12 0-9 10-12 13 6Z",c)+line("M-6-3l1 5m5-7 1 5m4-4 1 5",cream,1.3),
+  gull:c=>path("M-15 1q8-10 15-2 9-9 17-3l-10 5-5 5-7-3z",c)+ellipse(3,0,1.5,1.5,ink),
+  coral:c=>line("M0 13V-13m0 14-8-7m8 10 9-11m-9 13-12-3m12 6 10-3",c,3)+ellipse(0,14,12,2,shade),
+  buoy:c=>ellipse(0,8,11,3,shade)+ellipse(0,1,7,8,c)+rect(-7,1,14,3,cream,1)+line("M0-7v-5",ink,2),
+  box:c=>path("M-12-5 0-10 12-5V8L0 13-12 8Z",c)+line("M-12-5 0 0 12-5M0 0v12m-5-3v-6",shine,1.4),
+  jar:c=>rect(-9,-7,18,18,c,4)+rect(-8,-10,16,5,ink,2)+rect(-6,0,12,5,cream,2)+line("M-6-3v5",shine,1.5),
+  bead:c=>ellipse(0,1,9,7,c)+ellipse(-2,-2,2,2,shine)+ellipse(0,1,1.5,1.5,ink),
+  acorn:c=>ellipse(0,2,6,9,c)+path("M-8-3Q0-13 8-3L6 0H-6Z","#80586a")+line("M0-8l3-4",leaf),
+  button:c=>ellipse(0,0,8,8,c)+line("M-2-2l4 4m0-4-4 4",cream,1.5),
 };
 
 const sky = (color,horizon="#fff6c1") => rect(0,0,480,300,color)+
@@ -157,28 +168,64 @@ const locations = [
     props:[["cloud",197,36],["bird",325,67],["boat",362,157,.9],["boat",431,223,.78],["flag",158,167],["pebble",60,237],["bloom",124,230],["lantern",175,255],["crab",272,267,.9],["shell",349,257]]},
 ];
 
-export const differenceLevels = locations.flatMap((location,index) => location.palettes.map((palette,variant) =>
-  ({ id:index*3+variant, location, palette, variant })));
+// Smaller props are staged around the landmarks, with separate sets for each location.
+const sceneDetails = [
+  // Park, bay, reef, attic
+  [["cloud",193,61],["bird",266,94],["sprig",30,192],["bloom",91,188],["bloom",120,194],["basket",72,221],["bun",106,224],["fruit",176,225],["cushion",177,251],["bun",214,255],["jar",245,258],["bloom",282,267],["sprig",309,275],["bottle",342,192],["basket",381,219],["bloom",437,207],["bloom",448,234],["sprig",440,269]],
+  [["gull",55,86],["cloud",179,68],["gull",351,91],["buoy",124,149],["buoy",193,179],["gull",166,164],["buoy",296,191],["buoy",339,146],["pebble",28,235],["crab",79,218],["shell",165,268],["shell",184,237],["basket",252,240],["shell",274,274],["crab",342,241],["shell",369,268],["shell",445,269],["pebble",445,207]],
+  [["fish",118,99],["fish",125,48],["fish",261,51],["fish",315,111],["fish",439,58],["fish",166,123],["fish",68,150],["fish",190,179],["fish",327,164],["fish",421,199],["coral",104,208],["shell",111,271],["coral",204,246],["shell",235,273],["coral",310,225],["coral",366,284],["coral",449,248],["kelp",447,275]],
+  [["picture",118,67],["clock",143,113],["picture",343,60],["bell",346,105],["scarf",418,114],["jar",80,167],["jar",151,162],["bun",226,168],["bottle",300,160],["book",338,166],["bead",363,201],["box",57,243],["book",105,249],["cushion",137,274],["button",215,266],["jar",301,279],["bottle",381,248],["basket",434,264]],
+  // Observatory, mountains, bakery, snow
+  [["star",43,40],["star",116,80],["planet",190,40],["star",223,107],["star",316,54],["star",441,45],["star",347,101],["telescope",112,153],["star",181,155],["pine",382,176],["lantern",43,204],["pebble",69,265],["box",109,272],["mug",181,271],["basket",246,264],["lantern",285,227],["pebble",328,276],["pine",438,230]],
+  [["cloud",60,40],["gull",205,73],["bird",312,72],["gull",386,62],["pine",90,151],["pine",143,161],["pine",269,159],["pine",358,169],["pebble",34,198],["mushroom",86,242],["sprig",113,270],["lantern",166,232],["mushroom",176,264],["pebble",206,210],["basket",265,255],["bloom",314,270],["mushroom",384,234],["sprig",453,220]],
+  [["clock",124,58],["bell",146,104],["picture",334,56],["wreath",365,105],["jar",68,150],["bun",136,166],["cupcake",192,156],["bun",264,163],["jar",325,161],["bottle",440,155],["box",61,262],["bun",162,220],["cupcake",205,230],["bun",252,217],["jar",297,229],["basket",180,266],["scarf",248,267],["box",396,268]],
+  [["cloud",148,45],["bird",227,80],["cloud",358,91],["star",425,50],["pine",94,129],["pine",176,153],["pine",350,153],["pine",383,184],["lantern",53,221],["scarf",95,207],["box",173,226],["wreath",251,216],["present",273,183],["bird",313,177],["scarf",134,267],["present",187,268],["lantern",330,269],["box",435,251]],
+  // Desert, library, train, funfair
+  [["cloud",136,78],["bird",324,43],["bird",412,95],["cactus",288,156],["pebble",383,157],["cactus",27,167],["cactus",101,183],["pebble",185,166],["lantern",191,219],["jar",122,251],["cupcake",170,267],["pebble",233,269],["bottle",264,221],["cactus",334,187],["box",342,267],["cactus",412,216],["pebble",368,270],["jar",450,210]],
+  [["book",57,69],["jar",132,71],["book",151,101],["bell",328,70],["book",351,113],["jar",422,91],["book",86,133],["owl",150,144],["clock",314,125],["box",424,156],["bottle",74,187],["bun",163,182],["scarf",254,180],["jar",332,178],["book",61,225],["book",148,248],["cupcake",287,251],["plant",438,247]],
+  [["cloud",175,60],["bird",232,84],["gull",345,86],["pine",45,151],["pine",80,131],["pine",378,128],["clock",139,175],["jar",185,175],["bottle",241,175],["jar",299,175],["box",117,206],["box",158,203],["bell",282,204],["flag",380,217],["pebble",32,272],["sprig",173,278],["pebble",248,275],["lantern",442,265]],
+  [["kite",105,64],["balloon",210,75],["balloon",251,53],["bird",322,52],["cloud",431,65],["kite",443,109],["balloon",183,137],["bun",129,213],["star",46,177],["bell",146,166],["bun",119,188],["cupcake",70,188],["flag",335,171],["basket",284,228],["box",87,240],["lantern",137,244],["jar",249,258],["balloon",432,236]],
+  // Port, koi pond, workshop, market
+  [["gull",133,88],["bird",311,64],["gull",360,107],["buoy",48,141],["buoy",148,185],["gull",211,147],["boat",245,199],["buoy",304,172],["buoy",412,191],["crab",68,231],["shell",169,225],["box",179,265],["bottle",258,258],["shell",291,232],["box",358,264],["buoy",453,225],["jar",379,225],["crab",449,275]],
+  [["bloom",28,92],["sprig",107,54],["bloom",154,57],["bloom",276,43],["sprig",345,57],["fish",239,102],["fish",71,161],["fish",151,156],["fish",221,169],["fish",301,180],["fish",346,219],["coral",439,151],["bloom",54,235],["shell",126,235],["pebble",149,277],["sprig",246,281],["shell",312,262],["bloom",376,263]],
+  [["gear",71,55],["bottle",124,62],["gear",174,69],["bell",213,55],["gear",293,58],["gear",390,62],["gear",414,107],["box",119,109],["gear",217,122],["gear",310,124],["jar",97,168],["jar",177,160],["gear",221,168],["bottle",323,151],["box",362,169],["basket",67,257],["gear",226,264],["box",295,265]],
+  [["bird",81,67],["cloud",221,77],["bird",335,57],["flag",396,96],["fruit",110,158],["jar",151,164],["bottle",176,168],["bun",160,202],["basket",203,209],["lantern",275,163],["jar",305,174],["fruit",371,163],["fruit",313,211],["bun",350,214],["box",119,254],["acorn",175,259],["basket",275,253],["scarf",414,250]],
+  // Town, greenhouse, bedroom, lighthouse
+  [["cloud",127,39],["gull",159,82],["bird",278,100],["balloon",389,55],["cloud",442,45],["balloon",64,113],["kite",109,129],["bird",246,145],["flag",171,147],["bird",357,154],["lantern",84,211],["wreath",129,199],["clock",200,207],["wreath",270,203],["bell",337,197],["box",179,265],["jar",232,263],["basket",361,262]],
+  [["bloom",52,60],["bird",127,62],["bloom",216,70],["sprig",270,66],["wreath",388,98],["bird",31,111],["plant",160,129],["jar",106,157],["plant",241,132],["bloom",320,150],["plant",361,141],["sprig",440,155],["basket",56,246],["mushroom",156,227],["jar",187,259],["plant",281,229],["bloom",329,265],["mushroom",438,271]],
+  [["star",145,83],["picture",121,108],["star",159,127],["clock",329,67],["picture",432,122],["star",322,114],["cushion",92,171],["cushion",154,184],["scarf",183,176],["book",77,202],["owl",207,212],["lantern",337,219],["box",440,216],["basket",57,252],["button",121,271],["cushion",208,253],["book",319,263],["jar",360,266]],
+  [["gull",153,70],["bird",245,68],["cloud",290,40],["gull",397,89],["buoy",233,145],["boat",284,155,.7],["gull",430,145],["buoy",402,173],["bird",187,123],["bell",106,158],["sprig",28,235],["pebble",83,260],["bloom",152,206],["bloom",120,271],["shell",210,267],["buoy",270,225],["shell",306,246],["buoy",401,268]],
+];
 
-export function makeDifferencePair({id, location, palette, variant}) {
+export const differenceLevels = locations.flatMap((location,index) => location.palettes.map((palette,variant) =>
+  ({ id:index*3+variant, location, palette, variant, details:sceneDetails[index] })));
+
+export function makeDifferencePair({id, location, palette, variant, details}) {
   const count = 4 + variant;
-  const changes = new Map(Array.from({length:count}, (_, index) =>
-    [((id+1)*3 + index*7)%location.props.length, (index+id)%4]));
-  const render = altered => location.backdrop(palette) + location.props.map(([kind,x,y,scale=1],index) => {
+  const changes = new Map();
+  for (let step=0; step<details.length && changes.size<count; step++) {
+    const index = (id*7 + step*5)%details.length;
+    const [,x,y] = details[index];
+    if ([...changes.keys()].some(other=>Math.hypot(x-details[other][1],y-details[other][2])<30)) continue;
+    changes.set(index,(changes.size+id)%4);
+  }
+  const paletteFor = index => location.colors[(index+variant)%location.colors.length];
+  const draw = (kind,x,y,scale,color,angle=0) =>
+    `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${sprites[kind](color)}</g>`;
+  const base = location.backdrop(palette) + location.props.map(([kind,x,y,scale=1],index)=>
+    draw(kind,x,y,scale,paletteFor(index))).join("");
+  const render = altered => base + details.map(([kind,x,y,scale=.67],index)=>{
     const change = altered ? changes.get(index) : undefined;
     if (change === 0) return "";
-    const colorIndex = (index+variant)%location.colors.length;
-    const color = location.colors[(colorIndex+(change===1 ? 2 : 0))%location.colors.length];
-    const size = scale * (change===2 ? .65 : 1);
-    const angle = change===3 ? 26 : 0;
-    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">${sprites[kind](color)}</g>`;
+    const color = paletteFor(index+(change===1 ? 2 : 0));
+    return draw(kind,x,y,scale*(change===2 ? .71 : 1),color,change===3 ? (kind==="bead" ? 65 : 40) : 0);
   }).join("");
   return {
     name:location.name,
     images:[render(false),render(true)],
     spots:[...changes.keys()].map(index=>{
-      const [,x,y,scale=1] = location.props[index];
-      return { x,y,r:Math.max(14,Math.round(20*scale)) };
+      const [,x,y,scale=.67] = details[index];
+      return { x,y,r:Math.round(9+scale*8) };
     }),
   };
 }

@@ -1,4 +1,4 @@
-import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=3";
+import { differenceLevels, makeDifferencePair, sceneHeight, sceneWidth } from "./differenceScenes.js?v=4";
 
 export function differenceAt(spots, x, y) {
   let closest = -1;
@@ -37,6 +37,7 @@ const svgNode = (tag, attributes) => {
   return node;
 };
 const progressKey = "grygrupowe-znajdz-roznice-v1";
+const layoutVersion = 2;
 
 export function renderSpotDifferences(root, {back, playSound}) {
   let levels = shuffledLevels();
@@ -48,7 +49,7 @@ export function renderSpotDifferences(root, {back, playSound}) {
     if (restoredOrder) {
       levels = restoredOrder;
       round = saved.round;
-      restored = saved;
+      if (saved.layoutVersion === layoutVersion) restored = saved;
     }
   } catch {}
   let pair, found;
@@ -83,7 +84,7 @@ export function renderSpotDifferences(root, {back, playSound}) {
 
   function save() {
     try { sessionStorage.setItem(progressKey, JSON.stringify({
-      order:levels.map(level=>level.id), round, found:[...found], hinted,
+      layoutVersion, order:levels.map(level=>level.id), round, found:[...found], hinted,
     })); } catch {}
   }
 

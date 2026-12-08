@@ -9,10 +9,14 @@ test("all 60 pairs have four to six distinct, reachable difference markers", () 
     const {images, spots} = makeDifferencePair(level);
     assert.notEqual(images[0], images[1]);
     illustrations.add(images[0]);
+    assert.ok(level.details.length >= 18);
+    assert.ok((images[0].match(/<g transform=/g) || []).length >= 28);
     assert.equal(spots.length, 4 + level.variant);
     for (const [index,{x,y,r}] of spots.entries()) {
       assert.ok(x-r >= 0 && x+r < sceneWidth && y-r >= 0 && y+r < sceneHeight);
       assert.equal(differenceAt(spots,x,y), index);
+      assert.ok(r < 16);
+      for (const other of spots.slice(0,index)) assert.ok(Math.hypot(x-other.x,y-other.y)>r+other.r);
     }
     assert.equal(differenceAt(spots,0,0), -1);
   }
