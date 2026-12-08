@@ -99,7 +99,7 @@ import { potionPackById } from "./potionPacks.js?v=20261208-11";
 import { honorModal } from "./honor.js?v=20261208-11";
 import { clearQuickReactions, QUICK_REACTIONS, renderQuickReactions } from "./quickReactions.js?v=20261208-11";
 import { HOST_ANNOUNCEMENTS, renderHostAnnouncements } from "./quickAnnouncements.js?v=20261208-11";
-import { createHappyHourBanner, happyHourMultiplier } from "./happyHour.js?v=20261208-11";
+import { createHappyHourBanner, happyHourMultiplier } from "./happyHour.js?v=20261208-12";
 
 const root = $("#app");
 let deferredPwaInstallPrompt = null;
@@ -911,7 +911,7 @@ function addPlayerMoney(playerId, amount) {
   if(room.roomType === "betting" && room.game?.wagerSettled && !room.game?.wagerPaying)return;
   if(playerId===state.currentUser && room.roomType !== "betting") amount=Math.floor(Number(amount||0)*activeBoosterMultiplier(profile(),"coinBooster"));
   if(!(room.roomType === "betting" && room.game?.wagerPaying)) amount=Math.floor(Number(amount||0)*botRewardMultiplier(room));
-  amount=Math.floor(Number(amount||0)*happyHourMultiplier(room,"coins",serverNow()));
+  if (!room.game?.wagerPaying) amount=Math.floor(Number(amount||0)*happyHourMultiplier(room,"coins",serverNow()));
   if(Number(amount) > 0) trackSiteEvent({ type:"coinsEarned", eventId:`coins:${room.game?.siteGameId || room.roomId}:${playerId}`, amount:Number(amount) });
   if(playerId===state.currentUser)return applyPlayerMoney(playerId,amount);
   room.pendingRewards={...(room.pendingRewards||{}),[playerId]:(room.pendingRewards?.[playerId]||0)+amount};
@@ -3788,7 +3788,10 @@ function addHonorPrompt(view, room) {
   prompt.querySelector("[data-open-honor]").addEventListener("click", () => actions.openHonor(room));
   view.append(prompt);
 }
-const renderHappyHourBanner = createHappyHourBanner(root, serverNow, event => message(`${event.icon} Happy Hour: ${event.label}`, "info"));
+const renderHappyHourBanner = createHappyHourBanner(root, serverNow, event => {
+  const name = event.christmas ? "Świąteczne Happy Hour" : "Happy Hour";
+  message(`${event.icon} ${name} · ${event.label}`, "info");
+}, id => getGameMode(id).name);
 
 const roundAdvanceControls = {
   udowodnij: { selector: "#next-round", action: "nextRound", delay: proveSummaryMs },

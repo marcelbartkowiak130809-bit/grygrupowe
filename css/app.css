@@ -3377,6 +3377,27 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
 .room-create-backdrop>.modal{flex:0 0 auto;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .light-theme .happy-hour-banner{box-shadow:0 14px 34px rgba(146,64,14,.2)}
 .light-theme .happy-hour-reopen{box-shadow:0 10px 24px rgba(146,64,14,.22)}
+.happy-hour-banner.is-christmas,.happy-hour-reopen.is-christmas{
+  border-color:#8adbc9;
+  background:
+    radial-gradient(circle at 5% 13%,#d1fff1 0 1px,transparent 1.8px),
+    radial-gradient(circle at 17% 83%,#b4edf8 0 1px,transparent 2px),
+    radial-gradient(circle at 72% 12%,#b4edf8 0 1px,transparent 2px),
+    radial-gradient(circle at 95% 82%,#fce5a9 0 1px,transparent 2px),
+    linear-gradient(115deg,#144c43,#17354f 70%,#254f64);
+  box-shadow:inset 0 1px rgba(223,255,255,.25),0 10px 28px rgba(9,45,63,.32);
+  color:#f5fdff;
+}
+.happy-hour-banner.is-christmas .happy-hour-banner-icon{
+  display:grid;width:33px;height:33px;place-items:center;
+  border:1px solid #c9efda50;border-radius:10px;background:#d2f9e822;
+}
+.happy-hour-banner.is-christmas b{color:#c1fae8;letter-spacing:.1em}
+.happy-hour-banner.is-christmas strong{white-space:normal;color:inherit}
+.happy-hour-banner.is-christmas small{color:#d5eaf2;font-size:10px;line-height:1.2}
+.happy-hour-banner.is-christmas time,.happy-hour-banner.is-christmas .happy-hour-dismiss{color:#fff;background:#071e32a6}
+.happy-hour-banner.is-christmas .happy-hour-dismiss{flex:none}
+.happy-hour-banner.is-christmas .happy-hour-dismiss:hover{background:#071e32}
 @media(max-width:620px){.happy-hour-banner{top:var(--happy-hour-top,135px);width:calc(100vw - 20px);padding:8px 9px;gap:7px;border-radius:13px}.happy-hour-banner-icon{font-size:20px}.happy-hour-banner strong{font-size:11px}.happy-hour-banner time{min-width:78px;padding:5px 4px;font-size:10px}.happy-hour-dismiss{width:24px;height:24px}.happy-hour-reopen{bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.happy-hour-banner,.happy-hour-reopen{animation:none}}
 

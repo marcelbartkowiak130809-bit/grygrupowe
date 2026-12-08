@@ -9,8 +9,16 @@ export const HAPPY_HOUR_CONFIG = {
     { id:"coins50", label:"+50% monet", icon:"💰", coinMultiplier:1.5 },
     { id:"xp50", label:"+50% XP", icon:"⭐", xpMultiplier:1.5 },
     { id:"selectedRewards", label:"+100% nagród wybranych trybów", icon:"🎁", rewardMultiplier:2, modes:["quiz","mathematics","sequence"] },
-    { id:"modeOfDay", label:"Tryb dnia ma dodatkowe nagrody", icon:"🎲", rewardMultiplier:1.5, modes:["udowodnij","impostor","wavelength","pokemon-dex","quiz"] },
+    { id:"modeOfDay", label:"Tryb dnia ma dodatkowe nagrody", icon:"🎲", rewardMultiplier:1.5, modes:["udowodnij","impostor","wavelength","quiz"] },
   ],
+};
+
+const monthInWarsaw = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
+const christmasBonuses = {
+  coins50: {label:"+100% monet", coinMultiplier:2},
+  xp50: {label:"+100% XP", xpMultiplier:2},
+  selectedRewards: {label:"+200% monet i XP", rewardMultiplier:3},
+  modeOfDay: {label:"+100% monet i XP", rewardMultiplier:2},
 };
 
 function hash(value) { let result = 2166136261; for (const char of String(value)) { result ^= char.charCodeAt(0); result = Math.imul(result, 16777619); } return result >>> 0; }
@@ -20,8 +28,10 @@ export function happyHourAt(now = Date.now()) {
   const cycle = Math.floor((now - config.startAt) / config.intervalMs), startsAt = config.startAt + cycle * config.intervalMs;
   if (now >= startsAt + config.durationMs) return null;
   const event = config.events[hash(cycle) % config.events.length];
-  const mode = event.modes?.length ? event.modes[hash(`${cycle}:mode`) % event.modes.length] : "";
-  return { ...event, mode, cycle, startsAt, endsAt:startsAt + config.durationMs, eventId:`happy-hour:${cycle}` };
+  const christmas = monthInWarsaw.format(startsAt) === "12";
+  const mode = event.id === "modeOfDay" ? event.modes[hash(`${cycle}:mode`) % event.modes.length] : "";
+  const seasonal = christmas ? { ...christmasBonuses[event.id], icon:"🎁" } : {};
+  return { ...event, ...seasonal, christmas, mode, cycle, startsAt, endsAt:startsAt + config.durationMs, eventId:`happy-hour:${cycle}` };
 }
 export function happyHourNextChange(now = Date.now()) {
   const config = HAPPY_HOUR_CONFIG;
@@ -35,7 +45,8 @@ export function happyHourMultiplier(room, kind, now = Date.now()) {
   if (!event) return 1;
   if (kind === "coins" && event.coinMultiplier) return event.coinMultiplier;
   if (kind === "xp" && event.xpMultiplier) return event.xpMultiplier;
-  if (event.rewardMultiplier && (!event.modes?.length || event.modes.includes(room?.gameMode))) return event.rewardMultiplier;
+  const modes = event.id === "modeOfDay" ? [event.mode] : event.modes;
+  if (event.rewardMultiplier && modes?.includes(room?.gameMode)) return event.rewardMultiplier;
   return 1;
 }
 export function formatHappyHourCountdown(totalSeconds) {
@@ -49,13 +60,17 @@ export function formatHappyHourCountdown(totalSeconds) {
   if (minutes) return `${minutes} min ${rest} sek.`;
   return `${rest} sek.`;
 }
-export function happyHourBannerHtml(event) {
+export function happyHourBannerHtml(event, now, modeName = id => id) {
   if (!event) return "";
-  const label = event.id === "modeOfDay" ? `${event.label}: ${event.mode}` : event.label;
-  return `<div class="happy-hour-banner" data-happy-hour-end="${event.endsAt}" role="status"><span class="happy-hour-banner-icon" aria-hidden="true">${event.icon}</span><div class="happy-hour-banner-copy"><b>HAPPY HOUR</b><strong>${escapeHtml(label)}</strong></div><time data-happy-hour-countdown>${formatHappyHourCountdown((event.endsAt - Date.now()) / 1000)}</time><button type="button" class="happy-hour-dismiss" data-happy-hour-dismiss aria-label="Ukryj Happy Hour" title="Ukryj do końca tego Happy Hour">×</button></div><button type="button" class="happy-hour-reopen" data-happy-hour-reopen aria-label="Pokaż Happy Hour" title="Pokaż Happy Hour"><span aria-hidden="true">${event.icon}</span><span class="happy-hour-sr-only">Pokaż Happy Hour: ${escapeHtml(label)}</span></button>`;
+  const label = event.id === "modeOfDay" && !event.christmas ? `${event.label}: ${modeName(event.mode)}` : event.label;
+  const title = event.christmas ? "ŚWIĄTECZNE HAPPY HOUR" : "HAPPY HOUR";
+  const themed = event.christmas ? " is-christmas" : "";
+  const modes = event.id === "modeOfDay" ? [event.mode] : event.modes;
+  const details = event.christmas && modes?.length ? `<small>${escapeHtml(modes.map(modeName).join(" · "))}</small>` : "";
+  return `<div class="happy-hour-banner${themed}" data-happy-hour-end="${event.endsAt}" role="status"><span class="happy-hour-banner-icon" aria-hidden="true">${event.icon}</span><div class="happy-hour-banner-copy"><b>${title}</b><strong>${escapeHtml(label)}</strong>${details}</div><time data-happy-hour-countdown>${formatHappyHourCountdown((event.endsAt - now) / 1000)}</time><button type="button" class="happy-hour-dismiss" data-happy-hour-dismiss aria-label="Ukryj Happy Hour" title="Ukryj do końca tego Happy Hour">×</button></div><button type="button" class="happy-hour-reopen${themed}" data-happy-hour-reopen aria-label="Pokaż Happy Hour" title="Pokaż Happy Hour"><span aria-hidden="true">${event.icon}</span><span class="happy-hour-sr-only">Pokaż Happy Hour: ${escapeHtml(label)}</span></button>`;
 }
 
-export function createHappyHourBanner(root, clock, announce) {
+export function createHappyHourBanner(root, clock, announce, modeName) {
   let active, banner, reopen, countdown, topbar, observer;
   let timer = 0, scheduledAt = 0;
 
@@ -88,7 +103,7 @@ export function createHappyHourBanner(root, clock, announce) {
       root.style.removeProperty("--happy-hour-height");
       active = event;
       if (event) {
-        root.insertAdjacentHTML("beforeend", happyHourBannerHtml(event));
+        root.insertAdjacentHTML("beforeend", happyHourBannerHtml(event, now, modeName));
         banner = root.querySelector(".happy-hour-banner");
         reopen = root.querySelector("[data-happy-hour-reopen]");
         countdown = banner.querySelector("[data-happy-hour-countdown]");
