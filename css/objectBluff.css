@@ -1,0 +1,95 @@
+.bluff-page {
+  --bluff-panel:#171e31;
+  --bluff-soft:#202a43;
+  --bluff-line:#3d4463;
+  --bluff-text:#f9f0e2;
+  --bluff-muted:#c6cae1;
+  --bluff-gold:#ffcf80;
+  color:var(--bluff-text);
+  max-width:1100px;
+}
+.bluff-header,.bluff-stage,.bluff-notes {
+  border:1px solid var(--bluff-line);
+  border-radius:20px;
+  background:var(--bluff-panel);
+  padding:clamp(14px,3vw,26px);
+}
+.bluff-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  background:radial-gradient(ellipse at 75% -40%,#735072aa,transparent 70%), var(--bluff-panel);
+}
+.bluff-header h2,.bluff-reveal h3 { margin:.12em 0; font-size:clamp(1.45rem,4vw,2.4rem); color:var(--bluff-text); }
+.bluff-header .eyebrow { color:var(--bluff-gold); margin:0; }
+.bluff-timer { min-width:4ch; text-align:center; font-weight:900; font-variant-numeric:tabular-nums; color:var(--bluff-gold); }
+.bluff-timer.is-low { color:#f78481; }
+.bluff-score { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.bluff-score > div { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; padding:9px 13px; border-radius:14px; border:1px solid var(--bluff-line); background:var(--bluff-panel); }
+.bluff-score strong { color:var(--bluff-gold); margin-left:auto; }
+.bluff-score span { min-width:0; }
+.bluff-score .bluff-player { flex-wrap:wrap; }
+.bluff-layout { display:grid; gap:12px; }
+.bluff-layout.has-notes { grid-template-columns:minmax(0,1fr) minmax(200px,27%); align-items:start; }
+.bluff-stage { min-width:0; animation:bluff-stage-in .27s ease both; }
+.bluff-stage > p { margin:0 0 14px; color:var(--bluff-muted); }
+.bluff-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:8px; }
+.bluff-tiles .bluff-tile {
+  color:var(--bluff-text); background:var(--bluff-soft); border:1px solid var(--bluff-line); border-radius:12px;
+  min-height:86px; display:flex; align-items:center; gap:8px; text-align:left; font-size:.82rem;
+  white-space:normal; overflow-wrap:anywhere; transition:transform .18s ease, border-color .18s ease;
+}
+.bluff-tile span,.bluff-comparison article span { font-size:1.55rem; }
+.bluff-tile[aria-pressed="true"],.bluff-tile:focus-visible { border-color:var(--bluff-gold); box-shadow:inset 0 0 0 1px var(--bluff-gold); transform:translateY(-2px); }
+.bluff-choose-actions { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-top:16px; }
+.bluff-choose-actions label { flex:1 1 270px; min-width:0; }
+.bluff-choose-actions select { display:block; width:100%; margin-top:4px; text-overflow:ellipsis; }
+.bluff-wait,.bluff-reveal { display:grid; gap:12px; justify-items:center; text-align:center; padding:10px 0; }
+.bluff-box { font-size:3.75rem; filter:drop-shadow(0 10px 14px #0005); }
+.bluff-box-art { width:128px; height:92px; }
+.bluff-box-sparks { opacity:0; }
+.bluff-box-lid { transform-origin:102px 48px; }
+.bluff-reveal .bluff-box-lid { transform:translateY(-21px) rotate(15deg); animation:bluff-pop-lid .7s ease-out both; }
+.bluff-reveal .bluff-box-sparks { animation:bluff-show-sparks .88s ease-out both; }
+.bluff-wait .bluff-box { animation:bluff-box-breathe 3s ease-in-out infinite; }
+.bluff-reveal .bluff-box { animation:bluff-box-open .85s cubic-bezier(.15,.83,.3,1) both; }
+.bluff-reveal p { margin:0; }
+.bluff-comparison { display:flex; flex-wrap:wrap; gap:9px; width:100%; }
+.bluff-comparison article { display:grid; flex:1 1 170px; gap:5px; background:var(--bluff-soft); border:1px solid var(--bluff-line); border-radius:14px; padding:13px; overflow-wrap:anywhere; }
+.bluff-comparison article small,.bluff-voice-tip { color:var(--bluff-muted); }
+.bluff-comparison article small { font-weight:800; }
+.bluff-dialogue { margin:12px 0; padding:0; display:grid; gap:7px; list-style:none; max-height:270px; overflow:auto; }
+.bluff-dialogue li { background:var(--bluff-soft); border-left:3px solid #9faaff; border-radius:8px; padding:7px 10px; overflow-wrap:anywhere; }
+.bluff-dialogue li:nth-child(even) { margin-left:12px; border-color:#efb570; }
+.bluff-dialogue p { margin:3px 0 0; white-space:pre-wrap; }
+.bluff-dialogue small { color:var(--bluff-muted); }
+#bluff-message > div,.bluff-verdict,.bluff-page footer { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+#bluff-message input { flex:1 1 150px; min-width:0; }
+.bluff-verdict { margin-top:14px; }
+.bluff-verdict button { flex:1; font-weight:800; color:#c7f5de; border-color:#479c79; background:#174338; }
+.bluff-verdict button:last-child { color:#ffced8; border-color:#ad627e; background:#542940; }
+.bluff-notes { display:grid; gap:8px; }
+.bluff-notes label { font-weight:800; }
+.bluff-notes textarea { width:100%; min-height:140px; resize:vertical; }
+.bluff-page .identity-voice-controls { margin-top:12px; }
+.light-theme .bluff-page {
+  --bluff-panel:#fff5e7; --bluff-soft:#f7e9ef; --bluff-line:#c1a6b0;
+  --bluff-text:#28243b; --bluff-muted:#56536d; --bluff-gold:#895111;
+}
+@keyframes bluff-box-breathe { 0%,100% { transform:rotate(-4deg); } 50% { transform:translateY(-5px) rotate(4deg); } }
+@keyframes bluff-box-open { 0% { opacity:0; transform:translateY(12px) scale(.8) rotate(-12deg); } 45% { opacity:1; transform:translateY(-11px) scale(1.13) rotate(5deg); } 100% { transform:none; } }
+@keyframes bluff-pop-lid { 0%,32% { transform:none; } 74% { transform:translateY(-25px) rotate(22deg); } }
+@keyframes bluff-show-sparks { 0%,35% { opacity:0; transform:translateY(9px); } 65% { opacity:1; } 100% { opacity:0; transform:translateY(-6px); } }
+@keyframes bluff-stage-in { from { opacity:.55; transform:translateY(3px); } to { opacity:1; transform:none; } }
+@media(max-width:660px) {
+  .bluff-layout.has-notes { grid-template-columns:minmax(0,1fr); }
+  .bluff-notes textarea { min-height:85px; }
+  .bluff-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bluff-tile span { font-size:1.2rem; }
+  .bluff-score > div { align-content:start; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bluff-page :is(.bluff-box,.bluff-box-lid,.bluff-box-sparks,.bluff-stage) { animation:none; }
+  .bluff-page .bluff-tile { transition:none; }
+}

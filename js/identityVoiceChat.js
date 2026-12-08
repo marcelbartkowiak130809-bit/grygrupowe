@@ -23,6 +23,7 @@ export function createIdentityVoiceChat(onChange = () => {}) {
 
   function canSpeak() {
     if (!game || !uid) return false;
+    if (game.boardMode === "board-pudelko-blefu") return game.phase === "interrogation";
     const active = game.order?.[game.turnIndex];
     if (game.phase === "turn") return uid === active;
     if (game.phase !== "responses") return false;
@@ -180,8 +181,9 @@ export function createIdentityVoiceChat(onChange = () => {}) {
   }
 
   function sync(nextRoom, currentUid) {
-    const voice=nextRoom?.gameMode==="kim-jestem" && ["browserVoice","voice"].includes(nextRoom.settings?.gameFlow)
-      && nextRoom.status==="playing" && nextRoom.game && nextRoom.game.phase!=="results" && nextRoom.players?.includes(currentUid);
+    const identity = nextRoom?.gameMode === "kim-jestem" && ["browserVoice","voice"].includes(nextRoom.settings?.gameFlow);
+    const bluff = nextRoom?.gameMode === "board-pudelko-blefu" && nextRoom.game?.conversation === "browserVoice";
+    const voice = (identity || bluff) && nextRoom.status === "playing" && nextRoom.game && !["results","result"].includes(nextRoom.game.phase) && nextRoom.players?.includes(currentUid);
     if(!voice || !currentUid) { stop(); return; }
     const nextGameId=nextRoom.game.siteGameId || nextRoom.game.startedAt || "";
     if(roomId!==nextRoom.roomId || uid!==currentUid || gameId!==nextGameId) {

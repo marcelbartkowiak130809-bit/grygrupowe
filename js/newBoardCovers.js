@@ -9,6 +9,14 @@ const cup = (x,y,color) => `<g transform="translate(${x} ${y})" style="--cup:${c
 const disc = (x,y,color) => `<g transform="translate(${x} ${y})"><circle r="13" fill="${color}" stroke="#f8efda" stroke-width="4" stroke-dasharray="2 2"/><circle r="7" fill="none" stroke="#fff8" stroke-width="1.5"/></g>`;
 
 export const newBoardCovers = {
+  "board-pudelko-blefu":scene("bluff",`
+    <path d="M75 100H246" stroke="#ffce9155" stroke-width="2" stroke-linecap="round"/>
+    <path d="M117 56H208V97Q208 103 202 103H123Q117 103 117 97Z" fill="#c48258" stroke="#fdd095" stroke-width="2"/>
+    <path d="M143 58H154V101H143Z" fill="#f3bd82" opacity=".8"/>
+    ${motion("bluff-guest",emoji(163,58,"🦖",42))}
+    ${motion("bluff-lid",'<path d="M107 48Q107 44 112 44H214Q219 44 219 48V63H107Z" fill="#efae76" stroke="#ffda99" stroke-width="2"/>')}
+    ${emoji(74,76,"🔎",29)}${motion("point",label(250,61,"?!"))}
+  `),
   "board-kwadraty":scene("squares",`
     <g transform="rotate(-6 158 64)">
       ${paper(73,14,174,100)}

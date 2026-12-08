@@ -472,7 +472,7 @@ function identityHintHtml(game, accounts, currentUser, settings = {}) {
   return settings.gamePurchases === false ? "" : `<button class="ghost identity-hint-button" data-identity-letter ${paidUsed ? "disabled" : ""}>🔤 Kup jedną literę za 500$</button>`;
 }
 
-function voiceControlsHtml() {
+export function voiceControlsHtml() {
   return '<section class="identity-voice-controls"><div><p class="eyebrow">CZAT GŁOSOWY</p><div aria-live="polite"><h3></h3><p data-identity-voice-detail></p></div></div><div class="choice-row"><button id="identity-enable-voice">Dołącz do rozmowy</button><button class="ghost" id="identity-toggle-mic" disabled>Wycisz</button></div></section>';
 }
 
