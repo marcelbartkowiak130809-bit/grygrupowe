@@ -1,0 +1,41 @@
+.tic-paper {
+  border:1px solid #c0ae84; border-radius:17px; padding:clamp(10px,2.4vw,25px);
+  background:#f7efdb; box-shadow:inset 0 0 35px #98764524,0 5px 0 #9c8b6a,0 12px 25px #0004;
+}
+.tic-grid {
+  display:grid; grid-template:repeat(var(--tic-size),minmax(0,1fr))/repeat(var(--tic-size),minmax(0,1fr));
+  width:min(100%,480px); margin:auto; aspect-ratio:1;
+  border:1px solid #65798f99; border-right:0; border-bottom:0;
+}
+[data-tic-mark="x"] { --tic-ink:#165c85; }
+[data-tic-mark="o"] { --tic-ink:#ab3757; }
+.tic-grid .tic-cell {
+  display:grid; place-items:center; position:relative; min-width:0; min-height:0;
+  margin:0; padding:0; border:solid #65798f65; border-width:0 1px 1px 0; border-radius:0;
+  background:transparent; color:var(--tic-ink); transform:none; box-shadow:none; opacity:1;
+  touch-action:manipulation; cursor:crosshair;
+}
+.tic-grid .tic-cell:disabled { cursor:default; }
+.tic-grid .tic-cell:not(:disabled):is(:hover,:focus-visible) { background:#126f8c28; }
+.tic-grid .tic-cell:focus-visible { z-index:1; outline:2px solid #076d7c; outline-offset:-2px; }
+.tic-grid .tic-cell.is-winning { background:#e9bb57a8; }
+.tic-cell i { display:block; position:relative; width:66%; height:66%; pointer-events:none; }
+.tic-cell[data-tic-mark="x"] i::before,.tic-cell[data-tic-mark="x"] i::after {
+  content:""; position:absolute; inset:43% 0; border-radius:100px; background:currentColor; rotate:45deg;
+}
+.tic-cell[data-tic-mark="x"] i::after { rotate:-45deg; }
+.tic-cell[data-tic-mark="o"] i {
+  height:auto; aspect-ratio:1; border-radius:50%;
+  border:clamp(2px,calc(5vw / var(--tic-size)),7px) solid currentColor;
+}
+.tic-cell.is-new i { animation:tic-mark-in .26s cubic-bezier(.15,.7,.25,1.3) both; }
+.tic-player i { background:var(--tic-ink); }
+@keyframes tic-mark-in { from{scale:.45;opacity:.35} to{scale:1;opacity:1} }
+@media(prefers-reduced-motion:reduce) { .tic-cell.is-new i { animation:none; } }
+
+.bc-tic { background:linear-gradient(125deg,#573b69,#48456a 55%,#2f5574); }
+.bc-tic svg { width:114px; height:103px; rotate:8deg; }
+.bc-tic-mark { stroke-dasharray:1; stroke-dashoffset:1; --other-motion:bc-tic-draw 1.4s ease both; }
+.bc-tic-win { opacity:0; --other-motion:bc-tic-line 1.4s ease both; }
+@keyframes bc-tic-draw { 0%,18%{stroke-dashoffset:1} 60%,100%{stroke-dashoffset:0} }
+@keyframes bc-tic-line { 0%,60%{opacity:0} 85%,100%{opacity:1} }

@@ -532,6 +532,12 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-kolko-krzyzyk": `<div class="other-cover board-cover bc-tic" aria-hidden="true"><svg viewBox="0 0 115 102" fill="none" stroke-linecap="round">
+    <path d="M37 5v92m38-92v92M9 34h94m-94 34h94" stroke="#dacaf178" stroke-width="2"/>
+    <g stroke="#c3eaff" stroke-width="5"><path d="m15 13 13 13m0-13L15 26m35 18 13 13m0-13L50 57"/><path class="bc-tic-mark" data-cover-motion pathLength="1" d="m87 77 13 13m0-13L87 90"/></g>
+    <g stroke="#ffbad6" stroke-width="4"><circle cx="94" cy="19" r="7"/><circle cx="22" cy="83" r="7"/></g>
+    <path class="bc-tic-win" data-cover-motion d="m13 12 88 78" stroke="#ffd277" stroke-width="3"/>
+  </svg></div>`,
   "board-kropki": `<div class="other-cover board-cover bc-dots" aria-hidden="true"><svg viewBox="0 0 110 86">
     <path d="M12 12h86M12 34h86M12 56h86M12 78h86M20 5v76M42 5v76M64 5v76M86 5v76" stroke="#fff4"/>
     <path class="bc-dots-path" data-cover-motion d="M42 34 64 12 86 34 86 56 64 78 42 56Z"/>
