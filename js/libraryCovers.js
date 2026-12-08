@@ -532,6 +532,12 @@ const boardCovers = {
       `<i class="${cell ? `bc-four-${cell}` : ""}"${cell==="r"||cell==="win"?" data-cover-motion":""}></i>`).join("")}</div>
     <i class="bc-chip bc-four-result" data-cover-motion>Cztery! ✓</i>
   </div>`,
+  "board-skladana-historyjka": `<div class="other-cover board-cover bc-folded-story" aria-hidden="true"><svg viewBox="0 0 152 108">
+    <path d="M17 25h99v63H17z" fill="#c69d6c" stroke="#e8c89f" stroke-width="2"/>
+    <path d="M27 21h105v63H27z" fill="#f3deb7" stroke="#fdf1d5" stroke-width="2"/>
+    <path d="M40 36h76m-76 9h52m-52 9h68m-68 9h53" stroke="#a58075" stroke-width="2" opacity=".8"/>
+    <path class="bc-story-flap" data-cover-motion d="M27 47h105L79 81Z" fill="#e1bb90" stroke="#ffecc6" stroke-width="2"/>
+  </svg></div>`,
   "board-bez-tak-nie": `<div class="other-cover board-cover bc-no-yes" aria-hidden="true"><svg viewBox="0 0 150 102">
     <path d="M7 25q0-12 12-12h63q13 0 13 12v18q0 12-13 12h-42l-16 13 3-13h-8Q7 55 7 43Z" fill="#bce2ef"/>
     <text x="50" y="41" fill="#234260">TAK</text>

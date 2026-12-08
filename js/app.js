@@ -21,7 +21,7 @@ import { claimAdventDatabase } from "./firebase.js?v=20261208-13";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261208-13";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261208-13";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261208-13";
-import { gamesList, getGameMode } from "./games.js?v=20261208-20";
+import { gamesList, getGameMode } from "./games.js?v=20261208-21";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261208-13";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261208-13";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261208-13";
@@ -74,17 +74,17 @@ let stopMobileHeader = () => {};
 let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
-import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261208-20";
+import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261208-21";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261208-13";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-20";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-20";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261208-21";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261208-21";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-20";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261208-21";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261208-13";
-import { playerMini, renderRoom } from "./room.js?v=20261208-20";
+import { playerMini, renderRoom } from "./room.js?v=20261208-21";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261208-13";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261208-13";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261208-13";
@@ -92,7 +92,7 @@ import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261208-1
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261208-13";
 import { loadPresenceUsers } from "./firebase.js?v=20261208-13";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261208-20";
+import { scheduleBot } from "./botController.js?v=20261208-21";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261208-13";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261208-13";
 import { potionPackById } from "./potionPacks.js?v=20261208-13";
@@ -441,7 +441,7 @@ const identityVoiceChat=createIdentityVoiceChat(()=>updateIdentityVoiceControls(
 
 function finalGameOutcome(room) {
   const game=room?.game;
-  if(!game?.finished) return "";
+  if(!game?.finished || room.gameMode==="board-skladana-historyjka") return "";
   const current=state.currentUser;
   if (room.gameMode === "pokemon-auction" && !room.game.ranking?.some(row => Number(row.bst) > 0)) return "";
   const explicit=[game.winner,game.result?.winner,game.summary?.winner,game.final?.winner].find(value=>typeof value==="string"&&value);
@@ -850,10 +850,10 @@ async function mutateRoomGame(mutator,{sound,after,render:renderOption=true,quie
   const remote=room.soloPractice ? null : await mutateRemoteRoomGame(room.roomId,(game,rawRoom)=>guardedMutation(game,{...room,...rawRoom,game,settings:rawRoom.settings||room.settings,players:Array.isArray(rawRoom.players)?rawRoom.players:Object.keys(rawRoom.players||{})}),{
     // Dobieranie dodatkowego Pokémona może być powtórzone przez Firebase.
     // Poczekaj na zatwierdzenie losowania lub odsłonięcia głosów przez serwer.
-    applyLocally:!reactionOnly && mode!==mixMode && mode!==cityCountryMode && mode!=="pokemon-auction" && mode!=="board-memory" && mode!=="hangman" && !(mode==="quiz" && room.game.variant==="casual"),
+    applyLocally:!reactionOnly && mode!==mixMode && mode!==cityCountryMode && mode!=="pokemon-auction" && mode!=="board-memory" && mode!=="board-skladana-historyjka" && mode!=="hangman" && !(mode==="quiz" && room.game.variant==="casual"),
   });
   if(remote?.ok){
-    const latest = reactionOnly || mode==="pokemon-auction" || mode==="board-memory" || mode==="hangman" || mode===mixMode || mode===cityCountryMode ? state.rooms.find(item=>item.roomId===room.roomId) : null;
+    const latest = reactionOnly || mode==="pokemon-auction" || mode==="board-memory" || mode==="board-skladana-historyjka" || mode==="hangman" || mode===mixMode || mode===cityCountryMode ? state.rooms.find(item=>item.roomId===room.roomId) : null;
     const synced=latest && Number(latest.updatedAt)>Number(remote.room.updatedAt) ? latest : installRemoteRoom(remote.room);
     if(after && !inMixRound){after(synced);touchRoom(synced);}
     if(sound)typeof sound === "function" ? sound(soundRoom || synced) : Audio.play(sound);repaint();return true;
@@ -1224,6 +1224,10 @@ function settleAdditionalModeResult(room) {
   Audio.play("roundEnd");
 }
 function settleAllResults(room) {
+  if(room?.gameMode==="board-skladana-historyjka" && room.game?.finished && room.status==="playing" && room.hostUid===state.currentUser) {
+    room.status="results";
+    touchRoom(room);
+  }
   const settlers=[settleProveResult,settleImpostorResult,settleOtherQuestionResult,settleMostLikelyResult,settleFriendshipResult,settlePoisonCandyResult,settleBombResult,settleClosestTruthResult,settleRankingResult,settleFiveSecondsResult,settleClockResult,settleIdentityResult,settleBetResult,settlePokemonResult,settleWavelengthResult,settleQuizResult,settleAdditionalModeResult];
   settlers.forEach(settle=>{try{settle(room);}catch(error){console.error("Nie udało się rozliczyć wyników trybu",room?.gameMode,error);}});
 }
@@ -2061,7 +2065,7 @@ function repairGameStateForPlayers(room) {
     ["passUses", "purchaseUses"].forEach(key => { if (!game[key] || typeof game[key] !== "object" || Array.isArray(game[key])) { game[key] = {}; changed = true; } });
     const minPlayers = Math.max(2, Number(mode.minPlayers) || 2);
     if (order.length < minPlayers && !["result", "gameSummary"].includes(game.phase)) {
-      game.phase = "result"; game.finished = true; game.phaseEndsAt = 0; game.winners = order.length === 1 ? [...order] : []; game.winner = game.winners[0] || "";
+      game.phase = "result"; game.finished = true; game.phaseEndsAt = 0; game.winners = order.length === 1 && room.gameMode !== "board-skladana-historyjka" ? [...order] : []; game.winner = game.winners[0] || "";
       if (game.winners.length && !["board-kwadraty","board-kropki","board-kubki","board-bez-tak-nie"].includes(room.gameMode)) game.scores[game.winners[0]] = (Number(game.scores[game.winners[0]]) || 0) + 1;
       changed = true;
     }
@@ -3440,6 +3444,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     if(!room?.game||!room.gameMode?.startsWith("board-"))return false;
     const memory=room.gameMode==="board-memory";
     const noYes=room.gameMode==="board-bez-tak-nie";
+    const story=room.gameMode==="board-skladana-historyjka";
     return mutateRoomGame((game,current)=>{
       if(expected.phase&&game.phase!==expected.phase)return "Stan gry już się zmienił.";
       if(expected.paperMove != null && (game.moveCount !== expected.paperMove || game.siteGameId !== expected.paperGame))return "Ktoś już wykonał ruch.";
@@ -3448,8 +3453,8 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
       return BoardEngine.action(game,state.currentUser,action,payload,current.players,current.settings);
     },{
       sound:memory ? undefined : action.includes("fire")||action.includes("move")||action.includes("drop")||action.includes("play")?"choice":"turn",
-      after:memory ? undefined : settleAdditionalModeResult,
-      background:memory && action!=="memory-flip" || noYes && action==="timeout",
+      after:memory || story ? undefined : settleAdditionalModeResult,
+      background:memory && action!=="memory-flip" || (noYes || story) && action==="timeout",
     });
   },
   async boardUseTimeBoost(source){
@@ -3478,7 +3483,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   boardRestart(){
     const room=activeRoom();
     if(!room||room.hostUid!==state.currentUser||room.gameMode?.startsWith("board-")!==true) return message("Tylko host może rozpocząć ponowny mecz.","info");
-    const replayable=["board-szachy","board-kwadraty","board-kropki","board-kolko-krzyzyk","board-kapsle","board-kubki","board-bez-tak-nie",letterTableMode].includes(room.gameMode);
+    const replayable=["board-szachy","board-kwadraty","board-kropki","board-kolko-krzyzyk","board-kapsle","board-kubki","board-bez-tak-nie","board-skladana-historyjka",letterTableMode].includes(room.gameMode);
     const after=room.gameMode===letterTableMode ? current=>{ current.status="playing"; } : undefined;
     return mutateRoomGame((game,current)=>{
       if(game.phase!=="result") return "Mecz jeszcze trwa.";
@@ -4029,7 +4034,7 @@ function renderNow(options = {}) {
   if (!chartForecast) stopChartForecastView();
   const chess = screen === "game" && markerRoom?.gameMode === "board-szachy";
   const preserveChess = softRender && chess && oldView?.querySelector("[data-chess-game]");
-  const preservePatchedBoard = softRender && screen === "game" && ["board-memory","board-kwadraty","board-kropki","board-kolko-krzyzyk","board-kapsle","board-kubki","board-bez-tak-nie"].includes(markerRoom?.gameMode) && oldView?.querySelector(".board-game-page");
+  const preservePatchedBoard = softRender && screen === "game" && ["board-memory","board-kwadraty","board-kropki","board-kolko-krzyzyk","board-kapsle","board-kubki","board-bez-tak-nie","board-skladana-historyjka"].includes(markerRoom?.gameMode) && oldView?.querySelector(".board-game-page");
   const preserveHangman = previousScope === scope && screen === "game" && markerRoom?.gameMode === "hangman" && oldView?.querySelector(".hangman-page");
   const cityCountry = screen === "game" && markerRoom?.gameMode === cityCountryMode;
   const preserveCityCountry = cityCountry && previousScope === scope && oldView?.querySelector(".city-page");

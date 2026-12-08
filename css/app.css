@@ -11470,6 +11470,62 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 @keyframes bc-no-yes-cross { 0%,35%{stroke-dashoffset:1} 78%,100%{stroke-dashoffset:0} }
 
 
+/* source: foldedStory.css */
+.folded-story { max-width:790px; margin-inline:auto; }
+.story-paper,.story-unfold {
+  border:1px solid #d5bd85; border-radius:12px;
+  background-color:#f6efd9; color:#2d2b37;
+  background-image:repeating-linear-gradient(transparent 0 23px,#976d541e 23px 24px);
+  box-shadow:inset 0 0 24px #a5793323,0 5px 0 #9c8b6a60;
+  padding:clamp(12px,3vw,23px);
+}
+.story-paper { min-height:211px; display:grid; align-content:start; }
+.story-paper.is-folded {
+  align-content:center; text-align:center;
+  background-image:linear-gradient(148deg,transparent 49.7%,#93765f3b 50%,transparent 50.3%),
+    linear-gradient(212deg,transparent 49.7%,#93765f3b 50%,transparent 50.3%);
+  animation:story-fold .38s cubic-bezier(.25,.65,.31,1) both;
+}
+.story-folded { font-weight:800; }
+.story-folded span { font-size:1.55rem; margin-right:4px; }
+.story-last { margin-bottom:10px; }
+.story-last small { color:#526174; font-weight:800; }
+.story-last p { margin:4px 0 0; font-size:1.06rem; font-weight:750; overflow-wrap:anywhere; }
+.story-paper form { display:grid; gap:5px; }
+.story-paper form label { font-size:.88rem; font-weight:750; }
+.folded-story textarea {
+  width:100%; min-width:0; max-width:100%; resize:vertical; min-height:75px;
+  border:1px solid #947b62; border-radius:9px; background:#fffaf0; color:#221d24; padding:8px;
+}
+.folded-story textarea:focus { outline:2px solid #3b7496; outline-offset:1px; }
+.story-submit { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.story-submit span,.story-copy-status { font-size:.82rem; color:#4e4656; }
+.story-progress { display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; }
+.story-progress span { border:1px solid #aebede45; border-radius:9px; padding:4px 8px; opacity:.72; }
+.story-progress span.is-ready { opacity:1; border-color:#4fe4b478; }
+.story-results { display:grid; gap:10px; }
+.story-result > summary {
+  display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) auto; gap:8px;
+  padding:10px; border:1px solid #aebede60; border-radius:9px; cursor:pointer; background:#879bca19;
+}
+.story-result summary small { opacity:.76; }
+.story-result[open] .story-unfold { margin-top:5px; transform-origin:top; animation:story-unfold .4s ease-out both; }
+.story-unfold .story-opener { font-weight:750; }
+.story-unfold figure { margin:0 0 12px; }
+.story-unfold blockquote { margin:0; overflow-wrap:anywhere; font-size:1.01rem; }
+.story-unfold figcaption { color:#625673; font-size:.79rem; }
+.story-unfold .ghost { color:#282335; background:#322a4412; border-color:#665a7655; }
+.story-copy-status { margin-left:8px; }
+@keyframes story-fold { 0%{transform:perspective(600px) rotateX(-15deg);opacity:.55} 100%{transform:none;opacity:1} }
+@keyframes story-unfold { from{scale:1 .8;opacity:.5} to{scale:1 1;opacity:1} }
+@media(prefers-reduced-motion:reduce) { .story-paper.is-folded,.story-result[open] .story-unfold { animation:none; } }
+
+.bc-folded-story { background:radial-gradient(ellipse at 50% 40%,#927564,#493453 80%); }
+.bc-folded-story svg { width:163px; height:108px; rotate:-6deg; }
+.bc-story-flap { transform-origin:70px 47px; --other-motion:bc-story-fold 1.25s ease both; }
+@keyframes bc-story-fold { 0%,15%{scale:1 -1} 65%,100%{scale:1 1} }
+
+
 /* source: christmas.css */
 body[data-christmas]{
   --winter-ice:#b6eaff;
