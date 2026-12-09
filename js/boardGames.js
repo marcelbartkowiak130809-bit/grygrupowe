@@ -18,7 +18,7 @@ import { createTicTacToe, renderTicTacToe, ticTacToeAction, ticTacToeDefaults, t
 
 import { bindCaps, capsAction, capsDefaults, capsInfo, capsMode, capsTracks, createCapsGame, renderCaps } from "./caps.js?v=20261208-18";
 
-import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261208-19";
+import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261209-8";
 
 import { createNoYesGame, noYesAction, noYesDefaults, noYesInfo, noYesMode, noYesRounds, noYesTimes, reconcileNoYes, renderNoYes } from "./noYes.js?v=20261208-20";
 
@@ -1136,7 +1136,7 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     return;
   }
   if (caps) bindCaps(root,game,currentUser,serverNow,(action,payload) => actions.boardAction(action,payload,expected));
-  if (cups) bindCupToss(root,game,currentUser,serverNow,(action,payload) => actions.boardAction(action,payload,expected));
+  const updateCupControls = cups ? bindCupToss(root,game,currentUser,serverNow,(action,payload) => actions.boardAction(action,payload,expected)) : null;
   if (desk && !game.finished) {
     const stage = root.querySelector(".desk-stage");
     const timer = stage.querySelector("[data-board-timer]");
@@ -1254,6 +1254,7 @@ export function renderBoardGame(root,{room,accounts,currentUser},actions){
     const tick = () => {
       if (!timer.isConnected) return stopBoardGameTimer();
       const now = serverNow();
+      updateCupControls?.();
       if (dice) dice.disabled = game.currentUid !== currentUser || now < (game.turnOpensAt || 0);
       const remaining = game.phaseEndsAt-now;
       const label = `${Math.max(0,Math.ceil((game.phaseEndsAt-Math.max(now,game.turnOpensAt || 0))/1000))}s`;

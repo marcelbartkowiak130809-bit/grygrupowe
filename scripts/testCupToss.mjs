@@ -1,12 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BoardEngine, createBoardGame, sanitizeBoardSettings } from "../js/boardGames.js";
-import { cupLayouts, cupTossMode, simulateCupToss } from "../js/cupToss.js";
+import { cupLayouts, cupTossBotAction, cupTossMode, renderCupToss, simulateCupToss } from "../js/cupToss.js";
 
 const players = ["alice","bob"];
 const settings = {cupLayout:"triangle",rounds:4,turnTime:30};
 const aim = (direction,elevation,power) => ({direction,elevation,power});
 const action = (game,type,payload,uid=game.currentUid) => BoardEngine.action(game,uid,type,payload,players,settings);
+
+test("cups render from back to front without changing their scoring indices",()=>{
+  const game=createBoardGame(cupTossMode,players,settings);
+  const html=renderCupToss(game,{},"alice","");
+  assert.deepEqual([...html.matchAll(/data-cup="(\d+)"/g)].map(match=>Number(match[1])),[3,4,5,1,2,0]);
+});
+
+test("bots aim at the remaining cups on each layout and can also miss",()=>{
+  for (const [layout,{cups}] of Object.entries(cupLayouts)) {
+    const game=createBoardGame(cupTossMode,players,{...settings,cupLayout:layout});
+    const aimFor = move => aim(...move.payload.split(",").map(Number));
+    const skilled=aimFor(cupTossBotAction(game,"alice","expert",()=>0));
+    const first=simulateCupToss(cups,{},skilled);
+    assert.ok(first.index>=0,layout);
+    const cleared={[first.index]:true};
+    game.cleared.alice=cleared;
+    const next=simulateCupToss(cups,cleared,aimFor(cupTossBotAction(game,"alice","expert",()=>0)));
+    assert.ok(next.index>=0 && next.index!==first.index,layout);
+    const miss=simulateCupToss(cups,cleared,aimFor(cupTossBotAction(game,"alice","easy",()=>.99)));
+    assert.equal(miss.index,-1);
+  }
+});
 
 test("the three layouts have reachable scoring targets and support a table bounce",()=>{
   const shots = {

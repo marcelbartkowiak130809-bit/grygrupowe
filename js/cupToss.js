@@ -90,6 +90,46 @@ export function createCupToss(players,settings,now) {
   };
 }
 
+const botSkill = {easy:.40, normal:.62, hard:.78, expert:.90};
+const botTargets = new Map();
+const payloadFor = ({direction,elevation,power}) => `${direction},${elevation},${power}`;
+
+export function cupTossBotAction(game, uid, difficulty, random = Math.random) {
+  const layout = layoutFor(game.layout);
+  const cleared = game.cleared?.[uid] || {};
+  const skill = botSkill[difficulty] ?? botSkill.normal;
+  const randomInt = (min,max) => min + Math.floor(random() * (max-min+1));
+  const open = layout.cups.map((cup,index)=>({...cup,index})).filter(cup=>!cleared[cup.index]);
+  // Less accurate bots sometimes release a shot without calibrating its power.
+  if (!open.length || random() >= skill) {
+    const target = open[randomInt(0,open.length-1)];
+    const angle = target ? Math.atan2(target.x,target.y-start.y)*180/Math.PI : 0;
+    return {action:"cups-throw",payload:payloadFor({
+      direction:Math.max(-28,Math.min(28,Math.round(angle)+randomInt(-9,9))),
+      elevation:randomInt(14,47),power:randomInt(18,100),
+    })};
+  }
+  const rack = layout.cups.map((_,index)=>cleared[index]?"1":"0").join("");
+  const key = `${layout.name}:${rack}`;
+  if (!botTargets.has(key)) {
+    const candidates = [];
+    for (const cup of open) {
+      const direction = Math.round(Math.atan2(cup.x,cup.y-start.y)*180/Math.PI);
+      for (const elevation of [12,16,21,27,34,41]) {
+        for (let power=18;power<=100;power+=2) {
+          const aim = {direction,elevation,power};
+          if (simulateCupToss(layout.cups,cleared,aim).index === cup.index) candidates.push({aim,points:cup.points});
+        }
+      }
+    }
+    botTargets.set(key,candidates.sort((a,b)=>b.points-a.points));
+  }
+  const candidates = botTargets.get(key);
+  const pool = difficulty==="expert" ? candidates.filter(shot=>shot.points===candidates[0]?.points) : candidates;
+  const aim = pool[randomInt(0,pool.length-1)]?.aim || {direction:0,elevation:35,power:51};
+  return {action:"cups-throw",payload:payloadFor(aim)};
+}
+
 export function cupTossAction(game,uid,action,payload,settings,now,finish) {
   const actor = game.currentUid;
   if (action === "timeout") {
@@ -128,17 +168,22 @@ export function cupTossAction(game,uid,action,payload,settings,now,finish) {
 
 function project(x,y,z=0) {
   const scale = 1/(1+y*.35);
-  return [400+x*590*scale,387-y*163*scale-z*410*scale,scale];
+  return [400+x*590*scale,387-y*235*scale-z*410*scale,scale];
 }
 
-function cupHtml(cup,index) {
+const [nearLeft, nearRight, farRight, farLeft] = [
+  [-tableHalf,0],[tableHalf,0],[tableHalf,tableLength],[-tableHalf,tableLength],
+].map(point=>project(...point).slice(0,2).join(" "));
+const tabletop = `M${nearLeft}L${nearRight} ${farRight} ${farLeft}Z`;
+
+function cupHtml({cup,index}) {
   const [x,y,scale] = project(cup.x,cup.y);
   return `<g class="cup-target cup-value-${cup.points}" data-cup="${index}" transform="translate(${x} ${y}) scale(${scale})">
-    <path class="cup-shadow" d="M-39 1Q0-8 39 1Q0 14-39 1Z"/>
-    <path class="cup-body" d="M-47-57  -31-5Q0 8 31-5L47-57Z"/>
-    <path class="cup-shine" d="M-34-49-25-10-12-7-16-48Z"/>
-    <ellipse class="cup-rim" cy="-57" rx="47" ry="13"/>
-    <path class="cup-glint" d="M-40-59Q0-75 41-59"/>
+    <ellipse class="cup-shadow" rx="32" ry="8"/>
+    <path class="cup-body" d="M-45-53L-29-8Q0 8 29-8L45-53Z"/>
+    <path class="cup-shine" d="M-33-46-24-11-12-7-16-45Z"/>
+    <ellipse class="cup-rim" cy="-53" rx="45" ry="12"/>
+    <path class="cup-glint" d="M-38-55Q0-71 39-55"/>
     <text y="-21">${cup.points}</text>
   </g>`;
 }
@@ -156,13 +201,13 @@ export function renderCupToss(game,accounts,currentUser,timer) {
     <header class="squares-heading"><div><h1>${game.finished ? "Koniec rzutów" : own ? "Twój rzut" : `Rzuca ${name(actor)}`}</h1>
     <p role="status">${summary}</p></div>${timer}</header>
     <svg class="cup-field" viewBox="0 0 800 440" role="img" aria-label="Stół z plastikowymi kubkami i piłką tenisową">
-      <path class="cup-table-side" d="M211 162H589L737 387v21l-337 18-337-18v-21Z"/>
-      <path class="cup-table-top" d="M218 165H582L737 387Q400 415 63 387Z"/>
-      <path class="cup-table-lines" d="M400 167v233M218 165H582L737 387Q400 415 63 387Z"/>
+      <path class="cup-table-side" d="${tabletop}" transform="translate(0 13)"/>
+      <path class="cup-table-top" d="${tabletop}"/>
+      <path class="cup-table-lines" d="${tabletop} M400 ${project(0,tableLength)[1]}V387"/>
       <ellipse class="cup-ball-shadow" rx="17" ry="6" visibility="hidden"/>
-      ${layout.cups.map(cupHtml).join("")}
+      ${layout.cups.map((cup,index)=>({cup,index})).sort((a,b)=>b.cup.y-a.cup.y).map(cupHtml).join("")}
       <path class="cup-guide" visibility="hidden"/>
-      <g class="cup-ball"><circle r="19"/><path d="M-16-10Q-3-4-7 17M6-17Q3-6 17 6"/></g>
+      <g class="cup-ball" visibility="hidden"><circle r="19"/><path d="M-16-10Q-3-4-7 17M6-17Q3-6 17 6"/></g>
     </svg>
     <div class="cup-bottom">
       <div class="cup-scores" aria-label="Wyniki graczy">${game.players.map(uid=>`<span>${name(uid)} <b>${game.scores[uid]} pkt</b> <small>${game.throws[uid]}/${game.attempts}</small></span>`).join("")}</div>
@@ -236,7 +281,14 @@ export function bindCupToss(root,game,currentUser,clock,submit) {
     }
   }
   const read = ()=>Object.fromEntries(["direction","elevation","power"].map((key,i)=>[key,Number(controls[i].value)]));
-  const ready = () => own && !state.pending && clock() >= (game.turnOpensAt || 0);
+  const ready = () => {
+    const now = clock();
+    return own && !state.pending && now >= (game.turnOpensAt || 0) && now < game.phaseEndsAt;
+  };
+  const setControls = () => {
+    const enabled = ready();
+    for (const input of form?.elements || []) input.disabled = !enabled;
+  };
   function preview(aim) {
     const v = launch(aim);
     const path = Array.from({length:9},(_,i)=>{
@@ -249,9 +301,10 @@ export function bindCupToss(root,game,currentUser,clock,submit) {
   async function send({direction,elevation,power}) {
     if (!ready()) return;
     state.pending = true;
+    setControls();
     guide.setAttribute("visibility","hidden");
     try { await submit("cups-throw",`${direction},${elevation},${power}`); }
-    finally { state.pending = false; }
+    finally { state.pending = false; if (fieldState.get(field) === state) setControls(); }
   }
   const point = (event,matrix)=>new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix);
   const dragAim = event => {
@@ -289,7 +342,9 @@ export function bindCupToss(root,game,currentUser,clock,submit) {
     guide.setAttribute("visibility","hidden");
   };
   if (form) {
+    setControls();
     form.oninput = () => { if (ready()) preview(read()); };
     form.onsubmit = event => { event.preventDefault(); void send(read()); };
   }
+  return setControls;
 }

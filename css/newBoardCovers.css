@@ -65,7 +65,7 @@
 @keyframes board-mini-stamp { 0%,24%{scale:.45;opacity:0} 48%{scale:1.17;opacity:1} 62%,100%{scale:1;opacity:1} }
 @keyframes board-mini-flick { 0%,10%{translate:0} 24%{translate:-10px} 51%{translate:62px} 74%{translate:114px -57px} 100%{translate:175px -57px} }
 @keyframes board-mini-dust { 0%,23%,75%,100%{opacity:0} 36%,48%{opacity:1;translate:45px 0} }
-@keyframes board-mini-toss { 0%,10%{translate:0;opacity:1} 27%{translate:31px -39px} 44%{translate:59px -55px} 58%{translate:84px -43px} 72%{translate:109px -20px;opacity:1} 84%,100%{translate:109px -10px;opacity:0} }
+@keyframes board-mini-toss { 0%,10%{translate:0;opacity:1} 27%{translate:31px -39px} 44%{translate:59px -55px} 58%{translate:84px -47px} 72%{translate:110px -29px;opacity:1} 84%,100%{translate:110px -16px;opacity:0} }
 @keyframes board-mini-cup-hit { 0%,70%,100%{rotate:0deg} 80%{rotate:9deg} 91%{rotate:-6deg} }
 @keyframes board-mini-fold { 0%,15%{opacity:0;scale:1 -1} 44%,100%{opacity:1;scale:1 1} }
 @keyframes board-mini-pass { 0%,46%{translate:0} 68%{translate:16px -8px;rotate:-4deg} 90%,100%{translate:27px 0} }

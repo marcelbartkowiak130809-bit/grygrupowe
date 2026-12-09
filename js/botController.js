@@ -41,7 +41,8 @@ import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261208-13";
 import { LyricsEngine } from "./lyrics.js?v=20261208-13";
 import { PopularityEngine } from "./popularity.js?v=20261208-13";
 import { SongSpotEngine } from "./deferredMusicModes.js?v=20261209-6";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261209-5";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261209-8";
+import { cupTossBotAction, cupTossMode } from "./cupToss.js?v=20261209-8";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
 import { GUESS_PEOPLE_MODE } from "./guessPeople.js?v=20261208-13";
@@ -536,6 +537,13 @@ export function botMutation(room) {
   }
   const settings = room.settings || {};
   const correct = () => botShouldBeCorrect(room, bot);
+  if (room.gameMode === cupTossMode) {
+    if (!bot || game.currentUid !== bot || game.phase !== "playing" || game.finished || serverNow() >= game.phaseEndsAt) return null;
+    return g => {
+      const {action,payload} = cupTossBotAction(g,bot,botDifficulty(room,bot).id);
+      return BoardEngine.action(g,bot,action,payload,players,settings);
+    };
+  }
 
   // Never submit a late answer. Engines that own a timeout get first chance
   // to advance the round; this is what was missing when the UI displayed 0s.
@@ -852,6 +860,7 @@ export function scheduleBot(room, { mutate, onDone }) {
   }
   const chart = room.gameMode === chartForecastMode;
   const chess = room.gameMode === chessMode;
+  const cups = room.gameMode === cupTossMode;
   const bidding = room.gameMode === "pokemon-auction" && room.game.phase === "auction";
   if (!chart && !chess && !botMutation(room)) return false;
   const actor = botActor(room);
@@ -860,7 +869,7 @@ export function scheduleBot(room, { mutate, onDone }) {
   const moment = gameMomentKey(room.game), hostUid = room.hostUid, mode = room.gameMode;
   const {currentBid,highestBidder} = room.game;
   const drawOffer = room.game.chessDrawOffer || "";
-  const key = chart || bidding || chess ? JSON.stringify([room.roomId,hostUid,moment,actor,currentBid,highestBidder,drawOffer]) : mode==='marker'
+  const key = chart || bidding || chess || cups ? JSON.stringify([room.roomId,hostUid,moment,actor,currentBid,highestBidder,drawOffer]) : mode==='marker'
     ? `${room.roomId}:marker:${room.game.turn}:${room.game.phase}:${scheduledActor}:${room.game.phaseEndsAt||0}:${scheduledActor===room.game.drawerUid?Object.keys(room.game.coverage?.[scheduledActor]||{}).length:0}`
     : `${room.roomId}:${room.updatedAt}:${room.game.phase}:${room.game.turnIndex || 0}:${room.game.turnUid || ""}:${room.game.phaseEndsAt || ""}`;
   const deadline = room.game.variant === "full-test" ? room.game.testEndsAt
@@ -869,7 +878,8 @@ export function scheduleBot(room, { mutate, onDone }) {
   const baseDelay = bidding ? (currentBid ? 600 : 850)+Math.round(Math.random()*450)
     : chess ? 650+Math.round(Math.random()*650) : botDelay(room, "answer", scheduledActor);
   const think = ["pokemon-type-draw",countryGuessMode].includes(room.gameMode) ? Math.max(2500,baseDelay) : baseDelay;
-  const delay = chart ? Math.max(50,chartBotDueAt(room,actor)-serverNow())
+  const delay = cups ? Math.max(0,Number(room.game.turnOpensAt || 0)-serverNow()) + think
+    : chart ? Math.max(50,chartBotDueAt(room,actor)-serverNow())
     : expired(room.game) ? 80 : timeLeft > 0 ? Math.min(think, Math.max(80, timeLeft - 190)) : think;
   return { key, delay, run:() => Promise.resolve().then(() => mutate((game, currentRoom = room) => {
     if (currentRoom.hostUid !== hostUid || currentRoom.gameMode !== mode || gameMomentKey(game) !== moment) return;

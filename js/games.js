@@ -36,14 +36,14 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-13";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261209-6";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261209-5";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261209-8";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261209-2";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";
 import { missingDeskInfo, missingDeskMode } from "./missingDesk.js?v=20261209-1";
 import { foldedStoryInfo, foldedStoryMode } from "./foldedStory.js?v=20261208-21";
 import { noYesInfo, noYesMode } from "./noYes.js?v=20261208-20";
-import { cupTossInfo, cupTossMode } from "./cupToss.js?v=20261208-19";
+import { cupTossInfo, cupTossMode } from "./cupToss.js?v=20261209-8";
 import { capsInfo, capsMode } from "./caps.js?v=20261208-18";
 import { ticTacToeInfo, ticTacToeMode } from "./ticTacToe.js?v=20261208-17";
 import { dotsInfo, dotsMode } from "./dots.js?v=20261208-16";

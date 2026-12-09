@@ -63,10 +63,12 @@ export const newBoardCovers = {
     ${motion("caps-dust",'<path class="board-mini-chalk" d="M52 93h27m-13-7h14m-21 15h15" stroke="#ffe8ac"/>')}
   `),
   "board-kubki":scene("cups",`
-    <path d="M91 46H229L289 106H31Z" class="board-mini-table"/>
-    ${cup(161,49,"#a089e1")}${cup(118,58,"#4fa5bc")}${cup(203,61,"#509dad")}
-    ${cup(154,71,"#e2696e")}${motion("cup-hit",cup(191,78,"#eca458"))}
-    ${motion("ball",'<g transform="translate(82 93)"><circle r="11" fill="#dce973" stroke="#6b8c5c" stroke-width="2"/><path d="M-9-5Q0-3-4 9m9-18Q1-4 10 3" fill="none" stroke="#fffadf" stroke-width="1.8"/></g>')}
+    <path d="M29 109H291v7H29Z" fill="#633e35"/>
+    <path d="M88 46H232L291 109H29Z" class="board-mini-table"/>
+    <path d="M70 66H250M50 88H270" stroke="#e9b8884a" stroke-width="2"/>
+    ${cup(160,33,"#a089e1")}${cup(115,45,"#4fa5bc")}${cup(205,45,"#509dad")}
+    ${cup(145,62,"#e2696e")}${motion("cup-hit",cup(192,67,"#eca458"))}
+    ${motion("ball",'<g transform="translate(82 91)"><circle r="10" fill="#dce973" stroke="#6b8c5c" stroke-width="2"/><path d="M-9-5Q0-3-4 9m9-18Q1-4 10 3" fill="none" stroke="#fffadf" stroke-width="1.8"/></g>')}
     ${motion("point",label(228,47,"+2"))}
   `),
   "board-bez-tak-nie":scene("speech",`
