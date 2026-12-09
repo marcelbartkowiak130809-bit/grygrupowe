@@ -1,5 +1,99 @@
 // One line per explanation. A group can share a description if it applies to every answer in it.
 export const cityCountryExplanations = {
+  boardGame:`
+Abstrakcyjna gra o układaniu kolorowych płytek.|Azul
+Gra o wypychaniu kulek przeciwnika poza planszę.|Abalone
+Gra słowna z literami na kostkach.|Boggle
+Gra kafelkowa o budowaniu krainy z miastami i drogami.|Carcassonne
+Gra o handlu surowcami i zakładaniu osad.|Catan
+Gra wyścigowa z pionkami, kostką i domkami.|Chińczyk
+Gra skojarzeń z ilustrowanymi kartami.|Dixit
+Gra z dokładaniem kostek o pasującej liczbie oczek.|Domino
+Gra o budowaniu leśnego miasta.|Everdell
+Gra karciana, w której gracze starają się uniknąć wybuchającej karty.|Eksplodujące kotki
+Klasyczna gra o otaczaniu terytorium kamieniami.|Go
+Gra strategiczna z sześciokątnymi pionkami przedstawiającymi owady.|Hive
+Gra zręcznościowa z wyjmowaniem drewnianych klocków z wieży.|Jenga
+Gra o układaniu siedlisk i zwierząt Ameryki Północnej.|Kaskadia
+Gra o dopasowywaniu par i zapamiętywaniu ich położenia.|Memory
+Gra o kupowaniu nieruchomości i pobieraniu czynszu.|Monopoly
+Gra dwuosobowa o przekładaniu ruchów na karty.|Onitama
+Gra o zszywaniu kołdry z kafelków o różnych kształtach.|Patchwork
+Gra w odwracanie pionków na dwukolorowej planszy.|Reversi|Othello
+Gra z układaniem sekwencji i zestawów liczbowych.|Rummikub
+Gra strategiczna z królem, hetmanem i innymi figurami.|Szachy
+Gra o kupowaniu kart za żetony przedstawiające klejnoty.|Splendor
+Gra drużynowa w skojarzenia do nazw agentów.|Tajniacy
+Gra planszowa ze zbijaniem pionków po przekątnej.|Warcaby
+Gra o budowaniu połączeń kolejowych.|Wsiąść do pociągu
+Kooperacyjna gra o szukaniu skarbów na tonącej wyspie.|Zakazana wyspa
+`,
+  myth:`
+Grecka bogini mądrości i patronka Aten.|Atena
+Grecki bóg między innymi muzyki i przepowiedni.|Apollo
+Grecka bogini miłości i piękna.|Afrodyta
+Nordycki bóg i syn Odyna.|Baldr
+Grecki heros, który dosiadał Pegaza.|Bellerofont
+Wielogłowy pies strzegący wejścia do podziemi.|Cerber
+Centaur znany jako nauczyciel greckich herosów.|Chiron
+Mityczny wynalazca, który zbudował labirynt na Krecie.|Dedal
+Grecki bóg wina i teatru.|Dionizos
+Nimfa związana z mitem o Narcyzie.|Echo
+Greckie bóstwo miłości.|Eros
+Legendarny ptak odradzający się z popiołów.|Feniks
+Nordycka bogini związana między innymi z miłością i magią.|Freja
+Grecka personifikacja Ziemi.|Gaja
+Grecki władca świata zmarłych.|Hades
+Heros znany z dwunastu prac.|Herakles
+Syn Dedala, który wzleciał zbyt blisko słońca.|Ikar
+Przywódca Argonautów szukających złotego runa.|Jazon
+Wieszczka z Troi, której przepowiedniom nie wierzono.|Kasandra
+Postać z mitologii nordyckiej znana z podstępów.|Loki
+Jedna z Gorgon, której spojrzenie zamieniało w kamień.|Meduza
+Stwór z głową byka zamknięty w labiryncie na Krecie.|Minotaur
+Grecka bogini zwycięstwa.|Nike
+Nordycki bóg związany między innymi z mądrością i wojną.|Odyn
+Mityczny śpiewak, który próbował odzyskać Eurydykę.|Orfeusz
+Skrzydlaty koń z mitologii greckiej.|Pegaz
+Grecki bóg morza.|Posejdon
+W mitologii greckiej skazany na wtaczanie głazu pod górę.|Syzyf
+Nordycki bóg piorunów, właściciel młota Mjöllnir.|Thor
+Grecki heros, który pokonał Minotaura.|Tezeusz
+Rzymska bogini miłości i piękna.|Wenus
+Grecki władca bogów, kojarzony z piorunem.|Zeus
+`,
+  iceCream:`
+Tropikalny smak na bazie ananasa.|Ananasowe
+Owocowy smak często spotykany w sorbetach.|Arbuzowe|Arbuz
+Kremowy, łagodny smak banana.|Bananowe|Banan
+Owocowy smak małych, ciemnoniebieskich jagód.|Borówkowe|Borówka
+Orzeźwiający, lekko kwaśny smak cytryny.|Cytrynowe|Cytryna
+Klasyczny smak na bazie kakao lub czekolady.|Czekoladowe|Czekolada
+Słodki smak suszonych daktyli.|Daktylowe
+Kawowy smak inspirowany włoskim espresso.|Espresso
+Słodki smak fig, świeżych lub suszonych.|Figowe|Figa
+Delikatny owocowy smak gruszki.|Gruszkowe|Gruszka
+Napar z kwiatów o lekko kwaskowym smaku.|Hibiskusowe|Hibiskus
+Pikantny, korzenny smak imbiru.|Imbirowe|Imbir
+Owocowy smak leśnych jagód.|Jagodowe|Jagoda
+Lekko kwaskowy smak na bazie jogurtu.|Jogurtowe|Jogurt
+Smak skarmelizowanego cukru.|Karmelowe|Karmel
+Tropikalny smak mleczka lub wiórków kokosowych.|Kokosowe|Kokos
+Kwiatowy smak z nutą lawendy.|Lawendowe|Lawenda
+Wyraźny owocowy smak malin.|Malinowe|Malina
+Chłodzący smak mięty, często z kawałkami czekolady.|Miętowe|Mięta
+Orzechowo-kakaowy smak inspirowany kremem do smarowania.|Nutellowe|Nutella
+Orzechowy smak o charakterystycznym zielonkawym kolorze.|Pistacjowe|Pistacja
+Kwaśny, lekko owocowy smak rabarbaru.|Rabarbarowe|Rabarbar
+Połączenie karmelu i szczypty soli.|Słony karmel
+Klasyczny smak słodkiej śmietanki.|Śmietankowe|Śmietanka
+Owocowy smak dojrzałych truskawek.|Truskawkowe|Truskawka
+Smak inspirowany kawowym deserem z mascarpone.|Tiramisu
+Fioletowy smak na bazie słodkiego pochrzynu.|Ube
+Klasyczny smak lodów z nutą wanilii.|Waniliowe|Wanilia
+Owocowy smak często łączący słodycz z kwaskiem.|Wiśniowe|Wiśnia
+Herbaciany smak, często przygotowywany z matchą.|Zielona herbata
+`,
   country:`
 Państwo w Europie Środkowej.|Polska|Czechy|Słowacja|Austria|Węgry|Niemcy|Szwajcaria|Liechtenstein
 Państwo w północnej Europie.|Dania|Szwecja|Norwegia|Finlandia|Islandia|Estonia|Litwa|Łotwa

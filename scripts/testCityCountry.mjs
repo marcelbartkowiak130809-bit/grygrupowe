@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyCityCountryAction, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
+import { activeCityCategories, applyCityCountryAction, cityAnswerMatches, cityCategories, cityClock, cityCountrySettings, cityLetters, citySubmitGraceMs, createCityCountryGame } from "../js/cityCountry.js";
 import { cityBotMove, cityBotWriting } from "../js/cityCountryBot.js";
 import { cityBotWords } from "../content/cityCountryBotWords.js";
 import { cityCountryExplanations } from "../content/cityCountryExplanations.js";
@@ -33,7 +33,7 @@ test("higher difficulties recall more valid answers and type faster across a fix
     assert.ok(totals[i].typing<totals[i-1].typing);
   }
   assert.ok(totals.at(-1).wrongRate>0);
-  assert.deepEqual(Object.keys(cityBotWords),cityCategories.map(([id])=>id));
+  assert.deepEqual(Object.keys(cityBotWords).sort(),cityCategories.map(([id])=>id).filter(id=>!["exactWord","budget"].includes(id)).sort());
 });
 
 test("a STOP submits only work completed before the shortened deadline", () => {
@@ -170,7 +170,7 @@ test("large rounds leave more time to review and read category results", () => {
   const ids = cityCategories.map(([id])=>id);
   const game = createCityCountryGame(roster,{...config,cityStop:false,cityCategoryIds:ids},100,()=>0.999);
   const start=game.phaseEndsAt;
-  const answers=Object.fromEntries(ids.map(id=>[id,id==="longWord"?"Architektura":"A"+id]));
+  const answers=Object.fromEntries(ids.map(id=>[id,id==="longWord"?"Architektura":id==="exactWord"?"Anioł":"A"+id]));
   applyCityCountryAction(game,roster,roster[0],"advance",null,start);
   for (const uid of roster) applyCityCountryAction(game,roster,uid,"submit",answers,start+100);
   assert.equal(game.phase,"city-review");
@@ -193,8 +193,9 @@ test("the optional categories have bot answers for every letter and long words m
   assert.equal(cityAnswerMatches("Kawa z mlekiem", "K", "longWord"),false);
   assert.equal(cityAnswerMatches("Kolano", "K", "body"),true);
 });
-test("answer hints cover every category and do not reject unknown words", () => {
+test("answer hints cover the catalog categories and do not reject unknown words", () => {
   for (const [id] of cityCategories) {
+    if (["budget","exactWord"].includes(id)) continue;
     const records=cityCountryExplanations[id].trim().split("\n");
     assert.ok(records.length>=18,id);
     for (const row of records) {
@@ -217,6 +218,28 @@ test("answer hints cover every category and do not reject unknown words", () => 
   assert.equal(cityAnswerHint("", "K", "animal"),null);
   assert.equal(cityCountrySettings({}).cityHints,true);
   assert.equal(createCityCountryGame(["a","b"],{cityHints:false},100).cityHints,false);
+});
+
+test("custom categories and parameters survive a game round and can be scored", () => {
+  const settings = {cityRounds:3,cityCategoryIds:["country","exactWord","budget","custom-abcdef"],
+    cityBudget:75,cityWordLength:3,cityCustomCategories:[
+      {id:"custom-abcdef",name:"   Na   biwak  "},{id:"custom-ghijkl",name:"na biwak"},{id:"__proto__",name:"Różne"},
+    ]};
+  const game=createCityCountryGame(players,settings,100,()=>0.999);
+  assert.deepEqual(game.cityCustomCategories,[{id:"custom-abcdef",name:"Na biwak"}]);
+  assert.deepEqual(activeCityCategories(game).map(([,name])=>name),["Państwo","Co kupisz za 75 zł?","Słowo na 3 litery","Na biwak"]);
+  const start=game.phaseEndsAt;
+  run(game,"ala","advance",null,start);
+  run(game,"ala","submit",{exactWord:"Ara",budget:"Album","custom-abcdef":"Apteczka"},start+1);
+  run(game,"bartek","submit",{exactWord:"Album"},start+2);
+  run(game,"celina","submit",{},start+2);
+  assert.doesNotThrow(()=>cityBotWriting(game,"bot", "expert"));
+  run(game,"ala","review",{},start+3);
+  run(game,"bartek","review",{},start+4);
+  run(game,"celina","review",{},start+5);
+  assert.equal(game.points.ala["custom-abcdef"],10);
+  assert.equal(game.points.ala.exactWord,10);
+  assert.equal(game.points.bartek.exactWord,0);
 });
 
 test("STOP accepts partial answers after the wait, while one letter still gives no points", () => {

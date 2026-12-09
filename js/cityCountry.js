@@ -14,9 +14,13 @@ export const cityCategories = [
   ["character","Postać fikcyjna","🐉"], ["artist","Wykonawca lub zespół","🎤"],
   ["drink","Napój","🧃"], ["transport","Środek transportu","🚲"],
   ["longWord","Słowo z co najmniej 10 literami","🔤"],
+  ["boardGame","Gra planszowa","🎲"], ["myth","Postać mitologiczna","🏛️"], ["iceCream","Smak lodów","🍦"],
+  ["budget","Co kupisz za 20 zł?","🛍️"], ["exactWord","Słowo na 5 liter","🔠"],
 ];
+export const cityCustomCategoryLimit = 12;
 export const cityStopModes = { off:0, double:1, countdown:2, instant:3 };
 export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStopMode:cityStopModes.off, cityHints:true,
+  cityCustomCategories:[], cityBudget:20, cityWordLength:5,
   cityLetterPool:cityLetters, cityCategoryIds:cityCategories.slice(0,6).map(([id])=>id) };
 export const cityRoundOptions = [3,5,7,10];
 export const cityTimeOptions = [30,45,60,90,120,150,180,210,240,300];
@@ -29,16 +33,59 @@ export function cityStopMode(settings) {
   return settings.cityStop===true ? cityStopModes.double : cityStopModes.off;
 }
 
+export function cityCategoryName(value) {
+  return typeof value === "string" ? value.normalize("NFC").trim().replace(/\s+/gu," ").slice(0,48).trim() : "";
+}
+
+const categoryKey = name => name.toLocaleLowerCase("pl-PL");
+const boundedInteger = (value,min,max,fallback) => {
+  const number=Number(value);
+  return Number.isInteger(number) && number>=min && number<=max ? number : fallback;
+};
+
+function customCategories(raw) {
+  if (!Array.isArray(raw)) return [];
+  const names = new Set(cityCategories.map(([,name])=>categoryKey(name)));
+  const ids = new Set();
+  const items = [];
+  for (const item of raw) {
+    if (items.length>=cityCustomCategoryLimit) break;
+    const name=cityCategoryName(item?.name);
+    if (typeof item?.id!=="string" || !/^custom-[a-zA-Z0-9]{6,24}$/.test(item.id) ||
+        (name.match(/[\p{L}\p{N}]/gu)?.length ?? 0)<2 || names.has(categoryKey(name)) || ids.has(item.id)) continue;
+    items.push({id:item.id,name});
+    names.add(categoryKey(name));
+    ids.add(item.id);
+  }
+  return items;
+}
+
+export function availableCityCategories(settings) {
+  const budget=boundedInteger(settings.cityBudget,1,100000,cityCountryDefaults.cityBudget);
+  const length=boundedInteger(settings.cityWordLength,2,20,cityCountryDefaults.cityWordLength);
+  return [...cityCategories.map(entry=>{
+    const [id,,icon]=entry;
+    if (id==="budget") return [id,`Co kupisz za ${budget} zł?`,icon];
+    if (id==="exactWord") return [id,`Słowo na ${length} ${length>=2 && length<=4 ? "litery" : "liter"}`,icon];
+    return entry;
+  }),...customCategories(settings.cityCustomCategories).map(({id,name})=>[id,name,"✨"])];
+}
+
 export function cityCountrySettings(raw = {}) {
   const cityRounds = Number(raw.cityRounds), citySeconds = Number(raw.citySeconds);
   const rounds = cityRoundOptions.includes(cityRounds) ? cityRounds : cityCountryDefaults.cityRounds;
   const letters = cityLetters.filter(letter=>Array.isArray(raw.cityLetterPool)&&raw.cityLetterPool.includes(letter));
-  const categories = cityCategories.map(([id])=>id).filter(id=>Array.isArray(raw.cityCategoryIds)&&raw.cityCategoryIds.includes(id));
+  const cityBudget=boundedInteger(raw.cityBudget,1,100000,cityCountryDefaults.cityBudget);
+  const cityWordLength=boundedInteger(raw.cityWordLength,2,20,cityCountryDefaults.cityWordLength);
+  const cityCustomCategories=customCategories(raw.cityCustomCategories);
+  const categories = availableCityCategories({cityCustomCategories,cityBudget,cityWordLength}).map(([id])=>id)
+    .filter(id=>Array.isArray(raw.cityCategoryIds)&&raw.cityCategoryIds.includes(id));
   return {
     cityRounds:rounds, cityStopMode:cityStopMode(raw), cityHints:raw.cityHints!==false,
     citySeconds:cityTimeOptions.includes(citySeconds) ? citySeconds : cityCountryDefaults.citySeconds,
     cityLetterPool:letters.length>=rounds ? letters : cityLetters,
     cityCategoryIds:categories.length>=3 ? categories : cityCountryDefaults.cityCategoryIds,
+    cityBudget,cityWordLength,cityCustomCategories,
   };
 }
 
@@ -50,29 +97,31 @@ function beginDraw(game, now) {
 }
 
 export function createCityCountryGame(players, settings, now, rng = Math.random) {
-  const {cityRounds,citySeconds,cityStopMode,cityHints,cityLetterPool,cityCategoryIds} = cityCountrySettings(settings);
+  const {cityRounds,citySeconds,cityStopMode,cityHints,cityLetterPool,cityCategoryIds,cityBudget,cityWordLength,cityCustomCategories} = cityCountrySettings(settings);
   const letters = [...cityLetterPool];
   for (let i = letters.length - 1; i > 0; i--) {
     const index = Math.floor(rng() * (i + 1));
     [letters[i], letters[index]] = [letters[index], letters[i]];
   }
-  const game = { mode:cityCountryMode, round:1, totalRounds:cityRounds, citySeconds, cityStopMode, cityHints, cityCategoryIds,
+  const game = { mode:cityCountryMode, round:1, totalRounds:cityRounds, citySeconds, cityStopMode, cityHints, cityCategoryIds,cityBudget,cityWordLength,cityCustomCategories,
     letters:letters.slice(0,cityRounds), scores:Object.fromEntries(players.map(uid=>[uid,0])) };
   beginDraw(game,now);
   return game;
 }
 
-export function cityAnswerIssue(value, letter, category) {
+export function cityAnswerIssue(value, letter, category, settings = {}) {
   const word = typeof value === "string" ? value.normalize("NFC").trim() : "";
   if (!word) return "Brak odpowiedzi";
   if ((word.match(/[\p{L}\p{N}]/gu)?.length ?? 0)<2) return "Za krótka odpowiedź (min. 2 znaki)";
   if (!word.toLocaleUpperCase("pl-PL").startsWith(letter)) return "Zła litera";
   if (category==="longWord" && (!/^\p{L}+$/u.test(word) || [...word].length<10)) return "Wymagane jedno słowo, min. 10 liter";
+  const length=boundedInteger(settings.cityWordLength,2,20,cityCountryDefaults.cityWordLength);
+  if (category==="exactWord" && (!/^\p{L}+$/u.test(word) || [...word].length!==length)) return `Wymagane jedno słowo o długości ${length}`;
   return "";
 }
 
-export function cityAnswerMatches(value, letter, category) {
-  return cityAnswerIssue(value,letter,category)==="";
+export function cityAnswerMatches(value, letter, category, settings) {
+  return cityAnswerIssue(value,letter,category,settings)==="";
 }
 
 export function cityClock(game, now) {
@@ -92,7 +141,7 @@ const normalized = value => value.normalize("NFC").toLocaleLowerCase("pl-PL")
   .normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").replace(/[^\p{L}\p{N}]+/gu,"");
 const submitted = (game, players) => players.every(uid=>game.answers?.[uid]);
 const reviewed = (game, players) => players.every(uid=>game.reviews?.[uid]);
-export const activeCityCategories = game => cityCategories.filter(([id])=>game.cityCategoryIds.includes(id));
+export const activeCityCategories = game => availableCityCategories(game).filter(([id])=>game.cityCategoryIds.includes(id));
 
 export const cityStopUnlockAt = game => game.phaseStartedAt + activeCityCategories(game).length * 10_000;
 
@@ -107,7 +156,7 @@ function finishReview(game, players, now) {
       const value = game.answers?.[uid]?.[category];
       const judges = players.filter(reviewer=>reviewer!==uid && !isBotId(reviewer));
       const votes = judges.filter(reviewer=>game.reviews?.[reviewer]?.[uid]?.[category]===true).length;
-      if (cityAnswerMatches(value,letter,category) && votes <= judges.length / 2) accepted.set(uid,normalized(value));
+      if (cityAnswerMatches(value,letter,category,game) && votes <= judges.length / 2) accepted.set(uid,normalized(value));
       else if (value) rejected[uid][category] = true;
     }
     const counts = new Map();
@@ -125,7 +174,7 @@ function beginReview(game, players, now) {
   const letter = game.letters[game.round - 1];
   const categories = activeCityCategories(game);
   const answerCount = players.reduce((total,uid)=>total+categories.filter(([category])=>
-    cityAnswerMatches(game.answers?.[uid]?.[category],letter,category)).length,0);
+    cityAnswerMatches(game.answers?.[uid]?.[category],letter,category,game)).length,0);
   if (!answerCount) return finishReview(game,players,now);
   const reviewDuration = reviewMs + Math.max(0,answerCount-12)*550;
   Object.assign(game,{phase:"city-review",phaseStartedAt:now,phaseEndsAt:now+reviewDuration});
@@ -163,7 +212,7 @@ export function applyCityCountryAction(game, players, uid, action, payload, now)
     const letter = game.letters[game.round - 1];
     const flags = Object.fromEntries(players.filter(target=>target!==uid).map(target=>[target,
       Object.fromEntries(categories.filter(([id])=>payload?.[target]?.[id]===true &&
-        cityAnswerMatches(game.answers?.[target]?.[id],letter,id)).map(([id])=>[id,true])),
+        cityAnswerMatches(game.answers?.[target]?.[id],letter,id,game)).map(([id])=>[id,true])),
     ]));
     game.reviews = {...game.reviews,[uid]:{...flags,submitted:true}};
     if (reviewed(game,players)) finishReview(game,players,now);

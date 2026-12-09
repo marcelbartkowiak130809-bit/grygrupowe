@@ -1,10 +1,10 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261208-13";
-import { getGameMode } from "./games.js?v=20261209-6";
+import { getGameMode } from "./games.js?v=20261209-7";
 import { soloEntryId } from "./gameCategories.js?v=20261208-13";
 import { isModeLocked } from "./upcomingModes.js?v=20261208-13";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261208-13";
-import { cityCountryMode } from "./cityCountry.js?v=20261202-16";
-import { cityStopOptions, renderCityCountrySettings } from "./cityCountryView.js?v=20261208-13";
+import { cityCountryMode } from "./cityCountry.js?v=20261209-7";
+import { cityStopOptions, renderCityCountrySettings } from "./cityCountryView.js?v=20261209-7";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { renderImpostorLobbySettings, bindImpostorLobbySettings } from "./impostor.js?v=20261208-13";
 import { renderIdentityLobbySettings } from "./identity.js?v=20261209-4";
@@ -39,7 +39,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261208-13";
 import { renderLiarLobbySettings } from "./liar.js?v=20261208-13";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261208-13";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261208-13";
-import { adSenseBlock } from "./publicPages.js?v=20261209-6";
+import { adSenseBlock } from "./publicPages.js?v=20261209-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261208-13";
@@ -123,7 +123,13 @@ function settingsHtml(mode, room, isHost, actions) {
 
 function bindRoomSettings(root, actions) {
   root.querySelectorAll("[data-city-setting]").forEach(input=>{
-    input.onchange=()=>actions.setCitySetting(input.dataset.citySetting,input.type==="checkbox"?input.checked:Number(input.value));
+    input.onchange=()=>{
+      if (input.type==="number" && (!input.value || !input.checkValidity())) {
+        input.reportValidity();
+        return;
+      }
+      actions.setCitySetting(input.dataset.citySetting,input.type==="checkbox"?input.checked:Number(input.value));
+    };
   });
   const stopSlider=root.querySelector('[data-city-setting="cityStopMode"]');
   if (stopSlider) {
@@ -144,6 +150,15 @@ function bindRoomSettings(root, actions) {
   }
   root.querySelectorAll("[data-city-category]").forEach(input=>{
     input.onchange=()=>actions.setCitySetting("cityCategoryIds",[...root.querySelectorAll("[data-city-category]:checked")].map(item=>item.dataset.cityCategory));
+  });
+  const cityCategoryForm=root.querySelector("[data-city-category-create]");
+  if (cityCategoryForm) cityCategoryForm.onsubmit=event=>{
+    event.preventDefault();
+    const field=cityCategoryForm.elements.category;
+    if (actions.addCityCategory(field.value)) field.value="";
+  };
+  root.querySelectorAll("[data-city-remove-category]").forEach(button=>{
+    button.onclick=()=>actions.removeCityCategory(button.dataset.cityRemoveCategory);
   });
   const cityLetters=root.querySelectorAll("[data-city-letter]");
   cityLetters.forEach(button=>{

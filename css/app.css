@@ -8883,6 +8883,17 @@ html:has(.quiz-leaderboard-dialog[open]) { overflow: hidden; }
 .city-settings button[data-city-letter] { padding: 4px 8px; min-width: 34px; min-height: 34px; }
 .city-settings button[data-city-letter][aria-pressed="true"] { background: #3c4c8750; border-color: #829aeb; }
 .city-setting-categories { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,152px),1fr)); grid-auto-rows: 1fr; gap: 6px; }
+.city-category-count { color:var(--muted); font-size:.72rem; margin-inline-start:.35rem; }
+.city-category-create { display:flex; gap:7px; margin-bottom:9px; }
+.city-category-create input { min-width:0; }
+.city-category-create button { flex:none; white-space:nowrap; }
+.city-category-option { display:flex; min-width:0; gap:3px; }
+.city-category-option .check { flex:1; min-width:0; overflow-wrap:anywhere; }
+.city-category-option > button { flex:none; padding:3px 8px; }
+.city-category-parameters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:8px; }
+.city-category-parameters label { font-size:.82rem; }
+.city-category-parameters input { margin-top:4px; }
+.city-answer-grid label > span,.city-category-result h3 { overflow-wrap:anywhere; }
 .city-settings .check { gap: 6px; margin: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; }
 .city-settings .check input { width: 22px; height: 22px; min-height: 22px; padding: 0; }
 .city-setting-speed { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

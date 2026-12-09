@@ -1,10 +1,10 @@
 import { Audio } from "./audio.js?v=20261201-1";
-import { activeCityCategories, cityAnswerIssue, cityCategories, cityClock, cityCountrySettings, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261202-16";
+import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261209-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261208-13";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261202-16";
-import { cityAnswerHint } from "./cityCountryHints.js?v=20261203-2";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261209-7";
+import { cityAnswerHint } from "./cityCountryHints.js?v=20261209-7";
 
 export const cityStopOptions = [
   ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],
@@ -15,14 +15,25 @@ export const cityStopOptions = [
 
 export function renderCityCountrySettings(room, host) {
   const settings = cityCountrySettings(room.settings);
-  const { cityRounds,citySeconds,cityLetterPool,cityCategoryIds,cityStopMode,cityHints } = settings;
+  const { cityRounds,citySeconds,cityLetterPool,cityCategoryIds,cityStopMode,cityHints,cityBudget,cityWordLength,cityCustomCategories } = settings;
   const select = (label,key,values,current,suffix) => `<label>${label}<select data-city-setting="${key}" ${host?"":"disabled"}>${values.map(value=>
     `<option value="${value}" ${value===current?"selected":""} ${key==="cityRounds"&&value>cityLetterPool.length?"disabled":""}>${value}${suffix}</option>`).join("")}</select></label>`;
   return `<div class="city-settings">
-    <fieldset><legend>Kategorie</legend><div class="city-setting-categories">${cityCategories.map(([id,name,symbol])=>{
+    <fieldset><legend>Kategorie <small class="city-category-count">${cityCategoryIds.length} wybranych</small></legend>
+    ${host ? `<form class="city-category-create" data-city-category-create>
+      <input name="category" aria-label="Nazwa własnej kategorii" placeholder="Własna kategoria, np. Co zabierzesz na biwak?" maxlength="48" autocomplete="off" required ${cityCustomCategories.length>=cityCustomCategoryLimit?"disabled":""}>
+      <button type="submit" class="ghost" ${cityCustomCategories.length>=cityCustomCategoryLimit?"disabled":""}>＋ Dodaj</button>
+    </form>` : ""}
+    <div class="city-setting-categories">${availableCityCategories(settings).map(([id,name,symbol])=>{
       const selected=cityCategoryIds.includes(id);
-      return `<label class="check"><input type="checkbox" data-city-category="${id}" ${selected?"checked":""} ${!host||(selected&&cityCategoryIds.length<=3)?"disabled":""}><span>${symbol} ${name}</span></label>`;
-    }).join("")}</div></fieldset>
+      const removable=host && id.startsWith("custom-");
+      return `<div class="city-category-option" id="city-option-${id}"><label class="check"><input type="checkbox" data-city-category="${id}" ${selected?"checked":""} ${!host||(selected&&cityCategoryIds.length<=3)?"disabled":""}><span>${symbol} ${escapeHtml(name)}</span></label>${removable ? `<button type="button" class="ghost" data-city-remove-category="${id}" aria-label="Usuń kategorię ${escapeHtml(name)}" ${selected&&cityCategoryIds.length<=3?"disabled":""}>×</button>` : ""}</div>`;
+    }).join("")}</div>
+    ${cityCategoryIds.includes("budget") || cityCategoryIds.includes("exactWord") ? `<div class="city-category-parameters">
+      ${cityCategoryIds.includes("budget") ? `<label>Budżet w zł <input type="number" step="1" min="1" max="100000" value="${cityBudget}" data-city-setting="cityBudget" ${host?"":"disabled"}></label>` : ""}
+      ${cityCategoryIds.includes("exactWord") ? `<label>Liczba liter w słowie <input type="number" step="1" min="2" max="20" value="${cityWordLength}" data-city-setting="cityWordLength" ${host?"":"disabled"}></label>` : ""}
+    </div>` : ""}
+    </fieldset>
     <fieldset><legend>Litery do losowania</legend><div class="city-setting-letters">${cityLetters.map(letter=>{
       const selected=cityLetterPool.includes(letter);
       return `<button type="button" class="ghost" data-city-letter="${letter}" aria-pressed="${selected}" ${!host||(selected&&cityLetterPool.length<=cityRounds)?"disabled":""}>${letter}</button>`;
@@ -54,7 +65,7 @@ const voteLabels = {
 function answersForm(game, uid, categories, letter) {
   const sent = Boolean(game.answers?.[uid]);
   const broken = cityStopMode(game)===cityStopModes.off;
-  const fields = categories.map(([id,name,symbol],index)=>`<label for="city-answer-${id}"><span>${symbol} ${name}</span><input id="city-answer-${id}" name="${id}" placeholder="${letter}" aria-describedby="city-letter-guidance" maxlength="60" autocomplete="off" enterkeyhint="${index===categories.length-1?"done":"next"}" ${sent?"readonly":""}></label>`);
+  const fields = categories.map(([id,name,symbol],index)=>`<label for="city-answer-${id}"><span>${symbol} ${escapeHtml(name)}</span><input id="city-answer-${id}" name="${id}" placeholder="${letter}" aria-describedby="city-letter-guidance" maxlength="60" autocomplete="off" enterkeyhint="${index===categories.length-1?"done":"next"}" ${sent?"readonly":""}></label>`);
   return `<form class="city-answer-form" data-city-answers><span id="city-letter-guidance" hidden>Wpisz odpowiedź na literę ${letter}.</span><div class="city-answer-grid">${fields.join("")}</div>
     <div class="city-answer-actions">
       <button class="primary" type="submit" ${sent?"disabled":""} data-city-submit>${sent?"Odpowiedzi zapisane":"Oddaj odpowiedzi"}</button>
@@ -91,14 +102,14 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
     return `<li><span>${identities.get(player).name}</span><strong>+${points} pkt</strong></li>`;
   }).join("")}</ul>` : "";
   const cards = categories.map(([id,name,symbol])=>`<article class="city-category-result">
-    <h3><span aria-hidden="true">${symbol}</span> ${name} <small>na ${letter}</small></h3>
+    <h3><span aria-hidden="true">${symbol}</span> ${escapeHtml(name)} <small>na ${letter}</small></h3>
     <ul>${players.map(player=>{
         const value=game.answers?.[player]?.[id];
-        const issue=cityAnswerIssue(value,letter,id);
+        const issue=cityAnswerIssue(value,letter,id,game);
         const valid=!issue;
         const points=Number(game.points?.[player]?.[id])||0;
         const rejected=Boolean(value && (!valid || game.rejected?.[player]?.[id]));
-        const hint=game.cityHints===false ? null : cityAnswerHint(value,letter,id);
+        const hint=game.cityHints===false ? null : cityAnswerHint(value,letter,id,game);
         const {name:playerName,avatar}=identities.get(player);
         const note=issue || (rejected?"Odrzucona głosami":points===5?"Powtórka":points===10?"Unikalna":"");
         const showHint=hint && (review || hint.description);

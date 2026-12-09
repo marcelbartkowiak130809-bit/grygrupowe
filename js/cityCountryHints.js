@@ -1,5 +1,5 @@
-import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261203-2";
-import { cityAnswerIssue } from "./cityCountry.js?v=20261202-16";
+import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261209-7";
+import { cityAnswerIssue } from "./cityCountry.js?v=20261209-7";
 
 const key = value => value.toLocaleLowerCase("pl-PL").normalize("NFD")
   .replace(/\p{M}/gu, "").replaceAll("ł", "l").replace(/['’]/g, "")
@@ -12,9 +12,9 @@ const descriptions = Object.fromEntries(Object.entries(cityCountryExplanations).
   })),
 ]));
 
-export function cityAnswerHint(value, letter, category) {
+export function cityAnswerHint(value, letter, category, settings) {
   if (typeof value !== "string" || !value.trim()) return null;
-  const issue = cityAnswerIssue(value,letter,category);
+  const issue = cityAnswerIssue(value,letter,category,settings);
   if (issue) return { status:"invalid", description:issue };
   const answer = key(value);
   const description = descriptions[category]?.get(answer);

@@ -1,6 +1,6 @@
-import { cityAnswerMatches, activeCityCategories, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs } from "./cityCountry.js?v=20261202-16";
+import { cityAnswerMatches, activeCityCategories, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs } from "./cityCountry.js?v=20261209-7";
 import { botDifficulty, botIds } from "./bots.js?v=20261121-8";
-import { cityBotWords } from "../content/cityCountryBotWords.js?v=20261202-7";
+import { cityBotWords } from "../content/cityCountryBotWords.js?v=20261209-7";
 
 const levels = {
   easy:   { recall:.51, mistake:.22, think:3150, typing:249, variety:.08, retry:.12 },
@@ -10,8 +10,10 @@ const levels = {
 };
 const difficulty = { country:1.08, city:1.03, animal:1.06, plant:.81, name:1.10, thing:1.12, food:1.02,
   produce:.89, car:.84, person:.87, sport:.80, profession:.94, game:.92, movie:.85, song:.78, instrument:.72,
-  body:.93, landmark:.75, character:.95, artist:.84, drink:.88, transport:.92, longWord:.78 };
+  body:.93, landmark:.75, character:.95, artist:.84, drink:.88, transport:.92, longWord:.78,
+  boardGame:.85, myth:.73, iceCream:.94, exactWord:.9 };
 const books = Object.fromEntries(Object.entries(cityBotWords).map(([category,words])=>[category,words.split("|")]));
+books.exactWord = [...new Set(Object.values(books).flat())];
 
 function seededRandom(key) {
   let seed = 2166136261;
@@ -63,12 +65,14 @@ export function cityBotWriting(game, uid, levelId) {
     cursor += 170 + random() * 410;
   }
 
-  for (const [id] of categories) attempt(id,books[id].filter(word=>cityAnswerMatches(word,letter,id)),false);
+  for (const [id] of categories) {
+    if (books[id]) attempt(id,books[id].filter(word=>cityAnswerMatches(word,letter,id,game)),false);
+  }
   for (const [id,candidates] of skipped) {
     if (cursor > originalEnd-2000) break;
     attempt(id,candidates,true);
   }
-  const completed = steps.length===categories.length && steps.every(({id,answer})=>cityAnswerMatches(answer,letter,id));
+  const completed = steps.length===categories.length && steps.every(({id,answer})=>cityAnswerMatches(answer,letter,id,game));
   const submitAt = Math.round(completed ? cursor+550+random()*1100
     : Math.max(cursor+600,originalEnd-(1200+random()*3600)));
   return {steps,submitAt};
@@ -83,7 +87,7 @@ export function cityBotMove(room, uid, now) {
     const answers = Object.fromEntries(steps.filter(step=>step.doneAt<=Math.min(dueAt,now)).map(({id,answer})=>[id,answer]));
     const canStop = cityStopMode(game)!==cityStopModes.off && !game.stoppedBy &&
       now>=cityStopUnlockAt(game) && now<game.phaseEndsAt &&
-      activeCityCategories(game).every(([id])=>cityAnswerMatches(answers[id],game.letters[game.round-1],id));
+      activeCityCategories(game).every(([id])=>cityAnswerMatches(answers[id],game.letters[game.round-1],id,game));
     return {uid,dueAt,action:canStop?"stop":"submit",payload:answers};
   }
   if (game.phase==="city-review" && !game.reviews?.[uid] && now<game.phaseEndsAt) {
