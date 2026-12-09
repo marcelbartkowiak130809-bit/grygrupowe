@@ -232,11 +232,27 @@ function bindSongSpotAnswerSuggestions(root, region, pool) {
     suggestions.innerHTML = "";
     input.setAttribute("aria-expanded", "false");
   };
+  const place = () => {
+    if (!matches.length) return;
+    if (!input.isConnected) return close();
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop ?? 0;
+    const bottom = top + (viewport?.height ?? window.innerHeight);
+    const bounds = input.getBoundingClientRect();
+    const header = root.ownerDocument.querySelector(".app > .topbar");
+    const visibleTop = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
+    const below = bottom - bounds.bottom - 12;
+    const above = bounds.top - visibleTop - 12;
+    const openUp = below < Math.min(252, matches.length * 52 + 12) && above > below;
+    suggestions.classList.toggle("opens-up", openUp);
+    suggestions.style.setProperty("--songspot-suggestion-space", `${Math.max(0, Math.floor(openUp ? above : below))}px`);
+  };
   const update = () => {
     if (input.disabled) return close();
     matches = songSpotSuggestionTracks(input.value, region,pool);
     suggestions.innerHTML = matches.map(songSpotSuggestionHtml).join("");
     input.setAttribute("aria-expanded", matches.length ? "true" : "false");
+    place();
   };
   suggestions.addEventListener("click", event => {
     const button = event.target.closest?.("[data-songspot-suggestion]");
@@ -257,6 +273,27 @@ function bindSongSpotAnswerSuggestions(root, region, pool) {
   });
   input.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
   input.form?.addEventListener("submit", close);
+  input.parentElement.addEventListener("focusout", event => {
+    if (!input.parentElement.contains(event.relatedTarget)) {
+      close();
+      stopTracking();
+    }
+  });
+  let tracking;
+  function stopTracking() { tracking?.abort(); tracking = undefined; }
+  input.addEventListener("focus", () => {
+    stopTracking();
+    tracking = new AbortController();
+    const options = {signal:tracking.signal, passive:true};
+    const reposition = event => {
+      if (!input.isConnected) return stopTracking();
+      if (!(event.target instanceof Node) || !suggestions.contains(event.target)) place();
+    };
+    window.addEventListener("scroll", reposition, {...options,capture:true});
+    window.addEventListener("resize", reposition, options);
+    window.visualViewport?.addEventListener("resize", reposition, options);
+    window.visualViewport?.addEventListener("scroll", reposition, options);
+  });
 }
 
 function isCorrectGuess(value, track) {
@@ -528,7 +565,7 @@ function resultHtml(state) {
   const links=songSpotTrackLinks({...result,id:result.trackId});
   const full=`<div class="songspot-listen-actions">${links.embed?`<button type="button" class="primary" data-songspot-full-track data-embed="${escapeHtml(links.embed)}">♫ Pełny utwór tutaj</button><a class="ghost" href="${escapeHtml(links.apple)}" target="_blank" rel="noopener noreferrer">♫ Apple Music ↗</a>`:''}<a class="ghost" href="${escapeHtml(links.spotify)}" target="_blank" rel="noopener noreferrer">Wyszukaj w Spotify ↗</a></div><div data-songspot-full-player></div>${links.embed?'<small class="songspot-full-note">Pełne odtwarzanie wymaga zalogowania i abonamentu Apple Music.</small>':''}`;
   const actions = `<div class="songspot-result-actions">${correct ? `<button class="primary big" id="songspot-next">Następny utwór</button><button class="ghost" id="songspot-stop">Przerwij serię</button>` : `<button class="primary big" id="songspot-restart">Następny utwór</button><button class="ghost" id="songspot-menu">Wróć do muzyki</button>`}</div>`;
-  return `<section class="songspot-result ${correct ? "is-correct" : "is-wrong"}"><div class="songspot-result-mark">${correct ? "✓" : "×"}</div><p class="eyebrow">${correct ? "TRAFIONO" : "KONIEC SERII"}</p><h2>Streak: ${Number(state.streak || 0)}</h2>${actions}<div class="songspot-result-track">${coverHtml(result)}<div><small>POPRAWNA ODPOWIEDŹ</small><strong>${escapeHtml(result.title || "Nieznany utwór")}</strong><span>${escapeHtml(result.artist || "")}</span></div></div>${listen}${result.guess ? `<p class="songspot-result-guess">Twoja odpowiedź: <b>${escapeHtml(result.guess)}</b></p>` : `<p class="songspot-result-guess">Utwór został pominięty.</p>`}${playback}<small class="songspot-preview-note">Odsłuch utworu · do 30 s</small>${full}<button type="button" class="ghost" data-songspot-share>↗ Udostępnij wynik</button></section>`;
+  return `<section class="songspot-result ${correct ? "is-correct" : "is-wrong"}"><div class="songspot-result-status"><div class="songspot-result-mark" aria-hidden="true">${correct ? "✓" : "×"}</div><div><h2>${correct ? "Trafiono" : "Koniec serii"}</h2>${listen}</div></div>${actions}<div class="songspot-result-track">${coverHtml(result)}<div><small>POPRAWNA ODPOWIEDŹ</small><strong>${escapeHtml(result.title || "Nieznany utwór")}</strong><span>${escapeHtml(result.artist || "")}</span></div></div>${result.guess ? `<p class="songspot-result-guess">Twoja odpowiedź: <b>${escapeHtml(result.guess)}</b></p>` : `<p class="songspot-result-guess">Utwór został pominięty.</p>`}${playback}<details class="songspot-result-extras"><summary>Pełny utwór i udostępnianie</summary><div class="songspot-result-extra-body">${full}<button type="button" class="ghost" data-songspot-share>↗ Udostępnij wynik</button></div></details></section>`;
 }
 
 function header(state) {
@@ -694,7 +731,6 @@ function syncSongSpotLevels(page,state,actions,playerId) {
   page.__songSpotLevelActions={actions,playerId};
   page.querySelectorAll('[data-songspot-level]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.songspotLevel===state.filters.level)));
   page.querySelector('[data-songspot-current-tier]').textContent=state.filters.level==='cycle'?`Easy → Medium → Hard · teraz: ${state.currentTier || 'easy'}`:'';
-  page.querySelector('.songspot-center>.songspot-region-picker').hidden=false;
   if(page.__songSpotLevelBound)return;
   page.__songSpotLevelBound=true;
   page.addEventListener('click',event=>{
@@ -718,6 +754,15 @@ function mobilePanelHtml(id, title, content) {
 }
 function syncSongSpotMobilePanels(page, state) {
   if (!page) return;
+  const compact = state.status !== "idle";
+  const wasCompact = page.classList.contains("songspot-in-game");
+  page.classList.toggle("songspot-in-game", compact);
+  if (compact && !wasCompact) {
+    page.querySelectorAll(".songspot-mobile-panel.is-open").forEach(panel => {
+      panel.classList.remove("is-open");
+      panel.querySelector("[data-songspot-mobile-toggle]").setAttribute("aria-expanded", "false");
+    });
+  }
   page.querySelector('[data-songspot-mobile-note="mix"]').textContent = songSpotMobileSummary(state.filters);
   page.querySelector('[data-songspot-mobile-note="ranking"]').textContent = `${state.region === 'polish' ? 'Polski' : 'Globalny'} · rekord ${state.records[state.region] || 0}`;
   if (page.__mobilePanelsBound) return;
@@ -725,8 +770,14 @@ function syncSongSpotMobilePanels(page, state) {
   page.addEventListener('click', event => {
     const button = event.target.closest('[data-songspot-mobile-toggle]');
     if (!button || !page.contains(button)) return;
-    const open = button.closest('.songspot-mobile-panel').classList.toggle('is-open');
+    const panel = button.closest('.songspot-mobile-panel');
+    const open = panel.classList.toggle('is-open');
     button.setAttribute('aria-expanded', String(open));
+    if (open) page.querySelectorAll('.songspot-mobile-panel.is-open').forEach(other => {
+      if (other === panel) return;
+      other.classList.remove('is-open');
+      other.querySelector('[data-songspot-mobile-toggle]').setAttribute('aria-expanded', 'false');
+    });
   });
 }
 export function renderSongSpotSolo(root, { playerId, profile = {}, getProfile = () => profile, leaderboard = {}, online = false }, actions, { quiet = false } = {}) {
@@ -758,18 +809,18 @@ export function renderSongSpotSolo(root, { playerId, profile = {}, getProfile = 
     // Retain the shell, filter nodes, their focus, search, scroll and disclosures.
     // Only a genuinely new round/result replaces the game body.
     const center=currentPage.querySelector('.songspot-center');
-    if(bodyChanged)center.querySelector('.songspot-solo-body').innerHTML=body;
+    if(bodyChanged)currentPage.querySelector('.songspot-solo-body').innerHTML=body;
     const region=musicRegionOptions.find(([id])=>id===state.region);
     center.querySelector('.eyebrow').textContent=`TRYB SOLO · ${region[1]} ${region[2]}`;
     center.querySelector('.lyrics-solo-streak b').textContent=state.streak;
-    center.querySelectorAll('[data-songspot-region]').forEach(button=>{
+    currentPage.querySelectorAll('[data-songspot-region]').forEach(button=>{
       const selected=button.dataset.songspotRegion===state.region;
       button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));
     });
     currentPage.dataset.songspotViewKey=viewKey;
     currentPage.dataset.songspotTrackId=state.trackId || '';
   } else {
-    root.innerHTML = `<main class="page music-page songspot-page${quiet ? " songspot-quiet-update" : " enter"}" data-songspot-view-key="${escapeHtml(viewKey)}" data-songspot-track-id="${escapeHtml(state.trackId || "")}"><section class="panel music-panel songspot-panel"><div class="songspot-layout"><div class="songspot-center">${header(state)}${regionPicker(state)}${levelPickerHtml(state)}<div class="songspot-solo-body">${body}</div></div>${mobilePanelHtml("mix","Twój miks",filtersHtml(state))}${mobilePanelHtml("ranking","Ranking",leaderboardHtml(state,leaderboard,playerId,online))}</div></section><button id="songspot-home" class="ghost">Wróć do muzyki</button></main>`;
+    root.innerHTML = `<main class="page music-page songspot-page${quiet ? " songspot-quiet-update" : " enter"}" data-songspot-view-key="${escapeHtml(viewKey)}" data-songspot-track-id="${escapeHtml(state.trackId || "")}"><section class="panel music-panel songspot-panel"><div class="songspot-layout"><header class="songspot-center songspot-solo-heading">${header(state)}</header><div class="songspot-side songspot-side-mix">${mobilePanelHtml("mix","Twój miks",filtersHtml(state))}</div><div class="songspot-side songspot-side-rank">${mobilePanelHtml("ranking","Ranking",leaderboardHtml(state,leaderboard,playerId,online))}</div><div class="songspot-quick-region">${regionPicker(state)}</div><div class="songspot-quick-level">${levelPickerHtml(state)}</div><div class="songspot-center songspot-solo-body">${body}</div><div class="songspot-back"><button id="songspot-home" class="ghost">Wróć do muzyki</button></div></div></section></main>`;
     syncSongSpotFilters(root.querySelector('.songspot-filters'),state,actions,playerId);
     syncSongSpotLevels(root.querySelector('.songspot-page'),state,actions,playerId);
     syncSongSpotMobilePanels(root.querySelector('.songspot-page'),state);

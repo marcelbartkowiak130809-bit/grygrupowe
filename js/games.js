@@ -34,7 +34,7 @@ import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=2026
 import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261208-13";
 import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261208-13";
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-13";
-import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261208-13";
+import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261209-6";
 
 import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261209-5";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261209-2";

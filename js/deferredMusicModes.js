@@ -19,7 +19,7 @@ export function loadMusicMode(mode) {
     return cupRequest;
   }
   if (mode === "songspot" || mode === "songspot-solo") {
-    const path = "./songSpot.js?v=20261208-13";
+    const path = "./songSpot.js?v=20261209-6";
     songSpotRequest ||= import(songSpotRetries ? `${path}&retry=${songSpotRetries}` : path)
       .then(module => {
         songSpot = module;

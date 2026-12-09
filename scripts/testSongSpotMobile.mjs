@@ -11,18 +11,18 @@ test('collapsed settings show the actual mix and ranked/training status',()=>{
   assert.equal(songSpotMobileSummary({mode:'playlist'}),'All · Trening');
   assert.match(songSpotMobileSummary({level:'cycle'}),/Cykl.*Trening/);
 });
-test('desktop retains sidebars, mobile puts gameplay before collapsed panels',()=>{
+test('active desktop moves region and difficulty under collapsed sidebars',()=>{
   assert.ok(css.indexOf('display:contents')<css.indexOf('@media(max-width:900px)'));
-  assert.match(css,/\.songspot-page \.songspot-center\{order:0/);
-  assert.match(css,/\.songspot-page \.songspot-mobile-panel\{display:block;order:1/);
+  assert.ok(css.includes('"mix body rank" "region body level"'));
+  assert.ok(css.includes('"body body" "mix rank"'));
   assert.match(css,/songspot-mobile-panel:not\(\.is-open\).*display:none/);
   assert.ok(source.includes('aria-expanded="false"'));
   assert.ok(source.includes("classList.toggle('is-open')"));
 });
-test('answer field spans both columns; submit and skip remain full-sized and suggestions point down',()=>{
+test('answer controls remain full-sized and suggestions use the available viewport space',()=>{
   assert.ok(css.includes('"input input" "submit skip"'));
   assert.match(css,/songspot-answer-input-wrap input\{min-height:44px/);
   assert.ok(!css.includes('overflow:hidden'));
-  const base=readFileSync(new URL('../css/style.css',import.meta.url),'utf8');
-  assert.ok(base.includes('top:calc(100% + 6px)'));
+  assert.ok(css.includes('var(--songspot-suggestion-space,0px)'));
+  assert.ok(css.includes('.songspot-suggestions.opens-up'));
 });
