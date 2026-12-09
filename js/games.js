@@ -36,9 +36,10 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261208-13";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261208-13";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261209-4";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261209-5";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261209-2";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
+import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";
 import { missingDeskInfo, missingDeskMode } from "./missingDesk.js?v=20261209-1";
 import { foldedStoryInfo, foldedStoryMode } from "./foldedStory.js?v=20261208-21";
 import { noYesInfo, noYesMode } from "./noYes.js?v=20261208-20";
@@ -475,6 +476,11 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pierwszy pełny zestaw przyspiesza odliczanie do ×2, skracając pozostały czas o połowę.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, supportsBots:true, standardRoomOnly:true,
     symbol:"🔠", art:"city-country", audience:"board", releasedAt:"2026-11-29T20:45:19+01:00", render:renderCityCountry, defaultSettings:cityCountryDefaults,
+  },
+  [flashSketchMode]: {
+    ...flashSketchInfo, help:flashSketchInfo.rules, symbol:flashSketchInfo.icon, audience:"board",
+    releasedAt:"2026-12-09T00:26:00+01:00",
+    standardRoomOnly:true, allowReports:true, supportsLobby:true, supportsSolo:false, render:renderBoardGame, defaultSettings:boardModeDefaults[flashSketchMode],
   },
   [bluffMode]: {
     ...bluffInfo, help:bluffInfo.rules, symbol:bluffInfo.icon, audience:"board",

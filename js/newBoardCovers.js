@@ -9,6 +9,12 @@ const cup = (x,y,color) => `<g transform="translate(${x} ${y})" style="--cup:${c
 const disc = (x,y,color) => `<g transform="translate(${x} ${y})"><circle r="13" fill="${color}" stroke="#f8efda" stroke-width="4" stroke-dasharray="2 2"/><circle r="7" fill="none" stroke="#fff8" stroke-width="1.5"/></g>`;
 
 export const newBoardCovers = {
+  "board-szkice-na-czas":scene("flash",`
+    <g transform="rotate(-8 153 64)">${paper(92,16,131,96)}<path class="board-mini-grid" d="M104 45h108m-108 18h108m-108 18h108m-108 18h108"/>
+      ${motion("flash-ink",'<path class="board-mini-chalk" stroke="#483456" pathLength="1" d="M122 89q14-21 25-35l10 15 13-16q15 19 24 36m-65-7q33 12 59 0"/>')}
+    </g>${motion("flash-pencil",emoji(184,75,"✏️",31))}
+    ${emoji(245,73,"⏱️",32)}${motion("point",label(63,59,"?"))}
+  `),
   "board-pudelko-blefu":scene("bluff",`
     <path d="M75 100H246" stroke="#ffce9155" stroke-width="2" stroke-linecap="round"/>
     <path d="M117 56H208V97Q208 103 202 103H123Q117 103 117 97Z" fill="#c48258" stroke="#fdd095" stroke-width="2"/>

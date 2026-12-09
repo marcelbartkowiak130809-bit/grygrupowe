@@ -29,6 +29,10 @@
 .board-mini-desk { --mini-base:#754b45; --mini-glow:#b58a65; --mini-pattern:repeating-linear-gradient(4deg,transparent 0 14px,#fff2 14px 15px); }
 .board-mini-snakes { --mini-base:#2e5459; --mini-glow:#759377; --mini-pattern:repeating-linear-gradient(46deg,transparent 0 17px,#fff2 17px 18px); }
 .board-mini-bluff { --mini-base:#382d48; --mini-glow:#8b576a; --mini-pattern:radial-gradient(circle,#fff3 1px,transparent 1.5px) 0 0/19px 19px; }
+.board-mini-flash { --mini-base:#314163; --mini-glow:#7b80ad; --mini-pattern:repeating-linear-gradient(-15deg,transparent 0 17px,#fff2 17px 18px); }
+.board-mini-flash-ink { stroke-dasharray:1; stroke-dashoffset:1; --other-motion:board-mini-draw 1.75s ease both; }
+.board-mini-flash-pencil { --other-motion:board-mini-sketch 1.75s ease both; }
+@keyframes board-mini-sketch { 0%,12%{translate:0} 27%{translate:-56px 8px} 43%{translate:-33px -20px} 65%{translate:8px 11px} 84%,100%{translate:3px 4px} }
 .board-mini-bluff-lid { transform-origin:218px 58px; --other-motion:board-mini-bluff-lid 1.95s ease both; }
 .board-mini-bluff-guest { opacity:0; --other-motion:board-mini-bluff-guest 1.95s ease both; }
 @keyframes board-mini-bluff-lid { 0%,14%,100%{rotate:0deg;translate:0} 35%,75%{rotate:15deg;translate:0 -24px} }
