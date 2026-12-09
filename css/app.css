@@ -3118,7 +3118,8 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
 .songspot-quick-level{grid-area:level;min-width:0}
 .songspot-back{grid-area:back}
 .songspot-page.songspot-in-game{min-height:0;padding:16px 8px 8px}
-.app:has(.songspot-in-game){min-height:0}
+body:has(.songspot-in-game){display:flow-root}
+.app:has(.songspot-in-game){min-height:0;display:flow-root}
 .app:has(.songspot-in-game)>.orb2{
   bottom:0;right:0;filter:none;background:radial-gradient(ellipse at bottom right,#06b6d4 0%,transparent 72%);
 }
@@ -3262,7 +3263,12 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
 @media(max-width:900px) and (max-height:700px){
   .songspot-page.songspot-in-game{margin-top:3px;padding:3px 4px 0}
   .songspot-page.songspot-in-game .songspot-panel{padding:6px}
-  .songspot-page.songspot-in-game .songspot-layout{row-gap:4px}
+  .songspot-page.songspot-in-game .songspot-layout{
+    position:relative;row-gap:4px;
+    grid-template-areas:"heading heading" "region region" "level level" "body body" "mix rank";
+  }
+  .songspot-in-game .songspot-solo-heading>.eyebrow{text-align:left;padding-right:98px}
+  .songspot-in-game .songspot-back{position:absolute;top:0;right:0}
   .songspot-in-game .songspot-quick-region .music-region-option{min-height:34px;padding-block:3px}
   .songspot-in-game .songspot-title-row h1{font-size:24px}
   .songspot-in-game .songspot-title-row .lyrics-solo-streak{padding:3px 8px}
@@ -3275,7 +3281,7 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
   .songspot-page .songspot-result-cover{width:40px;height:40px}
   .songspot-page .songspot-result-actions button{min-height:34px;padding:6px 9px}
   .songspot-page .songspot-result audio{height:36px}
-  .songspot-in-game .songspot-back button{min-height:30px;padding:3px 9px}
+  .songspot-in-game .songspot-back button{min-height:24px;padding:2px 6px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.songspot-mobile-toggle i{transition:none}}
 .songspot-time-settings {
