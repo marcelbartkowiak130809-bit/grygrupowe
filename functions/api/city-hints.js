@@ -46,7 +46,7 @@ export async function onRequestPost({request, env}) {
   const data = await request.json().catch(()=>null);
   if (typeof data?.roomId !== "string" || !/^[A-Z0-9]{6}$/.test(data.roomId) ||
       typeof data.gameId !== "string" || !Number.isInteger(data.round)) return reply(400, {hints:{}});
-  if (!env.AI) return reply(503, {hints:{}});
+  if (!env.AI) return reply(503, {hints:{}, reason:"binding_unavailable"});
 
   try {
     const lookup = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${firebaseWebApiKey}`, {
@@ -55,13 +55,13 @@ export async function onRequestPost({request, env}) {
       body:JSON.stringify({idToken:token}),
       signal:AbortSignal.timeout(5000),
     });
-    if (!lookup.ok) return reply(lookup.status >= 500 ? 503 : 401, {hints:{}});
+    if (!lookup.ok) return reply(lookup.status >= 500 ? 503 : 401, {hints:{}, reason:"auth_lookup_failed"});
     const identity = (await lookup.json()).users?.[0]?.localId;
     if (!identity) return reply(401, {hints:{}});
     const roomUrl = new URL(`/rooms/${data.roomId}.json`,database);
     roomUrl.searchParams.set("auth",token);
     const snapshot = await fetch(roomUrl, {redirect:"error", signal:AbortSignal.timeout(5000)});
-    if (!snapshot.ok) return reply(503, {hints:{}});
+    if (!snapshot.ok) return reply(503, {hints:{}, reason:"room_read_failed"});
     const room = await snapshot.json();
     const game = room?.gameState;
     if (room?.hostUid !== identity || !room.players?.[identity]) return reply(403, {hints:{}});
@@ -80,6 +80,6 @@ export async function onRequestPost({request, env}) {
     }
     return reply(200, {hints});
   } catch {
-    return reply(503, {hints:{}});
+    return reply(503, {hints:{}, reason:"service_unavailable"});
   }
 }
