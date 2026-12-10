@@ -60,7 +60,7 @@ export async function onRequestPost({request, env}) {
     if (!identity) return reply(401, {hints:{}});
     const roomUrl = new URL(`/rooms/${data.roomId}.json`,database);
     roomUrl.searchParams.set("auth",token);
-    const snapshot = await fetch(roomUrl, {redirect:"error", signal:AbortSignal.timeout(5000)});
+    const snapshot = await fetch(roomUrl, {redirect:"manual", signal:AbortSignal.timeout(5000)});
     if (!snapshot.ok) return reply(503, {hints:{}, reason:"room_read_failed"});
     const room = await snapshot.json();
     const game = room?.gameState;
