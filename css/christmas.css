@@ -218,7 +218,7 @@ body[data-christmas] .christmas-header-trim::before{
   --flake-size-a:22px;--flake-size-b:15px;--flake-size-c:15px;
   opacity:.85;
 }
-body[data-christmas] .home-music-feature{
+:root:not(.light-theme) body[data-christmas] .home-music-feature{
   border-color:#a4d9f365;
   background:
     radial-gradient(ellipse at 85% 0%,#6cb9ea46,transparent 55%),
@@ -235,6 +235,7 @@ body[data-christmas] .tf-battle-top::before{
 }
 body[data-christmas] .tf-battle-top{border-color:#a4d9f365;box-shadow:inset 0 1px #bdeaff30}
 .light-theme body[data-christmas] :is(.christmas-header-trim,.room-header)::before{background:#397fa7}
+.light-theme body[data-christmas] .home-music-feature::before{background:#377c99;opacity:.34}
 .christmas-header-trim::after{
   content:"";position:absolute;inset:0;
   background:
