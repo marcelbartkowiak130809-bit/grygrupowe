@@ -24,9 +24,10 @@ async function evaluateBatch(ai, entries) {
     max_completion_tokens:entries.length * 80 + 256,
     chat_template_kwargs:{enable_thinking:false},
   });
-  const raw = result?.choices?.[0]?.message?.content ?? result?.response;
-  const parsed = typeof raw === "string" ? JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,"")) : raw;
-  if (!Array.isArray(parsed?.hints)) return {};
+  const raw = result?.choices?.[0]?.message?.content ?? result?.response ?? result;
+  const json = typeof raw === "string" ? raw.match(/\{\s*"hints"\s*:[\s\S]*\}/)?.[0] : null;
+  const parsed = json ? JSON.parse(json) : raw;
+  if (!Array.isArray(parsed?.hints)) throw new Error("Invalid model response");
   const hints = {};
   for (const row of parsed.hints) {
     if (!Array.isArray(row)) continue;
@@ -76,7 +77,11 @@ export async function onRequestPost({request, env}) {
     for (let offset = 0; offset < batches.length; offset += 4) {
       const results = await Promise.allSettled(batches.slice(offset,offset+4).map(batch=>evaluateBatch(env.AI,batch)));
       for (const result of results) if (result.status === "fulfilled") Object.assign(hints,result.value);
-      if (results.every(result=>result.status==="rejected")) break;
+      if (results.every(result=>result.status==="rejected")) {
+        const code = String(results[0].reason?.message || "").match(/\b[0-9]{4}\b/)?.[0];
+        if (!Object.keys(hints).length) return reply(503, {hints:{}, reason:"model_unavailable", ...(code ? {code} : {})});
+        break;
+      }
     }
     return reply(200, {hints});
   } catch {

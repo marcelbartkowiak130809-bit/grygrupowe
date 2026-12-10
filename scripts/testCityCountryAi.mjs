@@ -32,7 +32,8 @@ test("the dictionary, invalid entries and case duplicates stay out of Workers AI
   }}}});
   assert.deepEqual(await result.json(),{hints:{[cityAiHintKey("animal","Werweta")]:{status:"fits",description:"Afrykańska małpa."}}});
   const unavailable = await onRequestPost({request:request(),env:{AI:{run:async()=>{throw new Error("Quota");}}}});
-  assert.deepEqual(await unavailable.json(),{hints:{}});
+  assert.equal(unavailable.status,503);
+  assert.deepEqual(await unavailable.json(),{hints:{},reason:"model_unavailable"});
 });
 
 test("only the current host can request model inference", async t=>{
