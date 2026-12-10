@@ -27,8 +27,11 @@ test("the dictionary, invalid entries and case duplicates stay out of Workers AI
     ? Response.json({users:[{localId:"host"}]})
     : Response.json({gameState:game, status:"playing", gameMode:"panstwa-miasta", hostUid:"host", players:{host:{},guest:{}}}));
   const result = await onRequestPost({request:request(),env:{AI:{run:async (_,params)=>{
-    assert.deepEqual(JSON.parse(params.messages[1].content),[[0,"Zwierzę","Werweta"]]);
-    return {choices:[{message:{content:JSON.stringify({hints:[[0,"fits",false,"Afrykańska małpa."],[999,"fits",false,"Pomiń."]]})}}]};
+    assert.deepEqual(JSON.parse(params.messages[1].content),[{index:0,category:"Zwierzę",answer:"Werweta"}]);
+    return {choices:[{message:{content:JSON.stringify({hints:[
+      {index:0,status:"fits",profanity:false,description:"Afrykańska małpa."},
+      {index:999,status:"fits",profanity:false,description:"Pomiń."},
+    ]})}}]};
   }}}});
   assert.deepEqual(await result.json(),{hints:{[cityAiHintKey("animal","Werweta")]:{status:"fits",description:"Afrykańska małpa."}}});
   const unavailable = await onRequestPost({request:request(),env:{AI:{run:async()=>{throw new Error("Quota");}}}});
