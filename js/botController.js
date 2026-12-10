@@ -4,27 +4,27 @@ import { nextCityBotMove } from "./cityCountryBot.js?v=20261210-3";
 import { categories } from "./categories.js?v=20261127-10";
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { ImpostorEngine } from "./impostor.js?v=20261210-10";
-import { IdentityEngine, identityBotResponse, identityBotTurn } from "./identity.js?v=20261210-10";
-import { OtherQuestionEngine } from "./otherQuestion.js?v=20261210-9";
-import { MostLikelyEngine } from "./mostLikely.js?v=20261210-9";
-import { FriendshipTestEngine } from "./friendshipTest.js?v=20261210-9";
-import { PoisonCandyEngine } from "./poisonCandy.js?v=20261210-10";
-import { BombEngine, bombCategories } from "./bomb.js?v=20261210-9";
-import { ClosestTruthEngine } from "./closestTruth.js?v=20261210-9";
+import { ImpostorEngine } from "./impostor.js?v=20261210-11";
+import { IdentityEngine, identityBotResponse, identityBotTurn } from "./identity.js?v=20261210-11";
+import { OtherQuestionEngine } from "./otherQuestion.js?v=20261210-11";
+import { MostLikelyEngine } from "./mostLikely.js?v=20261210-11";
+import { FriendshipTestEngine } from "./friendshipTest.js?v=20261210-11";
+import { PoisonCandyEngine } from "./poisonCandy.js?v=20261210-11";
+import { BombEngine, bombCategories } from "./bomb.js?v=20261210-11";
+import { ClosestTruthEngine } from "./closestTruth.js?v=20261210-11";
 import { applyPriceGuessAction, currentPriceGuessItem, priceGuessBotAnswer, priceGuessHasAnswer, priceGuessMode } from "./priceGuess.js?v=20261210-7";
 import { applyCountryGuessAction, countryGuessMode, currentCountry } from "./countryGuess.js?v=20261210-9";
 import { applyChartForecastAction, chartForecastMode, currentForecastChart } from "./chartForecast.js?v=20261210-8";
 import { chartForecastBotDueAt, chartForecastBotLine } from "./chartForecastBot.js?v=20261210-8";
-import { RankingEngine } from "./ranking.js?v=20261210-9";
-import { FiveSecondsEngine, fiveSecondsCategories } from "./fiveSeconds.js?v=20261210-9";
-import { ClockEngine } from "./clock.js?v=20261210-9";
-import { PokemonEngine, pokemonAuctionCanBid, pokemonCandidates, typeRaceCandidates } from "./pokemon.js?v=20261210-10";
+import { RankingEngine } from "./ranking.js?v=20261210-11";
+import { FiveSecondsEngine, fiveSecondsCategories } from "./fiveSeconds.js?v=20261210-11";
+import { ClockEngine } from "./clock.js?v=20261210-11";
+import { PokemonEngine, pokemonAuctionCanBid, pokemonCandidates, typeRaceCandidates } from "./pokemon.js?v=20261210-11";
 import { auctionBattleBotAction, battleTeam } from "./pokemonAuctionBattle.js?v=20261123-10";
 import { auctionDuelNeedsBot } from "./pokemonAuctionDuel.js?v=20261123-10";
 import { auctionBotBidLimit } from "./pokemonAuctionBot.js?v=20261123-16";
-import { WavelengthEngine } from "./wavelength.js?v=20261210-10";
-import { QuizEngine, questionById } from "./quiz.js?v=20261210-9";
+import { WavelengthEngine } from "./wavelength.js?v=20261210-11";
+import { QuizEngine, questionById } from "./quiz.js?v=20261210-11";
 import { MathematicsEngine } from "./mathematics.js?v=20261210-9";
 import { MarkerEngine } from "./marker.js?v=20261210-9";
 import { SequenceEngine, markSequenceReady, timeoutSequenceCreation } from "./sequence.js?v=20261210-9";
@@ -32,24 +32,25 @@ import { FamilyEngine } from "./family.js?v=20261210-9";
 import { WordChainEngine, wordChainBotWord } from "./wordChain.js?v=20261210-9";
 import { CharadesEngine } from "./charades.js?v=20261210-9";
 import { HangmanEngine, hangmanWordBank } from "./hangman.js?v=20261210-9";
-import { NumberMysteryEngine } from "./numberMystery.js?v=20261210-10";
+import { NumberMysteryEngine } from "./numberMystery.js?v=20261210-11";
 import { UniqueAnswerEngine } from "./uniqueAnswer.js?v=20261210-9";
-import { LiarEngine } from "./liar.js?v=20261210-10";
-import { FalseMessageEngine } from "./falseMessage.js?v=20261210-10";
-import { SecretRuleEngine } from "./secretRule.js?v=20261210-10";
-import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261210-9";
-import { LyricsEngine } from "./lyrics.js?v=20261210-9";
-import { PopularityEngine } from "./popularity.js?v=20261210-10";
-import { SongSpotEngine } from "./deferredMusicModes.js?v=20261210-9";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261210-10";
+import { LiarEngine } from "./liar.js?v=20261210-11";
+import { FalseMessageEngine } from "./falseMessage.js?v=20261210-11";
+import { SecretRuleEngine } from "./secretRule.js?v=20261210-11";
+import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261210-11";
+import { LyricsEngine } from "./lyrics.js?v=20261210-11";
+import { PopularityEngine } from "./popularity.js?v=20261210-11";
+import { SongSpotEngine } from "./deferredMusicModes.js?v=20261210-11";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261210-11";
 import { cupTossBotAction, cupTossMode } from "./cupToss.js?v=20261210-9";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
 import { GUESS_PEOPLE_MODE } from "./guessPeople.js?v=20261210-9";
-import { MinecraftEngine, minecraftBotAnswer } from "./minecraft.js?v=20261210-10";
+import { MinecraftEngine, minecraftBotAnswer } from "./minecraft.js?v=20261210-11";
 import { serverNow } from "./firebase.js?v=20261210-9";
 import { gameMomentKey } from "./roomLifecycle.js";
 import { districtsMode, planDistrictsBot } from "./districts.js?v=20261210-10";
+import { studioMode, planStudioBot } from "./wordStudio.js?v=20261210-11";
 import { hangmanBotLetter, numberMysteryBotAction, randomBotChoice, sequenceBotGuess, shuffledBotChoices } from "./botDeduction.js?v=20261210-9";
 
 const playersOf = room => Array.isArray(room?.players) ? room.players : Object.keys(room?.players || {});
@@ -86,6 +87,7 @@ export function botActor(room) {
   const bots = botsOf(room);
   if (!game || !bots.length) return "";
   if (room.gameMode===districtsMode) return !game.finished&&game.stage!=="travel"&&bots.includes(game.currentUid)?game.currentUid:"";
+  if (room.gameMode===studioMode) return !game.finished&&["choose","consonant"].includes(game.stage)&&bots.includes(game.currentUid)?game.currentUid:"";
   if (room.gameMode === chartForecastMode) {
     if (game.phase !== "chart-draw" || serverNow() >= game.phaseEndsAt) return "";
     return bots.filter(uid => game.players.includes(uid) && isMissing(game.forecasts,uid))
@@ -539,6 +541,13 @@ export function botMutation(room) {
   }
   const settings = room.settings || {};
   const correct = () => botShouldBeCorrect(room, bot);
+  if (room.gameMode===studioMode) {
+    if(!bot||serverNow()>=game.phaseEndsAt||!planStudioBot(game,botDifficulty(room,bot).id)) return null;
+    return g=>{
+      const decision=planStudioBot(g,botDifficulty(room,bot).id);
+      if(decision) return BoardEngine.action(g,bot,decision.action,decision.payload,players,settings);
+    };
+  }
   if (room.gameMode===districtsMode) {
     if (!bot || serverNow()>=game.phaseEndsAt) return null;
     return g=>{

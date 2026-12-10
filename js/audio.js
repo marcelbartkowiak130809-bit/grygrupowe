@@ -361,6 +361,11 @@ export const Audio = {
   },
   play(name) {
     if (!started || settings.muted || settings.sfxVolume === 0) return;
+    if (name==="studioPeg") return noise(.026,settings.sfxVolume*.23,undefined,2600);
+    if (name==="studioStop") return sequence([[180,.09,"triangle",.4],[439,.13,"sine",.27]],46);
+    if (name==="studioLetter") return sequence([[523,.07,"triangle",.3],[784,.14,"sine",.37]],63);
+    if (name==="studioMiss") return sequence([[225,.13,"triangle",.34],[162,.19,"triangle",.26]],85);
+    if (name==="studioWin") return sequence([[392,.12,"triangle",.31],[494,.11,"triangle",.31],[587,.12,"sine",.37],[784,.35,"triangle",.38]],92);
     if (name === "minecraftCorrect") return sequence([[392,.06,"square",.28],[523,.07,"triangle",.38],[784,.16,"sine",.32]],52);
     if (name === "minecraftWrong") return sequence([[220,.08,"square",.28],[174,.12,"sawtooth",.24],[130,.18,"triangle",.22]],58);
     if (name === "minecraftReveal") { percussion("snap"); return sequence([[262,.05,"square",.22],[392,.07,"triangle",.28],[523,.12,"sine",.3]],56); }

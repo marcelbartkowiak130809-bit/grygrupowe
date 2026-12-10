@@ -1,6 +1,6 @@
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261210-9";
-import { Audio } from "./audio.js";
+import { Audio } from "./audio.js?v=20261210-11";
 import { alternativeSketchSuggestion, openSketch, reviewDrawing, sketchInkLimits, sketchSuggestion } from "./flashSketch.js?v=20261209-5";
 
 const inkDrafts = new WeakMap();

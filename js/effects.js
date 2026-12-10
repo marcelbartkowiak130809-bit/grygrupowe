@@ -1,4 +1,4 @@
-import { Audio } from "./audio.js";
+import { Audio } from "./audio.js?v=20261210-11";
 
 const played = new Set();
 const themes = {

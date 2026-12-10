@@ -1,5 +1,5 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { hasGamePass } from "./gamePasses.js?v=20261210-10";
+import { hasGamePass } from "./gamePasses.js?v=20261210-11";
 
 export const falseMessageDefaults = { rounds: 0, answerTime: 30, voteTime: 25, categories: ["all"] };
 

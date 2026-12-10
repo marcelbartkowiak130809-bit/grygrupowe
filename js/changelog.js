@@ -20,6 +20,12 @@ function unlockedModeChanges(now = Date.now()) {
 function buildChangelogEntries(now = Date.now()) {
   return [
     {
+      version: "v5.15.164",
+      date: "2026-12-10",
+      title: "Studio Haseł",
+      changes: ["Zakręć tarczą w studiu, wybieraj litery i odgadnij hasło przed innymi. W puli jest 100 polskich haseł z 10 kategorii."],
+    },
+    {
       version: "v5.15.163",
       date: "2026-12-10",
       title: "Dzielnice 3D",

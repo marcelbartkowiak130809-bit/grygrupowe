@@ -1,7 +1,7 @@
-import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261210-9";
-import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261210-9';
+import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261210-11";
+import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261210-11';
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
-import { Audio } from "./audio.js?v=20261201-1";
+import { Audio } from "./audio.js?v=20261210-11";
 import { bindSongSpotSharing } from './songSpotShare.js?v=20261013-1';
 let disposeSongSpotSharing = () => {};
 export function stopSongSpotSharing() { disposeSongSpotSharing(); disposeSongSpotSharing = () => {}; }

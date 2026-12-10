@@ -1,4 +1,4 @@
-import { newBoardCovers } from "./newBoardCovers.js?v=20261210-10";
+import { newBoardCovers } from "./newBoardCovers.js?v=20261210-11";
 import { escapeHtml } from "./utils.js?v=20261210-9";
 import { journeyPerson } from "./alexJourney.js?v=20261210-9";
 

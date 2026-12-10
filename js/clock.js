@@ -1,6 +1,6 @@
 import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { Audio } from "./audio.js";
-import { Effects } from "./effects.js";
+import { Audio } from "./audio.js?v=20261210-11";
+import { Effects } from "./effects.js?v=20261210-11";
 
 let timerId;
 let lastCountdown;

@@ -1,7 +1,7 @@
 import { letterPoints, letterPremium, letterTableInfo, previewLetterPlay, tableAlphabet, tableCenter, tableSize } from "./letterTable.js?v=20261123-21";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261210-9";
-import { Audio } from "./audio.js?v=20261201-1";
+import { Audio } from "./audio.js?v=20261210-11";
 import { serverNow } from "./firebase.js?v=20261210-9";
 
 const views=new WeakMap();

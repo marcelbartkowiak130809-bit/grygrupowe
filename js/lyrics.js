@@ -1,6 +1,6 @@
 import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { isMusicTrackInRegion, musicCategories, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261210-9";
-import { Audio } from "./audio.js?v=20261201-1";
+import { isMusicTrackInRegion, musicCategories, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261210-11";
+import { Audio } from "./audio.js?v=20261210-11";
 
 import { lyricsPreviewSync } from '../content/lyricsPreviewSync.js?v=20261117-10';
 import { validLyricsSync, lyricsVisibleWordCount } from './lyricsSync.js?v=20261117-10';
