@@ -80,6 +80,14 @@ body:has(.songspot-in-game){display:flow-root}
 .songspot-page .songspot-result-track{max-width:none;padding:7px 10px}
 .songspot-page .songspot-result-guess{overflow-wrap:anywhere}
 .songspot-page .songspot-result audio{height:42px}
+@media(min-width:901px) and (min-height:640px){
+  .songspot-page.songspot-in-game:has(.songspot-result) .songspot-layout{row-gap:14px}
+  .songspot-page.songspot-in-game .songspot-result{
+    gap:clamp(12px,1.9dvh,17px);
+    padding-block:clamp(20px,3.2dvh,28px);
+  }
+  .songspot-page.songspot-in-game .songspot-result-track{padding-block:11px}
+}
 .songspot-result-extras{position:relative;font-size:12px}
 .songspot-result-extras summary{cursor:pointer;color:var(--muted);padding:4px 0}
 .songspot-result-extras:not([open])> :not(summary){display:none}
