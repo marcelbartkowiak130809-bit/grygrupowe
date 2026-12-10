@@ -4,7 +4,7 @@ import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261208-13";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
 import { cityBotWriting } from "./cityCountryBot.js?v=20261210-3";
-import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261210-3";
+import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261210-5";
 
 export const cityStopOptions = [
   ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],

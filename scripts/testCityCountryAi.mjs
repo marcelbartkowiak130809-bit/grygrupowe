@@ -9,8 +9,8 @@ const game = {
   ...createCityCountryGame(players,{cityCategoryIds:["country","city","animal"]},0),
   siteGameId:"GAMEABC123", phase:"city-review", round:1, letters:["W"], phaseEndsAt:30000,
   answers:{
-    host:{country:"Węgry", city:"W", animal:"Werweta"},
-    guest:{country:"Włochy", city:"Europa", animal:"werweta"},
+    host:{country:"Węgry", city:"W", animal:"Wydra olbrzymia"},
+    guest:{country:"Włochy", city:"Europa", animal:"wydra olbrzymia"},
   },
 };
 
@@ -22,18 +22,20 @@ function request() {
 }
 
 test("the dictionary, invalid entries and case duplicates stay out of Workers AI", async t=>{
-  assert.deepEqual(cityAiCandidates(game,players).map(({value})=>value),["Werweta"]);
+  assert.deepEqual(cityAiCandidates(game,players).map(({value})=>value),["Wydra olbrzymia"]);
+  const withLocalHint = {...game, answers:{...game.answers,guest:{animal:"Werweta"}}};
+  assert.deepEqual(cityAiCandidates(withLocalHint,players).map(({value})=>value),["Wydra olbrzymia"]);
   t.mock.method(globalThis,"fetch",async url=>String(url).includes("identitytoolkit")
     ? Response.json({users:[{localId:"host"}]})
     : Response.json({gameState:game, status:"playing", gameMode:"panstwa-miasta", hostUid:"host", players:{host:{},guest:{}}}));
   const result = await onRequestPost({request:request(),env:{AI:{run:async (_,params)=>{
-    assert.deepEqual(JSON.parse(params.messages[1].content),[{index:0,category:"Zwierzę",answer:"Werweta"}]);
+    assert.deepEqual(JSON.parse(params.messages[1].content),[{index:0,category:"Zwierzę",answer:"Wydra olbrzymia"}]);
     return {choices:[{message:{content:JSON.stringify({hints:[
-      {index:0,status:"fits",profanity:false,description:"Afrykańska małpa."},
+      {index:0,status:"fits",profanity:false,description:"Południowoamerykański ssak wodny."},
       {index:999,status:"fits",profanity:false,description:"Pomiń."},
     ]})}}]};
   }}}});
-  assert.deepEqual(await result.json(),{hints:{[cityAiHintKey("animal","Werweta")]:{status:"fits",description:"Afrykańska małpa."}}});
+  assert.deepEqual(await result.json(),{hints:{[cityAiHintKey("animal","Wydra olbrzymia")]:{status:"fits",description:"Południowoamerykański ssak wodny."}}});
   const unavailable = await onRequestPost({request:request(),env:{AI:{run:async()=>{throw new Error("Quota");}}}});
   assert.equal(unavailable.status,503);
   assert.deepEqual(await unavailable.json(),{hints:{},reason:"model_unavailable"});

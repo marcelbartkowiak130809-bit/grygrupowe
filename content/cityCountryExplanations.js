@@ -27,6 +27,25 @@ Gra drużynowa w skojarzenia do nazw agentów.|Tajniacy
 Gra planszowa ze zbijaniem pionków po przekątnej.|Warcaby
 Gra o budowaniu połączeń kolejowych.|Wsiąść do pociągu
 Kooperacyjna gra o szukaniu skarbów na tonącej wyspie.|Zakazana wyspa
+Gra o zarządzaniu wodą i budowaniu zapór.|Barrage
+Gra karciana o sadzeniu i wymienianiu fasoli.|Fasolki|Bohnanza
+Gra kooperacyjna o zarządzaniu miastem podczas wielkiego mrozu.|Frostpunk Gra planszowa
+Kampanijna gra planszowa z taktycznymi starciami w świecie fantasy.|Gloomhaven
+Gra kooperacyjna, w której gracze powstrzymują klasyczne filmowe potwory.|Horrified
+Gra strategiczna inspirowana celtycką mitologią i walką klanów.|Inis
+Gra o handlu na bazarze i przemieszczaniu się po jego polach.|Istanbul
+Gra karciana o wymianie i sprzedaży towarów dla dwóch osób.|Jaipur
+Zabawa w odgadywanie haseł pokazywanych gestem lub rysunkiem.|Kalambury
+Gra o przesuwaniu korytarzy i docieraniu do skarbów.|Labirynt
+Gra o tworzeniu siedliska dla rozmaitych gatunków ptaków.|Na skrzydłach|Wingspan
+Gra o przetrwaniu na statku kosmicznym z obcymi stworzeniami.|Nemesis
+Gra wyścigowa z żółwiami, których kolory są ukryte przed rywalami.|Pędzące żółwie
+Przygodowa gra planszowa z bohaterami i podróżą po krainie fantasy.|Talisman|Talisman Magia i Miecz
+Gra o ewakuacji odkrywców z tonącej wyspy.|Ucieczka z Atlantydy
+Wykreślanka losowanych liczb, w której uzupełnia się wzór na karcie.|Bingo
+Gra słowna o układaniu wyrazów z liter na punktowanej planszy.|Scrabble
+Gra kooperacyjna, w której zespół powstrzymuje rozprzestrzenianie się chorób.|Pandemic|Pandemia
+Gra detektywistyczna polegająca na ustaleniu sprawcy, miejsca i narzędzia zbrodni.|Cluedo|Clue
 `,
   myth:`
 Grecka bogini mądrości i patronka Aten.|Atena
@@ -61,6 +80,29 @@ Nordycki bóg piorunów, właściciel młota Mjöllnir.|Thor
 Grecki heros, który pokonał Minotaura.|Tezeusz
 Rzymska bogini miłości i piękna.|Wenus
 Grecki władca bogów, kojarzony z piorunem.|Zeus
+Mityczna postać o wężowatych włosach, należąca do grupy sióstr Meduzy.|Gorgona|Steno|Euryale
+Bohaterka greckiego mitu, przemieniona w krowę.|Io
+Rzymski bóg początków i przejść, przedstawiany z dwiema twarzami.|Janus
+Jednooki olbrzym z mitologii greckiej.|Kyklop|Cyklop|Polifem
+Grecka postać mitologiczna związana z opowieścią o Zeusie pod postacią łabędzia.|Leda
+Bohater greckiego mitu, który zakochał się we własnym odbiciu.|Narcyz
+Grecka bogini podziemi, córka Demeter.|Persefona
+Brat Remusa i legendarny założyciel Rzymu.|Romulus
+Legendarny bliźniak Romulusa, wychowywany z nim przez wilczycę.|Remus
+Mityczna istota łącząca cechy człowieka i lwa.|Sfinks
+Greckie uosobienie nieba, ojciec tytanów.|Uranos
+Nordycki bóg kojarzony m.in. z łucznictwem i jazdą na nartach.|Ullr
+Nordycka postać wybierająca wojowników poległych w bitwie.|Walkiria
+Greckie uosobienie zachodniego wiatru.|Zefir
+Grecka bogini rolnictwa i plonów.|Demeter
+Grecki posłaniec bogów, przedstawiany ze skrzydlatymi sandałami.|Hermes
+Egipski bóg związany z mumifikacją, przedstawiany z głową szakala.|Anubis
+Egipski bóg słońca.|Ra|Re
+Egipska bogini przedstawiana z głową kotki albo jako kotka.|Bastet
+Egipska bogini związana z magią i macierzyństwem.|Izyda
+Egipski bóg zaświatów, mąż Izydy.|Ozyrys
+Olbrzymi wilk znany z mitologii nordyckiej.|Fenrir
+Wąż otaczający świat ludzi w mitologii nordyckiej.|Jormungand|Jörmungandr
 `,
   iceCream:`
 Tropikalny smak na bazie ananasa.|Ananasowe
@@ -93,6 +135,21 @@ Fioletowy smak na bazie słodkiego pochrzynu.|Ube
 Klasyczny smak lodów z nutą wanilii.|Waniliowe|Wanilia
 Owocowy smak często łączący słodycz z kwaskiem.|Wiśniowe|Wiśnia
 Herbaciany smak, często przygotowywany z matchą.|Zielona herbata
+Smak lodów łączący dynię z aromatem cynamonu.|Dynia z cynamonem
+Owocowy smak lodów nawiązujący do mieszanki tropikalnych owoców.|Egzotyczne owoce
+Smak lodów z nutą orzeszków ziemnych.|Fistaszkowe|Z masłem orzechowym
+Intensywnie kakaowy smak lodów z gorzkiej czekolady.|Gorzka czekolada
+Smak lodów na bazie herbaty lub jej naparu.|Herbaciane|Earl Grey|Matcha
+Smak lodów inspirowany kremem typu Irish cream.|Irlandzka śmietanka
+Cytrusowy smak lodów z limonki.|Limonkowe|Limonka
+Smak lodów inspirowany nugatem z orzechami.|Nugatowe|Nugat
+Smak lodów z nutą orzechów.|Orzechowe
+Smak lodów z dodatkiem ciemnych herbatników nadziewanych kremem.|Oreo
+Cytrusowy smak lodów z pomarańczy.|Pomarańczowe
+Kwiatowy smak lodów aromatyzowanych różą.|Różane
+Smak lodów inspirowany włoskim deserem z żółtek i cukru.|Zabajone|Zabaione
+Smak lodów przypominający watę cukrową.|Wata cukrowa
+Smak lodów nawiązujący do karmelizowanego cukru i waniliowego kremu.|Crème brûlée
 `,
   country:`
 Państwo w Europie Środkowej.|Polska|Czechy|Słowacja|Austria|Węgry|Niemcy|Szwajcaria|Liechtenstein
@@ -127,6 +184,18 @@ Państwo wyspiarskie na Pacyfiku.|Nowa Zelandia|Fidżi|Samoa|Tonga|Vanuatu|Nauru
 Państwo zajmujące kontynent australijski i pobliskie wyspy.|Australia
 Państwo zajmujące wschodnią część Nowej Gwinei i inne wyspy.|Papua-Nowa Gwinea
 Państwo wyspiarskie położone na zachód od Wielkiej Brytanii.|Republika Irlandii
+Państwo wyspiarskie w środkowej części Morza Śródziemnego.|Republika Malty
+Państwo w Afryce Środkowej ze stolicą w Brazzaville.|Republika Konga|Kongo
+Państwo w Afryce Środkowej ze stolicą w Kinszasie.|DR Konga|Kongo-Kinszasa
+Państwo wyspiarskie w Zatoce Gwinejskiej.|Wyspy Świętego Tomasza i Książęca|Sao Tome i Principe
+Państwo wyspiarskie na Atlantyku na zachód od Afryki.|Cabo Verde|Republika Zielonego Przylądka|Wyspy Zielonego Przylądka
+Państwo wyspiarskie na Karaibach ze stolicą w Saint John’s.|Antigua i Barbuda
+Państwo wyspiarskie na Karaibach ze stolicą w Basseterre.|Saint Kitts i Nevis
+Państwo wyspiarskie na Karaibach ze stolicą w Kingstown.|Saint Vincent i Grenadyny
+Państwo wyspiarskie na zachodnim Pacyfiku.|Mikronezja|Sfederowane Stany Mikronezji
+Państwo w Azji Południowo-Wschodniej ze stolicą w Dili.|Timor-Leste
+Państwo nad Zatoką Perską ze stolicą w Abu Zabi.|ZEA
+Państwo w środkowej Europie nazywane w skrócie RFN.|Republika Federalna Niemiec|RFN
 `,
   city:`
 Stolica Polski nad Wisłą.|Warszawa
@@ -246,6 +315,37 @@ Stolica Australii, położona w głębi lądu między Sydney a Melbourne.|Canber
 Miasto w południowej Afryce, położone przy Górze Stołowej.|Kapsztad
 Marokańskie miasto portowe nad Atlantykiem, największe w kraju.|Casablanca
 Miasto na Bliskim Wschodzie z miejscami ważnymi dla judaizmu, chrześcijaństwa i islamu.|Jerozolima
+Miasto w województwie dolnośląskim.|Oleśnica|Oława|Świdnica|Dzierżoniów|Polkowice|Strzelin|Trzebnica|Wołów|Złotoryja
+Miasto w województwie wielkopolskim.|Krotoszyn|Kępno|Kościan|Rawicz|Wolsztyn|Wągrowiec|Śrem|Gostyń|Pleszew|Oborniki|Chodzież
+Miasto w województwie mazowieckim.|Otwock|Piaseczno|Płońsk|Pułtusk|Garwolin|Grójec|Grodzisk Mazowiecki|Legionowo|Mińsk Mazowiecki|Wyszków|Żuromin
+Miasto w województwie małopolskim.|Brzesko|Chrzanów|Gorlice|Limanowa|Myślenice|Proszowice|Rabka-Zdrój|Wadowice
+Miasto w województwie śląskim.|Będzin|Czeladź|Jaworzno|Knurów|Lubliniec|Mikołów|Piekary Śląskie|Pszczyna|Ruda Śląska|Siemianowice Śląskie|Żory
+Miasto w województwie pomorskim.|Bytów|Człuchów|Kartuzy|Kościerzyna|Kwidzyn|Lębork|Pelplin|Pruszcz Gdański|Reda|Rumia|Sztum
+Miasto w województwie podkarpackim.|Leżajsk|Łańcut|Mielec|Nisko|Przeworsk|Ropczyce|Ustrzyki Dolne
+Miasto w województwie warmińsko-mazurskim.|Bartoszyce|Braniewo|Działdowo|Gołdap|Kętrzyn|Nidzica|Olecko|Pisz|Szczytno
+Miasto w województwie lubelskim.|Biłgoraj|Hrubieszów|Janów Lubelski|Krasnystaw|Kraśnik|Łęczna|Opole Lubelskie|Radzyń Podlaski|Świdnik|Tomaszów Lubelski
+Miasto w województwie łódzkim.|Aleksandrów Łódzki|Brzeziny|Głowno|Kutno|Łask|Łowicz|Opoczno|Poddębice|Rawa Mazowiecka|Stryków|Zduńska Wola
+Miasto w województwie kujawsko-pomorskim.|Aleksandrów Kujawski|Brodnica|Chełmno|Golub-Dobrzyń|Lipno|Mogilno|Nakło nad Notecią|Rypin|Świecie|Wąbrzeźno|Żnin
+Miasto w województwie zachodniopomorskim.|Białogard|Choszczno|Goleniów|Gryfice|Gryfino|Kamień Pomorski|Pyrzyce|Sławno|Wałcz
+Miasto w województwie lubuskim.|Kostrzyn nad Odrą|Krosno Odrzańskie|Lubsko|Międzyrzecz|Słubice|Sulęcin|Świebodzin|Żagań
+Miasto w województwie podlaskim.|Grajewo|Kolno|Mońki|Sejny|Siemiatycze|Sokółka|Wysokie Mazowieckie|Zambrów
+Miasto w województwie opolskim.|Głubczyce|Głuchołazy|Krapkowice|Namysłów|Olesno|Prudnik|Strzelce Opolskie
+Miasto w województwie świętokrzyskim.|Jędrzejów|Końskie|Opatów|Pińczów|Skarżysko-Kamienna|Staszów|Suchedniów|Włoszczowa
+Duże miasto nad Bosforem, położone w Europie i Azji.|Istambuł|Istanbul
+Miasto we Francji, stolica historycznego regionu Burgundii.|Dijon
+Miasto w Szkocji nad rzeką Clyde.|Glasgow
+Portowe miasto na północy Anglii, nad rzeką Mersey.|Liverpool
+Miasto w Hiszpanii nad Morzem Śródziemnym.|Alicante|Malaga
+Miasto w południowej Hiszpanii, znane z pałacu Alhambra.|Granada
+Miasto w północnych Włoszech.|Bergamo|Brescia|Bolonia|Modena|Parma|Padwa|Werona
+Miasto w Japonii, które było siedzibą cesarza przed Tokio.|Kioto|Kyoto
+Miasto w japońskim regionie Kansai, nad zatoką o tej samej nazwie.|Osaka
+Miasto w Japonii, na wyspie Hokkaido.|Sapporo
+Stolica Ghany nad Zatoką Gwinejską.|Akra|Accra
+Stolica Etiopii.|Addis Abeba
+Stolica Madagaskaru, położona w głębi wyspy.|Antananarywa|Antananarivo
+Stolica Dominikany.|Santo Domingo
+Stolica Trynidadu i Tobago.|Port-of-Spain
 `,
   animal:`
 Mały lis pustynny o dużych uszach.|Fenek
@@ -404,6 +504,38 @@ Owad, którego niektóre gatunki tworzą wielkie roje żerujące na roślinach.|
 Owad o twardych pokrywach osłaniających skrzydła.|Chrząszcz|Żuk
 Mały latający owad z jedną parą skrzydeł.|Mucha|Mucha domowa
 Długi, beznogi bezkręgowiec pomagający mieszać i napowietrzać glebę.|Dżdżownica
+Ssak morski z rodziny łasicowatych, który rozbija muszle kamieniami.|Wydra morska|Kałan morski
+Ssak z rodziny łasicowatych, żyjący m.in. nad polskimi rzekami i jeziorami.|Wydra europejska
+Pstro ubarwiony ptak z dużym dziobem z lasów Ameryki Środkowej.|Tukan tęczodzioby
+Afrykańska małpa z rodzaju koczkodanów zielonych.|Werweta|Werweta południowa
+Ryba morska o wydłużonym, srebrzystym ciele.|Elops
+Wielbłąd z jednym garbem.|Dromader|Wielbłąd jednogarbny
+Wielbłąd z dwoma garbami.|Baktrian|Wielbłąd dwugarbny
+Ptak wodny o dziobie zakończonym haczykiem, który nurkuje za rybami.|Kormoran czarny
+Czarno-biały ptak morski z barwnym dziobem w okresie lęgowym.|Maskonur zwyczajny|Maskonur
+Mały ptak nadrzeczny o niebiesko-pomarańczowym upierzeniu.|Zimorodek zwyczajny
+Wędrowny ptak, który żywi się głównie owadami i poluje w locie.|Jerzyk zwyczajny
+Duży ptak z rodziny czaplowatych o białym upierzeniu.|Czapla biała
+Ptak drapieżny o charakterystycznym białym ogonie u dorosłych osobników.|Bielik zwyczajny
+Sowa o jasnej szlarze w kształcie serca.|Płomykówka zwyczajna|Płomykówka
+Ptak drapieżny, który nurkując osiąga bardzo dużą prędkość.|Sokół wędrowny
+Drapieżna ryba słodkowodna o wydłużonym ciele i szerokim pysku.|Szczupak pospolity
+Ryba często hodowana w stawach, kojarzona z wigilijnym stołem.|Karp zwyczajny
+Ryba o wydłużonym ciele, która rozmnaża się w Morzu Sargassowym.|Węgorz europejski
+Drapieżna ryba słodkowodna z poprzecznymi pręgami na bokach.|Okoń pospolity
+Nieduży ssak, którego futro zimą może stawać się białe.|Gronostaj europejski
+Drapieżny ssak z pręgowanym futrem zamieszkujący wyspę Sumatrę.|Tygrys sumatrzański
+Drapieżny ssak o grubym białym futrze żyjący w Arktyce.|Niedźwiedź polarny
+Australijski torbacz kopiący nory, o krępej budowie ciała.|Wombat tasmański
+Mały australijski torbacz z rodziny kangurowatych.|Kuoka krótkoogonowa|Kuoka
+Duży żółw lądowy z archipelagu Galapagos.|Żółw słoniowy
+Mała jaszczurka hodowana w terrariach, często z plamistym wzorem na skórze.|Gekon lamparci
+Płaz o czarnej skórze z żółtymi lub pomarańczowymi plamami.|Salamandra plamista
+Płaz zachowujący w dorosłości zewnętrzne skrzela.|Aksolotl meksykański|Aksolotl
+Duży chrząszcz, którego samce mają wyrostek przypominający róg.|Rohatyniec nosorożec
+Owad, którego odnóża i ciało przypominają fragmenty liści.|Liściec
+Zwierzę z grupy mięczaków z muszlą o spiralnym kształcie.|Winniczek|Ślimak winniczek
+Lądowy skorupiak, który potrafi zwinąć się w kulkę.|Kulanka pospolita
 `,
   plant:`
 Drzewo iglaste, często wybierane na choinkę.|Jodła|Świerk
@@ -484,6 +616,33 @@ Wiecznie zielony krzew o liściach używanych jako przyprawa do zup i sosów.|Wa
 Wysoka roślina zbożowa o ziarnach dojrzewających w kolbach.|Kukurydza
 Zboże wykorzystywane m.in. do produkcji kaszy pęczak.|Jęczmień
 Roślina o jadalnych nasionach, z których powstaje kasza gryczana.|Gryka
+Drzewo lub krzew z rodziny bobowatych, często o drobnych kwiatach w kwiatostanach.|Akacja
+Warzywo tworzące cebulę o warstwowej budowie.|Cebula zwyczajna|Cebula
+Roślina dyniowata uprawiana dla okazałych owoców.|Dynia
+Drzewo, którego owoc jest sprzedawany jako kaki lub persymona.|Hurma|Hurma wschodnia
+Roślina z rodziny kapustowatych, uprawiana także w ogrodach skalnych.|Ubiorek
+Nazwa używana wobec różnych roślin z rodziny astrowatych.|Złocień
+Co roku zrzuca igły na zimę, w przeciwieństwie do większości drzew iglastych.|Modrzew europejski
+Drzewo o długich igłach, uprawiane też jako roślina ozdobna.|Sosna czarna
+Drzewo o wachlarzowatych liściach, które żółkną jesienią.|Miłorząb dwuklapowy|Ginkgo biloba
+Pnącze o zdrewniałych łodygach, uprawiane dla zwisających gron kwiatów.|Glicynia chińska|Wisteria
+Pnącze o dużych kwiatach, często sadzone przy pergolach.|Powojnik
+Roślina ozdobna o dużych liściach, które u wielu odmian mają kolorowy rysunek.|Koleus
+Roślina doniczkowa o grubych pędach i pierzasto złożonych liściach.|Zamiokulkas zamiolistny
+Pnącze doniczkowe o woskowatych kwiatach, u części gatunków pachnących.|Hoya|Hoja
+Roślina o liściach z charakterystycznymi nacięciami i otworami.|Monstera dziurawa
+Roślina doniczkowa z długimi, często biało-zielonymi liśćmi.|Zielistka Sternberga
+Paprotka uprawiana w domu, o długich, pierzastych liściach.|Nefrolepis
+Roślina o ozdobnych, często wzorzystych liściach.|Kalatea
+Sukulent o grubych liściach, popularny jako drzewko szczęścia.|Grubosz jajowaty|Drzewko szczęścia
+Sukulent o liściach ułożonych w rozetę.|Echeweria|Eszeweria
+Roślina wodna o liściach pływających po powierzchni.|Grzybień biały|Lilia wodna
+Jadalna roślina kapustowata uprawiana dla pędów i liści o lekko pieprznym smaku.|Rukola|Rokietta siewna
+Zioło przyprawowe z delikatnymi, nitkowatymi liśćmi.|Koper ogrodowy
+Bylina o aromatycznych liściach, popularna w kuchni śródziemnomorskiej.|Lebiodka pospolita
+Bylina sadzona w ogrodach dla żółtych lub pomarańczowych kwiatów.|Dzielżan
+Krzew ozdobny obsypujący się wiosną drobnymi kwiatami.|Tawuła
+Drzewo owocowe o ciemnofioletowych, wydłużonych owocach jednej z popularnych odmian.|Śliwa węgierka
 `,
   name:`
 Imię żeńskie pochodzenia hebrajskiego.|Anna|Ewa|Maria|Hanna|Joanna|Elżbieta
@@ -595,6 +754,24 @@ Zdrobnienie od imienia Halina.|Halinka
 Zdrobnienie od imienia Iwona.|Iwonka
 Zdrobnienie od imienia Henryk.|Henio
 Zdrobnienie od imienia Grzegorz.|Grzesiek
+Męskie imię, od którego pochodzi zdrobnienie Alek.|Aleksy
+Żeńskie imię spotykane w Polsce i w innych krajach europejskich.|Adelina
+Męskie imię pochodzenia łacińskiego, związane z rodem Aureliuszy.|Aureliusz
+Żeńskie imię występujące również w międzynarodowej pisowni Claudia.|Klaudia|Claudia
+Męskie imię, które po włosku przybiera formę Carlo.|Carlo
+Żeńskie imię używane w polszczyźnie także w krótszej formie Ewelinka.|Ewelinka
+Polskie zdrobnienie imienia Mikołaj.|Mikołajek|Mikuś
+Polskie zdrobnienie imienia Aleksandra.|Olka
+Polskie zdrobnienie imienia Katarzyna.|Kaśka|Katarzynka
+Polskie zdrobnienie imienia Agnieszka.|Agniesia
+Polskie zdrobnienie imienia Barbara.|Basieńka
+Polskie zdrobnienie imienia Gabriela.|Gabi
+Polskie zdrobnienie imienia Jadwiga.|Jadzia
+Polskie zdrobnienie imienia Weronika.|Wera
+Polskie zdrobnienie imienia Zuzanna.|Zuza|Zuzia
+Polskie zdrobnienie imienia Wojciech.|Wojtuś
+Męskie imię używane m.in. w krajach anglojęzycznych.|Aaron|Austin|Cameron|Ethan|Harvey|Jack|Jasper|Liam|Logan|Noah|Owen|Ryan|Wyatt
+Żeńskie imię używane m.in. w krajach anglojęzycznych.|Brittany|Hailey|Isabel|Megan|Nancy|Scarlett|Stella|Taylor
 `,
   thing:`
 Naczynie służące do picia.|Filiżanka|Kubek|Szklanka|Kielich
@@ -722,6 +899,32 @@ Przedmiot noszony na palcu jako ozdoba lub symbol.|Pierścionek|Obrączka
 Ozdoba noszona na szyi, często z zawieszką lub koralikami.|Naszyjnik|Wisiorek|Łańcuszek
 Ozdoba noszona na nadgarstku.|Bransoletka
 Ozdoba zakładana na ucho.|Kolczyk|Kolczyki
+Dwukołowy pojazd napędzany pedałami.|Rower
+Stojak z trzema nogami, np. pod aparat.|Trójnóg
+Przyrząd optyczny do obserwacji odległych obiektów.|Luneta|Teleskop
+Przyrząd optyczny do oglądania bardzo małych obiektów.|Mikroskop
+Przyrząd służący do określania kierunków świata.|Kompas|Busola
+Ręczny przyrząd do wytwarzania światła przez spalanie paliwa.|Pochodnia
+Małe naczynie, w którym zwykle podaje się sos.|Sosjerka
+Przyrząd używany do odcedzania wody z makaronu lub warzyw.|Durszlak
+Naczynie z dziobkiem, w którym można zaparzyć herbatę.|Czajniczek|Zaparzacz do herbaty
+Niewielkie naczynie do podlewania lub zraszania roślin.|Spryskiwacz|Zraszacz
+Ręczne narzędzie ogrodowe z zębami, przydatne do spulchniania ziemi.|Motyczka z zębami|Pazurki ogrodnicze
+Narzędzie z metalową częścią roboczą i długim trzonkiem, używane do kopania.|Szpadel
+Narzędzie służące do chwytania lub zaginania drobnych przedmiotów.|Obcęgi
+Narzędzie z ząbkowanym ostrzem do przecinania drewna lub innych materiałów.|Brzeszczot
+Narzędzie z metalową szczęką do obracania nakrętek.|Klucz płaski|Klucz nastawny|Klucz francuski
+Przyrząd do wykonywania otworów w papierze.|Dziurkacz
+Przezroczysta lub papierowa osłona do przechowywania dokumentów.|Koszulka na dokumenty
+Przyrząd do podtrzymywania i mocowania innego przedmiotu.|Uchwyt
+Ozdobny albo ochronny pokrowiec na poduszkę.|Poszewka
+Tkanina wieszana w oknie dla ozdoby lub osłony przed światłem.|Zasłona|Firanka
+Szmatka z miękkiego materiału do wycierania lub sprzątania.|Ściereczka|Mikrofibra
+Kosz lub worek wkładany do odkurzacza na zebrany kurz.|Worek do odkurzacza
+Zabawka na sznurku, która obraca się i wraca do dłoni.|Jo-jo
+Zabawka dla dziecka napędzana odpychaniem się nogami.|Jeździk
+Nakrycie głowy stosowane jako ochrona przed uderzeniem.|Kask
+Przyrząd medyczny służący do pobierania lub podawania płynu.|Strzykawka
 `,
   food:`
 Zupa z buraków o charakterystycznym czerwonym kolorze.|Barszcz|Barszcz czerwony
@@ -872,6 +1075,32 @@ Jadalny owoc o różowej albo czerwonej części wewnętrznej.|Arbuz
 Tropikalny owoc o słodko-kwaśnym miąższu i szorstkiej skórce.|Ananas
 Owoc, którego kremowy miąższ nadaje się m.in. do past i sałatek.|Awokado
 Ryba morska o jasnym mięsie, smażona np. z panierką.|Dorsz
+Potrawa z ryżu zawijanego wraz z dodatkami w płat wodorostów.|Maki|Hosomaki|Futomaki
+Kuliste lub owalne kluski podawane samodzielnie albo z dodatkami.|Knedle
+Małe placki z ciasta smażone na patelni.|Pankejki|Pancakes
+Smażony placek z tartych ziemniaków, podawany z dodatkami.|Placek ziemniaczany
+Pieczone lub smażone ciasto z nadzieniem warzywnym, serowym lub mięsnym.|Empanada|Empanadas|Samosa
+Chrupiący wypiek w kształcie pierścienia, popularny w Krakowie.|Obwarzanek krakowski
+Bułka z otworem w środku, przed pieczeniem krótko gotowana.|Bagel
+Włoskie pierożki z nadzieniem, np. serowym lub mięsnym.|Ravioli|Tortellini
+Mięsne danie z cienkich kawałków obsmażonych na patelni.|Eskalopki
+Danie z mięsa indyka przygotowane w piecu.|Indyk pieczony|Pieczony indyk
+Kawałki korzenia imbiru konserwowane w cukrze.|Imbir kandyzowany
+Potrawka z kurczaka z papryką, kojarzona z kuchnią węgierską.|Paprykarz z kurczaka
+Zupa z suszonego grochu, często z majerankiem i wędzonką.|Zupa grochowa
+Zupa przygotowywana ze świeżych lub suszonych grzybów.|Grzybowa|Zupa grzybowa
+Zupa sporządzana z młodych liści i korzeni buraka.|Zupa z botwiny
+Wietnamska zupa z makaronem ryżowym, ziołami i bulionem.|Pho
+Japońska zupa na bazie pasty z fermentowanej soi.|Zupa miso|Miso shiru
+Smażone danie z makaronu ryżowego, popularne w Tajlandii.|Pad thai
+Warzywna potrawa z Prowansji, zwykle z cukinii, bakłażana i pomidorów.|Ratatouille|Ratatuj
+Sałatka z pomidorów, mozzarelli i bazylii.|Caprese
+Pasta z pieczonego bakłażana, popularna w kuchniach Bliskiego Wschodu.|Baba ghanoush|Baba ganoush
+Deser z bezą, bitą śmietaną i najczęściej świeżymi owocami.|Pavlova
+Deser o zwartej konsystencji, na bazie mleka i płatków lub kaszy.|Kaszka manna|Kasza manna na mleku
+Małe naleśniki lub placki drożdżowe, kojarzone z kuchnią wschodnioeuropejską.|Bliny
+Orzechowa lub sezamowa słodka masa, często krojona w kawałki.|Chałwa
+Chrupiące rurki wypełnione kremem z ricotty, popularne na Sycylii.|Cannoli
 `,
   produce:`
 Owoc z grupy cytrusów.|Cytryna|Limonka|Pomarańcza|Mandarynka|Grejpfrut|Pomelo|Ugli
@@ -928,6 +1157,17 @@ Jadalne nasiona o zielonym wnętrzu, popularne jako przekąska.|Pistacja|Pistacj
 Orzech o zakrzywionym kształcie, używany m.in. do past i deserów.|Nerkowiec|Orzech nerkowca
 Suszone winogrona używane m.in. do wypieków i musli.|Rodzynka|Rodzynki
 Drobny pomidor używany m.in. do sałatek.|Pomidor koktajlowy
+Owoc o zielonkawym miąższu i kwaśnym smaku, uprawiany w Ameryce Południowej.|Lulo|Naranjilla
+Owoc drzewa oliwnego, najczęściej spożywany po przetworzeniu.|Oliwka|Oliwki
+Jadalny owoc niektórych kaktusów, nazywany figą kaktusową.|Opuncja figowa|Opuncja|Figa kaktusowa
+Jadalny owoc nazywany pomidorem drzewiastym.|Tamarillo|Pomidor drzewiasty
+Owoc kaktusa o różowej albo żółtej skórce i miąższu z czarnymi nasionami.|Pitahaya
+Owoc tropikalnego drzewa o kształcie gwiazdy po przekrojeniu.|Oskomian pospolity
+Azjatycki owoc z brązową, łuskowatą skórką.|Salak|Wężowy owoc
+Jadalna bulwa o chrupkim, jasnym miąższu, popularna w Meksyku.|Jicama|Kłębian
+Warzywo liściowe blisko spokrewnione z kapustą pekińską.|Pak choi|Bok choy
+Warzywo kapustne o grubych, jadalnych liściach i zgrubiałych łodygach.|Kapusta chińska
+Korzeń o białym miąższu i ostrym smaku, znany z kuchni japońskiej.|Daikon|Rzodkiew japońska
 `,
   car:`
 Niemiecka marka samochodów.|Audi|BMW|Mercedes|Mercedes-Benz|Volkswagen|Porsche|Opel|Maybach
@@ -957,6 +1197,13 @@ Niemiecka marka produkująca m.in. ciężarówki i autobusy.|MAN
 Włoska marka samochodów dostawczych i ciężarowych.|Iveco
 Szwedzka marka ciężarówek i autobusów.|Scania
 Koreańska marka samochodów kojarzona m.in. z modelami Tivoli i Korando.|SsangYong
+Amerykańska marka samochodów, którą rozwijał koncern Chrysler.|Eagle
+Amerykańska marka kojarzona m.in. z samochodem Fisker Karma.|Fisker
+Brytyjska marka samochodów sportowych i wyścigowych.|Ginetta
+Chińska marka samochodów osobowych i użytkowych.|JAC|JAC Motors
+Brytyjska marka samochodów sportowych znana m.in. z modelu M600.|Noble
+Niemiecka marka samochodów sportowych o stylistyce retro.|Wiesmann
+Serbska marka samochodów produkowanych m.in. na bazie modeli Fiata.|Zastava
 `,
   person:`
 Polski skoczek narciarski.|Adam Małysz|Kamil Stoch|Piotr Żyła|Dawid Kubacki
@@ -1039,6 +1286,11 @@ Piosenkarka znana z utworów The Best i What’s Love Got to Do with It.|Tina Tu
 Amerykańska aktorka, która zagrała główną rolę w filmie Kill Bill.|Uma Thurman
 Amerykańska piosenkarka znana z własnej wersji I Will Always Love You.|Whitney Houston
 Amerykańska aktorka znana m.in. z serialu Euforia i filmów z serii Diuna.|Zendaya
+Polska windsurferka, medalistka igrzysk olimpijskich w Londynie.|Zofia Noceti-Klepacka|Zofia Klepacka
+Polski kompozytor i pianista epoki romantyzmu.|Fryderyk Chopin|Fryderyk Szopen
+Brytyjska badaczka naczelnych, znana z wieloletniej obserwacji szympansów.|Jane Goodall
+Polska podróżniczka i autorka książek, znana też z programów podróżniczych.|Martyna Wojciechowska
+Polski kierowca wyścigowy, który startował w Formule 1.|Robert Kubica
 `,
   sport:`
 Sport drużynowy, w którym piłkę kopie się do bramki rywala.|Piłka nożna|Futbol
@@ -1122,6 +1374,9 @@ Gra zespołowa z piłką i kijem, w której zdobywa się punkty, obiegając bazy
 Gra zespołowa z kijem i piłką, popularna m.in. w Indiach i Anglii.|Krykiet
 Gra polegająca na rzucaniu małymi lotkami do ponumerowanej tarczy.|Rzutki
 Gra z kulami rzucanymi jak najbliżej małej kulki celu.|Bule|Pétanque
+Gra pokrewna siatkówce, w której dłonią odbija się lotkę z piórami.|Indiaca
+Sport polegający na skakaniu przez przeszkody na koniu.|Skoki przez przeszkody
+Zespołowa gra w wodzie, w której rzuca się piłkę do bramki.|Piłka wodna|Waterpolo
 `,
   profession:`
 Projektuje budynki i przestrzenie.|Architekt
@@ -1221,6 +1476,15 @@ Obsługuje pasażerów w pociągu, np. sprawdzając bilety.|Konduktor|Konduktork
 Prowadzi lokomotywę albo zespół trakcyjny.|Maszynistka
 Prowadzi samolot lub inny statek powietrzny.|Pilot samolotu
 Przygotowuje i podaje napoje przy barze.|Barman|Barmanka
+Pracownik sklepu obsługujący kasę i przyjmujący płatności.|Kasjer sklepu
+Osoba projektująca oraz wykonująca przedmioty z metali szlachetnych.|Złotnik|Złotniczka
+Lekarz specjalizujący się w opiece nad noworodkami.|Neonatolog|Neonatolożka
+Specjalista wykonujący zadania techniczne w swojej dziedzinie.|Technik|Techniczka
+Osoba planująca i nadzorująca transport towarów.|Spedytor|Spedytorka
+Osoba projektująca ruch i układy taneczne.|Choreograf|Choreografka
+Osoba zajmująca się doborem i dopasowaniem aparatów słuchowych.|Protetyk słuchu
+Osoba obsługująca kamerę podczas nagrywania filmu lub programu.|Operator kamery|Operatorka kamery
+Osoba zajmująca się pracą pszczół i pozyskiwaniem produktów z ula.|Pszczelarz|Pszczelarka
 `,
   game:`
 Gra z klockowym światem, wydobywaniem surowców i budowaniem.|Minecraft
@@ -1301,6 +1565,23 @@ Gra logiczno-zręcznościowa o łączeniu kolorowych kul.|Zuma
 Seria gier o budowaniu domów i kierowaniu życiem wirtualnych postaci.|The Sims 4|Simsy
 Seria gier rytmicznych o naciskaniu przycisków w odpowiednich momentach utworu.|Guitar Hero
 Gra o budowaniu tras i wyścigach na czas.|Trackmania
+Platformówka o chłopcu uciekającym przez tajemnicze, ponure miejsca.|Inside
+Bijatyka z superbohaterami i przeciwnikami z komiksów DC.|Injustice|Injustice Gods Among Us
+Gra o samotnej podróży przez pustynię w kierunku odległej góry.|Journey
+Trójwymiarowa platformówka o przygodach Jaka i Daxtera.|Jak and Daxter
+Symulator budowy rakiet i prowadzenia programu kosmicznego.|Kerbal Space Program
+Gra akcji o androidach walczących z maszynami.|NieR Automata
+Platformowa przygoda leśnego ducha w malowanym świecie fantasy.|Ori and the Blind Forest
+Strzelanka science fiction, w której pilot współpracuje z wielkim robotem.|Titanfall 2
+Przygodowa gra z Linkiem, łącząca mapę świata z walką z widoku z boku.|Zelda II: The Adventure of Link|Zelda II
+Gra o budowaniu talii podczas wspinania się na wieżę.|Slay the Spire
+Gra logiczna o sterowaniu kolorowymi ludźmi przesuwającymi meble.|Moving Out
+Kooperacyjna gra o przyjaźni dwojga więźniów i ich ucieczce.|A Way Out
+Gra logiczna o rozwiązywaniu zagadek słowami zmieniającymi reguły planszy.|Baba Is You
+Gra logiczna o łączeniu kolorowych linii na diagramach.|The Witness
+Gra akcji o polowaniu na mechaniczne stworzenia w postapokaliptycznym świecie.|Horizon Zero Dawn
+Gra o dostarczaniu przesyłek przez zniszczony świat.|Death Stranding
+Gra logiczna z kolorowymi stworkami i karmieniem ich na ranczu.|Slime Rancher
 `,
   movie:`
 Film science fiction, którego akcja dzieje się na Pandorze.|Avatar
@@ -1388,6 +1669,17 @@ Film o strażnikach więziennych i tajemniczym skazańcu Johnie Coffeyu.|Zielona
 Klasyczna animacja Disneya o parze psów z dwóch różnych światów.|Zakochany kundel
 Film o dziewczynce, która odkrywa, że potrafi poruszać przedmiotami siłą myśli.|Matylda
 Animowany film o małej dziewczynce trafiającej do świata duchów.|Spirited Away
+Serial o młodym aktorze i jego znajomych w Hollywood.|Ekipa|Entourage
+Tytuł filmu i serialu, w których pojawia się Hannibal Lecter.|Hannibal
+Serial komediowy o policjantach z nowojorskiego komisariatu.|Brooklyn Nine-Nine|Brooklyn 99
+Serial animowany o losach dwóch sióstr w Piltover i Zaun.|Arcane
+Serial o agencie zakochanym w sąsiadce, w świecie pełnym szpiegów.|Chuck
+Serial o tajemnicach miasteczka i śledztwie agenta FBI.|Miasteczko Twin Peaks|Twin Peaks
+Film o grupie ludzi, którzy słyszą o nowej metodzie usuwania wspomnień.|Zakochany bez pamięci|Eternal Sunshine of the Spotless Mind
+Film o młodym perkusiście uczącym się pod okiem wymagającego instruktora.|Whiplash
+Film o dorastaniu dziewczyny o pseudonimie Lady Bird.|Lady Bird
+Film o oszuście, który podaje się m.in. za pilota i lekarza.|Złap mnie, jeśli potrafisz|Catch Me If You Can
+Film z serii o uczniu szkoły magii i jego przyjaciołach.|Harry Potter i Komnata Tajemnic|Harry Potter i więzień Azkabanu
 `,
   song:`
 Utwór Queen, który łączy balladę, operowe głosy i rock.|Bohemian Rhapsody
@@ -1481,6 +1773,17 @@ Utwór Harry’ego Stylesa z albumu Fine Line.|Watermelon Sugar
 Utwór Rihanny i Calvina Harrisa.|We Found Love
 Utwór grupy Coldplay z albumu o tej samej nazwie.|Viva la Vida
 Piosenka zespołu Czerwone Gitary o nieudanych staraniach o czyjeś względy.|Tak bardzo się starałem
+Tytuł noszony m.in. przez piosenkę Johna Mayera z albumu Continuum.|Gravity
+Tytuł singla The Notorious B.I.G. o drodze od biedy do sukcesu.|Juicy
+Tytuł noszony m.in. przez piosenkę Taylor Swift z albumu Midnights.|Karma
+Tytuł noszony m.in. przez utwór MGMT z albumu Oracular Spectacular.|Kids
+Tytuł noszony m.in. przez piosenkę U2 z albumu Achtung Baby.|One
+Utwór sanah i Vito Bambino z albumu Irenka.|Ale jazz!
+Utwór Doja Cat z albumu Planet Her.|Woman
+Utwór KATSEYE wydany jako singiel.|Gnarly
+Singiel Ariany Grande oparty na melodii My Favorite Things.|Seven Rings
+Utwór Tate McRae z albumu So Close to What.|Sports Car
+Utwór Jennie z albumu Ruby.|Like Jennie
 `,
   instrument:`
 Drewniany instrument smyczkowy o wysokim brzmieniu.|Skrzypce
@@ -1526,6 +1829,21 @@ Potoczna nazwa małych dzwonków z metalowymi płytkami.|Cymbałki
 Instrument perkusyjny w kształcie metalowego trójkąta otwartego w jednym rogu.|Trójkąt
 Para małych drewnianych muszli, którymi wybija się rytm m.in. we flamenco.|Kastaniety
 Kocioł z membraną o dającej się ustawić wysokości dźwięku.|Kotły
+Instrument dęty blaszany o łagodnym brzmieniu, używany m.in. w orkiestrach dętych.|Althorn
+Grecki instrument strunowy podobny do lutni, o długim gryfie.|Buzuki|Bouzouki
+Nazwa dawnych ludowych instrumentów strunowych.|Gęśle
+Instrument, w którym dźwięk powstaje przez drganie jego własnego materiału.|Idiofon
+Hawajski instrument perkusyjny wykonany z tykwy.|Ipu
+Instrument perkusyjny z dzwonkami osadzonymi na uchwycie lub pasku.|Janczary
+Fiński ludowy instrument strunowy, po którym gra się smyczkiem.|Jouhikko
+Dawny instrument dęty blaszany o wygiętej rurze.|Lur
+Tradycyjny flet trzcinowy używany m.in. na Bliskim Wschodzie.|Ney|Naj
+Szwedzki instrument strunowy ze smyczkiem i klawiszami.|Nyckelharpa
+Dawny instrument smyczkowy o wąskim, zaokrąglonym korpusie.|Rebeka|Rebek
+Tajski instrument perkusyjny z szeregiem drewnianych płytek.|Ranat
+Instrument strunowy o półkolistym korpusie, spokrewniony z lutnią.|Ud|Oud
+Tradycyjny instrument dęty z podwójnym stroikiem i donośnym brzmieniem.|Zurna
+Instrument z metalowymi płytkami, w które uderza się pałeczką.|Dzwonki chromatyczne
 `,
   body:`
 Staw między udem a podudziem.|Kolano
@@ -1602,6 +1920,15 @@ Narząd uczestniczący w pracy układu odpornościowego i filtrowaniu krwi.|Śle
 Narząd filtrujący krew i wytwarzający mocz.|Nerki
 Narząd gromadzący mocz przed jego wydaleniem.|Pęcherz|Pęcherz moczowy
 Naczynie, którym krew płynie w stronę serca.|Żyła
+Okolica ciała łącząca tułów z udem.|Biodro|Biodra
+Przewód, którym mocz wypływa z pęcherza na zewnątrz.|Cewka moczowa
+Część krtani drgająca podczas wydawania dźwięku.|Fałd głosowy|Fałdy głosowe|Struny głosowe
+Narząd układu odpornościowego, w którym dojrzewają limfocyty T.|Grasica
+Narząd, w którym dojrzewają komórki jajowe.|Jajnik|Jajniki
+Mięśniowy narząd, w którym rozwija się ciąża.|Macica
+Granica między owłosioną skórą głowy a czołem i skroniami.|Linia włosów
+Przewód prowadzący pokarm z gardła do żołądka.|Przełyk
+Kość płaska leżąca w górnej części pleców.|Łopatka
 `,
   landmark:`
 Rzeka przepływająca m.in. przez Kraków i Warszawę.|Wisła
@@ -1649,6 +1976,11 @@ Jezioro w Afryce Wschodniej graniczące m.in. z Ugandą i Tanzanią.|Jezioro Wik
 Wulkan na Sycylii, w pobliżu Katanii.|Etna
 Wulkan w pobliżu Neapolu, który zasypał Pompeje.|Wezuwiusz
 Szczyt położony na granicy Polski i Słowacji, najwyższy w Beskidzie Żywieckim.|Babia Góra|Diablak
+Słowacka rzeka będąca dopływem Dunaju.|Hron
+Rzeka w Polsce, która przepływa przez Bydgoszcz.|Brda
+Portugalska i hiszpańska rzeka przepływająca przez Lizbonę.|Tagus|Tejo
+Rzeka w północnych Włoszech uchodząca do Adriatyku.|Po
+Góra w Karkonoszach na granicy Polski i Czech.|Śnieżka
 `,
   character:`
 Superbohater DC, który walczy z przestępczością w Gotham.|Batman
@@ -1727,6 +2059,7 @@ Robot z Gwiezdnych wojen, który porozumiewa się głównie za pomocą pisków.|
 Wojownik Jedi i jedna z głównych postaci oryginalnej trylogii Gwiezdnych wojen.|Luke Skywalker
 Czarny smok zwany Nocną Furią, który zaprzyjaźnia się z Czkawką.|Szczerbatek
 Guziec z Króla Lwa i przyjaciel Timona.|Pumba|Pumbaa
+Fikcyjny przemytnik związany z Wakandą w historiach Marvela.|Ulysses Klaue|Ulysses Klaw
 `,
   artist:`
 Brytyjska wokalistka znana z albumów „21”, „25” i „30”.|Adele
@@ -1797,6 +2130,15 @@ Holenderski zespół rockowy i metalowy z wokalistką Sharon den Adel.|Within Te
 Francuska piosenkarka znana z utworu Je veux.|Zaz
 Polska piosenkarka, która nagrała m.in. utwór Beznadziejnie.|Zalia
 Polski piosenkarz, skrzypek i trębacz znany z utworu Zacznij od Bacha.|Zbigniew Wodecki
+Amerykańska piosenkarka pop znana m.in. z utworu Firework.|Katy Perry
+Raperka znana m.in. z singla Super Bass.|Nicki Minaj
+Amerykańska piosenkarka i aktorka znana m.in. z utworu Lose You to Love Me.|Selena Gomez
+Amerykańska wokalistka pop znana m.in. z utworu Espresso.|Sabrina Carpenter
+Kanadyjski wokalista pop i R&B znany m.in. z Blinding Lights.|Weeknd
+Brytyjski zespół rockowy znany m.in. z Do I Wanna Know?.|Arctic Monkeys
+Polski zespół rockowy z Grzegorzem Ciechowskim jako wokalistą.|Republika
+Polski zespół rockowy znany z utworu Długość dźwięku samotności.|Myslovitz
+Polski duet rapera Pezeta i producenta Noona, który nagrał album Muzyka klasyczna.|Pezet i Noon
 `,
   drink:`
 Napój uzyskany przez wyciskanie owoców lub warzyw.|Sok|Sok jabłkowy|Sok pomarańczowy|Sok pomidorowy|Jabłkowy sok|Pomidorowy sok
@@ -1855,6 +2197,17 @@ Napar z liści herbaty, który podaje się na zimno, często z cytryną.|Herbata
 Ciemny gazowany napój o słodkim, charakterystycznym smaku.|Kola
 Napój z rozpuszczonego kakao, cukru i gorącego mleka lub wody.|Kakao do picia|Gorące kakao
 Kawa o smaku czekoladowym, zwykle z espresso i mlekiem.|Mocha|Mokka
+Napój z wody i rozdrobnionych owoców, popularny w Meksyku.|Agua fresca
+Schłodzony napój o mlecznym wyglądzie, przygotowywany np. z ryżu lub cibory.|Horchata|Orchata
+Napój przygotowany z mieszaniny soków lub innych składników, podawany z dużego naczynia.|Poncz
+Schłodzona lemoniada z dodatkiem syropu lub wody różanej.|Różana lemoniada|Lemoniada różana
+Turecki gazowany napój o cytrusowym smaku.|Uludağ Gazoz
+Japoński lub koreański napój gazowany z owocem ume.|Ume soda
+Napój na bazie mleka z dodatkiem kakao albo czekolady.|Mleko czekoladowe|Kakao na mleku
+Mieszanka mleka z przyprawami, w tym z kurkumą.|Złote mleko
+Słodki napój z mleka i lodów, często z dodatkiem owoców lub syropu.|Szejk mleczny
+Mieszanka soku pomarańczowego i marchwiowego.|Sok pomarańczowo-marchwiowy
+Kwaśny napój z fermentowanej herbaty.|Kombucza|Kombucha
 `,
   transport:`
 Pojazd drogowy do przewożenia większej liczby pasażerów.|Autobus|Autokar
@@ -1927,6 +2280,16 @@ Pojazd używany na stokach do ubijania i wyrównywania śniegu.|Ratrak
 Drewniana deska z kołami używana do jazdy i wykonywania trików.|Deskorolka|Longboard
 Przyrząd z kółkami przymocowanymi do buta, umożliwiający jazdę po równej nawierzchni.|Rolki|Wrotki
 Otwarta przyczepa ciągnięta przez samochód lub inny pojazd.|Przyczepa|Przyczepka
+Tradycyjna żaglówka spotykana między innymi na Nilu.|Feluka
+Pojazd o jednym kole, poruszany pedałami lub silnikiem.|Jednokołowiec
+Autobus produkowany przez węgierską markę Ikarus.|Ikarus
+Pociąg dalekobieżny łączący większe miasta.|Intercity|Pociąg Intercity
+Pojazd kołowy lub sanie ciągnięte przez konie.|Zaprzęg konny
+Tramwaj zachowany ze względu na swoją wartość historyczną.|Zabytkowy tramwaj
+Lekki pojazd wodny napędzany pedałami.|Rower wodny
+Pojazd naziemny ciągnięty pod górę liną.|Kolej linowo-terenowa|Kolejka linowo-terenowa
+Wózek na jednej lub dwóch osiach, poruszany siłą człowieka.|Wózek ręczny
+Pojazd wyposażony w kabinę mieszkalną, przeznaczony do podróżowania.|Samochód kempingowy
 `,
   longWord:`
 Sztuka wykonywania trudnych ćwiczeń ruchowych i figur.|Akrobatyka
@@ -2030,5 +2393,9 @@ Nadanie czemuś nowej formy lub nowych właściwości.|Przekształcenie
 Działanie mające przyciągnąć uwagę do produktu albo wydarzenia.|Reklamowanie
 Pełniący dodatkową funkcję lub wspierający główne działanie.|Pomocniczy
 Złożony z wielu różnych składników.|Wieloskładnikowy
+Przymiotnik określający to, co związane jest z wodospadem.|Wodospadowy
+Samica krokodyla.|Krokodylica
+Planowanie działań i celów z dużym wyprzedzeniem.|Długoterminowość
+Przemieszczanie się z jednego miejsca w drugie.|Przemieszczanie
 `,
 };
