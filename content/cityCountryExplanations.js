@@ -346,6 +346,168 @@ Stolica Etiopii.|Addis Abeba
 Stolica Madagaskaru, położona w głębi wyspy.|Antananarywa|Antananarivo
 Stolica Dominikany.|Santo Domingo
 Stolica Trynidadu i Tobago.|Port-of-Spain
+Miasto w województwie dolnośląskim.|Bielawa|Chojnów|Głogów|Jawor|Jedlina-Zdrój|Karpacz|Kowary|Oborniki Śląskie|Piechowice|Ścinawa|Świebodzice|Świeradów-Zdrój|Ząbkowice Śląskie
+Miasto w województwie wielkopolskim.|Czarnków|Golina|Grodzisk Wielkopolski|Kleczew|Kłodawa|Koło|Luboń|Międzychód|Mosina|Murowana Goślina|Obrzycko|Opalenica|Pobiedziska|Rogoźno|Słupca|Szamotuły|Śmigiel|Trzcianka|Turek|Wieleń|Witkowo|Września
+Miasto w województwie mazowieckim.|Błonie|Brwinów|Gąbin|Halinów|Józefów|Kobyłka|Konstancin-Jeziorna|Kozienice|Łomianki|Łosice|Milanówek|Mława|Nasielsk|Ostrów Mazowiecka|Podkowa Leśna|Przasnysz|Przysucha|Radzymin|Sierpc|Sokołów Podlaski|Sochaczew|Szydłowiec|Tłuszcz|Warka|Węgrów|Wołomin|Ząbki|Zielonka|Żelechów
+Miasto w województwie małopolskim.|Andrychów|Biecz|Bukowno|Dobczyce|Grybów|Jordanów|Kalwaria Zebrzydowska|Kęty|Krynica-Zdrój|Maków Podhalański|Piwniczna-Zdrój|Skała|Skawina|Stary Sącz|Sucha Beskidzka|Szczawnica|Trzebinia|Tuchów|Wojnicz
+Miasto w województwie śląskim.|Bieruń|Blachownia|Czerwionka-Leszczyny|Imielin|Jastrzębie-Zdrój|Kalety|Kłobuck|Koniecpol|Krzepice|Kuźnia Raciborska|Lędziny|Miasteczko Śląskie|Myszków|Orzesze|Pszów|Radlin|Radzionków|Rydułtowy|Skoczów|Sławków|Strumień|Szczyrk|Toszek|Wisła|Wodzisław Śląski|Woźniki|Zawiercie
+Miasto w województwie pomorskim.|Brusy|Chojnice|Czarna Woda|Czarne|Debrzno|Dzierzgoń|Gniew|Jastarnia|Kępice|Krynica Morska|Miastko|Nowy Dwór Gdański|Nowy Staw|Skarszewy|Skórcz|Starogard Gdański|Żukowo
+Miasto w województwie podkarpackim.|Baranów Sandomierski|Brzozów|Dukla|Dynów|Głogów Małopolski|Iwonicz-Zdrój|Jedlicze|Kańczuga|Kolbuszowa|Lesko|Lubaczów|Nowa Dęba|Radomyśl Wielki|Rudnik nad Sanem|Sędziszów Małopolski|Sokołów Małopolski|Strzyżów|Tarnobrzeg|Tyczyn|Ulanów|Zagórz
+Miasto w województwie warmińsko-mazurskim.|Barczewo|Biskupiec|Dobre Miasto|Górowo Iławeckie|Jeziorany|Kisielice|Lubawa|Mikołajki|Miłakowo|Morąg|Nowe Miasto Lubawskie|Orneta|Olsztynek|Orzysz|Pasłęk|Reszel|Ruciane-Nida|Susz|Tolkmicko|Węgorzewo
+Miasto w województwie lubelskim.|Annopol|Bełżyce|Bychawa|Dęblin|Frampol|Kock|Lubartów|Nałęczów|Parczew|Poniatowa|Rejowiec|Ryki|Szczebrzeszyn|Terespol|Tyszowce|Włodawa|Zwierzyniec
+Miasto w województwie łódzkim.|Biała Rawska|Błaszki|Drzewica|Działoszyn|Koluszki|Krośniewice|Łęczyca|Ozorków|Pajęczno|Piątek|Przedbórz|Rzgów|Skierniewice|Sulejów|Szadek|Tuszyn|Uniejów|Warta|Wieluń|Wieruszów|Wolbórz|Żychlin
+Miasto w województwie kujawsko-pomorskim.|Barcin|Brześć Kujawski|Ciechocinek|Gniewkowo|Górzno|Janikowo|Kamień Krajeński|Kcynia|Koronowo|Kowal|Łabiszyn|Łasin|Nieszawa|Nowe|Pakość|Piotrków Kujawski|Radziejów|Skępe|Solec Kujawski|Strzelno|Szubin|Tuchola|Więcbork
+Miasto w województwie zachodniopomorskim.|Barlinek|Bobolice|Cedynia|Chojna|Czaplinek|Dębno|Dobra|Dobrzany|Golczewo|Ińsko|Karlino|Lipiany|Łobez|Maszewo|Mieszkowice|Mirosławiec|Myślibórz|Nowogard|Pełczyce|Połczyn-Zdrój|Resko|Sianów|Świdwin|Trzcińsko-Zdrój|Trzebiatów|Tuczno|Tychowo|Węgorzyno|Wolin|Złocieniec
+Miasto w województwie lubuskim.|Babimost|Bytom Odrzański|Czerwieńsk|Drezdenko|Gozdnica|Iłowa|Jasień|Kargowa|Kożuchów|Łęknica|Małomice|Nowe Miasteczko|Ośno Lubuskie|Rzepin|Skwierzyna|Strzelce Krajeńskie|Sulechów|Szlichtyngowa|Torzym|Trzciel|Witnica|Wschowa|Zbąszynek
+Miasto w województwie podlaskim.|Brańsk|Choroszcz|Ciechanowiec|Dąbrowa Białostocka|Drohiczyn|Goniądz|Kleszczele|Knyszyn|Krynki|Lipsk|Łapy|Nowogród|Rajgród|Suchowola|Supraśl|Suraż|Szczuczyn|Tykocin|Wasilków
+Miasto w województwie opolskim.|Baborów|Biała|Byczyna|Dobrodzień|Głogówek|Gorzów Śląski|Grodków|Kietrz|Kolonowskie|Korfantów|Leśnica|Lewin Brzeski|Niemodlin|Otmuchów|Ozimek|Paczków|Praszka|Ujazd|Wołczyn|Zawadzkie|Zdzieszowice
+Miasto w województwie świętokrzyskim.|Bodzentyn|Chęciny|Chmielnik|Ćmielów|Daleszyce|Kazimierza Wielka|Koprzywnica|Małogoszcz|Ożarów|Połaniec|Skalbmierz|Stąporków|Stopnica|Szydłów|Wąchock|Wiślica|Zawichost
+Miasto nad Sekwaną w północnej Francji, stolica Normandii.|Rouen
+Miasto na południu Francji nad Garonną.|Tuluza|Toulouse
+Miasto w Alzacji przy granicy z Niemcami, siedziba Parlamentu Europejskiego.|Strasbourg
+Portowe miasto nad Atlantykiem w zachodniej Francji.|La Rochelle
+Miasto na południowym wybrzeżu Hiszpanii, położone na wąskim półwyspie.|Kadyks|Cádiz
+Miasto w Hiszpanii, znane z corocznego święta San Fermín.|Pampeluna|Pamplona
+Miasto w hiszpańskim Kraju Basków, w którym działa Muzeum Guggenheima.|Bilbao
+Miasto w Katalonii o historycznej zabudowie nad rzeką Onyar.|Girona
+Miasto w środkowej Hiszpanii nad Tagiem, dawna stolica kraju.|Toledo
+Miasto w Hiszpanii nad rzeką Ebro.|Saragossa|Zaragoza
+Miasto nad Atlantykiem w północnej Portugalii, znane z produkcji porto.|Porto|Oporto
+Miasto w Portugalii słynące ze starego uniwersytetu położonego na wzgórzu.|Coimbra
+Miasto w północnej Portugalii z charakterystycznym sanktuarium Bom Jesus do Monte.|Braga
+Miasto w Portugalii, główny ośrodek regionu Algarve.|Faro
+Miasto we Włoszech nad rzeką Arno, znane z Krzywej Wieży.|Piza|Pisa
+Portowe miasto we Włoszech dzielące głęboką zatokę z sąsiednimi miejscowościami Ligurii.|La Spezia
+Miasto na Sycylii, u podnóża Etny.|Catania
+Miasto w Toskanii z placem, na którym odbywa się gonitwa Palio.|Siena
+Miasto portowe w Apulii nad Adriatykiem.|Bari
+Portowe miasto w północno-wschodnich Włoszech, nad Adriatykiem.|Triest|Trieste
+Miasto w środkowych Niemczech, kojarzone z życiem Goethego i Schillera.|Weimar
+Miasto w Niemczech nad Renem, w którym urodził się Beethoven.|Bonn
+Miasto w Saksonii nad Łabą, znane z produkcji porcelany.|Miśnia|Meissen
+Miasto na zachodzie Niemiec, kojarzone z Karolem Wielkim.|Akwizgran|Aachen
+Miasto w Saksonii-Anhalt nad Łabą.|Magdeburg
+Miasto w północno-zachodniej części Szwajcarii nad Renem.|Bazylea|Basel
+Miasto w środkowej Szwajcarii nad Jeziorem Czterech Kantonów.|Lucerna|Luzern
+Miasto w Szwajcarii nad Jeziorem Genewskim, siedziba MKOl.|Lausanne
+Miasto nad Dunajem, stolica Górnej Austrii.|Linz
+Miasto w południowo-wschodniej Austrii, stolica Styrii.|Graz
+Miasto w zachodnich Czechach, znane z browarnictwa.|Pilzno|Plzeň
+Miasto w północno-wschodnich Czechach, historyczny ośrodek górniczy i przemysłowy.|Ostrawa|Ostrava
+Miasto w zachodnich Czechach znane ze źródeł termalnych.|Karlowe Wary|Karlovy Vary
+Miasto we wschodniej Słowacji, ośrodek regionu nad Hornadem.|Koszyce|Košice
+Miasto w środkowej Słowacji nad Hronem.|Bańska Bystrzyca|Banská Bystrica
+Miasto na północy Węgier, znane z zamku i tradycji winiarskiej.|Eger
+Miasto w północno-zachodniej części Węgier.|Győr
+Miasto węgierskie nad Cisą, znane z papryki i secesyjnej architektury.|Szeged|Segedyn
+Miasto w północnej Rumunii, ośrodek Transylwanii.|Kluż-Napoka|Cluj-Napoca
+Miasto portowe w rumuńskiej Dobrudży nad Morzem Czarnym.|Konstanca|Constanța
+Miasto portowe w Bułgarii nad Morzem Czarnym.|Warna|Varna|Burgas
+Miasto w południowej Bułgarii z zachowanym teatrem rzymskim.|Płowdiw|Plovdiv
+Miasto w północnej Grecji nad Zatoką Termajską.|Saloniki|Thessaloniki
+Miasto greckie i port na zachodzie Peloponezu.|Patras|Patra
+Stolica Czarnogóry, położona nad Moračą.|Podgorica
+Miasto na chorwackim wybrzeżu Adriatyku, znane z murów starego miasta.|Dubrownik|Dubrovnik
+Miasto portowe Chorwacji z dawnym pałacem cesarza Dioklecjana.|Split
+Stolica Bośni i Hercegowiny, położona nad Miljacką.|Sarajevo
+Miasto w Bośni i Hercegowinie, znane ze starego mostu nad Neretwą.|Mostar
+Miasto w Chorwacji nad Adriatykiem, znane z organów morskich.|Zadar
+Miasto w północnej Serbii nad Dunajem.|Nowy Sad|Novi Sad
+Jedno z najstarszych miast Serbii, położone nad Niszawą.|Nisz|Niš
+Miasto w belgijskiej Flandrii, znane z kanałów i średniowiecznej zabudowy.|Brugia|Brugge
+Miasto w zachodniej Belgii u zbiegu Skaldy i Leie.|Gandawa|Gent
+Miasto uniwersyteckie w środkowej Belgii.|Lowanium|Leuven
+Miasto uniwersyteckie w południowej części Niderlandów, nad Mozą.|Maastricht
+Miasto w północnej części Niderlandów, ośrodek uniwersytecki.|Groningen
+Miasto w środkowej Anglii, historycznie związane z przemysłem metalowym.|Birmingham
+Miasto w południowej Anglii, duży port nad ujściem rzek.|Southampton
+Miasto nad rzeką Tyne w północno-wschodniej Anglii.|Newcastle upon Tyne|Newcastle
+Historyczne miasto w północnej Anglii nad rzeką Ouse.|York
+Miasto w Szkocji przy ujściu rzek Dee i Don.|Aberdeen
+Miasto w południowej Walii nad Kanałem Bristolskim.|Swansea
+Miasto portowe w południowej Irlandii, nad rzeką Lee.|Cork
+Miasto w zachodniej Irlandii, nad zatoką o tej samej nazwie.|Galway
+Miasto w Norwegii w dolinie Gudbrandsdalen, związane z zimowymi igrzyskami olimpijskimi.|Lillehammer
+Miasto portowe w północnej Norwegii, za kołem podbiegunowym.|Tromsø|Tromso
+Miasto w Szwecji położone naprzeciw Kopenhagi po drugiej stronie cieśniny Sund.|Malmö
+Miasto w środkowej Szwecji nad jeziorem Hjälmaren.|Örebro
+Miasto w południowo-zachodniej Finlandii, dawna stolica kraju.|Turku
+Miasto w Finlandii nad jeziorem, znane jako dawny ośrodek przemysłu tekstylnego.|Tampere
+Miasto w północnej Jutlandii, nad cieśniną Limfjord.|Aalborg
+Miasto w zachodniej Litwie, ważny port nad Bałtykiem.|Kłajpeda|Klaipėda
+Miasto na Litwie nad Niemnem i Wilią.|Kowno|Kaunas
+Miasto w zachodniej Ukrainie nad Bystrzycą.|Iwano-Frankiwsk
+Miasto w południowej Ukrainie nad Morzem Czarnym.|Odessa|Odesa
+Miasto w zachodniej Ukrainie, związane z historyczną Bukowiną.|Czerniowce
+Miasto w środkowej Ukrainie położone nad Dnieprem.|Dnipro|Dniepr
+Miasto w Japonii, które rozwinęło się jako port niedaleko Tokio.|Jokohama|Yokohama
+Miasto w środkowej Japonii kojarzone z przemysłem samochodowym.|Nagoja|Nagoya
+Miasto w Japonii znane z pomnika i parku upamiętniającego ofiary bomby atomowej.|Hiroszima|Hiroshima
+Miasto portowe na japońskiej wyspie Kiusiu.|Fukuoka|Nagasaki
+Miasto w Chinach przy ujściu Rzeki Perłowej, naprzeciw Hongkongu.|Shenzhen
+Miasto centralnych Chin położone nad Jangcy.|Wuhan
+Chińskie miasto w prowincji Syczuan, znane z ośrodków hodowli pand.|Chengdu
+Miasto w Chinach znane z pobliskiej Terakotowej Armii.|Xi’an
+Największe miasto Kazachstanu, u podnóża gór Tienszan.|Ałmaty
+Stolica Uzbekistanu.|Taszkent|Tashkent
+Miasto w Uzbekistanie związane z dawnym Jedwabnym Szlakiem.|Samarkanda|Samarkand|Buchara
+Miasto w zachodniej Turcji znane z termalnych tarasów Pamukkale w okolicy.|Denizli
+Miasto nad Morzem Śródziemnym w południowej Turcji.|Antalya
+Miasto nad Gangesem, ważny cel pielgrzymek w Indiach.|Waranasi|Varanasi
+Miasto na zachodnim wybrzeżu Indii, ważny ośrodek przemysłu filmowego.|Mumbaj|Mumbai|Bombaj
+Duże miasto południowych Indii, znane jako ośrodek technologii.|Bengaluru|Bangalore
+Portowe miasto w południowych Indiach nad Zatoką Bengalską.|Ćennaj|Chennai|Madras
+Miasto w północnych Indiach znane z mauzoleum Tadż Mahal.|Agra
+Stolica Nepalu w dolinie u podnóża Himalajów.|Katmandu|Kathmandu
+Stolica Mongolii, położona nad rzeką Tuul.|Ułan Bator|Ulaanbaatar
+Miasto w zachodniej Korei Południowej, położone nad Morzem Żółtym.|Inczon|Incheon
+Miasto w południowym Wietnamie, dawniej nazywane Sajgonem.|Ho Chi Minh|Sajgon|Saigon
+Stolica Kambodży u zbiegu rzek Mekong, Tonlé Sap i Bassac.|Phnom Penh
+Miasto w Tajlandii, ośrodek historycznego królestwa Lanna.|Chiang Mai
+Miasto portowe na zachodnim wybrzeżu Malezji, ośrodek stanu Penang.|George Town
+Miasto portowe w południowej części Wietnamu nad Morzem Południowochińskim.|Vung Tau
+Miasto w środkowym Wietnamie nad ujściem rzeki Hàn.|Da Nang|Đà Nẵng
+Miasto kanadyjskie w Albercie, u podnóża Gór Skalistych.|Calgary
+Miasto kanadyjskie nad Rzeką Świętego Wawrzyńca.|Quebec
+Miasto w Kanadzie nad rzeką Red River.|Winnipeg
+Miasto na Florydzie, kojarzone z parkami rozrywki w okolicy.|Orlando
+Miasto w amerykańskim stanie Waszyngton, położone nad zatoką Puget.|Seattle
+Miasto w Kolorado u podnóża Gór Skalistych.|Denver
+Miasto w Teksasie, będące siedzibą centrum lotów kosmicznych NASA.|Houston
+Stolica Tennessee kojarzona z muzyką country.|Nashville
+Miasto portowe w Kalifornii niedaleko granicy z Meksykiem.|San Diego
+Miasto w stanie Michigan nad cieśniną łączącą jeziora Erie i St. Clair.|Detroit
+Miasto w stanie Luizjana niedaleko ujścia Missisipi.|Nowy Orlean|New Orleans
+Stolica Teksasu nad rzeką Colorado.|Austin
+Miasto w północno-wschodniej części Meksyku, ważny ośrodek przemysłowy.|Monterrey
+Miasto w środkowo-zachodnim Meksyku, kojarzone z muzyką mariachi.|Guadalajara
+Stolica Panamy przy pacyficznym wejściu do Kanału Panamskiego.|Panama City|Ciudad de Panamá
+Stolica Jamajki nad naturalną zatoką.|Kingston
+Stolica Barbadosu, port nad Morzem Karaibskim.|Bridgetown
+Miasto w Kolumbii w dolinie Aburrá.|Medellín
+Nadmorskie miasto w Kolumbii z zachowanym historycznym centrum.|Cartagena|Kartagena de Indias
+Miasto w północnej części Peru, znane z pobliskich ruin Chan Chan.|Trujillo
+Miasto portowe w Brazylii, w którym znajduje się historyczna dzielnica Pelourinho.|Salvador
+Miasto w Brazylii, stolica stanu Paraná.|Kurytyba|Curitiba
+Miasto w zachodniej Argentynie, kojarzone z winnicami u stóp Andów.|Mendoza
+Miasto w Argentynie, położone nad rzeką Paraná.|Rosario
+Miasto portowe w Chile z zabudową na zboczach wzgórz.|Valparaíso
+Portowe miasto w Afryce Południowej u stóp Góry Stołowej.|Cape Town
+Miasto w Afryce Południowej związane z wydobyciem złota.|Johannesburg
+Miasto portowe w Afryce Południowej nad Oceanem Indyjskim.|Durban
+Stolica Kenii, w której granicach znajduje się park narodowy.|Nairobi
+Miasto portowe Tanzanii nad Oceanem Indyjskim.|Dar es Salaam
+Miasto w środkowej części Maroka ze znanym placem Dżamaa al-Fina.|Marrakesz|Marrakech
+Miasto w północnym Egipcie nad Morzem Śródziemnym.|Aleksandria|Alexandria
+Miasto nad Nilem w południowym Egipcie, blisko Doliny Królów.|Luksor|Luxor
+Stolica Sudanu położona przy zbiegu Białego i Błękitnego Nilu.|Chartum|Khartoum
+Stolica Namibii, położona na płaskowyżu w głębi kraju.|Windhuk|Windhoek
+Stolica Rwandy, miasto położone na wzgórzach.|Kigali
+Stolica i największe miasto Mozambiku, położone nad zatoką.|Maputo
+Miasto w Australii położone nad Rzeką Łabędzią, stolica Australii Zachodniej.|Perth
+Miasto położone nad rzeką Brisbane, stolica australijskiego Queenslandu.|Brisbane
+Miasto w południowo-zachodniej części Nowej Zelandii, nad jeziorem Wakatipu.|Queenstown
+Miasto na Wyspie Południowej Nowej Zelandii, ośrodek regionu Canterbury.|Christchurch
 `,
   animal:`
 Mały lis pustynny o dużych uszach.|Fenek
@@ -536,6 +698,58 @@ Duży chrząszcz, którego samce mają wyrostek przypominający róg.|Rohatyniec
 Owad, którego odnóża i ciało przypominają fragmenty liści.|Liściec
 Zwierzę z grupy mięczaków z muszlą o spiralnym kształcie.|Winniczek|Ślimak winniczek
 Lądowy skorupiak, który potrafi zwinąć się w kulkę.|Kulanka pospolita
+Duży naczelny z rudym futrem, żyjący w lasach Azji Południowo-Wschodniej.|Orangutan borneański|Orangutan sumatrzański
+Afrykański naczelny o wydłużonym pysku, żyjący w grupach.|Pawian anubis|Pawian oliwkowy
+Afrykańska małpa o niebiesko-czerwonej skórze na pysku u dorosłych samców.|Mandryl barwnolicy
+Azjatycka małpa, u której samce mają duże, zwisające nosy.|Nosacz sundajski|Nosacz
+Północnoamerykański ssak wodny z szerokim, płaskim ogonem.|Bóbr kanadyjski
+Piżmowiec z Azji o długich górnych kłach u samców.|Piżmowiec syberyjski
+Ssak z rodziny jeleniowatych, zamieszkujący górskie lasy Azji.|Mundżak
+Ssak z rodziny jeleniowatych, odporny na trudne warunki Arktyki.|Renifer tundrowy|Karibu
+Jeleniowaty o długich nogach, którego samce zwykle mają łopatowate poroże.|Łoś euroazjatycki|Łoś amerykański
+Ssak kopytny o czarno-białej sierści i długim, ruchliwym pysku.|Tapir malajski
+Ssak z rodziny hienowatych o pręgowanym futrze i grzywie na grzbiecie.|Hiena pręgowana
+Największy gatunek z rodziny fokowatych.|Słoń morski południowy
+Ssak morski o długich kłach, żyjący w strefie arktycznej.|Mors arktyczny
+Ssak morski, którego samcom może wyrastać długi, spiralny kieł.|Narwal jednozębny|Narwal
+Ssak morski z rodziny delfinowatych, znany z wyskoków nad wodę.|Delfin butlonosy|Butlonos
+Ryba słodkowodna, u której dorosłe samce noszą na pysku kolczaste wyrostki.|Zbrojnik niebieski
+Ryba o wydłużonym pysku z zębami po bokach, przypominającym piłę.|Piła zwyczajna|Ryba piła
+Ryba płaszczkowata, która może wytwarzać wyładowania elektryczne.|Drętwa|Drętwa elektryczna
+Bardzo duża ryba drapieżna występująca w polskich rzekach.|Sum europejski|Sum pospolity
+Ryba o kilku parach wąsików, hodowana też w akwariach.|Kirys|Kirysek
+Łososiowata ryba drapieżna, spotykana w chłodnych rzekach i jeziorach.|Głowacica
+Największy gatunek krokodyla, żyjący m.in. u wybrzeży północnej Australii.|Krokodyl różańcowy
+Gad o wysokim kasku na głowie, często hodowany w terrariach.|Kameleon jemeński
+Jaszczurka popularna w terrarystyce, z kolcami wokół gardła i głowy.|Agama brodata
+Jaszczurka bez nóg, spotykana m.in. na terenie Polski.|Padalec zwyczajny
+Niejadowity wąż o ciemnych plamach, często spotykany w okolicach wody.|Zaskroniec zwyczajny
+Krępy wąż, często hodowany w terrariach, zwijający się w kulę w chwili zagrożenia.|Pyton królewski
+Duży amazoński wąż związany ze środowiskiem wodnym.|Anakonda zielona
+Płaz, który składa jaja w drobnych zbiornikach wodnych i ma przylgi na palcach.|Rzekotka drzewna
+Płaz o krótkich nogach z ciemnymi plamami i jaskrawym wzorem na brzuchu.|Kumak nizinny
+Płaz z rodziny salamandrowatych, często spotykany w górskich zbiornikach.|Traszka górska
+Sowa o brązowym upierzeniu i długich piórach przypominających uszy.|Uszatka zwyczajna
+Mały ptak, który potrafi schodzić głową w dół po pniu drzewa.|Kowalik zwyczajny|Kowalik
+Głośny ptak z rodziny krukowatych, który potrafi naśladować inne ptaki.|Sójka zwyczajna
+Czarno-biały ptak z rodziny krukowatych o długim ogonie.|Sroka zwyczajna
+Mały ptak o jaskrawożółtym pasie na głowie.|Mysikrólik zwyczajny
+Mały ptak o długim ogonie, często widywany w grupach wśród gałęzi.|Raniuszek zwyczajny
+Ptak o ciemnym upierzeniu i czerwonym dziobie, gniazdujący głównie w lasach.|Bocian czarny
+Duży ptak wodny o ciemnej głowie i jasnej plamie na policzkach.|Bernikla kanadyjska
+Śpiewający ptak o pomarańczowej piersi, często spotykany w parkach i ogrodach.|Rudzik zwyczajny
+Mały ptak o czerwonej masce na głowie i żółtych paskach na skrzydłach.|Szczygieł zwyczajny
+Ptak z rodziny sokołowatych, który podczas polowania często zawisa w powietrzu.|Pustułka zwyczajna|Pustułka
+Niewielka sowa odzywająca się często w pobliżu zabudowań.|Pójdźka zwyczajna|Pójdźka
+Owadożerny ptak o pióropuszu na głowie i czarno-białych skrzydłach.|Dudek zwyczajny
+Motyl o dużych, barwnych plamach przypominających oczy na skrzydłach.|Rusałka pawik|Pawik
+Motyl o żółtych skrzydłach z czarnym wzorem i wyrostkami u dołu.|Paź królowej
+Chrząszcz o wydłużonej głowie tworzącej charakterystyczny ryjek.|Ryjkowiec
+Duży owad, który porusza się zwykle wokół wody i poluje w locie.|Ważka płaskobrzucha
+Pająk spotykany w domach, budujący lejkowate sieci w zakamarkach.|Kątnik domowy
+Stawonóg z grupy pareczników o jednej parze nóg na większości segmentów tułowia.|Skolopendra
+Skorupiak o wydłużonym odwłoku, żyjący głównie w wodzie.|Krewetka tygrysia|Krewetka amano
+Morski mięczak z ośmioma ramionami, zdolny do zmiany wyglądu skóry.|Ośmiornica zwyczajna
 `,
   plant:`
 Drzewo iglaste, często wybierane na choinkę.|Jodła|Świerk
@@ -643,6 +857,51 @@ Bylina o aromatycznych liściach, popularna w kuchni śródziemnomorskiej.|Lebio
 Bylina sadzona w ogrodach dla żółtych lub pomarańczowych kwiatów.|Dzielżan
 Krzew ozdobny obsypujący się wiosną drobnymi kwiatami.|Tawuła
 Drzewo owocowe o ciemnofioletowych, wydłużonych owocach jednej z popularnych odmian.|Śliwa węgierka
+Drzewo owocowe z jasną korą i owocami dojrzewającymi jesienią.|Jabłoń domowa
+Drzewo owocowe o kwiatach pojawiających się przed liśćmi lub wraz z nimi.|Brzoskwinia zwyczajna
+Drzewo owocowe o ciemnych, pestkowych owocach i białych kwiatach.|Wiśnia ptasia
+Drzewo o gładkiej, szarej korze i owocach nazywanych bukwią.|Buk zwyczajny|Buk pospolity
+Drzewo o sercowatych liściach i pachnących, miododajnych kwiatach.|Lipa drobnolistna
+Drzewo iglaste o osadzonych pojedynczo, kłujących igłach i zwisających szyszkach.|Świerk pospolity
+Drzewo iglaste o spłaszczonych igłach oraz stojących szyszkach.|Jodła pospolita
+Drzewo o szerokich liściach, których kształt przedstawiono na fladze Kanady.|Klon cukrowy
+Drzewo lub krzew o białych kwiatach i czerwonych owocach.|Głóg jednoszyjkowy
+Drzewo często nazywane jarzębiną, tworzące grona czerwonych owoców.|Jarząb pospolity
+Krzew o ząbkowanych liściach, uprawiany dla orzechów laskowych.|Leszczyna pospolita
+Krzew o pachnących kwiatostanach, potocznie często nazywany bzem.|Lilak pospolity|Bez lilak
+Krzew o żółtych kwiatach pojawiających się wczesną wiosną.|Forsycja pośrednia
+Krzew o pędach z kolcami i zwykle różowych kwiatach, tworzący czerwone owoce.|Róża dzika|Dzika róża
+Krzew o kwaśnych, wydłużonych, czerwonych owocach.|Berberys zwyczajny
+Krzew ozdobny znany z dużych, kulistych kwiatostanów.|Hortensja ogrodowa
+Krzew o fioletowych kwiatach i wąskich, aromatycznych liściach.|Lawenda wąskolistna
+Krzew o wąskich liściach, często wykorzystywany jako przyprawa do potraw.|Rozmaryn lekarski
+Pnącze o lejkowatych białych lub różowych kwiatach.|Powój polny
+Roślina o łodygach zakończonych białym kwiatem z żółtym środkiem.|Stokrotka pospolita
+Wczesnowiosenna roślina cebulowa o białych zwisających kwiatach.|Śnieżyczka przebiśnieg
+Roślina cebulowa o dużych, często trąbkowatych kwiatach, uprawiana w doniczkach.|Zwartnica|Hippeastrum
+Silnie pachnąca roślina o dzwonkowatych, białych kwiatach.|Konwalia majowa
+Roślina o kwiatach w kształcie otwartych serc zwisających z łodygi.|Serduszka okazałe
+Roślina o wysokich pędach z dzwonkowatymi kwiatami i nakrapianym wnętrzem.|Naparstnica purpurowa
+Roślina o łodygach i liściach pokrytych parzącymi włoskami.|Pokrzywa zwyczajna
+Roślina o liściach pływających po powierzchni i żółtych kwiatach.|Grążel żółty
+Niska roślina wodna o drobnych, pływających zielonych członach.|Rzęsa wodna
+Roślina o grubej łodydze i drobnych listkach, występująca na brzegach zbiorników.|Skrzyp bagienny
+Trawa uprawiana na nasiona, z których powstaje kasza jaglana.|Proso zwyczajne|Proso
+Zboże, z którego mąki piecze się m.in. chleb razowy.|Żyto zwyczajne
+Zboże uprawiane m.in. do wyrobu kaszy i słodu.|Jęczmień zwyczajny
+Zboże uprawiane m.in. na mąkę, kaszę i makaron.|Pszenica zwyczajna|Pszenica durum
+Roślina uprawiana dla ziaren, używanych np. do wyrobu płatków.|Owies zwyczajny
+Roślina strączkowa, z której nasion wyrabia się m.in. tofu.|Soja zwyczajna
+Blisko spokrewniona z czosnkiem roślina o płaskich, aromatycznych liściach.|Czosnek niedźwiedzi
+Roślina o cytrynowym zapachu, używana jako przyprawa lub herbata.|Palczatka cytrynowa|Trawa cytrynowa
+Roślina o wonnych liściach i jasnych kwiatach, używana w naparach.|Melisa lekarska
+Roślina przyprawowa o aromatycznych liściach, używana m.in. do pesto.|Bazylia pospolita
+Doniczkowa roślina o kolorowych liściach i zielonych lub czerwonych pochwach liściowych.|Kordylina
+Doniczkowa roślina o skórzastych, często kolorowych liściach.|Kroton|Trójskrzyn
+Doniczkowy sukulent o drobnych, gęsto ułożonych kwiatach.|Kalanchoe Blossfelda|Żyworódka Blossfelda
+Storczyk doniczkowy nazywany motylnikiem, o kwiatach na długim pędzie.|Falenopsis|Phalaenopsis
+Pnącze doniczkowe o sercowatych, często nakrapianych liściach.|Epipremnum złociste
+Pnącze o zimozielonych liściach, wyrastające m.in. na ścianach i pniach.|Bluszcz pospolity
 `,
   name:`
 Imię żeńskie pochodzenia hebrajskiego.|Anna|Ewa|Maria|Hanna|Joanna|Elżbieta
@@ -925,6 +1184,43 @@ Zabawka na sznurku, która obraca się i wraca do dłoni.|Jo-jo
 Zabawka dla dziecka napędzana odpychaniem się nogami.|Jeździk
 Nakrycie głowy stosowane jako ochrona przed uderzeniem.|Kask
 Przyrząd medyczny służący do pobierania lub podawania płynu.|Strzykawka
+Torba z paskiem noszona na biodrach albo w poprzek tułowia.|Saszetka|Nerka
+Nakrycie głowy zakładane na uszy w chłodne dni.|Czapka zimowa
+Obuwie na wysokiej lub grubej podeszwie.|Buty na platformie
+Rodzaj długiej, luźnej szaty noszonej w domu.|Szlafrok|Podomka
+Wieszak do suszenia prania na kilku prętach lub linkach.|Suszarka na pranie
+Prostokątny przyrząd na nogach, używany do prasowania odzieży.|Deska do prasowania
+Niewielkie naczynie do nauki korzystania z toalety.|Nocnik
+Wąski pasek materiału przeznaczony do związania włosów.|Wstążka do włosów
+Mała spinka mocująca włosy blisko głowy.|Wsuwka|Wsuwka do włosów
+Uchwyt z rolką papieru używaną do zbierania włókien i sierści z odzieży.|Rolka do ubrań
+Ochronna osłona oczu stosowana np. przy pracy z narzędziami.|Gogle ochronne|Okulary ochronne
+Narzędzie do obracania śrub z sześciokątnym zagłębieniem w łbie.|Imbusy|Klucz imbusowy
+Urządzenie z końcówką wibrującą lub obracającą się, używane do mycia zębów.|Szczoteczka elektryczna
+Ręczny przedmiot używany przy goleniu twarzy lub ciała.|Maszynka do golenia
+Wiązka małych przegródek do porządkowania drobnych przedmiotów.|Organizer
+Naczynie z izolacją, które pomaga długo utrzymać temperaturę napoju lub posiłku.|Termos obiadowy|Butelka termiczna
+Sztuczne źródło światła, zakładane na głowę na elastycznym pasku.|Latarka czołowa|Czołówka
+Przenośne źródło prądu do doładowania telefonu lub innych urządzeń.|Powerbank|Power bank
+Przyrząd odtwarzający na papierze zdjęcia, dokumenty lub inny obraz.|Drukarka laserowa|Drukarka atramentowa
+Małe urządzenie do przenoszenia plików, wkładane do portu USB.|Pendrive|Pamięć USB
+Płytka, matryca lub taśma pozwalająca wielokrotnie odbić ten sam wzór.|Szablon
+Lekka tablica do przypinania kartek i zdjęć pinezkami.|Tablica korkowa
+Elastyczny krążek lub odcinek taśmy do owinięcia uszkodzonej kończyny.|Bandaż elastyczny
+Sprężysty przyrząd z rękojeściami do ćwiczenia siły dłoni.|Ściskacz
+Słuchawki trzymające się wewnątrz małżowin usznych.|Słuchawki douszne
+Miękka mata lub platforma używana do ćwiczeń rozciągających i wzmacniających.|Mata do ćwiczeń|Mata do jogi
+Przyrząd do ćwiczeń składający się z linki i dwóch uchwytów.|Skakanka
+Przyrząd do ćwiczeń siłowych z ciężarem na każdym końcu.|Hantelki|Hantle
+Kieszonkowy notatnik z rozkładem dni roku.|Terminarz|Kalendarzyk
+Przedmiot ze sznurkiem lub wkładem, przeznaczony do porządkowania zasłon.|Uchwyt do zasłon|Podwiązka do zasłon
+Kartonowe albo plastikowe pudełko z osobnymi miejscami na jajka.|Wytłaczanka|Wytłoczka do jajek
+Podkład z miejscami na kostki zamrożonej wody.|Foremka do lodu
+Przedmiot o wydłużonym kształcie, używany do cięcia ciasta albo pizzy.|Radełko|Nóż do pizzy
+Urządzenie do pieczenia ciasta między dwiema rozgrzanymi płytami.|Gofrownica
+Urządzenie do szybkiego gotowania pod zwiększonym ciśnieniem.|Szybkowar
+Niewielkie naczynie do przechowywania masła.|Maselniczka
+Metalowa lub plastikowa płaska osłona kuchenna do zabezpieczenia blatu.|Podkładka pod garnek
 `,
   food:`
 Zupa z buraków o charakterystycznym czerwonym kolorze.|Barszcz|Barszcz czerwony
@@ -1101,6 +1397,43 @@ Deser o zwartej konsystencji, na bazie mleka i płatków lub kaszy.|Kaszka manna
 Małe naleśniki lub placki drożdżowe, kojarzone z kuchnią wschodnioeuropejską.|Bliny
 Orzechowa lub sezamowa słodka masa, często krojona w kawałki.|Chałwa
 Chrupiące rurki wypełnione kremem z ricotty, popularne na Sycylii.|Cannoli
+Danie z makaronu, jajek i tartego sera, zwykle z dodatkiem guanciale.|Spaghetti carbonara
+Makaron podawany z pesto z bazylii, oliwy i orzeszków piniowych.|Makaron z pesto|Spaghetti z pesto
+Danie z pieczonych warstw ziemniaków, śmietanki i przypraw.|Gratin dauphinois
+Potrawa z ziemniaków pieczonych w naczyniu, często z serem lub innymi dodatkami.|Zapiekanka ziemniaczana
+Smażone na patelni kotleciki z przyprawionego mielonego mięsa.|Kotlety mielone
+Danie z ugotowanych ziemniaków rozgniecionych z masłem lub mlekiem.|Puree ziemniaczane|Purée z ziemniaków
+Warzywa albo mięso w cienkim cieście smażonym na głębokim oleju.|Tempura
+Koreańskie danie z ryżu, warzyw oraz dodatków, często z jajkiem.|Bibimbap
+Koreańska potrawa z marynowanej, grillowanej wołowiny.|Bulgogi
+Koreańskie danie z ryżowych klusek w pikantnym sosie.|Tteokbokki|Tokpokki
+Japoński ryż uformowany w trójkąt lub kulkę, często zawinięty w wodorosty.|Onigiri
+Japońskie danie z plastrów surowej ryby albo owoców morza.|Sashimi
+Japońskie pierożki z farszem, często podsmażane z jednej strony.|Gyoza
+Bułeczki gotowane na parze, podawane z różnymi nadzieniami.|Bao|Baozi
+Indyjskie danie z soczewicy lub innych roślin strączkowych.|Dal|Dhal|Daal
+Azjatycka przekąska z nadzienia zawiniętego w cienką osłonę z ciasta lub papieru ryżowego.|Sajgonki|Spring roll
+Potrawa z mięsa i papryki chili, często z fasolą i pomidorami.|Chili con carne
+Amerykańska kanapka z szarpaną wieprzowiną.|Pulled pork sandwich|Burger z szarpaną wieprzowiną
+Zapiekany lub gotowany makaron w sosie serowym.|Mac and cheese|Macaroni and cheese
+Cienkie plasterki surowego mięsa albo ryby, podawane na zimno.|Carpaccio
+Kanapka z pieczywa tostowego, sera i szynki, opiekana na ciepło.|Croque monsieur
+Grillowana kiełbasa podawana w bułce, popularna w Niemczech.|Bratwurst im Brötchen
+Mączny wyrób o kształcie węzła, często posypany grubą solą.|Precel|Pretzel
+Francuski wypiek z ciasta maślanego, w kształcie półksiężyca.|Croissant|Rogalik francuski
+Ciastko z ciasta listkującego z kawałkami czekolady.|Pain au chocolat
+Słodki wypiek z ciasta drożdżowego i nadzienia cynamonowego.|Cynamonka|Cynamonki
+Francuski deser na kruchym spodzie z odwróconymi, karmelizowanymi jabłkami.|Tarta Tatin|Tarte Tatin
+Włoski deser z gotowanej śmietanki, zwykle podawany z sosem owocowym.|Panna cotta
+Ciastko podawane na ciepło, z płynnym środkiem czekoladowym.|Fondant czekoladowy|Lava cake
+Francuskie ciasteczka z mąki migdałowej, przełożone kremem.|Makaroniki|Macarons
+Deser z bezy, bitej śmietany i owoców.|Eton mess
+Słodki deser z warstw lodów, bitej śmietany i banana.|Banana split
+Chrupiące rurki lub wafelki wypełniane słodkim kremem.|Rurki z kremem
+Ciasto biszkoptowe zwijane razem z nadzieniem.|Rolada biszkoptowa
+Półpłynny deser z mleka i zagęszczacza, często waniliowy lub czekoladowy.|Budyń czekoladowy
+Deser z soku owocowego zagęszczonego skrobią.|Kisiel owocowy
+Słodka wyspa z ubitych białek, podawana na kremie waniliowym.|Pływająca wyspa
 `,
   produce:`
 Owoc z grupy cytrusów.|Cytryna|Limonka|Pomarańcza|Mandarynka|Grejpfrut|Pomelo|Ugli
@@ -1485,6 +1818,19 @@ Osoba projektująca ruch i układy taneczne.|Choreograf|Choreografka
 Osoba zajmująca się doborem i dopasowaniem aparatów słuchowych.|Protetyk słuchu
 Osoba obsługująca kamerę podczas nagrywania filmu lub programu.|Operator kamery|Operatorka kamery
 Osoba zajmująca się pracą pszczół i pozyskiwaniem produktów z ula.|Pszczelarz|Pszczelarka
+Osoba, która zajmuje się naprawą karoserii i elementów blaszanych.|Blacharz|Blacharka
+Osoba zajmująca się nakładaniem lakieru na powierzchnie.|Lakiernik|Lakierniczka
+Osoba wykonująca lub naprawiająca wyroby skórzane, np. torby.|Kaletnik|Kaletniczka
+Osoba czyszcząca i kontrolująca przewody kominowe.|Kominiarz|Kominiarka
+Osoba urządzająca pomieszczenia lub projektująca ich wygląd.|Dekorator wnętrz|Dekoratorka wnętrz
+Osoba, która wybiera ujęcia i łączy je w gotowy film.|Montażysta filmowy|Montażystka filmowa
+Osoba zajmująca się przygotowywaniem i prowadzeniem zabaw lub zajęć dla grup.|Animator czasu wolnego|Animatorka czasu wolnego
+Osoba prowadząca pociąg, tramwaj albo pojazd szynowy innego typu.|Prowadzący pojazd szynowy
+Osoba prowadząca treningi i przygotowująca sportowców do zawodów.|Trener sportowy|Trenerka sportowa
+Osoba sporządzająca cyfrowe i papierowe mapy.|Kartograf|Kartografka
+Osoba zajmująca się naukowym badaniem owadów.|Entomolog|Entomolożka
+Osoba fachowo zajmująca się oceną i podawaniem wina.|Sommelier|Sommelierka
+Osoba, która nadzoruje ruch samolotów w powietrzu albo na lotnisku.|Kontroler ruchu lotniczego|Kontrolerka ruchu lotniczego
 `,
   game:`
 Gra z klockowym światem, wydobywaniem surowców i budowaniem.|Minecraft

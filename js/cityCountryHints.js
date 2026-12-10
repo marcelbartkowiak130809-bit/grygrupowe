@@ -1,4 +1,4 @@
-import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261210-5";
+import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261210-6";
 import { activeCityCategories, cityAnswerIssue, cityLetters } from "./cityCountry.js?v=20261210-3";
 
 const key = value => value.toLocaleLowerCase("pl-PL").normalize("NFD")

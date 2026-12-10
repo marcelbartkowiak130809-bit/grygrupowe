@@ -25,6 +25,8 @@ test("the dictionary, invalid entries and case duplicates stay out of Workers AI
   assert.deepEqual(cityAiCandidates(game,players).map(({value})=>value),["Wydra olbrzymia"]);
   const withLocalHint = {...game, answers:{...game.answers,guest:{animal:"Werweta"}}};
   assert.deepEqual(cityAiCandidates(withLocalHint,players).map(({value})=>value),["Wydra olbrzymia"]);
+  const withNewCity = {...game, answers:{...game.answers,guest:{city:"Wąchock"}}};
+  assert.deepEqual(cityAiCandidates(withNewCity,players).map(({value})=>value),["Wydra olbrzymia"]);
   t.mock.method(globalThis,"fetch",async url=>String(url).includes("identitytoolkit")
     ? Response.json({users:[{localId:"host"}]})
     : Response.json({gameState:game, status:"playing", gameMode:"panstwa-miasta", hostUid:"host", players:{host:{},guest:{}}}));
