@@ -42,13 +42,13 @@ export const IN_GAME_PURCHASES = [
 
 export function passesForMode(modeId) {
   const isAuctionScout = item => modeId === "pokemon-auction" && item.id === pokemonBattleScoutPass;
-  const isBoard = String(modeId || "").startsWith("board-");
+  const isBoard = String(modeId || "").startsWith("board-") && modeId!=="board-dzielnice-3d";
   const isMinecraftTimed = ["minecraft-sprint","minecraft-crafting","minecraft-mob","minecraft-biome","minecraft-redstone"].includes(modeId);
   return GAMEPASS_DEFINITIONS.filter(item => isAuctionScout(item) || item.scope === "ogólny" || item.scope.toLocaleLowerCase("pl-PL").includes(String(modeId || "").replaceAll("-", " ")) || (modeId === "impostor" && item.id === "impostor-compensation") || (modeId === "kim-jestem" && item.id === "identity-insight") || (modeId === "number-mystery" && item.id === "number-oracle") || (modeId === "wavelength" && item.id === "wavelength-pro") || (String(modeId || "").startsWith("pokemon-") && item.id === "pokemon-scout") || (modeId === "zatruty-cukierek" && item.id === "survivor-charm") || (["klamca","falszywa-wiadomosc","tajna-zasada"].includes(modeId) && item.id === "creative-license") || (isBoard && item.id === "board-pace-control") || (isMinecraftTimed && item.id === "minecraft-redstone-clock"));
 }
 
 export function purchasesForMode(modeId) {
-  const isBoard = String(modeId || "").startsWith("board-");
+  const isBoard = String(modeId || "").startsWith("board-") && modeId!=="board-dzielnice-3d";
   const isMinecraftTimed = ["minecraft-sprint","minecraft-crafting","minecraft-mob","minecraft-biome","minecraft-redstone"].includes(modeId);
   return IN_GAME_PURCHASES.filter(item => item.mode === modeId || (isBoard && item.mode === "board") || (isMinecraftTimed && item.mode === "minecraft"));
 }

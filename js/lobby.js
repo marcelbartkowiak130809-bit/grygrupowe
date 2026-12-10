@@ -1,10 +1,10 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261210-9";
+import { getGameMode } from "./games.js?v=20261210-10";
 import { soloEntryId } from "./gameCategories.js?v=20261210-9";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261210-9";
-import { minecraftModeIcons } from "./minecraft.js?v=20261210-9";
+import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261210-10";
+import { minecraftModeIcons } from "./minecraft.js?v=20261210-10";
 import { musicRegionPicker } from "./music.js?v=20261210-9";
 
 const isBotId = uid => String(uid || "").startsWith("bot:");
@@ -26,7 +26,10 @@ function presetSettingsFor(mode, preset, { mathematicsVariant = "single" } = {})
   };
   const id = mode.id;
 
-  if (id === "quiz") {
+  if (id === "board-dzielnice-3d") {
+    set("districtRounds",6,16);
+    set("districtSeconds",20,60);
+  } else if (id === "quiz") {
     set("questionCount", 5, 15, 10);
     set("questionTime", 30, 90, 60);
   } else if (id === "mathematics") {
@@ -127,6 +130,10 @@ function estimatePreset(mode, preset, playerCount, extra = {}) {
   if (rounds > 0) roundsText = `${rounds} ${roundWord(rounds)}`;
 
   switch (id) {
+    case "board-dzielnice-3d":
+      seconds=settings.districtRounds*players*(8+settings.districtSeconds*.34);
+      roundsText=`${settings.districtRounds} ${roundWord(settings.districtRounds)}`;
+      break;
     case "udowodnij":
     case "polacz-nas":
       seconds = rounds * (averagePhase(settings.answerTime, .5, 8) + 8);

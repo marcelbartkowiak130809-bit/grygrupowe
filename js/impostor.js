@@ -2,7 +2,7 @@ import { canonicalImpostorCategory, impostorCategories, impostorWords } from "..
 import { $, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { Audio } from "./audio.js?v=20261201-1";
 import { botTooltip } from "./bots.js?v=20261121-8";
-import { inGamePurchaseById } from "./gamePasses.js?v=20261210-9";
+import { inGamePurchaseById } from "./gamePasses.js?v=20261210-10";
 import { readImpostorPairVote, saveImpostorPairVote } from "./firebase.js?v=20261210-9";
 import { impostorPairId, pairFeedbackReasons } from "./impostorPairFeedback.js?v=20261121-14";
 

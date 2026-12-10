@@ -1,5 +1,5 @@
 import { cosmeticPreview, cosmetics, getShopRotation, rarityLabels, sortCosmeticsByRarity } from "./cosmetics.js?v=20261201-1";
-import { gamePassShopHtml, hasGamePass } from "./gamePasses.js?v=20261210-9";
+import { gamePassShopHtml, hasGamePass } from "./gamePasses.js?v=20261210-10";
 import { potionPackShopHtml } from "./potionPacks.js?v=20261210-9";
 import { $, formatClock, icon } from "./utils.js?v=20261210-9";
 

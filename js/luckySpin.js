@@ -1,5 +1,5 @@
 import { escapeHtml } from "./utils.js?v=20261210-9";
-import { GAMEPASS_DEFINITIONS } from "./gamePasses.js?v=20261210-9";
+import { GAMEPASS_DEFINITIONS } from "./gamePasses.js?v=20261210-10";
 import { cosmetics } from "./cosmetics.js?v=20261201-1";
 
 export const REWARD_ORDER = [

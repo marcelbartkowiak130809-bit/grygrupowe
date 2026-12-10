@@ -20,6 +20,14 @@ function unlockedModeChanges(now = Date.now()) {
 function buildChangelogEntries(now = Date.now()) {
   return [
     {
+      version: "v5.15.163",
+      date: "2026-12-10",
+      title: "Dzielnice 3D",
+      changes: [
+        "Kupuj działki, licytuj z rywalami i rozwijaj posesje na animowanej planszy 3D. Zagraj w 2–4 osoby lub dodaj boty.",
+      ],
+    },
+    {
       version: "v5.15.0",
       date: "2026-11-24",
       title: "Trzy Fronty",

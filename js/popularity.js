@@ -1,5 +1,5 @@
 import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { inGamePurchaseById } from "./gamePasses.js?v=20261210-9";
+import { inGamePurchaseById } from "./gamePasses.js?v=20261210-10";
 import { Audio } from "./audio.js?v=20261201-1";
 import { musicCatalogForRegion, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261210-9";
 import { popularityViewSnapshots, popularityViewAuditMeta } from "./popularityViewSnapshots.js?v=20260903-audit4";

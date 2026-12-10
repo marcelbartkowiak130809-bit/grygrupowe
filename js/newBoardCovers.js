@@ -9,6 +9,17 @@ const cup = (x,y,color) => `<g transform="translate(${x} ${y})" style="--cup:${c
 const disc = (x,y,color) => `<g transform="translate(${x} ${y})"><circle r="13" fill="${color}" stroke="#f8efda" stroke-width="4" stroke-dasharray="2 2"/><circle r="7" fill="none" stroke="#fff8" stroke-width="1.5"/></g>`;
 
 export const newBoardCovers = {
+  "board-dzielnice-3d":scene("districts",`
+    <path d="M37 99 100 48h124l61 51-61 20H90Z" fill="#255269" stroke="#6bd5d3" stroke-width="2"/>
+    <path d="M102 91h116m-97-23h75m-36-16v63" stroke="#99dee6" stroke-dasharray="3 5" opacity=".8"/>
+    <path d="M129 105q31-31 70-18l24 7" fill="none" stroke="#69ecbc" stroke-width="5"/>
+    ${motion("district-raise",`<path d="m93 74 25-10 34 9v20l-32 11-27-10Z" fill="#568ced"/>
+    <path d="m93 74 25-10 34 9-32 11Z" fill="#8de0fc"/><path d="M120 84v20l32-11V73Z" fill="#3673b2"/>`)}
+    ${motion("district-hop",emoji(214,79,"🎲",30))}
+    <path d="m164 53 24-9 23 8v22l-23 8-24-9Z" fill="#9e68c8"/>
+    <path d="m164 53 24-9 23 8-23 9Z" fill="#d4aae8"/>
+    <path d="M188 61v21l23-8V52Z" fill="#744da9"/>
+  `),
   "board-szkice-na-czas":scene("flash",`
     <g transform="rotate(-8 153 64)">${paper(92,16,131,96)}<path class="board-mini-grid" d="M104 45h108m-108 18h108m-108 18h108m-108 18h108"/>
       ${motion("flash-ink",'<path class="board-mini-chalk" stroke="#483456" pathLength="1" d="M122 89q14-21 25-35l10 15 13-16q15 19 24 36m-65-7q33 12 59 0"/>')}

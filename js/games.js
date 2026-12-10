@@ -1,11 +1,11 @@
 import { renderGame } from "./game.js?v=20261210-9";
-import { impostorDefaults, renderImpostorGameStable as renderImpostorGame } from "./impostor.js?v=20261210-9";
-import { identityDefaults, renderIdentityGame } from "./identity.js?v=20261210-9";
+import { impostorDefaults, renderImpostorGameStable as renderImpostorGame } from "./impostor.js?v=20261210-10";
+import { identityDefaults, renderIdentityGame } from "./identity.js?v=20261210-10";
 import { otherQuestionDefaults, renderOtherQuestionGame } from "./otherQuestion.js?v=20261210-9";
 import { renderWouldYouRather } from "./wouldYouRather.js?v=20261210-9";
 import { mostLikelyDefaults, renderMostLikelyGame } from "./mostLikely.js?v=20261210-9";
 import { friendshipDefaults, renderFriendshipTestGame } from "./friendshipTest.js?v=20261210-9";
-import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261210-9";
+import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261210-10";
 import { bombDefaults, renderBombGame } from "./bomb.js?v=20261210-9";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261210-9";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261210-7";
@@ -15,8 +15,8 @@ import { renderCountryGuessGame } from "./countryGuessView.js?v=20261210-9";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261210-9";
 import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261210-9";
 import { clockDefaults, renderClockGame } from "./clock.js?v=20261210-9";
-import { pokemonDefaults, renderPokemonGame } from "./pokemon.js?v=20261210-9";
-import { wavelengthDefaults, renderWavelengthGame } from "./wavelength.js?v=20261210-9";
+import { pokemonDefaults, renderPokemonGame } from "./pokemon.js?v=20261210-10";
+import { wavelengthDefaults, renderWavelengthGame } from "./wavelength.js?v=20261210-10";
 import { chartForecastDefaults, chartForecastMode } from "./chartForecast.js?v=20261210-8";
 import { chartForecastSoloMode, renderChartForecastGame } from "./chartForecastView.js?v=20261210-9";
 import { quizDefaults, renderQuizGame } from "./quiz.js?v=20261210-9";
@@ -25,21 +25,22 @@ import { markerDefaults, renderMarkerGame } from "./marker.js?v=20261210-9";
 import { sequenceDefaults, renderSequenceGame } from "./sequence.js?v=20261210-9";
 import { familyDefaults, renderFamilyGame } from "./family.js?v=20261210-9";
 import { wordChainDefaults, renderWordChainGame } from "./wordChain.js?v=20261210-9";
-import { numberMysteryDefaults, renderNumberMysteryGame } from "./numberMystery.js?v=20261210-9";
+import { numberMysteryDefaults, renderNumberMysteryGame } from "./numberMystery.js?v=20261210-10";
 import { uniqueAnswerDefaults, renderUniqueAnswerGame } from "./uniqueAnswer.js?v=20261210-9";
 import { connectDefaults, renderConnectGame } from "./connect.js?v=20261210-9";
-import { liarDefaults, renderLiarGame } from "./liar.js?v=20261210-9";
-import { falseMessageDefaults, renderFalseMessageGame } from "./falseMessage.js?v=20261210-9";
-import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=20261210-9";
+import { liarDefaults, renderLiarGame } from "./liar.js?v=20261210-10";
+import { falseMessageDefaults, renderFalseMessageGame } from "./falseMessage.js?v=20261210-10";
+import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=20261210-10";
 import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261210-9";
 import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261210-9";
-import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261210-9";
+import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261210-10";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261210-9";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261210-9";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261210-10";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261210-9";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";
+import { districtsInfo, districtsMode } from "./districts.js?v=20261210-10";
 import { missingDeskInfo, missingDeskMode } from "./missingDesk.js?v=20261210-9";
 import { foldedStoryInfo, foldedStoryMode } from "./foldedStory.js?v=20261210-9";
 import { noYesInfo, noYesMode } from "./noYes.js?v=20261210-9";
@@ -50,7 +51,7 @@ import { dotsInfo, dotsMode } from "./dots.js?v=20261210-9";
 import { squaresInfo, squaresMode } from "./squares.js?v=20261210-9";
 import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261210-9";
+import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261210-10";
 import { renderLastBackpack } from './lastBackpack.js?v=20261210-9';
 import { mixMode, renderMixGame } from "./mixGames.js?v=20261210-9";
 import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261210-3";
@@ -476,6 +477,11 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     help:["Wszyscy dostają tę samą literę i wpisują po jednej odpowiedzi w każdej kategorii.", "Z włączonym STOP pierwszy pełny zestaw przyspiesza odliczanie do ×2, skracając pozostały czas o połowę.", "Sprawdźcie odpowiedzi razem. Unikalne dają 10 pkt, powtórzone 5 pkt, puste lub odrzucone 0 pkt."],
     players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, supportsBots:true, standardRoomOnly:true,
     symbol:"🔠", art:"city-country", audience:"board", releasedAt:"2026-11-29T20:45:19+01:00", render:renderCityCountry, defaultSettings:cityCountryDefaults,
+  },
+  [districtsMode]: {
+    ...districtsInfo, players:"2–4 osoby", help:[districtsInfo.rules], symbol:districtsInfo.icon, audience:"board",
+    art:"districts", releasedAt:"2026-12-10T00:00:00+01:00", standardRoomOnly:true,
+    supportsLobby:true, supportsSolo:false, supportsBots:true, render:renderBoardGame, defaultSettings:boardModeDefaults[districtsMode],
   },
   [flashSketchMode]: {
     ...flashSketchInfo, help:flashSketchInfo.rules, symbol:flashSketchInfo.icon, audience:"board",

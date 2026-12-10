@@ -3,7 +3,7 @@ import { $, avatarHtml, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlaye
 import { levelBadgeHtml } from "./progression.js?v=20261210-9";
 import { Audio } from "./audio.js";
 import { Effects } from "./effects.js";
-import { hasGamePass } from "./gamePasses.js?v=20261210-9";
+import { hasGamePass } from "./gamePasses.js?v=20261210-10";
 import { identityInfoButton, bindIdentityInfo } from "./identityInfo.js?v=20261210-9";
 
 let timerId, lastCountdown;
