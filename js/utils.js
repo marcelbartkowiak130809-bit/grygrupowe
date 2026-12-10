@@ -1,4 +1,4 @@
-import { levelBadgeHtml } from "./progression.js?v=20261208-13";
+import { levelBadgeHtml } from "./progression.js?v=20261210-9";
 import { adventAvatarDecoration, adventResultDecoration } from "./advent.js?v=20261201-1";
 
 export const $ = (selector, root = document) => root.querySelector(selector);

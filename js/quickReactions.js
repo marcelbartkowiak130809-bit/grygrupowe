@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261208-13";
+import { escapeHtml } from "./utils.js?v=20261210-9";
 
 export const QUICK_REACTIONS = [
   { id:"thumbsUp", label:"👍", text:"👍" },

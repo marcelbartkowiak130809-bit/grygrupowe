@@ -1,4 +1,4 @@
-import { libraryCategories } from "./gameCategories.js?v=20261208-13";
+import { libraryCategories } from "./gameCategories.js?v=20261210-9";
 
 export const publicRoutes = {
   "/o-grze":"public:o-grze",

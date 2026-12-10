@@ -1,6 +1,6 @@
 import { hangmanBanks, hangmanCategories } from "../content/hangmanWords.js?v=20261204-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261121-7";
-import { escapeHtml } from "./utils.js?v=20261208-13";
+import { escapeHtml } from "./utils.js?v=20261210-9";
 
 export const hangmanDefaults = { rounds: 5, turnTime: 20, category: "all" };
 const normalize = value => String(value || "").toLocaleLowerCase("pl-PL").normalize("NFC");

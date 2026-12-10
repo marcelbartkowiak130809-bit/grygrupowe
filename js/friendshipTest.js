@@ -1,5 +1,5 @@
 import { friendshipCategories, friendshipQuestions } from "../content/test-znajomosci/questions.js";
-import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
+import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { Audio } from "./audio.js";
 import { Effects } from "./effects.js";
 

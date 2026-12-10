@@ -1,4 +1,4 @@
-import { weeklyModeRelease } from "./weeklyUnlocks.js?v=20261208-13";
+import { weeklyModeRelease } from "./weeklyUnlocks.js?v=20261210-9";
 
 // Główne tryby mają własną, niezależną kolejkę premier.
 export const MODE_UNLOCKS_ENABLED = true;

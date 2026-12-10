@@ -7,9 +7,7 @@ const warsawHour = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-// Shuffled once at launch so every player gets the same release each week.
-// Confirmed vote winners and owner-selected releases are already playable.
-// Append future candidates to preserve dates already assigned to these modes.
+// Kolejność premier jest wspólna dla wszystkich graczy.
 const releaseOrder = [
   "minecraft-redstone",
   "board-memory",
@@ -17,18 +15,29 @@ const releaseOrder = [
   "guess-the-country",
   "idealne-kolo",
   "znajdz-roznice",
+  "board-kolko-krzyzyk",
   "pokemon-last-letter",
   "board-domino",
+  "board-kapsle",
   "board-warcaby",
   "board-cztery",
+  "board-kropki",
   "board-statki",
   "board-chinczyk",
+  "board-znikajace-biurko",
   "minecraft-sprint",
+  "board-szkice-na-czas",
   "pokemon-match-type",
+  "board-weze-drabiny",
+  "board-bez-tak-nie",
+  "board-pudelko-blefu",
+  "board-kubki",
   "minecraft-truth",
   "board-reversi",
   "pokemon-evolution",
+  "board-kwadraty",
   "pokemon-types",
+  "board-skladana-historyjka",
   "board-slowotwor",
   "minecraft-biome",
   "bitwa-hitow",

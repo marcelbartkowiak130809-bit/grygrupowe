@@ -1,7 +1,7 @@
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { bluffObject, bluffQuestionLimit } from "./objectBluff.js?v=20261209-4";
-import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261208-13";
-import { voiceControlsHtml, updateIdentityVoiceControls } from "./identity.js?v=20261209-4";
+import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261210-9";
+import { voiceControlsHtml, updateIdentityVoiceControls } from "./identity.js?v=20261210-9";
 
 const selections = new WeakMap();
 const prompts = ["Jakie to ma kolory?", "Do czego to służy?", "Co jest w środku?", "Z czego to zrobiono?", "Co w tym najbardziej dziwi?"];

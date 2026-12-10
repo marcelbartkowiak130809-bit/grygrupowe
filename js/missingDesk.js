@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261208-13";
+import { escapeHtml } from "./utils.js?v=20261210-9";
 
 export const missingDeskMode = "board-znikajace-biurko";
 export const missingDeskDefaults = {rounds:5, turnTime:15, deskSize:9, deskChanges:"mixed"};

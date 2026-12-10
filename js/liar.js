@@ -1,5 +1,5 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
-import { hasGamePass } from "./gamePasses.js?v=20261208-13";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
+import { hasGamePass } from "./gamePasses.js?v=20261210-9";
 
 export const liarDefaults = { rounds: 5, answerTime: 30, discussionTime: 20, voteTime: 25 };
 

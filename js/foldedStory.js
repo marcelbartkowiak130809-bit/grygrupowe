@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261208-13";
+import { escapeHtml } from "./utils.js?v=20261210-9";
 import { foldedStoryPrompts } from "./foldedStoryPrompts.js?v=20261208-21";
 
 export const foldedStoryMode = "board-skladana-historyjka";

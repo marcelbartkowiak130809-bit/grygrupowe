@@ -1,11 +1,11 @@
-import { $, escapeHtml, icon } from "./utils.js?v=20261208-13";
-import { getGameMode } from "./games.js?v=20261210-8";
-import { soloEntryId } from "./gameCategories.js?v=20261208-13";
-import { isModeLocked } from "./upcomingModes.js?v=20261208-13";
+import { $, escapeHtml, icon } from "./utils.js?v=20261210-9";
+import { getGameMode } from "./games.js?v=20261210-9";
+import { soloEntryId } from "./gameCategories.js?v=20261210-9";
+import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261208-13";
-import { minecraftModeIcons } from "./minecraft.js?v=20261208-13";
-import { musicRegionPicker } from "./music.js?v=20261208-13";
+import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261210-9";
+import { minecraftModeIcons } from "./minecraft.js?v=20261210-9";
+import { musicRegionPicker } from "./music.js?v=20261210-9";
 
 const isBotId = uid => String(uid || "").startsWith("bot:");
 

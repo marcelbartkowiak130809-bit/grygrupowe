@@ -1,4 +1,4 @@
-import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
+import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 
 export const familyDefaults={rounds:5,answerTime:30,turnMode:"afterAnswer",topSize:10,scoring:"one"};
 const baseQuestionBank=[

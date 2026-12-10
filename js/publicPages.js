@@ -1,6 +1,6 @@
-import { gamesList } from "./games.js?v=20261210-8";
-import { escapeHtml } from "./utils.js?v=20261208-13";
-import { libraryModeCategory } from "./gameCategories.js?v=20261208-13";
+import { gamesList } from "./games.js?v=20261210-9";
+import { escapeHtml } from "./utils.js?v=20261210-9";
+import { libraryModeCategory } from "./gameCategories.js?v=20261210-9";
 
 const ADSENSE_CLIENT = "ca-pub-4038439845706886";
 const adPages = new Set(["public:o-grze", "public:jak-grac", "public:tryby-gry"]);

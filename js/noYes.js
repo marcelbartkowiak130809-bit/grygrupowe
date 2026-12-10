@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261208-13";
+import { escapeHtml } from "./utils.js?v=20261210-9";
 import { noYesQuestions } from "./noYesQuestions.js?v=20261208-20";
 
 export const noYesMode = "board-bez-tak-nie";
