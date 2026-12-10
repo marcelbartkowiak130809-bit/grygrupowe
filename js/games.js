@@ -8,8 +8,8 @@ import { friendshipDefaults, renderFriendshipTestGame } from "./friendshipTest.j
 import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261208-13";
 import { bombDefaults, renderBombGame } from "./bomb.js?v=20261208-13";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261208-13";
-import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261122-6";
-import { renderPriceGuessGame } from "./priceGuessView.js?v=20261210-1";
+import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261210-7";
+import { renderPriceGuessGame } from "./priceGuessView.js?v=20261210-7";
 import { countryGuessDefaults, countryGuessMode } from "./countryGuess.js?v=20261208-13";
 import { renderCountryGuessGame } from "./countryGuessView.js?v=20261210-1";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261208-13";

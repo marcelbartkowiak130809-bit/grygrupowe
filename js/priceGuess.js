@@ -1,4 +1,4 @@
-import { priceGuessItems } from "./priceGuessData.js?v=20261122-6";
+import { priceGuessItems } from "./priceGuessData.js?v=20261210-7";
 
 export const priceGuessMode = "zgadnij-cene";
 export const priceGuessCategories = {
@@ -7,12 +7,40 @@ export const priceGuessCategories = {
   food:{name:"Jedzenie i napoje",symbol:"🛒"},
   tech:{name:"Elektronika",symbol:"🎧"},
   hobby:{name:"Hobby i zabawki",symbol:"🧩"},
+  produce:{name:"Warzywa i owoce",symbol:"🥕"},
+  bakery:{name:"Pieczywo i wypieki",symbol:"🥐"},
+  dairy:{name:"Nabiał, jaja i sery",symbol:"🥚"},
+  meat:{name:"Mięso i wędliny",symbol:"🥩"},
+  fish:{name:"Ryby i owoce morza",symbol:"🐟"},
+  frozen:{name:"Mrożonki",symbol:"❄️"},
+  pantry:{name:"Spiżarnia",symbol:"🥫"},
+  readyMeals:{name:"Dania gotowe",symbol:"🍱"},
+  snacks:{name:"Słodycze i przekąski",symbol:"🍫"},
+  coffeeTea:{name:"Kawa, herbata i kakao",symbol:"☕"},
+  drinks:{name:"Napoje",symbol:"🧃"},
+  baby:{name:"Dla najmłodszych",symbol:"🍼"},
+  personalCare:{name:"Higiena i kosmetyki",symbol:"🧴"},
+  cleaning:{name:"Sprzątanie i pranie",symbol:"🧽"},
+  pets:{name:"Dla zwierząt",symbol:"🐾"},
+  household:{name:"Papier i folie domowe",symbol:"🧻"},
+  stationery:{name:"Artykuły szkolne i papiernicze",symbol:"✏️"},
+  kitchen:{name:"Przybory kuchenne",symbol:"🍳"},
+  bathroom:{name:"Akcesoria łazienkowe",symbol:"🛁"},
+  storage:{name:"Pojemniki i organizacja",symbol:"📦"},
+  office:{name:"Akcesoria na biurko",symbol:"🗂️"},
+  lighting:{name:"Lampy i oświetlenie",symbol:"💡"},
 };
 export const priceGuessDefaults = {rounds:8,priceSeconds:30};
 export const priceGuessRoundOptions = [3,5,8,10,12,15,20];
 export const priceGuessTimeOptions = [15,20,30,45,60];
 const items = new Map(priceGuessItems.map(item=>[item.id,item]));
 const maximum = 1_000_000_000;
+
+export function priceGuessSeenItems(game, previous) {
+  const history = Array.isArray(previous) ? previous : [];
+  const shown = Array.isArray(game?.itemIds) ? game.itemIds.slice(0,game.round) : [];
+  return [...new Set([...shown,...history].filter(id=>items.has(id)))];
+}
 
 export function priceGuessSettings(raw = {}) {
   const allowed = Array.isArray(raw.priceCategories) ? [...new Set(raw.priceCategories.filter(key=>Object.hasOwn(priceGuessCategories,key)))] : [];
@@ -37,12 +65,18 @@ function shuffle(list) {
 export function createPriceGuessGame(players,raw,now = Date.now()) {
   const settings = priceGuessSettings(raw);
   const pool = priceGuessItems.filter(item=>settings.priceCategories.includes(item.category));
-  const groups = settings.priceCategories.map(category=>shuffle(pool.filter(item=>item.category===category)));
+  const seen = new Set(priceGuessSeenItems(null,raw?.priceSeenItems));
   const itemIds = [];
-  while (itemIds.length<settings.rounds) {
-    for (const group of shuffle(groups)) {
-      if (group.length) itemIds.push(group.pop().id);
-      if (itemIds.length===settings.rounds) break;
+  for (const previouslySeen of [false,true]) {
+    const groups = settings.priceCategories
+      .map(category=>shuffle(pool.filter(item=>item.category===category && seen.has(item.id)===previouslySeen)))
+      .filter(group=>group.length);
+    while (itemIds.length<settings.rounds && groups.length) {
+      for (const group of shuffle(groups)) {
+        itemIds.push(group.pop().id);
+        if (!group.length) groups.splice(groups.indexOf(group),1);
+        if (itemIds.length===settings.rounds) break;
+      }
     }
   }
   return {

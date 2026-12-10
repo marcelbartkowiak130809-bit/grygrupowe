@@ -7784,6 +7784,9 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
   background:radial-gradient(circle at 70% 18%,#ffdc8c80,transparent 28%),linear-gradient(145deg,#075b51,#26866a 55%,#ac7132);
 }
 .price-lobby .most-category-box { grid-column:1/-1; }
+.price-lobby .multi-category-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+.price-lobby .category-chip { min-width:0; align-items:center; }
+.price-lobby .category-chip small { flex:none; margin-inline-start:auto; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .price-game { max-width:900px; }
 .price-panel {
   --price-text:#f6f8f2;--price-muted:#adcbc2;--price-line:#38615c;--price-card:#152f33;--price-gold:#ffdc91;

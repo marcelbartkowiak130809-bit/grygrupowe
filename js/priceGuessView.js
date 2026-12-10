@@ -1,8 +1,8 @@
 import { escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
 import { serverNow } from "./firebase.js?v=20261210-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { priceGuessSourceDate, priceGuessItems } from "./priceGuessData.js?v=20261122-6";
-import { currentPriceGuessItem, priceGuessCategories, priceGuessHasAnswer, priceGuessRanking, priceGuessRoundOptions, priceGuessSettings, priceGuessTimeOptions } from "./priceGuess.js?v=20261122-6";
+import { priceGuessSourceDate, priceGuessItems } from "./priceGuessData.js?v=20261210-7";
+import { currentPriceGuessItem, priceGuessCategories, priceGuessHasAnswer, priceGuessRanking, priceGuessRoundOptions, priceGuessSettings, priceGuessTimeOptions } from "./priceGuess.js?v=20261210-7";
 
 const formatter = new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN",minimumFractionDigits:0,maximumFractionDigits:2});
 const currency = cents => formatter.format(cents/100);
@@ -16,17 +16,19 @@ export function stopPriceGuessTimer() {
 export function renderPriceGuessLobby(room,isHost) {
   const settings = priceGuessSettings(room.settings);
   const count = priceGuessItems.filter(item=>settings.priceCategories.includes(item.category)).length;
+  const categoryCount = new Map();
+  for (const {category} of priceGuessItems) categoryCount.set(category,(categoryCount.get(category)||0)+1);
   const rounds = [...new Set([...priceGuessRoundOptions.filter(n=>n<=count), settings.rounds])].sort((a,b)=>a-b);
   const choices = (values,selected,suffix="") => values.map(n=>`<option value="${n}" ${selected===n?"selected":""}>${n}${suffix}</option>`).join("");
   const disabled = isHost?"":"disabled";
   return `<div class="impostor-settings-grid price-lobby">
     <label>Liczba rund<select data-price-setting="rounds" ${disabled}>${choices(rounds,settings.rounds)}</select></label>
     <label>Czas na strzał<select data-price-setting="priceSeconds" ${disabled}>${choices(priceGuessTimeOptions,settings.priceSeconds," s")}</select></label>
-    <div class="most-category-box"><b>Kategorie produktów</b><div class="multi-category-list">
+    <div class="most-category-box"><b>Kategorie produktów</b> <small class="muted">· ${count} w puli</small><div class="multi-category-list">
       ${Object.entries(priceGuessCategories).map(([id,category])=>`<label class="check category-chip">
         <input type="checkbox" data-price-category="${id}" ${settings.priceCategories.includes(id)?"checked":""}
           ${!isHost||settings.priceCategories.length===1&&settings.priceCategories[0]===id?"disabled":""}>
-        <span>${category.symbol} ${category.name}</span></label>`).join("")}
+        <span>${category.symbol} ${category.name}</span><small class="muted">${categoryCount.get(id)}</small></label>`).join("")}
     </div></div>
   </div>`;
 }
@@ -43,7 +45,7 @@ function productMarkup(item,reveal) {
       <h1>${escapeHtml(item.name)}</h1>
       <p>${escapeHtml(item.detail)}</p>
       ${reveal ? `<div class="price-answer-reveal"><small>Cena referencyjna</small><strong>${currency(item.cents)}</strong>
-        <a href="${escapeHtml(item.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.store)} · ${priceGuessSourceDate} ↗</a></div>` : ""}
+        <a href="${escapeHtml(item.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.store)} · ${item.sourceDate || priceGuessSourceDate} ↗</a></div>` : ""}
     </div>
   </article>`;
 }

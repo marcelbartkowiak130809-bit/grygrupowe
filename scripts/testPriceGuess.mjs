@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyPriceGuessAction, createPriceGuessGame, currentPriceGuessItem, parsePriceGuess, priceGuessMode } from "../js/priceGuess.js";
+import { applyPriceGuessAction, createPriceGuessGame, currentPriceGuessItem, parsePriceGuess, priceGuessCategories, priceGuessMode, priceGuessSeenItems } from "../js/priceGuess.js";
 import { priceGuessItems } from "../js/priceGuessData.js";
 import { gamesList } from "../js/games.js";
 import { libraryModesFor } from "../js/gameCategories.js";
@@ -15,9 +15,23 @@ test("the mode appears in Wiedza and the catalogue provides unique sourced produ
   const game=createPriceGuessGame(players,{rounds:20},0);
   assert.equal(new Set(game.itemIds).size,20);
   const all=new Set(priceGuessItems.map(item=>item.category));
-  const opening=new Set(game.itemIds.slice(0,all.size).map(id=>priceGuessItems.find(item=>item.id===id).category));
-  assert.deepEqual(opening,all);
+  assert.deepEqual(all,new Set(Object.keys(priceGuessCategories)));
+  const opening=new Set(game.itemIds.map(id=>priceGuessItems.find(item=>item.id===id).category));
+  assert.equal(opening.size,20);
   assert.ok(priceGuessItems.every(item=>item.cents>0 && Number.isInteger(item.cents) && item.source.startsWith("https://") && item.image.startsWith("https://")));
+});
+
+test("replays prioritise products the room has never seen, even with one selected category",()=>{
+  const category="kitchen";
+  const available=priceGuessItems.filter(item=>item.category===category).map(item=>item.id);
+  const settings={priceCategories:[category],rounds:20};
+  const first=createPriceGuessGame(players,settings,0);
+  const history=priceGuessSeenItems({...first,round:20},["unknown",first.itemIds[0]]);
+  assert.deepEqual(history,first.itemIds);
+  const replay=createPriceGuessGame(players,{...settings,priceSeenItems:history},0);
+  const fresh=available.filter(id=>!history.includes(id));
+  assert.deepEqual(new Set(replay.itemIds.slice(0,fresh.length)),new Set(fresh));
+  assert.equal(new Set(replay.itemIds).size,20);
 });
 
 test("prices use exact cents and closest guesses split the round point in a tie",()=>{
