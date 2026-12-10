@@ -54,7 +54,7 @@ const stageName = {
   "city-draw":"Losowanie litery", "city-write":"Wpisz odpowiedzi", "city-review":"Sprawdźcie odpowiedzi",
   "city-summary":"Punkty za rundę", result:"Wyniki",
 };
-const hintLabel = {known:"✓ Pasuje", unknown:"○ Do oceny", invalid:"× Odrzucono"};
+const hintLabel = {fits:"Pasuje", unsure:"Do oceny", mismatch:"Raczej nie"};
 const voteLabels = {
   accepted: ["✓", "Bez zastrzeżeń"],
   rejected: ["×", "Głos za odrzuceniem"],
@@ -112,19 +112,26 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
         const hint=game.cityHints===false ? null : cityAnswerHint(value,letter,id,game);
         const ai=hint?.status==="unknown" && !hint.description ? cityAiAnswerHint(game.cityAiHints,id,value) : null;
         const {name:playerName,avatar}=identities.get(player);
-        const note=issue || (rejected?"Odrzucona głosami":points===5?"Powtórka":points===10?"Unikalna":"");
-        const showHint=hint && (review || hint.description);
+        const suggestion=ai || (valid && hint?.description ? {
+          status:hint.status==="known" ? "fits" : "unsure", description:hint.description,
+        } : null);
+        const note=value ? issue || (rejected?"Odrzucona głosami":"") : "";
+        const scoreNote=points===5?"Powtórka":points===10?"Unikalna":"";
+        const control=review && valid && player!==uid ? `<label class="city-flag"><input type="checkbox" data-city-flag="${id}" data-city-target="${escapeHtml(player)}" aria-label="Zgłoś odpowiedź ${escapeHtml(value)} gracza ${playerName}" ${(saved||draft)?.[player]?.[id]?"checked":""} ${saved?"disabled":""}><span>Odrzuć</span></label>` : "";
         return `<li class="city-category-answer">
-          ${avatar}<div class="city-answer-details">
-            <small>${playerName}${player===uid?" · Ty":""}</small>
-            <strong class="${rejected?"city-rejected":""}">${value?escapeHtml(value):"—"}</strong>
-            ${ai ? `<small class="city-answer-hint is-${ai.status}"><b>AI · ${{fits:"Pasuje",unsure:"Do oceny",mismatch:"Raczej nie"}[ai.status]}</b>${escapeHtml(ai.description)}</small>`
-              : showHint ? `<small class="city-answer-hint is-${hint.status}">${review?`<b>${hintLabel[hint.status]}</b>`:""}${escapeHtml(hint.description)}</small>` : ""}
-            ${note && !(showHint && hint.status==="invalid")?`<small>${note}</small>`:""}
+          <div class="city-answer-avatar">${avatar}</div>
+          <div class="city-answer-main">
+            <div class="city-answer-header">
+              <div class="city-answer-details">
+                <small>${playerName}${player===uid?" · Ty":""}</small>
+                ${value ? `<strong class="${rejected?"city-rejected":""}">${escapeHtml(value)}</strong>` : '<span class="city-answer-empty">Brak odpowiedzi</span>'}
+              </div>
+              ${review ? control : `<div class="city-answer-score"><strong class="city-answer-points${points===10?" is-unique":points===5?" is-repeat":""}">${points} pkt</strong>${scoreNote?`<small>${scoreNote}</small>`:""}</div>`}
+            </div>
+            ${suggestion ? `<div class="city-answer-hint is-${suggestion.status}"><b>AI · ${hintLabel[suggestion.status]}</b><span>${escapeHtml(suggestion.description)}</span></div>` : ""}
+            ${note ? `<small class="city-answer-note">${note}</small>` : ""}
             ${valid ? votesFor(player,id) : ""}
           </div>
-          ${review && valid && player!==uid ? `<label class="city-flag"><input type="checkbox" data-city-flag="${id}" data-city-target="${escapeHtml(player)}" aria-label="Zgłoś odpowiedź ${escapeHtml(value)} gracza ${playerName}" ${(saved||draft)?.[player]?.[id]?"checked":""} ${saved?"disabled":""}><span>Odrzuć</span></label>` : ""}
-          ${!review ? `<strong class="city-answer-points${points===10?" is-unique":points===5?" is-repeat":""}">${points} pkt</strong>` : ""}
         </li>`;
       }).join("")}</ul></article>`).join("");
   return `<form class="city-round-results" data-city-review>
