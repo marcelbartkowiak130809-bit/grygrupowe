@@ -1,8 +1,9 @@
 /* Final light-theme layer. It is loaded after mode-specific styles so newer
    components cannot accidentally bring back dark text or low-contrast panels. */
 .light-theme {
-  --bg: #eef2ff;
-  --panel: rgba(255, 255, 255, .9);
+  --bg: #dde4ee;
+  --panel: #e8ecf3;
+  --light-control: #e3eaf1;
   --line: rgba(100, 116, 139, .24);
   --muted: #64748b;
   --purple: #6d28d9;

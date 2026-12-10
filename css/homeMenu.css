@@ -124,9 +124,9 @@ body:has(.home-menu-page,.route-three-fronts) {
   border-inline-start:1px solid var(--line);
 }
 .home-join-options .ghost { color:#dbe7fb; box-shadow:none; }
-.light-theme .home-join { background:#f6f8ff; border-color:#cbd5e1; }
+.light-theme .home-join { background:#e4e9f4; border-color:#c2cde1; }
 .light-theme .home-join-form label,.light-theme .home-join-options .ghost { color:#263752; }
-.light-theme .home-join-form input { color:#16223b; background:#fff; }
+.light-theme .home-join-form input { color:#16223b; background:var(--light-control); }
 .light-theme .home-join-form input::placeholder { color:#61718a; }
 .light-theme .home-join :is(input,button):focus-visible { outline-color:#0369a1; }
 @media(max-width:1000px) {
@@ -157,7 +157,7 @@ body:has(.home-menu-page,.route-three-fronts) {
 @keyframes home-beat{50%{transform:scaleY(.3)}}
 @media(max-width:900px){.home-menu-page .game-card{transition:transform .2s,border-color .2s}.home-menu-page .game-card:active{transform:scale(.985)}.home-menu-page .game-card button:active{transform:scale(.97)}.home-menu-page .game-card{animation:home-rise .35s ease both}}
 @media(prefers-reduced-motion:reduce){.home-menu-page *, .home-menu-page *:before,.home-menu-page *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.light-theme .home-menu-page .game-card{background:#f6f8ff;border-color:#d6ddec;color:#16223b}
+.light-theme .home-menu-page .game-card{background:var(--panel);border-color:#bdc9dc;color:#16223b}
 .home-menu-page .weekly-release-highlight{border-color:#facc15}
 
 .home-music-feature{position:relative;isolation:isolate;display:grid;grid-template-columns:1.1fr 1fr;min-height:282px;border:1px solid #b9a3ff40;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 80% 80%,#4ab9c932,transparent 60%),linear-gradient(120deg,#27214c,#161e33);box-shadow:0 25px 65px #0002}
@@ -430,11 +430,11 @@ body:has(.home-menu-page,.route-three-fronts) {
   }
 }
 .light-theme .library-category-tile {
-  color:#16223b; background:linear-gradient(135deg,color-mix(in srgb,var(--library-accent) 46%,white),#f8f9ff);
+  color:#16223b; background:linear-gradient(135deg,color-mix(in srgb,var(--library-accent) 46%,#dce4ef),#e2e8f0);
   border-color:color-mix(in srgb,var(--library-dark) 33%,transparent);
 }
 .light-theme .library-category-tile small,.light-theme .library-category-tile > i { color:var(--library-dark); }
-.light-theme .library-category-icon { background:#ffffffa0; color:var(--library-dark); }
+.light-theme .library-category-icon { background:#e6ecf5ac; color:var(--library-dark); }
 .light-theme .library-empty { color:#52627c; }
 @media(max-width:1020px) {
   .library-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
@@ -587,15 +587,15 @@ body:has(.home-menu-page,.route-three-fronts) {
 }
 
 .light-theme body:has(.home-menu-page) {
-  background-image: radial-gradient(ellipse at 0 0, #dfd1f3, transparent 48%),
-    radial-gradient(ellipse at 100% 100%, #ccebe6, transparent 45%),
-    linear-gradient(135deg, #eee8f9, #edf3fa 56%, #e3f4f0);
+  background-image: radial-gradient(ellipse at 0 0, #d6c9e8, transparent 48%),
+    radial-gradient(ellipse at 100% 100%, #bfdcd9, transparent 45%),
+    linear-gradient(135deg, #e1d9ec, #dce5ef 56%, #d2e7e4);
 }
 .light-theme body:has(.home-menu-page) .bg-orb { opacity: 0; }
 .light-theme body:has(.home-menu-page) .brand svg { color: #087d76; }
 .light-theme .home-music-feature {
-  background: radial-gradient(ellipse at 80% 80%, #ade8e2b3, transparent 60%),
-    linear-gradient(120deg, #e6d9fc, #e1edf7);
+  background: radial-gradient(ellipse at 80% 80%, #a5d6d2b3, transparent 60%),
+    linear-gradient(120deg, #d9cbed, #d8e5ee);
   border-color: #c3b6df;
   box-shadow: 0 16px 34px #5846821c;
 }
@@ -618,7 +618,7 @@ body:has(.home-menu-page,.route-three-fronts) {
 .light-theme .home-note-a { color: #6744a4; }
 .light-theme .home-note-b { color: #187264; }
 .light-theme .home-player-chip {
-  background: #f3f0fbf5;
+  background: #e7e1f3f5;
   border-color: #baaed2;
   color: #292649;
   box-shadow: 0 8px 22px #41365e24;
