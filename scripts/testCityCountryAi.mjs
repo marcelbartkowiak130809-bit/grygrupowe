@@ -49,11 +49,11 @@ test("only the current host can request model inference", async t=>{
   assert.equal(run.mock.callCount(),0);
 });
 
-test("AI defaults on and the host can disable inference while keeping local hints", async t=>{
+test("suggestions default on and a saved opt-out disables inference", async t=>{
   assert.equal(cityCountrySettings().cityAiEnabled,true);
-  const settings = createCityCountryGame(players,{cityAiEnabled:false},0);
+  const settings = createCityCountryGame(players,{cityHints:false,cityAiEnabled:false},0);
   assert.equal(settings.cityAiEnabled,false);
-  assert.equal(settings.cityHints,true);
+  assert.equal(settings.cityHints,false);
   const disabled = {...game, cityAiEnabled:false};
   assert.deepEqual(cityAiCandidates(disabled,players),[]);
   t.mock.method(globalThis,"fetch",async url=>String(url).includes("identitytoolkit")

@@ -44,8 +44,7 @@ export function renderCityCountrySettings(room, host) {
       <div class="city-stop-ticks">${cityStopOptions.map(([name],index)=>`<button type="button" class="ghost" data-city-stop-option="${index}" aria-pressed="${index===cityStopMode}" ${host?"":"disabled"}>${name}</button>`).join("")}</div>
       <small id="city-stop-description">${cityStopOptions[cityStopMode][1]}</small>
     </fieldset>
-    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints?"checked":""} ${host?"":"disabled"}><span><b>Podpowiedzi przy sprawdzaniu</b><small>Pokazują krótkie opisy pod odpowiedziami. O wyniku decydują głosy graczy.</small></span></label>
-    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityAiEnabled" ${cityHints&&cityAiEnabled?"checked":""} ${host&&cityHints?"":"disabled"}><span><b>Sugestie AI</b><small>${cityHints?"Uzupełniają podpowiedzi do haseł, których nie ma w słowniku.":"Włącz podpowiedzi przy sprawdzaniu, żeby używać sugestii AI."}</small></span></label>
+    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints&&cityAiEnabled?"checked":""} ${host?"":"disabled"}><span><b>Sugestie AI</b><small>Pokazują krótkie podpowiedzi pod odpowiedziami. O wyniku decydują głosy graczy.</small></span></label>
   </div>`;
 }
 
@@ -111,7 +110,7 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
         const valid=!issue;
         const points=Number(game.points?.[player]?.[id])||0;
         const rejected=Boolean(value && (!valid || game.rejected?.[player]?.[id]));
-        const hint=game.cityHints===false ? null : cityAnswerHint(value,letter,id,game);
+        const hint=aiEnabled ? cityAnswerHint(value,letter,id,game) : null;
         const ai=aiEnabled && hint?.status==="unknown" && !hint.description ? cityAiAnswerHint(game.cityAiHints,id,value) : null;
         const {name:playerName,avatar}=identities.get(player);
         const suggestion=ai || (valid && hint?.description ? {
@@ -130,7 +129,7 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
               </div>
               ${review ? control : `<div class="city-answer-score"><strong class="city-answer-points${points===10?" is-unique":points===5?" is-repeat":""}">${points} pkt</strong>${scoreNote?`<small>${scoreNote}</small>`:""}</div>`}
             </div>
-            ${suggestion ? `<div class="city-answer-hint is-${suggestion.status}"><b>${aiEnabled?"AI · ":""}${hintLabel[suggestion.status]}</b><span>${escapeHtml(suggestion.description)}</span></div>` : ""}
+            ${suggestion ? `<div class="city-answer-hint is-${suggestion.status}"><b>AI · ${hintLabel[suggestion.status]}</b><span>${escapeHtml(suggestion.description)}</span></div>` : ""}
             ${note ? `<small class="city-answer-note">${note}</small>` : ""}
             ${valid ? votesFor(player,id) : ""}
           </div>
