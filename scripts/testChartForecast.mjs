@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyChartForecastAction, chartForecastSettings, createChartForecastGame, currentForecastChart, scoreChartForecast } from "../js/chartForecast.js";
+import { applyChartForecastAction, chartForecastSeen, chartForecastSettings, createChartForecastGame, currentForecastChart, scoreChartForecast } from "../js/chartForecast.js";
 import { drawForecastSegment, forecastPointer } from "../js/chartForecastCanvas.js";
 import { chartForecastData } from "../js/chartForecastData.js";
 import { chartForecastBotDueAt, chartForecastBotLine } from "../js/chartForecastBot.js";
@@ -72,6 +72,24 @@ test("verified snapshots are well formed and matches draw distinct charts",()=>{
   }
   assert.deepEqual(chartForecastSettings({rounds:"7",chartTime:"60"}),{rounds:7,chartTime:60});
   assert.equal(new Set(make().chartIds).size,3);
+});
+
+test("replays work through the active catalogue before repeating and mix time scales",()=>{
+  const active=chartForecastData.filter(chart=>!chart.retired);
+  const catalogue=new Map(active.map(chart=>[chart.id,chart]));
+  const pace=chart=>chart.pace || (/^[a-ząćęłńóśźż]/iu.test(chart.labels[0]) ? "month" : "year");
+  let history=[];
+  for (let match=0; match<Math.floor(active.length/7); match++) {
+    const game=createChartForecastGame(players,{rounds:7,chartSeen:history},start);
+    assert.ok(game.chartIds.every(id=>catalogue.has(id)&&!history.includes(id)));
+    if (match<8) {
+      const paces=game.chartIds.map(id=>pace(catalogue.get(id)));
+      assert.ok(paces.every((value,index)=>!index||paces[index-1]!==value));
+    }
+    history=chartForecastSeen({...game,round:7},history);
+    assert.equal(history[0],game.chartIds.at(-1));
+  }
+  assert.ok(currentForecastChart({chartIds:["sek-eur-2023"],round:1}));
 });
 
 test("redrawing interpolates only the covered portion in either direction",()=>{

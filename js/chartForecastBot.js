@@ -76,7 +76,7 @@ export function chartForecastBotLine({history,horizon,scale,unit=""},difficulty,
   return Array.from({length:horizon},(_,index) => {
     const step=index+1, progress=step/horizon;
     let baseline = difficulty==="easy" ? last+slope(visible,2)*step*easyTrend
-      : difficulty==="hard" ? models[0](visible)*.22+models[2](visible,step)*.5+models[3](visible,step)*.28
+      : difficulty==="hard" ? models[1](visible,step)*.55+models[2](visible,step)*.30+models[3](visible,step)*.15
       : weights ? models.reduce((sum,model,modelIndex) => sum+weights[modelIndex]*model(visible,step),0)
       : models[0](visible)*.56+models[2](visible,step)*.44;
     if (weights && pastSpike) baseline=floor+(last-floor)*.59**step;

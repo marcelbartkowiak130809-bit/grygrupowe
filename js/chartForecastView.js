@@ -1,6 +1,6 @@
-import { applyChartForecastAction, chartForecastDefaults, chartForecastRanking, chartForecastSettings, chartRoundOptions, chartTimeOptions, createChartForecastGame, currentForecastChart, forecastPlayers } from "./chartForecast.js?v=20261121-20";
+import { applyChartForecastAction, chartForecastDefaults, chartForecastRanking, chartForecastSeen, chartForecastSettings, chartRoundOptions, chartTimeOptions, createChartForecastGame, currentForecastChart, forecastPlayers } from "./chartForecast.js?v=20261210-8";
 import { chartNumber, drawForecastSegment, forecastPointer, paintForecastChart } from "./chartForecastCanvas.js?v=20261121-17";
-import { chartForecastData } from "./chartForecastData.js?v=20261121-20";
+import { chartForecastData } from "./chartForecastData.js?v=20261210-8";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
 import { serverNow } from "./firebase.js?v=20261210-1";
@@ -16,12 +16,25 @@ export const chartForecastSoloMode = "dorysuj-wykres-solo";
 const soloPlayer = "solo";
 const soloAccounts = {[soloPlayer]:{nick:"Twoja prognoza"}};
 let soloRoom;
+const soloHistoryKey = "grygrupowe_chart_forecast_seen";
+let soloHistory;
+
+function readSoloHistory() {
+  try { return chartForecastSeen(null,JSON.parse(localStorage.getItem(soloHistoryKey))); }
+  catch { return []; }
+}
 
 export function renderChartForecastSolo(root,onExit) {
+  soloHistory ??= readSoloHistory();
   const room = soloRoom ??= {
     roomId:chartForecastSoloMode, hostUid:soloPlayer, players:[soloPlayer],
-    game:{...createChartForecastGame([soloPlayer],chartForecastDefaults,serverNow()), siteGameId:crypto.randomUUID()},
+    game:{...createChartForecastGame([soloPlayer],{...chartForecastDefaults,chartSeen:soloHistory},serverNow()), siteGameId:crypto.randomUUID()},
   };
+  const currentId=room.game.chartIds[room.game.round-1];
+  if (currentId && soloHistory[0]!==currentId) {
+    soloHistory=chartForecastSeen(room.game,soloHistory);
+    try { localStorage.setItem(soloHistoryKey,JSON.stringify(soloHistory)); } catch {}
+  }
   renderChartForecastGame(root,{room,accounts:soloAccounts,currentUser:soloPlayer,solo:true},{
     chartForecastAction(action,payload,expected) {
       const game = room.game;
