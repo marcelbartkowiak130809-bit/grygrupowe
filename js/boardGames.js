@@ -4,11 +4,11 @@ import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261208-13";
 import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261208-13";
 import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261208-13";
 import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261208-13";
-import { serverNow } from "./firebase.js?v=20261208-13";
+import { serverNow } from "./firebase.js?v=20261210-1";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
-import { renderChessGame } from "./chessView.js?v=20261208-13";
+import { renderChessGame } from "./chessView.js?v=20261210-1";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { renderLetterTable } from "./letterTableView.js?v=20261208-13";
+import { renderLetterTable } from "./letterTableView.js?v=20261210-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261208-15";
 

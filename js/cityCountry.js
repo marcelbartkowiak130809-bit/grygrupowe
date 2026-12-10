@@ -92,7 +92,7 @@ export function cityCountrySettings(raw = {}) {
 function beginDraw(game, now) {
   Object.assign(game, {
     phase:"city-draw", phaseStartedAt:now, phaseEndsAt:now + drawMs,
-    answers:{}, reviews:{}, points:{}, rejected:{}, stoppedBy:"", cityStopStartedAt:0,
+    answers:{}, reviews:{}, points:{}, rejected:{}, cityAiHints:null, stoppedBy:"", cityStopStartedAt:0,
   });
 }
 

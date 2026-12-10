@@ -120,6 +120,10 @@ export function getFirebaseSession() {
   return remoteAuth?.currentUser ? { uid:remoteAuth.currentUser.uid, email:remoteAuth.currentUser.email || "", isAnonymous:Boolean(remoteAuth.currentUser.isAnonymous) } : null;
 }
 
+export function getFirebaseIdToken() {
+  return remoteAuth?.currentUser?.getIdToken();
+}
+
 export async function updateAuthPassword(password) {
   if (remoteAuth?.currentUser) await firebaseAuthApi.updatePassword(remoteAuth.currentUser, password);
 }

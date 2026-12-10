@@ -1,10 +1,10 @@
 import { botDelay, botDifficulty, botIds, botShouldBeCorrect, isBotId } from "./bots.js?v=20261121-8";
-import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261209-7";
-import { nextCityBotMove } from "./cityCountryBot.js?v=20261209-7";
+import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261210-1";
+import { nextCityBotMove } from "./cityCountryBot.js?v=20261210-1";
 import { categories } from "./categories.js?v=20261127-10";
 import { normalizeAnswer } from "./utils.js?v=20261208-13";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
-import { ImpostorEngine } from "./impostor.js?v=20261208-13";
+import { ImpostorEngine } from "./impostor.js?v=20261210-1";
 import { IdentityEngine, identityBotResponse, identityBotTurn } from "./identity.js?v=20261209-4";
 import { OtherQuestionEngine } from "./otherQuestion.js?v=20261208-13";
 import { MostLikelyEngine } from "./mostLikely.js?v=20261208-13";
@@ -19,7 +19,7 @@ import { chartForecastBotDueAt, chartForecastBotLine } from "./chartForecastBot.
 import { RankingEngine } from "./ranking.js?v=20261208-13";
 import { FiveSecondsEngine, fiveSecondsCategories } from "./fiveSeconds.js?v=20261208-13";
 import { ClockEngine } from "./clock.js?v=20261208-13";
-import { PokemonEngine, pokemonAuctionCanBid, pokemonCandidates, typeRaceCandidates } from "./pokemon.js?v=20261208-13";
+import { PokemonEngine, pokemonAuctionCanBid, pokemonCandidates, typeRaceCandidates } from "./pokemon.js?v=20261210-1";
 import { auctionBattleBotAction, battleTeam } from "./pokemonAuctionBattle.js?v=20261123-10";
 import { auctionDuelNeedsBot } from "./pokemonAuctionDuel.js?v=20261123-10";
 import { auctionBotBidLimit } from "./pokemonAuctionBot.js?v=20261123-16";
@@ -41,13 +41,13 @@ import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261208-13";
 import { LyricsEngine } from "./lyrics.js?v=20261208-13";
 import { PopularityEngine } from "./popularity.js?v=20261208-13";
 import { SongSpotEngine } from "./deferredMusicModes.js?v=20261209-6";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261209-8";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261210-1";
 import { cupTossBotAction, cupTossMode } from "./cupToss.js?v=20261209-8";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
 import { GUESS_PEOPLE_MODE } from "./guessPeople.js?v=20261208-13";
 import { MinecraftEngine, minecraftBotAnswer } from "./minecraft.js?v=20261208-13";
-import { serverNow } from "./firebase.js?v=20261208-13";
+import { serverNow } from "./firebase.js?v=20261210-1";
 import { gameMomentKey } from "./roomLifecycle.js";
 import { hangmanBotLetter, numberMysteryBotAction, randomBotChoice, sequenceBotGuess, shuffledBotChoices } from "./botDeduction.js?v=20261208-13";
 

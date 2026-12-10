@@ -1,5 +1,5 @@
 import { avatarHtml, escapeHtml, icon } from "./utils.js?v=20261208-13";
-import { serverNow } from "./firebase.js?v=20261208-13";
+import { serverNow } from "./firebase.js?v=20261210-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { hasGamePass, pokemonBattleScoutPass } from "./gamePasses.js?v=20261208-13";
 import { advancedMove, auctionBattleDamage, auctionBattleDefaults, auctionBattlePokemon, auctionDuelTactics, auctionShinySprite, battleEvolutionsUsed, battleHasUnits, battleSignature, battleSignatureEffectiveness, battleSlots, battleSurrendered, battleTeam, battleUpgradeUsed, megaUsesHeldSlot, usesAuctionAbilities } from "./pokemonAuctionBattle.js?v=20261123-10";

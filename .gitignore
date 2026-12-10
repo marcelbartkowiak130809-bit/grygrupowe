@@ -1,4 +1,4 @@
-/functions/fronts-shared/
-/functions/node_modules/
+/firebase-functions/fronts-shared/
+/firebase-functions/node_modules/
 /workers/fronts/.wrangler/
 /.wrangler/

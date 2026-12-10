@@ -1,5 +1,5 @@
 import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261209-7";
-import { cityAnswerIssue } from "./cityCountry.js?v=20261209-7";
+import { activeCityCategories, cityAnswerIssue, cityLetters } from "./cityCountry.js?v=20261210-1";
 
 const key = value => value.toLocaleLowerCase("pl-PL").normalize("NFD")
   .replace(/\p{M}/gu, "").replaceAll("ł", "l").replace(/['’]/g, "")
@@ -21,6 +21,36 @@ export function cityAnswerHint(value, letter, category, settings) {
   if (description) return { status:"known", description };
   const note = categoryNotes[category]?.get(answer);
   return { status:"unknown", description:note || "" };
+}
+
+export function cityAiHintKey(category, value) {
+  const encoded = Array.from(value.normalize("NFC").trim().toLocaleLowerCase("pl-PL"), character =>
+    character.codePointAt(0).toString(36)).join("-");
+  return `${category}:${encoded}`;
+}
+
+export function cityAiCandidates(game, players) {
+  const letter = game.letters?.[game.round - 1];
+  if (!cityLetters.includes(letter) || game.cityHints === false) return [];
+  const entries = new Map();
+  for (const [category, name] of activeCityCategories(game)) {
+    for (const player of players) {
+      const value = game.answers?.[player]?.[category];
+      if (typeof value !== "string" || value.length > 60) continue;
+      const hint = cityAnswerHint(value, letter, category, game);
+      if (hint?.status !== "unknown" || hint.description) continue;
+      const id = cityAiHintKey(category, value);
+      if (!entries.has(id)) entries.set(id, {id, category, name, value});
+    }
+  }
+  return [...entries.values()];
+}
+
+export function cityAiAnswerHint(hints, category, value) {
+  if (!hints || typeof value !== "string") return null;
+  const hint = hints[cityAiHintKey(category, value)];
+  if (!["fits", "unsure", "mismatch"].includes(hint?.status) || typeof hint.description !== "string") return null;
+  return {status:hint.status, description:hint.description.slice(0,160)};
 }
 
 const categoryNotes = {

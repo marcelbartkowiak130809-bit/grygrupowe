@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {onRequestPost} from "../functions/api/city-hints.js";
+import {applyCityCountryAction, createCityCountryGame} from "../js/cityCountry.js";
+import {cityAiCandidates, cityAiHintKey} from "../js/cityCountryHints.js";
+
+const players = ["host","guest"];
+const game = {
+  ...createCityCountryGame(players,{cityCategoryIds:["country","city","animal"]},0),
+  siteGameId:"GAMEABC123", phase:"city-review", round:1, letters:["W"], phaseEndsAt:30000,
+  answers:{
+    host:{country:"Węgry", city:"W", animal:"Werweta"},
+    guest:{country:"Włochy", city:"Europa", animal:"werweta"},
+  },
+};
+
+function request() {
+  return new Request("https://game.test/api/city-hints", {
+    method:"POST", headers:{Authorization:"Bearer a.b.c"},
+    body:JSON.stringify({roomId:"ABC123", gameId:game.siteGameId, round:game.round}),
+  });
+}
+
+test("the dictionary, invalid entries and case duplicates stay out of Workers AI", async t=>{
+  assert.deepEqual(cityAiCandidates(game,players).map(({value})=>value),["Werweta"]);
+  t.mock.method(globalThis,"fetch",async url=>String(url).includes("identitytoolkit")
+    ? Response.json({users:[{localId:"host"}]})
+    : Response.json({gameState:game, status:"playing", gameMode:"panstwa-miasta", hostUid:"host", players:{host:{},guest:{}}}));
+  const result = await onRequestPost({request:request(),env:{AI:{run:async (_,params)=>{
+    assert.deepEqual(JSON.parse(params.messages[1].content),[[0,"Zwierzę","Werweta"]]);
+    return {choices:[{message:{content:JSON.stringify({hints:[[0,"fits",false,"Afrykańska małpa."],[999,"fits",false,"Pomiń."]]})}}]};
+  }}}});
+  assert.deepEqual(await result.json(),{hints:{[cityAiHintKey("animal","Werweta")]:{status:"fits",description:"Afrykańska małpa."}}});
+  const unavailable = await onRequestPost({request:request(),env:{AI:{run:async()=>{throw new Error("Quota");}}}});
+  assert.deepEqual(await unavailable.json(),{hints:{}});
+});
+
+test("only the current host can request model inference", async t=>{
+  t.mock.method(globalThis,"fetch",async url=>String(url).includes("identitytoolkit")
+    ? Response.json({users:[{localId:"guest"}]})
+    : Response.json({gameState:game, status:"playing", gameMode:"panstwa-miasta", hostUid:"host", players:{host:{},guest:{}}}));
+  const run = t.mock.fn();
+  const response = await onRequestPost({request:request(),env:{AI:{run}}});
+  assert.equal(response.status,403);
+  assert.equal(run.mock.callCount(),0);
+});
+
+test("a negative AI suggestion can score and a positive one can be voted down", ()=>{
+  const round = {...structuredClone(game), answers:{host:{city:"Wrocław"},guest:{animal:"Wilk"}}};
+  round.cityAiHints = {
+    [cityAiHintKey("city","Wrocław")]:{status:"mismatch"},
+    [cityAiHintKey("animal","Wilk")]:{status:"fits"},
+  };
+  applyCityCountryAction(round,players,"guest","review",{},1);
+  applyCityCountryAction(round,players,"host","review",{guest:{animal:true}},2);
+  assert.equal(round.phase,"city-summary");
+  assert.equal(round.points.host.city,10);
+  assert.equal(round.points.guest.animal,0);
+});

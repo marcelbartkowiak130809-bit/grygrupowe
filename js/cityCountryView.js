@@ -1,10 +1,10 @@
 import { Audio } from "./audio.js?v=20261201-1";
-import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261209-7";
+import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261210-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261208-13";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261209-7";
-import { cityAnswerHint } from "./cityCountryHints.js?v=20261209-7";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261210-1";
+import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261210-1";
 
 export const cityStopOptions = [
   ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],
@@ -44,7 +44,7 @@ export function renderCityCountrySettings(room, host) {
       <div class="city-stop-ticks">${cityStopOptions.map(([name],index)=>`<button type="button" class="ghost" data-city-stop-option="${index}" aria-pressed="${index===cityStopMode}" ${host?"":"disabled"}>${name}</button>`).join("")}</div>
       <small id="city-stop-description">${cityStopOptions[cityStopMode][1]}</small>
     </fieldset>
-    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints?"checked":""} ${host?"":"disabled"}><span><b>Podpowiedzi przy sprawdzaniu</b><small>Po rundzie pokazują krótkie opisy znanych haseł. Głosowanie graczy rozstrzyga spory.</small></span></label>
+    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints?"checked":""} ${host?"":"disabled"}><span><b>Podpowiedzi przy sprawdzaniu</b><small>Opisy ze słownika i sugestie AI do pozostałych haseł. O wyniku decydują głosy graczy.</small></span></label>
   </div>`;
 }
 
@@ -110,6 +110,7 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
         const points=Number(game.points?.[player]?.[id])||0;
         const rejected=Boolean(value && (!valid || game.rejected?.[player]?.[id]));
         const hint=game.cityHints===false ? null : cityAnswerHint(value,letter,id,game);
+        const ai=hint?.status==="unknown" && !hint.description ? cityAiAnswerHint(game.cityAiHints,id,value) : null;
         const {name:playerName,avatar}=identities.get(player);
         const note=issue || (rejected?"Odrzucona głosami":points===5?"Powtórka":points===10?"Unikalna":"");
         const showHint=hint && (review || hint.description);
@@ -117,7 +118,8 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
           ${avatar}<div class="city-answer-details">
             <small>${playerName}${player===uid?" · Ty":""}</small>
             <strong class="${rejected?"city-rejected":""}">${value?escapeHtml(value):"—"}</strong>
-            ${showHint ? `<small class="city-answer-hint is-${hint.status}">${review?`<b>${hintLabel[hint.status]}</b>`:""}${escapeHtml(hint.description)}</small>` : ""}
+            ${ai ? `<small class="city-answer-hint is-${ai.status}"><b>AI · ${{fits:"Pasuje",unsure:"Do oceny",mismatch:"Raczej nie"}[ai.status]}</b>${escapeHtml(ai.description)}</small>`
+              : showHint ? `<small class="city-answer-hint is-${hint.status}">${review?`<b>${hintLabel[hint.status]}</b>`:""}${escapeHtml(hint.description)}</small>` : ""}
             ${note && !(showHint && hint.status==="invalid")?`<small>${note}</small>`:""}
             ${valid ? votesFor(player,id) : ""}
           </div>
@@ -126,7 +128,7 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
         </li>`;
       }).join("")}</ul></article>`).join("");
   return `<form class="city-round-results" data-city-review>
-    ${review ? `<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. Głosy pojawiają się po potwierdzeniu. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.${game.cityHints!==false?" Białe hasła mogą być poprawne.":""}</p>` : totals}
+    ${review ? `<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. Głosy pojawiają się po potwierdzeniu. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.${game.cityHints!==false?" Oceny AI to sugestie.":""}</p>` : totals}
     <div class="city-results-scroll" tabindex="0" role="region" aria-label="Odpowiedzi według kategorii"><div class="city-results-grid">${cards}</div></div>
     ${review ? `<div class="city-review-footer">
       <small aria-live="polite">${humanPlayers.filter(player=>game.reviews?.[player]).length}/${humanPlayers.length} graczy potwierdziło</small>
@@ -170,6 +172,10 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   if (lobby) lobby.onclick=actions.returnToRoom;
 
   views.set(root,state);
+  if (reviewing && game.cityHints!==false && !game.cityAiHints && !state.hintsRequested && room.hostUid===currentUser) {
+    state.hintsRequested = true;
+    void actions.cityCountryRequestHints(room);
+  }
   if (previous!==state) {
     clearInterval(previous?.timer);
     if (game.phase==="city-summary") Audio.play("reveal");

@@ -17,7 +17,7 @@ Strona startuje z [index.html](../index.html), który ładuje moduły JavaScript
 | Statystyki i sobotnie odblokowania | [globalStats.js](../js/globalStats.js), [soloSiteStats.js](../js/soloSiteStats.js), [weeklyUnlocks.js](../js/weeklyUnlocks.js), [upcomingModes.js](../js/upcomingModes.js) |
 | Miks gier | [mixGames.js](../js/mixGames.js), [minigry](../js/mixMiniGames.js), [mixGames.css](../css/mixGames.css), pula rozgrywek w `mixRoundFactories` w [app.js](../js/app.js), [testy rund](../scripts/testMixGames.mjs) |
 | Państwa–miasta | [zasady i punktacja](../js/cityCountry.js), [widok i ustawienia](../js/cityCountryView.js), [boty](../js/cityCountryBot.js), [słownik botów](../content/cityCountryBotWords.js), [style](../css/cityCountry.css), [testy rund](../scripts/testCityCountry.mjs) |
-| Podstrony publiczne, SEO i backend | [publicPages.js](../js/publicPages.js), [sitemap.xml](../sitemap.xml), [robots.txt](../robots.txt), [firebase.js](../js/firebase.js), [functions/index.js](../functions/index.js) |
+| Podstrony publiczne, SEO i backend | [publicPages.js](../js/publicPages.js), [sitemap.xml](../sitemap.xml), [robots.txt](../robots.txt), [firebase.js](../js/firebase.js), [Firebase Functions](../firebase-functions/index.js), [sugestie Workers AI](../functions/api/city-hints.js) |
 
 ## Szybki podgląd i testy
 

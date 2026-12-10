@@ -3,7 +3,7 @@ import { $, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } 
 import { Audio } from "./audio.js?v=20261201-1";
 import { botTooltip } from "./bots.js?v=20261121-8";
 import { inGamePurchaseById } from "./gamePasses.js?v=20261208-13";
-import { readImpostorPairVote, saveImpostorPairVote } from "./firebase.js?v=20261208-13";
+import { readImpostorPairVote, saveImpostorPairVote } from "./firebase.js?v=20261210-1";
 import { impostorPairId, pairFeedbackReasons } from "./impostorPairFeedback.js?v=20261121-14";
 
 let timerId;

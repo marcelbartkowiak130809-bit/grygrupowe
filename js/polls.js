@@ -1,4 +1,4 @@
-import { getRemotePollVotes, voteRemotePoll } from "./firebase.js?v=20261208-13";
+import { getRemotePollVotes, voteRemotePoll } from "./firebase.js?v=20261210-1";
 const pollStorageKey = "udowodnij.pollVotes.v1";
 
 export const polls = [
