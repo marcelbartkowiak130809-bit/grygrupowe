@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {onRequestPost} from "../functions/api/city-hints.js";
-import {applyCityCountryAction, createCityCountryGame} from "../js/cityCountry.js";
+import {applyCityCountryAction, cityCountrySettings, createCityCountryGame} from "../js/cityCountry.js";
 import {cityAiCandidates, cityAiHintKey} from "../js/cityCountryHints.js";
 
 const players = ["host","guest"];
@@ -46,6 +46,23 @@ test("only the current host can request model inference", async t=>{
   const run = t.mock.fn();
   const response = await onRequestPost({request:request(),env:{AI:{run}}});
   assert.equal(response.status,403);
+  assert.equal(run.mock.callCount(),0);
+});
+
+test("AI defaults on and the host can disable inference while keeping local hints", async t=>{
+  assert.equal(cityCountrySettings().cityAiEnabled,true);
+  const settings = createCityCountryGame(players,{cityAiEnabled:false},0);
+  assert.equal(settings.cityAiEnabled,false);
+  assert.equal(settings.cityHints,true);
+  const disabled = {...game, cityAiEnabled:false};
+  assert.deepEqual(cityAiCandidates(disabled,players),[]);
+  t.mock.method(globalThis,"fetch",async url=>String(url).includes("identitytoolkit")
+    ? Response.json({users:[{localId:"host"}]})
+    : Response.json({gameState:disabled, status:"playing", gameMode:"panstwa-miasta", hostUid:"host", players:{host:{},guest:{}}}));
+  const run = t.mock.fn();
+  const response = await onRequestPost({request:request(),env:{AI:{run}}});
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{hints:{}});
   assert.equal(run.mock.callCount(),0);
 });
 

@@ -70,6 +70,7 @@ export async function onRequestPost({request, env}) {
     if (room?.hostUid !== identity || !room.players?.[identity]) return reply(403, {hints:{}});
     if (room.gameMode !== cityCountryMode || room.status !== "playing" || !["city-review","city-summary"].includes(game?.phase) ||
         game.siteGameId !== data.gameId || game.round !== data.round) return reply(409, {hints:{}});
+    if (game.cityHints === false || game.cityAiEnabled === false) return reply(200, {hints:{}});
     if (game.cityAiHints) return reply(200, {hints:game.cityAiHints});
 
     const entries = cityAiCandidates(game,Object.keys(room.players));

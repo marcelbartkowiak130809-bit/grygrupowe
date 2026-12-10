@@ -1,4 +1,4 @@
-import { gamesList } from "./games.js?v=20261210-2";
+import { gamesList } from "./games.js?v=20261210-3";
 import { escapeHtml } from "./utils.js?v=20261208-13";
 import { libraryModeCategory } from "./gameCategories.js?v=20261208-13";
 

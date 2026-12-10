@@ -1,10 +1,10 @@
 import { Audio } from "./audio.js?v=20261201-1";
-import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261210-1";
+import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261210-3";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261208-13";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261210-1";
-import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261210-1";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261210-3";
+import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261210-3";
 
 export const cityStopOptions = [
   ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],
@@ -15,7 +15,7 @@ export const cityStopOptions = [
 
 export function renderCityCountrySettings(room, host) {
   const settings = cityCountrySettings(room.settings);
-  const { cityRounds,citySeconds,cityLetterPool,cityCategoryIds,cityStopMode,cityHints,cityBudget,cityWordLength,cityCustomCategories } = settings;
+  const { cityRounds,citySeconds,cityLetterPool,cityCategoryIds,cityStopMode,cityHints,cityAiEnabled,cityBudget,cityWordLength,cityCustomCategories } = settings;
   const select = (label,key,values,current,suffix) => `<label>${label}<select data-city-setting="${key}" ${host?"":"disabled"}>${values.map(value=>
     `<option value="${value}" ${value===current?"selected":""} ${key==="cityRounds"&&value>cityLetterPool.length?"disabled":""}>${value}${suffix}</option>`).join("")}</select></label>`;
   return `<div class="city-settings">
@@ -44,7 +44,8 @@ export function renderCityCountrySettings(room, host) {
       <div class="city-stop-ticks">${cityStopOptions.map(([name],index)=>`<button type="button" class="ghost" data-city-stop-option="${index}" aria-pressed="${index===cityStopMode}" ${host?"":"disabled"}>${name}</button>`).join("")}</div>
       <small id="city-stop-description">${cityStopOptions[cityStopMode][1]}</small>
     </fieldset>
-    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints?"checked":""} ${host?"":"disabled"}><span><b>Podpowiedzi przy sprawdzaniu</b><small>Opisy ze słownika i sugestie AI do pozostałych haseł. O wyniku decydują głosy graczy.</small></span></label>
+    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityHints" ${cityHints?"checked":""} ${host?"":"disabled"}><span><b>Podpowiedzi przy sprawdzaniu</b><small>Pokazują krótkie opisy pod odpowiedziami. O wyniku decydują głosy graczy.</small></span></label>
+    <label class="check city-stop-setting"><input type="checkbox" data-city-setting="cityAiEnabled" ${cityHints&&cityAiEnabled?"checked":""} ${host&&cityHints?"":"disabled"}><span><b>Sugestie AI</b><small>${cityHints?"Uzupełniają podpowiedzi do haseł, których nie ma w słowniku.":"Włącz podpowiedzi przy sprawdzaniu, żeby używać sugestii AI."}</small></span></label>
   </div>`;
 }
 
@@ -76,6 +77,7 @@ function answersForm(game, uid, categories, letter) {
 
 function roundAnswers(game, players, uid, categories, profile, draft) {
   const review = game.phase === "city-review";
+  const aiEnabled = game.cityHints !== false && game.cityAiEnabled !== false;
   const saved = game.reviews?.[uid];
   const humanPlayers = players.filter(player => !isBotId(player));
   const letter = game.letters[game.round - 1];
@@ -110,7 +112,7 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
         const points=Number(game.points?.[player]?.[id])||0;
         const rejected=Boolean(value && (!valid || game.rejected?.[player]?.[id]));
         const hint=game.cityHints===false ? null : cityAnswerHint(value,letter,id,game);
-        const ai=hint?.status==="unknown" && !hint.description ? cityAiAnswerHint(game.cityAiHints,id,value) : null;
+        const ai=aiEnabled && hint?.status==="unknown" && !hint.description ? cityAiAnswerHint(game.cityAiHints,id,value) : null;
         const {name:playerName,avatar}=identities.get(player);
         const suggestion=ai || (valid && hint?.description ? {
           status:hint.status==="known" ? "fits" : "unsure", description:hint.description,
@@ -128,14 +130,14 @@ function roundAnswers(game, players, uid, categories, profile, draft) {
               </div>
               ${review ? control : `<div class="city-answer-score"><strong class="city-answer-points${points===10?" is-unique":points===5?" is-repeat":""}">${points} pkt</strong>${scoreNote?`<small>${scoreNote}</small>`:""}</div>`}
             </div>
-            ${suggestion ? `<div class="city-answer-hint is-${suggestion.status}"><b>AI · ${hintLabel[suggestion.status]}</b><span>${escapeHtml(suggestion.description)}</span></div>` : ""}
+            ${suggestion ? `<div class="city-answer-hint is-${suggestion.status}"><b>${aiEnabled?"AI · ":""}${hintLabel[suggestion.status]}</b><span>${escapeHtml(suggestion.description)}</span></div>` : ""}
             ${note ? `<small class="city-answer-note">${note}</small>` : ""}
             ${valid ? votesFor(player,id) : ""}
           </div>
         </li>`;
       }).join("")}</ul></article>`).join("");
   return `<form class="city-round-results" data-city-review>
-    ${review ? `<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. Głosy pojawiają się po potwierdzeniu. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.${game.cityHints!==false?" Oceny AI to sugestie.":""}</p>` : totals}
+    ${review ? `<p class="city-review-guide">Zaznacz hasła, które nie pasują do kategorii. Głosy pojawiają się po potwierdzeniu. O odrzuceniu decyduje większość pozostałych graczy. Boty nie głosują.${aiEnabled?" Oceny AI to sugestie.":""}</p>` : totals}
     <div class="city-results-scroll" tabindex="0" role="region" aria-label="Odpowiedzi według kategorii"><div class="city-results-grid">${cards}</div></div>
     ${review ? `<div class="city-review-footer">
       <small aria-live="polite">${humanPlayers.filter(player=>game.reviews?.[player]).length}/${humanPlayers.length} graczy potwierdziło</small>
@@ -179,7 +181,7 @@ export function renderCityCountry(root, {room,accounts,currentUser}, actions) {
   if (lobby) lobby.onclick=actions.returnToRoom;
 
   views.set(root,state);
-  if (reviewing && game.cityHints!==false && !game.cityAiHints && !state.hintsRequested && room.hostUid===currentUser) {
+  if (reviewing && game.cityHints!==false && game.cityAiEnabled!==false && !game.cityAiHints && !state.hintsRequested && room.hostUid===currentUser) {
     state.hintsRequested = true;
     void actions.cityCountryRequestHints(room);
   }

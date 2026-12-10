@@ -1,5 +1,5 @@
 import { cityCountryExplanations } from "../content/cityCountryExplanations.js?v=20261209-7";
-import { activeCityCategories, cityAnswerIssue, cityLetters } from "./cityCountry.js?v=20261210-1";
+import { activeCityCategories, cityAnswerIssue, cityLetters } from "./cityCountry.js?v=20261210-3";
 
 const key = value => value.toLocaleLowerCase("pl-PL").normalize("NFD")
   .replace(/\p{M}/gu, "").replaceAll("ł", "l").replace(/['’]/g, "")
@@ -31,7 +31,7 @@ export function cityAiHintKey(category, value) {
 
 export function cityAiCandidates(game, players) {
   const letter = game.letters?.[game.round - 1];
-  if (!cityLetters.includes(letter) || game.cityHints === false) return [];
+  if (!cityLetters.includes(letter) || game.cityHints === false || game.cityAiEnabled === false) return [];
   const entries = new Map();
   for (const [category, name] of activeCityCategories(game)) {
     for (const player of players) {

@@ -19,7 +19,7 @@ export const cityCategories = [
 ];
 export const cityCustomCategoryLimit = 12;
 export const cityStopModes = { off:0, double:1, countdown:2, instant:3 };
-export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStopMode:cityStopModes.off, cityHints:true,
+export const cityCountryDefaults = { cityRounds:5, citySeconds:45, cityStopMode:cityStopModes.off, cityHints:true, cityAiEnabled:true,
   cityCustomCategories:[], cityBudget:20, cityWordLength:5,
   cityLetterPool:cityLetters, cityCategoryIds:cityCategories.slice(0,6).map(([id])=>id) };
 export const cityRoundOptions = [3,5,7,10];
@@ -81,7 +81,7 @@ export function cityCountrySettings(raw = {}) {
   const categories = availableCityCategories({cityCustomCategories,cityBudget,cityWordLength}).map(([id])=>id)
     .filter(id=>Array.isArray(raw.cityCategoryIds)&&raw.cityCategoryIds.includes(id));
   return {
-    cityRounds:rounds, cityStopMode:cityStopMode(raw), cityHints:raw.cityHints!==false,
+    cityRounds:rounds, cityStopMode:cityStopMode(raw), cityHints:raw.cityHints!==false, cityAiEnabled:raw.cityAiEnabled!==false,
     citySeconds:cityTimeOptions.includes(citySeconds) ? citySeconds : cityCountryDefaults.citySeconds,
     cityLetterPool:letters.length>=rounds ? letters : cityLetters,
     cityCategoryIds:categories.length>=3 ? categories : cityCountryDefaults.cityCategoryIds,
@@ -97,13 +97,13 @@ function beginDraw(game, now) {
 }
 
 export function createCityCountryGame(players, settings, now, rng = Math.random) {
-  const {cityRounds,citySeconds,cityStopMode,cityHints,cityLetterPool,cityCategoryIds,cityBudget,cityWordLength,cityCustomCategories} = cityCountrySettings(settings);
+  const {cityRounds,citySeconds,cityStopMode,cityHints,cityAiEnabled,cityLetterPool,cityCategoryIds,cityBudget,cityWordLength,cityCustomCategories} = cityCountrySettings(settings);
   const letters = [...cityLetterPool];
   for (let i = letters.length - 1; i > 0; i--) {
     const index = Math.floor(rng() * (i + 1));
     [letters[i], letters[index]] = [letters[index], letters[i]];
   }
-  const game = { mode:cityCountryMode, round:1, totalRounds:cityRounds, citySeconds, cityStopMode, cityHints, cityCategoryIds,cityBudget,cityWordLength,cityCustomCategories,
+  const game = { mode:cityCountryMode, round:1, totalRounds:cityRounds, citySeconds, cityStopMode, cityHints, cityAiEnabled, cityCategoryIds,cityBudget,cityWordLength,cityCustomCategories,
     letters:letters.slice(0,cityRounds), scores:Object.fromEntries(players.map(uid=>[uid,0])) };
   beginDraw(game,now);
   return game;
