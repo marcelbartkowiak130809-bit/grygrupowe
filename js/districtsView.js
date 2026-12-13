@@ -1,59 +1,61 @@
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml } from "./utils.js?v=20261210-9";
 import { districtParkArt, districtTileArt } from "./districtsBoardArt.js?v=20261213-6";
-import { districtProjects, districtsBid, districtsGroups, districtsInfo, districtsLots, districtsRent, districtsSale, districtsTiles, districtsUpgradeCost, districtsWorth, ownsDistrict } from "./districts.js?v=20261213-6";
+import { districtProjects, districtsBid, districtsBoardTiles, districtsGroups, districtsInfo, districtsLots, districtsRent, districtsSale, districtsUpgradeCost, districtsWorth, ownsDistrict } from "./districts.js?v=20261213-7";
 
 const colors=["#54e4ff","#ff8eb6","#ffd17d","#b79dff"];
 const stages={roll:"Rzut kostkami",travel:"Przejazd przez miasto",offer:"Wolna działka",auction:"Licytacja",manage:"Zarządzanie",debt:"Rozliczenie opłaty",trade:"Oferta wymiany"};
 const views=new WeakMap();
 const money=amount=>`${amount} ₵`;
-const cell=i=>{
-  if(i<7) return [6-i,6];
-  if(i<13) return [0,12-i];
-  if(i<19) return [i-12,0];
-  return [6,i-18];
+const cell=(index,edge)=>{
+  const step=index%edge;
+  return [[edge-step,edge],[0,edge-step],[step,0],[edge,step]][Math.floor(index/edge)];
 };
-const pawnPosition=(index,seat)=>{
-  const [col,row]=cell(index);
-  return {left:`${(col+.5+(seat%2-.5)*.24)*100/7}%`,top:`${(row+.5+(Math.floor(seat/2)-.5)*.25)*100/7}%`};
+const pawnPosition=(index,seat,edge)=>{
+  const [col,row]=cell(index,edge);
+  const corner=edge===10?1.55:1, total=edge-1+2*corner;
+  const center=track=>track===0?corner/2:track===edge?total-corner/2:corner+track-.5;
+  return {left:`${(center(col)+(seat%2-.5)*.24)*100/total}%`,top:`${(center(row)+(Math.floor(seat/2)-.5)*.25)*100/total}%`};
 };
-const coordinates=i=>{
-  const [col,row]=cell(i);
+const coordinates=(index,edge)=>{
+  const [col,row]=cell(index,edge);
   return `grid-column:${col+1};grid-row:${row+1}`;
 };
 const action=(id,label,payload="",primary=false,disabled=false)=>`<button type="button" class="${primary?"primary":"ghost"}" data-district-action="${id}" data-district-payload="${payload}" ${disabled?"disabled":""}>${label}</button>`;
 
 function boardHtml(game, name) {
   const dice=game.dice || ["·","·"];
-  return `<div class="district-scene"><div class="district-table">
+  const tiles=districtsBoardTiles(game), edge=tiles.length/4;
+  return `<div class="district-scene"><div class="district-table ${edge===10?"district-table-expanded":""}">
     <div class="district-park" aria-hidden="true">${districtParkArt}</div>
-    ${districtsTiles.map((tile,index)=>{
+    ${tiles.map((tile,index)=>{
       const lot=game.lots?.[index], color=districtsGroups[tile.district]?.color||"#859ab6";
       const current=game.positions[game.turnUid]===index;
       const ownerColor=lot?colors[game.seats.indexOf(lot.owner)]:color;
-      return `<button type="button" class="district-tile ${lot?"district-owned":""} ${current?"district-active":""}" style="${coordinates(index)};--lot:${color};--owner:${ownerColor}" data-district-tile="${index}" aria-label="${tile.name}${lot?", "+name(lot.owner):""}">
+      return `<button type="button" class="district-tile ${index%edge===0?"district-corner":""} ${tile.district?"district-group-lot":""} ${lot?"district-owned":""} ${current?"district-active":""}" style="${coordinates(index,edge)};--lot:${color};--owner:${ownerColor}" data-district-tile="${index}" aria-label="${tile.name}${tile.district?", "+districtsGroups[tile.district].name:""}${lot?", "+name(lot.owner):""}">
         ${districtTileArt(tile,index,lot)}
         <span class="district-tile-name">${tile.name}</span>
       </button>`;
     }).join("")}
     ${game.players.map(uid=>{
-      const seat=game.seats.indexOf(uid), point=pawnPosition(game.positions[uid],seat);
+      const seat=game.seats.indexOf(uid), point=pawnPosition(game.positions[uid],seat,edge);
       return `<span class="district-pawn district-pawn-${seat}" title="${name(uid)}" style="--pawn:${colors[seat]};left:${point.left};top:${point.top}" aria-hidden="true"></span>`;
     }).join("")}
   </div><div class="district-dice ${game.stage==="travel"&&!game.finished?"is-rolling":""}" aria-label="Kostki ${dice.join(" i ")}">${dice.map(d=>`<span data-face="${d}">${d}</span>`).join("")}</div></div>`;
 }
 
 function controlsHtml(game, me, name) {
+  const tiles=districtsBoardTiles(game);
   if(game.finished) return "";
   if(game.stage==="travel") return "<p>Pionek jedzie przez miasto…</p>";
   if(game.stage==="trade") {
     const {from,to,offer,request,cash}=game.trade;
-    return `<p><b>${name(from)}</b> daje ${districtsTiles[offer].name}${cash?` i ${money(cash)}`:""}. W zamian prosi gracza <b>${name(to)}</b> o posesję ${districtsTiles[request].name}.</p>
+    return `<p><b>${name(from)}</b> daje ${tiles[offer].name}${cash?` i ${money(cash)}`:""}. W zamian prosi gracza <b>${name(to)}</b> o posesję ${tiles[request].name}.</p>
       ${to===me?`<div class="district-buttons">${action("district-trade-accept","Akceptuję","",true)}${action("district-trade-pass","Odrzuć")}</div>`:""}`;
   }
   if(game.stage==="auction") {
     const min=districtsBid(game), cash=game.cash[me]||0;
-    return `<p><b>${districtsTiles[game.auction.index].name}</b> · ${game.auction.leader?`${name(game.auction.leader)} prowadzi za <strong>${money(game.auction.bid)}</strong>`:"Czekamy na pierwszą ofertę"}</p>
+    return `<p><b>${tiles[game.auction.index].name}</b> · ${game.auction.leader?`${name(game.auction.leader)} prowadzi za <strong>${money(game.auction.bid)}</strong>`:"Czekamy na pierwszą ofertę"}</p>
       ${game.currentUid===me?`<div class="district-buttons">
         ${action("district-bid",`Licytuj ${money(min)}`,min,true,cash<min)}
         ${action("district-pass","Pasuję")}</div>
@@ -63,7 +65,7 @@ function controlsHtml(game, me, name) {
   if(game.currentUid!==me) return `<p>Czekasz na ruch gracza <b>${name(game.currentUid)}</b>.</p>`;
   if(game.stage==="roll") return `<div class="district-buttons">${action("district-roll","🎲 Rzuć kostkami","",true)}</div>`;
   if(game.stage==="offer") {
-    const tile=districtsTiles[game.positions[me]];
+    const tile=tiles[game.positions[me]];
     return `<p>${tile.name} · bazowy czynsz <b>${money(tile.rent)}</b></p><div class="district-buttons">
       ${action("district-buy",`Kup za ${money(tile.price)}`,"",true,game.cash[me]<tile.price)}
       ${action("district-auction","Wystaw na licytację")}</div>`;
@@ -72,7 +74,7 @@ function controlsHtml(game, me, name) {
     <div class="district-buttons">${action("district-pay",game.cash[me]>=game.debt.amount?"Zapłać":"Rozlicz z gotówki","",true)}</div>`;
   const entries=Object.entries(districtsLots(game));
   const mine=entries.filter(([,lot])=>lot.owner===me), theirs=entries.filter(([,lot])=>lot.owner!==me);
-  const options=lots=>lots.map(([index,lot])=>`<option value="${index}">${districtsTiles[index].name}${lot.owner!==me?` · ${name(lot.owner)}`:""}</option>`).join("");
+  const options=lots=>lots.map(([index,lot])=>`<option value="${index}">${tiles[index].name}${lot.owner!==me?` · ${name(lot.owner)}`:""}</option>`).join("");
   return `<p>${game.upgraded?"Wykorzystano rozbudowę w tej turze.":"Rozbuduj posesję lub uruchom projekt w kompletnej dzielnicy."}</p>
     ${!game.traded&&mine.length&&theirs.length?`<details class="district-trade"><summary>Zaproponuj wymianę</summary>
       <form data-district-trade><label>Oddaję<select name="offer">${options(mine)}</select></label>
@@ -83,13 +85,14 @@ function controlsHtml(game, me, name) {
 }
 
 function portfolioHtml(game, me) {
+  const tiles=districtsBoardTiles(game);
   const lots=Object.entries(districtsLots(game)).filter(([,lot])=>lot.owner===me);
   if(!lots.length) return "<p>Twoje zakupione posesje pojawią się tutaj.</p>";
   const canManage=!game.finished&&game.currentUid===me&&game.stage==="manage";
   const canSell=canManage||!game.finished&&game.currentUid===me&&game.stage==="debt";
   const projects=Object.entries(districtProjects).filter(([id])=>ownsDistrict(game,me,id));
   return lots.map(([index,lot])=>{
-    const tile=districtsTiles[index], price=districtsUpgradeCost(tile,lot.level);
+    const tile=tiles[index], price=districtsUpgradeCost(tile,lot.level);
     return `<div class="district-deed" style="--accent:${districtsGroups[tile.district].color}">
       <div><b>${tile.name}</b><small>Poziom ${lot.level+1} · czynsz ${money(districtsRent(game,Number(index)))}</small></div>
       ${canManage&&!game.upgraded&&lot.level<2?action("district-upgrade",`Rozbuduj · ${money(price)}`,index,false,game.cash[me]<price):""}
@@ -103,7 +106,8 @@ function portfolioHtml(game, me) {
 }
 
 function detailHtml(game, index, name) {
-  const tile=districtsTiles[index], lot=game.lots?.[index];
+  const tiles=districtsBoardTiles(game);
+  const tile=tiles[index], lot=game.lots?.[index];
   if(lot) return `<b>${tile.name}</b> · ${name(lot.owner)} · poziom ${lot.level+1} · czynsz ${money(districtsRent(game,index))}${game.projects?.[tile.district]===lot.owner&&ownsDistrict(game,lot.owner,tile.district)?` · ${districtProjects[tile.district].name}`:""}`;
   if(tile.type==="lot") return `<b>${tile.name}</b> · ${districtsGroups[tile.district].name} · ${money(tile.price)} · czynsz ${money(tile.rent)}`;
   const details={market:"85 ₵ za każdy przejazd przez Rynek",tram:"Przejazd o 2 dodatkowe pola",grant:"Premia od 30 do 70 ₵",fee:"Opłata w wysokości 45 ₵",rest:"Odpoczynek bez opłat"};
@@ -111,12 +115,13 @@ function detailHtml(game, index, name) {
 }
 
 function animateBoard(root, game, local, now) {
+  const tiles=districtsBoardTiles(game);
   if(globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const travel=game.travel;
   if(game.stage==="travel"&&!game.finished&&travel&&local.travel!==travel.startedAt) {
     local.travel=travel.startedAt;
     const seat=game.seats.indexOf(travel.uid), pawn=root.querySelector(`.district-pawn-${seat}`);
-    const steps=Array.from({length:travel.steps+1},(_,i)=>pawnPosition((travel.from+i)%districtsTiles.length,seat));
+    const steps=Array.from({length:travel.steps+1},(_,i)=>pawnPosition((travel.from+i)%tiles.length,seat,tiles.length/4));
     const path=steps.flatMap((step,i)=>{
       if(i===travel.steps) return [step];
       const next=steps[i+1];

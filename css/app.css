@@ -12018,6 +12018,13 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   transition: transform .48s cubic-bezier(.22,.8,.25,1);
 }
 .district-flat .district-table { transform: none; }
+.district-table-expanded {
+  --district-track: 1.55fr repeat(9,minmax(0,1fr)) 1.55fr;
+  grid-template: var(--district-track) / var(--district-track);
+  gap: .22cqw;
+  width: 96%;
+}
+.district-table-expanded .district-park { grid-area: 2 / 2 / 11 / 11; }
 .district-tile {
   position: relative;
   display: grid;
@@ -12037,6 +12044,26 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   transition: box-shadow .18s, filter .18s;
 }
 .district-tile:is(:hover,:focus-visible) { filter: brightness(1.23); }
+.district-table .district-group-lot { padding-top: 1.55cqw; }
+.district-group-lot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.07cqw;
+  border-radius: .72cqw .72cqw 0 0;
+  background: var(--lot);
+  box-shadow: inset 0 -1px #0005;
+  pointer-events: none;
+}
+.district-table .district-corner {
+  background: radial-gradient(ellipse at 50% 27%,#50677a,#172940 77%);
+  border-color: #b7c3ca;
+}
+.district-table-expanded .district-tile-name { font-size: 1.29cqw; }
+.district-table-expanded .district-price { font-size: 1.56cqw; }
+.district-table-expanded .district-tile-icon { max-height: 4.65cqw; }
+.district-table-expanded .district-corner .district-tile-icon { max-height: 6.4cqw; }
+.district-table-expanded .district-corner .district-tile-name { font-size: 1.7cqw; }
 .district-tile.district-active {
   box-shadow: inset 0 0 0 .33cqw #ffe99b, inset 0 0 3.2cqw #f6aa364a, 0 0 1.2cqw #fdb74560;
 }
@@ -12229,6 +12256,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .light-theme .district-page .district-clock { background:#cee5f2; color:#143f61; }
 .light-theme .district-page .ghost:is(:hover,:focus-visible,[aria-pressed="true"]) { background:#d2e7f2; color:#173751; }
 .light-theme .district-page button.district-tile { color:#f1f7ff; background:linear-gradient(145deg,color-mix(in srgb,var(--lot) 34%,#13253c),#13253c); border-bottom-color:var(--owner); }
+.light-theme .district-page button.district-corner { background:radial-gradient(ellipse at 50% 27%,#50677a,#172940 77%);border-color:#b7c3ca; }
 @media (max-width: 870px) {
   .district-layout { grid-template-columns: minmax(0,1fr); }
   .district-scene { aspect-ratio: 1.04; }
@@ -12237,6 +12265,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 @media (max-width: 480px) {
   .district-table { width: 95%; transform: rotateX(23deg) rotateZ(-1.5deg); }
   .district-tile-name { font-size: 2.04cqw; }
+  .district-table-expanded .district-tile-name { font-size: max(5.5px,1.35cqw); }
   .district-inspection { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {

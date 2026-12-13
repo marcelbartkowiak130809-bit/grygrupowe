@@ -22,7 +22,7 @@ export const districtsGroups = {
   arts:{name:"Kwartał sztuki",color:"#f081ad"},
   tech:{name:"Strefa techniczna",color:"#a998ff"},
 };
-export const districtsTiles = [
+const originalTiles = [
   civic("Rynek","market","✦"), neighborhood("Szklarnia","gardens",100,14), neighborhood("Aleja klonów","gardens",120,18),
   civic("Linia miejska","tram","↗"), neighborhood("Oranżeria","gardens",140,22), civic("Rynek zleceń","grant","◆"),
   civic("Rotunda","rest","◈"), neighborhood("Marina","docks",140,20), neighborhood("Przystań","docks",160,24),
@@ -32,6 +32,19 @@ export const districtsTiles = [
   civic("Punkt widokowy","rest","◈"), neighborhood("Pracownia","tech",220,32), neighborhood("Centrum robotyki","tech",240,38),
   civic("Rynek zleceń","grant","◆"), neighborhood("Obserwatorium","tech",260,44), civic("Plac targowy","grant","◆"),
 ];
+
+export const districtsTiles = [
+  ...originalTiles.slice(0,6), neighborhood("Pasaż lipowy","gardens",155,25),
+  civic("Bazar roślin","grant","◆"), civic("Bulwar","rest","◈"), civic("Przystanek Park","tram","↗"),
+  ...originalTiles.slice(6,12), neighborhood("Stocznia","docks",195,30),
+  civic("Nabrzeżny targ","grant","◆"), civic("Inspekcja portowa","fee","−"), civic("Skwer marynarzy","rest","◈"),
+  ...originalTiles.slice(12,18), neighborhood("Dom muzyki","arts",235,39),
+  civic("Jarmark sztuki","grant","◆"), civic("Pasaż rzeźb","rest","◈"), civic("Przystanek Teatr","tram","↗"),
+  ...originalTiles.slice(18), neighborhood("Laboratorium","tech",280,48),
+  civic("Forum nauki","grant","◆"), civic("Opłata serwisowa","fee","−"), civic("Ogród na dachu","rest","◈"),
+];
+
+export const districtsBoardTiles=game=>game.boardVersion===2?districtsTiles:originalTiles;
 
 export function sanitizeDistricts(settings) {
   const rounds=Number(settings.districtRounds), seconds=Number(settings.districtSeconds);
@@ -49,24 +62,27 @@ export const districtsSale = (tile, lot) => Math.floor(lotValue(tile,lot)*.65);
 // Realtime Database can return sparsely populated numeric keys as an array.
 export const districtsLots = game => Object.fromEntries(Object.entries(game.lots || {}).filter(([,lot])=>lot));
 export function ownsDistrict(game, uid, district) {
-  return Object.hasOwn(districtProjects,district)&&districtsTiles.every((tile,index)=>tile.district!==district||game.lots?.[index]?.owner===uid);
+  const tiles=districtsBoardTiles(game);
+  return Object.hasOwn(districtProjects,district)&&tiles.every((tile,index)=>tile.district!==district||game.lots?.[index]?.owner===uid);
 }
 export function districtsRent(game, index) {
-  const tile=districtsTiles[index], lot=game.lots?.[index];
+  const tiles=districtsBoardTiles(game);
+  const tile=tiles[index], lot=game.lots?.[index];
   if (!lot || tile?.type!=="lot") return 0;
-  const network=[index-1,index+1].some(other=>districtsTiles[other]?.district===tile.district && game.lots[other]?.owner===lot.owner);
+  const network=[index-1,index+1].some(other=>tiles[other]?.district===tile.district && game.lots[other]?.owner===lot.owner);
   const fullDistrict=ownsDistrict(game,lot.owner,tile.district);
   const project=fullDistrict&&game.projects?.[tile.district]===lot.owner?districtProjects[tile.district].rent:0;
   return Math.round(tile.rent*(1+lot.level*.65+(fullDistrict ? .5 : network ? .25 : 0)))+project;
 }
 
 export function districtsWorth(game, uid) {
-  return game.cash[uid]-(game.arrears?.[uid]||0)+Object.entries(districtsLots(game)).reduce((sum,[index,lot])=>sum+(lot.owner===uid?lotValue(districtsTiles[index],lot):0),0);
+  const tiles=districtsBoardTiles(game);
+  return game.cash[uid]-(game.arrears?.[uid]||0)+Object.entries(districtsLots(game)).reduce((sum,[index,lot])=>sum+(lot.owner===uid?lotValue(tiles[index],lot):0),0);
 }
 
 export function createDistricts(players, settings, now, seed=Math.floor(Math.random()*4294967296)) {
   return {
-    boardMode:districtsMode, players:[...players], seats:[...players], currentUid:players[0], turnUid:players[0],
+    boardMode:districtsMode, boardVersion:2, players:[...players], seats:[...players], currentUid:players[0], turnUid:players[0],
     moveCount:0, turnIndex:0, round:1, phase:"playing", stage:"roll", phaseEndsAt:now+settings.districtSeconds*1000,
     maxRounds:settings.districtRounds, seconds:settings.districtSeconds, seed,
     cash:Object.fromEntries(players.map(uid=>[uid,580])), positions:Object.fromEntries(players.map(uid=>[uid,0])),
@@ -116,9 +132,10 @@ function nextTurn(game, now) {
 }
 
 function roll(game, now) {
+  const tiles=districtsBoardTiles(game);
   const uid=game.turnUid, from=game.positions[uid], dice=[randomDie(game),randomDie(game)];
   const distance=dice[0]+dice[1];
-  const tram=districtsTiles[(from+distance)%districtsTiles.length].type==="tram";
+  const tram=tiles[(from+distance)%tiles.length].type==="tram";
   const steps=distance+(tram?2:0);
   game.dice=dice;
   game.travel={uid,from,steps,tram,startedAt:now,duration:540+steps*105};
@@ -126,11 +143,12 @@ function roll(game, now) {
 }
 
 function resolveLanding(game, now) {
+  const tiles=districtsBoardTiles(game);
   const {uid,from,steps,tram}=game.travel;
-  const index=(from+steps)%districtsTiles.length, tile=districtsTiles[index], lot=game.lots[index];
+  const index=(from+steps)%tiles.length, tile=tiles[index], lot=game.lots[index];
   game.positions[uid]=index;
   let bonus=tram?"Linia miejska przesunęła pionek o 2 pola. ":"";
-  if(from+steps>=districtsTiles.length) {
+  if(from+steps>=tiles.length) {
     game.cash[uid]+=85;
     bonus+="Za przejazd przez Rynek dostajesz 85 ₵. ";
   }
@@ -156,11 +174,12 @@ function resolveLanding(game, now) {
 }
 
 function payDebt(game, now) {
+  const tiles=districtsBoardTiles(game);
   const uid=game.turnUid, debt=game.debt;
   const paid=Math.min(game.cash[uid],debt.amount);
   game.cash[uid]-=paid;
   if (game.players.includes(debt.creditor)) game.cash[debt.creditor]+=paid;
-  const reason=debt.creditor?`Czynsz · ${districtsTiles[debt.index]?.name||"posesja"}`:"Opłata miejska";
+  const reason=debt.creditor?`Czynsz · ${tiles[debt.index]?.name||"posesja"}`:"Opłata miejska";
   game.notice=paid<debt.amount?`${reason}: rozliczono ${paid} z ${debt.amount} ₵. Niedopłata zmniejszy majątek końcowy.`:`${reason}: opłacono ${paid} ₵.`;
   if (paid<debt.amount) {
     game.arrears ||= {};
@@ -171,14 +190,16 @@ function payDebt(game, now) {
 }
 
 function assignLot(game, index, uid, amount) {
+  const tiles=districtsBoardTiles(game);
   game.lots[index]={owner:uid,level:0};
   game.cash[uid]-=amount;
-  game.notice=`${districtsTiles[index].name} sprzedana za ${amount} ₵.`;
+  game.notice=`${tiles[index].name} sprzedana za ${amount} ₵.`;
 }
 
 export function districtsBid(game) {
+  const tiles=districtsBoardTiles(game);
   const a=game.auction;
-  return a.bid ? a.bid+10 : Math.max(20,Math.floor(districtsTiles[a.index].price/20)*10);
+  return a.bid ? a.bid+10 : Math.max(20,Math.floor(tiles[a.index].price/20)*10);
 }
 
 function advanceAuction(game, now) {
@@ -210,6 +231,7 @@ function validTrade(game, trade) {
 }
 
 function finishTrade(game, accepted, now) {
+  const tiles=districtsBoardTiles(game);
   const trade=game.trade;
   if(accepted) {
     game.lots[trade.offer].owner=trade.to;
@@ -217,7 +239,7 @@ function finishTrade(game, accepted, now) {
     game.cash[trade.from]-=trade.cash;
     game.cash[trade.to]+=trade.cash;
   }
-  game.notice=accepted?`Wymiana zawarta: ${districtsTiles[trade.offer].name} za ${districtsTiles[trade.request].name}${trade.cash?` z dopłatą ${trade.cash} ₵`:""}.`:"Oferta wymiany zakończona.";
+  game.notice=accepted?`Wymiana zawarta: ${tiles[trade.offer].name} za ${tiles[trade.request].name}${trade.cash?` z dopłatą ${trade.cash} ₵`:""}.`:"Oferta wymiany zakończona.";
   delete game.trade;
   stage(game,"manage",now);
 }
@@ -247,6 +269,7 @@ function reconcile(game, players, now) {
 }
 
 export function districtsAction(game, uid, action, payload, players, now) {
+  const tiles=districtsBoardTiles(game);
   if(game.finished) return "Partia dobiegła końca.";
   if(!players.includes(uid)) return "Nie grasz przy tym stole.";
   game.lots=districtsLots(game);
@@ -274,10 +297,10 @@ export function districtsAction(game, uid, action, payload, players, now) {
   }
   if(uid!==game.currentUid) return "Teraz ruch należy do innego gracza.";
   if(expired) return "Czas na ten ruch minął.";
-  const index=Number(payload), tile=districtsTiles[index], lot=game.lots[index];
+  const index=Number(payload), tile=tiles[index], lot=game.lots[index];
   if(stageName==="roll" && action==="district-roll") roll(game,now);
   else if(stageName==="offer" && action==="district-buy") {
-    const landed=game.positions[uid], price=districtsTiles[landed].price;
+    const landed=game.positions[uid], price=tiles[landed].price;
     if(game.cash[uid]<price) return "Za mało gotówki na tę posesję.";
     assignLot(game,landed,uid,price);
     stage(game,"manage",now);
@@ -287,7 +310,7 @@ export function districtsAction(game, uid, action, payload, players, now) {
     if(!Number.isSafeInteger(index)||index<min||index>game.cash[uid]) return "Kwota nie mieści się w granicach licytacji.";
     game.auction.bid=index;
     game.auction.leader=uid;
-    game.notice=`Nowa stawka za posesję „${districtsTiles[game.auction.index].name}”: ${index} ₵.`;
+    game.notice=`Nowa stawka za posesję „${tiles[game.auction.index].name}”: ${index} ₵.`;
     advanceAuction(game,now);
   } else if(stageName==="auction" && action==="district-pass") {
     game.auction.passed ||= {};
@@ -332,29 +355,30 @@ export function districtsAction(game, uid, action, payload, players, now) {
 }
 
 export function planDistrictsBot(game, uid, level) {
+  const tiles=districtsBoardTiles(game);
   const cash=game.cash[uid], strength={easy:1,normal:2,hard:3,expert:4}[level]||2, reserve=strength>=3?90:65;
-  const index=game.positions[uid], tile=districtsTiles[index];
+  const index=game.positions[uid], tile=tiles[index];
   const holdings=Object.entries(districtsLots(game)).filter(([,lot])=>lot.owner===uid);
-  const neighbors=i=>[i-1,i+1].filter(j=>districtsTiles[j]?.district===districtsTiles[i].district&&game.lots[j]?.owner===uid).length;
+  const neighbors=i=>[i-1,i+1].filter(j=>tiles[j]?.district===tiles[i].district&&game.lots[j]?.owner===uid).length;
   const pick=(action,payload)=>({action,payload});
   if(game.stage==="roll") return pick("district-roll");
   if(game.stage==="offer") {
     return pick(cash-tile.price>=reserve-(neighbors(index)*45)?"district-buy":"district-auction");
   }
   if(game.stage==="auction") {
-    const lot=districtsTiles[game.auction.index], min=districtsBid(game);
+    const lot=tiles[game.auction.index], min=districtsBid(game);
     const ceiling=Math.min(cash-reserve,Math.round(lot.price*(.7+strength*.06+neighbors(game.auction.index)*.15)));
     return min<=ceiling?pick("district-bid",min):pick("district-pass");
   }
   if(game.stage==="trade") {
     const {offer,request,cash:payment}=game.trade;
-    const value=index=>lotValue(districtsTiles[index],game.lots[index])+districtsRent(game,index);
+    const value=index=>lotValue(tiles[index],game.lots[index])+districtsRent(game,index);
     const incoming=value(offer)+payment+neighbors(offer)*12*strength;
     const outgoing=value(request)+neighbors(request)*12*strength;
     return pick(incoming>=outgoing?"district-trade-accept":"district-trade-pass");
   }
   if(game.stage==="debt") {
-    const cheapest=holdings.sort(([a],[b])=>districtsTiles[a].price-districtsTiles[b].price)[0];
+    const cheapest=holdings.sort(([a],[b])=>tiles[a].price-tiles[b].price)[0];
     return cash<game.debt.amount&&cheapest?pick("district-sell",cheapest[0]):pick("district-pay");
   }
   if(game.stage==="manage") {
@@ -363,24 +387,24 @@ export function planDistrictsBot(game, uid, level) {
     if(!game.upgraded&&project&&game.round<game.maxRounds-1) return pick("district-project",project[0]);
     if(strength>=3&&!game.traded&&game.round<game.maxRounds-1) {
       const request=Object.keys(game.lots).map(Number).find(index=>{
-        const district=districtsTiles[index].district;
-        return game.lots[index].owner!==uid&&districtsTiles.every((tile,other)=>
+        const district=tiles[index].district;
+        return game.lots[index].owner!==uid&&tiles.every((tile,other)=>
           other===index||tile.district!==district||game.lots[other]?.owner===uid);
       });
       if(request!==undefined) {
         const candidate=holdings.find(([index])=>{
-          const district=districtsTiles[index].district;
-          return district!==districtsTiles[request].district&&
-            holdings.filter(([other])=>districtsTiles[other].district===district).length===1;
+          const district=tiles[index].district;
+          return district!==tiles[request].district&&
+            holdings.filter(([other])=>tiles[other].district===district).length===1;
         });
         if(candidate) {
           const offer=Number(candidate[0]);
-          const cash=Math.max(0,lotValue(districtsTiles[request],game.lots[request])-lotValue(districtsTiles[offer],game.lots[offer])+25);
+          const cash=Math.max(0,lotValue(tiles[request],game.lots[request])-lotValue(tiles[offer],game.lots[offer])+25);
           if(cash<=game.cash[uid]-reserve) return pick("district-trade",{offer,request,cash});
         }
       }
     }
-    const target=holdings.filter(([i,lot])=>lot.level<2&&cash-districtsUpgradeCost(districtsTiles[i],lot.level)>=reserve+70)
+    const target=holdings.filter(([i,lot])=>lot.level<2&&cash-districtsUpgradeCost(tiles[i],lot.level)>=reserve+70)
       .sort(([a],[b])=>districtsRent(game,b)-districtsRent(game,a))[0];
     return !game.upgraded&&target&&game.round<game.maxRounds?pick("district-upgrade",target[0]):pick("district-end");
   }

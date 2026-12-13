@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BoardEngine, createBoardGame, sanitizeBoardSettings } from "../js/boardGames.js";
-import { createDistricts, districtsAction, districtsBid, districtsDefaults, districtsMode, districtsRent, districtsWorth, planDistrictsBot } from "../js/districts.js";
+import { createDistricts, districtsAction, districtsBid, districtsBoardTiles, districtsDefaults, districtsMode, districtsRent, districtsWorth, planDistrictsBot } from "../js/districts.js";
 
 const players=["a","b","c","d"];
-const newGame=()=>createDistricts(players,{...districtsDefaults,districtRounds:6},1000,1234);
+const newGame=()=>{
+  const game=createDistricts(players,{...districtsDefaults,districtRounds:6},1000,1234);
+  // Existing game snapshots keep the original property indices.
+  delete game.boardVersion;
+  return game;
+};
 const act=(game,action,payload,uid=game.currentUid,now=game.phaseEndsAt-1,active=players)=>{
   assert.equal(districtsAction(game,uid,action,payload,active,now),undefined);
 };
@@ -89,6 +94,22 @@ test("bot games reach ranked results without stuck turns",()=>{
     assert.equal(game.phase,"result",`seed ${seed}`);
     assert.ok(game.winners.length>0);
     assert.equal(game.scores[game.winners[0]],Math.max(...Object.values(game.scores)));
+  }
+});
+
+test("expanded games cross the 40th field and retain legacy positions in older rooms",()=>{
+  const expanded=createDistricts(players,districtsDefaults,1000,1234);
+  assert.equal(districtsBoardTiles(expanded).length,40);
+  assert.deepEqual([0,10,20,30].map(index=>districtsBoardTiles(expanded)[index].type),["market","rest","rest","rest"]);
+  const legacy=newGame();
+  assert.equal(districtsBoardTiles(legacy)[7].name,"Marina");
+  assert.equal(districtsBoardTiles(expanded)[11].name,"Marina");
+  for(const game of [legacy,expanded]) {
+    game.stage="travel";
+    game.travel={uid:"a",from:districtsBoardTiles(game).length-1,steps:2};
+    act(game,"timeout","", "a",game.phaseEndsAt);
+    assert.equal(game.positions.a,1);
+    assert.equal(game.cash.a,665);
   }
 });
 

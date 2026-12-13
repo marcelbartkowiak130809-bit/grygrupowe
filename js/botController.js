@@ -41,7 +41,7 @@ import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261213-3";
 import { LyricsEngine } from "./lyrics.js?v=20261213-3";
 import { PopularityEngine } from "./popularity.js?v=20261213-3";
 import { SongSpotEngine } from "./deferredMusicModes.js?v=20261213-3";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261213-6";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261213-7";
 import { cupTossBotAction, cupTossMode } from "./cupToss.js?v=20261210-9";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
@@ -49,7 +49,7 @@ import { GUESS_PEOPLE_MODE } from "./guessPeople.js?v=20261210-9";
 import { MinecraftEngine, minecraftBotAnswer } from "./minecraft.js?v=20261213-1";
 import { serverNow } from "./firebase.js?v=20261210-9";
 import { gameMomentKey } from "./roomLifecycle.js";
-import { districtsMode, planDistrictsBot } from "./districts.js?v=20261213-6";
+import { districtsMode, planDistrictsBot } from "./districts.js?v=20261213-7";
 import { studioMode, planStudioBot } from "./wordStudio.js?v=20261210-11";
 import { hangmanBotLetter, numberMysteryBotAction, randomBotChoice, sequenceBotGuess, shuffledBotChoices } from "./botDeduction.js?v=20261210-9";
 
