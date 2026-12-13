@@ -18,38 +18,38 @@ import { cityAiAnswerHint, cityAiCandidates } from "./cityCountryHints.js?v=2026
 import { GUESS_PEOPLE_MODE, reconcileGuessPeople } from "./guessPeople.js?v=20261210-9";
 import { cosmetics } from "./cosmetics.js?v=20261201-1";
 import { adventDay, adventDoors, adventStatus, grantAdventDoor } from "./advent.js?v=20261206-1";
-import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=20261210-9";
-import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadFriendRequestBucket, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261210-9";
-import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261213-3";
+import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=20261213-11";
+import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadOutgoingFriendRequests, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, publishFriendIdentity, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncFriendRoster, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261213-11";
+import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261213-11";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261213-5";
-import { gamesList, getGameMode } from "./games.js?v=20261213-7";
+import { gamesList, getGameMode } from "./games.js?v=20261213-11";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261213-1";
-import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261213-3";
-import { loadImpostorPairFeedback } from "./firebase.js?v=20261210-9";
+import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261213-11";
+import { loadImpostorPairFeedback } from "./firebase.js?v=20261213-11";
 import { pairFeedbackReasons, summarizeImpostorPairFeedback } from "./impostorPairFeedback.js?v=20261121-14";
 import { createIdentityGame, IdentityEngine, stopIdentityTimer, updateIdentityVoiceControls } from "./identity.js?v=20261213-3";
-import { createIdentityVoiceChat } from "./identityVoiceChat.js?v=20261210-9";
+import { createIdentityVoiceChat } from "./identityVoiceChat.js?v=20261213-11";
 import { createOtherQuestionGame, OtherQuestionEngine, stopOtherQuestionTimer } from "./otherQuestion.js?v=20261213-3";
-import { currentWouldYouRather, renderWouldYouRather, setWouldYouRatherVote, stopWouldYouRather, wouldYouRatherPlayerKey } from "./wouldYouRather.js?v=20261210-9";
+import { currentWouldYouRather, renderWouldYouRather, setWouldYouRatherVote, stopWouldYouRather, wouldYouRatherPlayerKey } from "./wouldYouRather.js?v=20261213-11";
 import { createMostLikelyGame, MostLikelyEngine, stopMostLikelyTimer } from "./mostLikely.js?v=20261213-3";
 import { createFriendshipTestGame, FriendshipTestEngine, stopFriendshipTimer } from "./friendshipTest.js?v=20261213-3";
 import { createPoisonCandyGame, PoisonCandyEngine, sanitizePoisonCandySettings, stopPoisonCandyTimer } from "./poisonCandy.js?v=20261213-3";
 import { createBombGame, BombEngine, sanitizeBombSettings, stopBombTimer } from "./bomb.js?v=20261213-3";
 import { createClosestTruthGame, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261213-3";
 import { applyPriceGuessAction, createPriceGuessGame, priceGuessMode, priceGuessSeenItems, priceGuessSettings } from "./priceGuess.js?v=20261210-7";
-import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261210-9";
+import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261213-11";
 import { applyCountryGuessAction, countryGuessMode, countryGuessSettings, createCountryGuessGame } from "./countryGuess.js?v=20261210-9";
-import { stopCountryGuessTimer } from "./countryGuessView.js?v=20261210-9";
+import { stopCountryGuessTimer } from "./countryGuessView.js?v=20261213-11";
 import { createRankingGame, RankingEngine, sanitizeRankingSettings } from "./ranking.js?v=20261213-3";
 import { createFiveSecondsGame, FiveSecondsEngine, sanitizeFiveSecondsSettings, stopFiveSecondsTimer } from "./fiveSeconds.js?v=20261213-3";
 import { createClockGame, ClockEngine, sanitizeClockSettings, stopClockTimer } from "./clock.js?v=20261213-3";
-import { canStartPokemonAuction, createPokemonGame, PokemonEngine, repairPokemonAuctionClock, stopPokemonTimer, typeRaceRounds } from "./pokemon.js?v=20261213-3";
+import { canStartPokemonAuction, createPokemonGame, PokemonEngine, repairPokemonAuctionClock, stopPokemonTimer, typeRaceRounds } from "./pokemon.js?v=20261213-11";
 import { auctionBattleAttack, auctionBattleDefaults, auctionBattlePhases, auctionBattlePrep, auctionBattleSurrender, sanitizeAuctionBattleRules } from "./pokemonAuctionBattle.js?v=20261123-10";
 import { auctionDuelAction } from "./pokemonAuctionDuel.js?v=20261123-10";
 import { auctionCommandContext, clearAuctionCommand, readAuctionCommand, saveAuctionCommand } from "./pokemonAuctionCommitments.js?v=20261122-1";
 import { createWavelengthGame, WavelengthEngine, stopWavelengthTimer } from "./wavelength.js?v=20261213-1";
 import { applyChartForecastAction, chartForecastMode, chartForecastSeen, createChartForecastGame } from "./chartForecast.js?v=20261210-8";
-import { chartForecastSoloMode, renderChartForecastSolo, stopChartForecastTimer, stopChartForecastView } from "./chartForecastView.js?v=20261210-9";
+import { chartForecastSoloMode, renderChartForecastSolo, stopChartForecastTimer, stopChartForecastView } from "./chartForecastView.js?v=20261213-11";
 import { collectQuizQuestionUsage, createQuizGame, QuizEngine, quizCasualStageKey, renderQuizSelect, stopQuizTimer } from "./quiz.js?v=20261213-3";
 import { createMathematicsGame, MathematicsEngine, stopMathematicsTimer } from "./mathematics.js?v=20261210-9";
 import { createMarkerGame, MarkerEngine, stopMarkerTimer, renderMarkerGame, markerViewKey, ensureMarkerState } from "./marker.js?v=20261210-9";
@@ -75,26 +75,25 @@ let stopMobileHeader = () => {};
 let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
-import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261213-7";
+import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261213-11";
 import { harborMode } from "./harborMystery.js?v=20261213-2";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261213-1";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261213-7";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261213-9";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261213-11";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261213-11";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261213-7";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261213-11";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261213-5";
-import { playerMini, renderRoom } from "./room.js?v=20261213-7";
+import { playerMini, renderRoom } from "./room.js?v=20261213-11";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261213-1";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261210-9";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261210-9";
 import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261210-9";
-import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261210-9";
-import { loadPresenceUsers } from "./firebase.js?v=20261210-9";
+import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261213-11";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261213-7";
+import { scheduleBot } from "./botController.js?v=20261213-11";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261213-1";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261210-9";
 import { potionPackById } from "./potionPacks.js?v=20261210-9";
@@ -198,7 +197,6 @@ window.__globalStats = state.globalStats;
 if (Router.current === "three-fronts") state.activeRoomId = null;
 let friendDirectory = {};
 let stopFriendRequestsSubscription = () => {};
-let friendPresence = {};
 let friendPollTimer = null;
 const friendSeenNotifications = new Set();
 const botSchedules = new Map();
@@ -1430,13 +1428,13 @@ function inviteErrorModal(text) {
   document.body.append(modal); Audio.play("modalOpen");
   return false;
 }
-function invitePasswordModal(room, inviteMode) {
+function invitePasswordModal(room, options) {
   if (document.querySelector("[data-invite-password-modal]")) return false;
   const modal = document.createElement("div"); modal.className = "modal-backdrop"; modal.dataset.invitePasswordModal = "true";
-  modal.innerHTML = `<section class="modal enter" role="dialog" aria-modal="true"><div class="modal-title"><div><p class="eyebrow">PRYWATNY POKÓJ</p><h2>${escapeHtml(room.name || "Pokój")}</h2></div><button class="icon-btn" data-close>${icon("x",18)}</button></div><p class="muted">Link zaproszenia uzupełnił kod pokoju. Wpisz hasło, żeby dołączyć.</p><label>Hasło pokoju</label><input id="invite-room-password" type="password" autocomplete="current-password"><div class="modal-actions"><button class="ghost" data-close>Powrót do menu</button><button class="primary" id="invite-password-submit">Dołącz</button></div></section>`;
-  const close = () => { actions.closeModal(modal); state.activeRoomId = null; clearPendingInvite({ clearUrl:true }); Router.go("platform"); };
+  modal.innerHTML = `<section class="modal enter" role="dialog" aria-modal="true"><div class="modal-title"><div><p class="eyebrow">PRYWATNY POKÓJ</p><h2>${escapeHtml(room.name || "Pokój")}</h2></div><button class="icon-btn" data-close>${icon("x",18)}</button></div><p class="muted">Wpisz hasło do pokoju, żeby dołączyć.</p><label>Hasło pokoju</label><input id="invite-room-password" type="password" autocomplete="current-password"><div class="modal-actions"><button class="ghost" data-close>Powrót do menu</button><button class="primary" id="invite-password-submit">Dołącz</button></div></section>`;
+  const close = () => { actions.closeModal(modal); if (options.onJoined) return; state.activeRoomId = null; clearPendingInvite({ clearUrl:true }); Router.go("platform"); };
   modal.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", close));
-  modal.querySelector("#invite-password-submit").addEventListener("click", async () => { if (await actions.joinRoom(room.roomId, modal.querySelector("#invite-room-password").value, { fromInvite:true, inviteMode })) actions.closeModal(modal); });
+  modal.querySelector("#invite-password-submit").addEventListener("click", async () => { if (await actions.joinRoom(room.roomId, modal.querySelector("#invite-room-password").value, options)) actions.closeModal(modal); });
   modal.querySelector("#invite-room-password").addEventListener("keydown", event => { if (event.key === "Enter") modal.querySelector("#invite-password-submit").click(); });
   document.body.append(modal); Audio.play("modalOpen"); setTimeout(() => modal.querySelector("#invite-room-password")?.focus(), 30);
   return false;
@@ -2315,27 +2313,200 @@ function rankingIntroModal() {
   document.body.append(modal);Audio.play("modalOpen");
 }
 
-function friendRequests(account) { return { incoming:{}, outgoing:{}, ...(account?.friendRequests || {}) }; }
-function friendRequestKey(type, fromUid, toUid) { return `${type}_${fromUid}_${toUid}`.replace(/[.#$\[\]/]/g, "_"); }
-function friendDirectorySnapshot() { return { ...friendDirectory, ...Object.fromEntries(Object.entries(state.accounts).map(([uid,account])=>[uid,uid===state.currentUser?account:directoryProfile(account)])) }; }
-function friendRooms() { return state.rooms.map(room=>{const mode=getGameMode(room.gameMode);return {...room,modeName:mode.name,maxPlayers:room.maxPlayers||mode.maxPlayers||8};}); }
-function persistFriendAccount(uid) { const account=state.accounts[uid]; if(!account)return false; account.friendRequests=friendRequests(account); account.friends=Array.isArray(account.friends)?account.friends:[]; saveAccounts(state.accounts); if(uid===state.currentUser)syncPlayerProfile(uid,account); return true; }
-async function pushFriendRequest(targetUid, request) { const remoteBucket=await loadFriendRequestBucket(targetUid); const duplicate=Object.values(remoteBucket||{}).find(item=>!item.status&&item.type===request.type&&item.fromUid===request.fromUid&&item.id!==request.id); if(duplicate)return false; const localTarget=state.accounts[targetUid]; if(localTarget){const localRequests=friendRequests(localTarget);localRequests.incoming={...(localRequests.incoming||{}),[request.id]:request};localTarget.friendRequests=localRequests;persistFriendAccount(targetUid);} const saved=await setFriendRequest(targetUid,request); return hasOnlineBackend() ? saved : true; }
-async function refreshFriendDirectory() { const remote=await loadPublicProfiles(); const local=Object.fromEntries(Object.entries(state.accounts).map(([uid,account])=>[uid,uid===state.currentUser?account:directoryProfile(account)])); friendDirectory={...remote,...local}; return friendDirectory; }
-async function searchFriends(nick) { await refreshFriendDirectory(); const needle=normalizeNick(nick); if(!needle)return []; return Object.entries(friendDirectory).filter(([uid,item])=>uid!==state.currentUser&&normalizeNick(item?.nick).includes(needle)).slice(0,12).map(([uid,item])=>({uid,...item})); }
-async function sendFriendRequest(targetUid) {
-  const account=profile(), target=friendDirectory[targetUid]||state.accounts[targetUid]; if(!account||!target||targetUid===state.currentUser)return false;
-  const requests=friendRequests(account); if((account.friends||[]).includes(targetUid)||Object.values(requests.outgoing).some(item=>item.toUid===targetUid))return message("To zaproszenie już istnieje.","info");
-  const request={id:friendRequestKey("friend",state.currentUser,targetUid),type:"friend",fromUid:state.currentUser,fromNick:account.nick,toUid:targetUid,toNick:target.nick,createdAt:Date.now()}; requests.outgoing[request.id]=request; account.friendRequests=requests; persistFriendAccount(state.currentUser); const sent=await pushFriendRequest(targetUid,request); if(!sent){delete requests.outgoing[request.id];account.friendRequests=requests;persistFriendAccount(state.currentUser);return message("To zaproszenie już istnieje.","info");} message("Zaproszenie wysłane.","info"); return true;
+function friendRequests(account) {
+  return { incoming:account?.friendRequests?.incoming || {}, outgoing:account?.friendRequests?.outgoing || {} };
 }
-async function acceptFriendRequest(requestId) { const account=profile(), request=friendRequests(account).incoming[requestId]; if(!request)return false; const incoming=friendRequests(account); delete incoming.incoming[requestId]; account.friends=[...new Set([...(account.friends||[]),request.fromUid])]; account.friendRequests=incoming; persistFriendAccount(state.currentUser); await updateFriendRequest(state.currentUser,requestId,{status:"accepted",updatedAt:Date.now()}); message("Dodano do znajomych.","info"); return true; }
-async function rejectFriendRequest(requestId) { const account=profile(), request=friendRequests(account).incoming[requestId]; if(!request)return false; const next=friendRequests(account);delete next.incoming[requestId];account.friendRequests=next;persistFriendAccount(state.currentUser);await updateFriendRequest(state.currentUser,requestId,{status:"rejected",updatedAt:Date.now()});return true; }
-async function cancelFriendRequest(requestId) { const account=profile(), request=friendRequests(account).outgoing[requestId];if(!request)return false;const next=friendRequests(account);delete next.outgoing[requestId];account.friendRequests=next;persistFriendAccount(state.currentUser);await updateFriendRequest(request.toUid,requestId,{status:"cancelled",updatedAt:Date.now()});return true; }
-async function inviteFriend(targetUid) { const room=activeRoom(), account=profile(), target=friendDirectory[targetUid];if(!room||!account||!target)return false;const request={id:friendRequestKey("gameInvite",state.currentUser,targetUid),type:"gameInvite",fromUid:state.currentUser,fromNick:account.nick,toUid:targetUid,toNick:target.nick,roomId:room.roomId,gameMode:room.gameMode,modeName:getGameMode(room.gameMode).name,players:`${room.players.length}/${getGameMode(room.gameMode).maxPlayers}`,createdAt:Date.now()};if(!await pushFriendRequest(targetUid,request))return message("To zaproszenie do tego lobby już istnieje.","info");message("Zaproszenie do gry wysłane.","info");return true; }
-async function requestJoinFriend(targetUid, room) { const account=profile(),target=friendDirectory[targetUid];if(!account||!target||!room)return false;const request={id:friendRequestKey("joinRequest",state.currentUser,targetUid),type:"joinRequest",fromUid:state.currentUser,fromNick:account.nick,toUid:targetUid,toNick:target.nick,roomId:room.roomId,gameMode:room.gameMode,modeName:getGameMode(room.gameMode).name,players:`${room.players.length}/${getGameMode(room.gameMode).maxPlayers}`,createdAt:Date.now()};if(!await pushFriendRequest(targetUid,request))return message("Prośba do tego lobby już istnieje.","info");message("Prośba o dołączenie wysłana.","info");return true;}
-async function acceptGameInvite(request) { if(!request)return false;const next=friendRequests(profile());delete next.incoming[request.id];profile().friendRequests=next;persistFriendAccount(state.currentUser);await updateFriendRequest(state.currentUser,request.id,{status:"accepted",updatedAt:Date.now()});return actions.joinRoom(request.roomId,"",{fromInvite:true,inviteMode:request.gameMode}); }
-async function acceptJoinRequest(requestId) { const account=profile(), request=friendRequests(account).incoming[requestId];if(!request)return false;const next=friendRequests(account);delete next.incoming[requestId];account.friendRequests=next;persistFriendAccount(state.currentUser);await updateFriendRequest(state.currentUser,requestId,{status:"accepted",updatedAt:Date.now()});await pushFriendRequest(request.fromUid,{...request,id:friendRequestKey("gameInvite",state.currentUser,request.fromUid),type:"gameInvite",fromUid:state.currentUser,fromNick:account.nick,toUid:request.fromUid,toNick:request.fromNick,modeName:getGameMode(request.gameMode).name,message:"Prośba zaakceptowana."});message("Prośba zaakceptowana.","info");return true; }
-async function refreshFriendsData() { await checkFriendNotifications(); friendPresence=await loadPresenceUsers(); return true; }
+
+function friendRequestKey(type, fromUid, toUid, roomId = "") {
+  return [type, fromUid, toUid, ...(roomId ? [roomId] : [])].join("_").replace(/[.#$\[\]/]/g, "_");
+}
+
+function friendDirectorySnapshot() {
+  const local = Object.entries(state.accounts)
+    .filter(([uid, account]) => !isBotId(uid) && !account.nickOnly)
+    .map(([uid, account]) => [uid, directoryProfile(account)]);
+  return { ...Object.fromEntries(local), ...friendDirectory };
+}
+
+function friendRooms() {
+  return state.rooms.filter(room => !room.soloPractice && !room.closed && !room.deleted).map(room => {
+    const mode = getGameMode(room.gameMode);
+    return { ...room, modeName:mode.name, maxPlayers:room.maxPlayers || mode.maxPlayers || 8 };
+  });
+}
+
+function updateFriendPanel() {
+  const button = root.querySelector("#open-friends");
+  const count = friendRequestCount(profile());
+  const badge = button?.querySelector(".friends-count");
+  if (count && button) {
+    const indicator = badge || document.createElement("b");
+    indicator.className = "friends-count";
+    indicator.textContent = count;
+    if (!badge) button.append(indicator);
+  } else badge?.remove();
+  document.dispatchEvent(new Event("friends-updated"));
+}
+
+async function refreshFriendDirectory() {
+  const profiles = await loadPublicProfiles();
+  if (Object.keys(profiles).length) friendDirectory = profiles;
+  return friendDirectorySnapshot();
+}
+
+async function searchFriends(nick) {
+  const needle = normalizeNick(nick).toLowerCase();
+  if (!needle) return [];
+  const directory = await refreshFriendDirectory();
+  return Object.entries(directory)
+    .filter(([uid, item]) => uid !== state.currentUser && !item.nickOnly && item.nick?.toLowerCase().includes(needle))
+    .sort(([, a], [, b]) => {
+      const rank = item => item.nick.toLowerCase() === needle ? 0 : item.nick.toLowerCase().startsWith(needle) ? 1 : 2;
+      return rank(a) - rank(b) || a.nick.localeCompare(b.nick, "pl");
+    })
+    .slice(0, 12).map(([uid, item]) => ({ uid, ...item }));
+}
+
+const pendingFriendSends = new Set();
+const friendNetworkError = () => message("Nie udało się zapisać zmiany. Sprawdź połączenie i spróbuj ponownie.");
+const friendInviteExpiry = 30 * 60 * 1000;
+
+async function pushFriendRequest(type, targetUid, room, targetNick, note = "") {
+  const uid = state.currentUser, account = profile();
+  if (!uid || !account || uid === targetUid || !targetNick) return false;
+  if (!hasOnlineBackend() || !state.networkOnline) {
+    friendNetworkError();
+    return false;
+  }
+  const id = friendRequestKey(type, uid, targetUid, room?.roomId);
+  if (pendingFriendSends.has(id)) return false;
+  pendingFriendSends.add(id);
+  try {
+    const previous = await loadFriendRequest(targetUid, id);
+    if (uid !== state.currentUser) return false;
+    const pending = previous && !previous.status && (!room || Date.now() - previous.createdAt < friendInviteExpiry);
+    if (pending && note && type === "gameInvite") return true;
+    if (pending || (type === "friend" && previous?.status === "accepted")) {
+      message(pending ? "To zaproszenie już czeka na odpowiedź." : "To zaproszenie zostało już przyjęte.", "info");
+      void checkFriendNotifications(uid);
+      return false;
+    }
+    const request = { id, type, fromUid:uid, fromNick:account.nick, toUid:targetUid, toNick:targetNick, createdAt:Date.now() };
+    if (room) Object.assign(request, {
+      roomId:room.roomId, gameMode:room.gameMode, modeName:getGameMode(room.gameMode).name,
+      players:`${room.players.length}/${room.maxPlayers || getGameMode(room.gameMode).maxPlayers}`,
+    });
+    if (note) request.message = note;
+    if (!await setFriendRequest(request, true)) {
+      friendNetworkError();
+      return false;
+    }
+    if (uid === state.currentUser) {
+      const current = profile(), requests = friendRequests(current);
+      current.friendRequests = { ...requests, outgoing:{ ...requests.outgoing, [id]:request } };
+      saveAccounts(state.accounts);
+      updateFriendPanel();
+      void checkFriendNotifications(uid);
+    }
+    return true;
+  } finally {
+    pendingFriendSends.delete(id);
+  }
+}
+
+async function sendFriendRequest(targetUid) {
+  const account = profile(), target = friendDirectorySnapshot()[targetUid];
+  if (!account || !target || targetUid === state.currentUser) return false;
+  const { incoming, outgoing } = friendRequests(account);
+  if (account.friends?.includes(targetUid)) return false;
+  const received = Object.values(incoming).find(request => request.type === "friend" && request.fromUid === targetUid);
+  if (received) return acceptFriendRequest(received.id);
+  if (Object.values(outgoing).some(request => request.type === "friend" && request.toUid === targetUid)) {
+    message("Zaproszenie już czeka na odpowiedź.", "info");
+    return false;
+  }
+  if (!await pushFriendRequest("friend", targetUid, null, target.nick)) return false;
+  message("Zaproszenie wysłane.", "info");
+  return true;
+}
+
+async function resolveFriendRequest(request, status) {
+  const uid = state.currentUser;
+  if (!request || !uid || ![request.fromUid, request.toUid].includes(uid)) return false;
+  if (!state.networkOnline || !await updateFriendRequest(request, status)) {
+    if (uid === state.currentUser) friendNetworkError();
+    return false;
+  }
+  if (uid !== state.currentUser) return false;
+  const account = profile(), requests = friendRequests(account);
+  const direction = uid === request.toUid ? "incoming" : "outgoing";
+  const remaining = { ...requests[direction] };
+  if (remaining[request.id]?.createdAt === request.createdAt) delete remaining[request.id];
+  account.friendRequests = { ...requests, [direction]:remaining };
+  saveAccounts(state.accounts);
+  updateFriendPanel();
+  void checkFriendNotifications(uid);
+  return true;
+}
+
+async function acceptFriendRequest(requestId) {
+  const request = friendRequests(profile()).incoming[requestId];
+  if (request?.type !== "friend" || !await resolveFriendRequest(request, "accepted")) return false;
+  message("Zaproszenie przyjęte.", "info");
+  return true;
+}
+
+const rejectFriendRequest = requestId => resolveFriendRequest(friendRequests(profile()).incoming[requestId], "rejected");
+const cancelFriendRequest = requestId => resolveFriendRequest(friendRequests(profile()).outgoing[requestId], "cancelled");
+
+async function inviteFriend(targetUid) {
+  const room = activeRoom(), account = profile();
+  if (!room || !account?.friends?.includes(targetUid) || room.status !== "lobby" || room.soloPractice ||
+      room.players.includes(targetUid) || room.players.length >= (room.maxPlayers || getGameMode(room.gameMode).maxPlayers)) return false;
+  if (!await pushFriendRequest("gameInvite", targetUid, room, friendDirectorySnapshot()[targetUid]?.nick)) return false;
+  message("Zaproszenie do gry wysłane.", "info");
+  return true;
+}
+
+async function requestJoinFriend(targetUid, roomId) {
+  const room = friendRooms().find(item => item.roomId === roomId);
+  if (!room?.isPrivate || room.status !== "lobby" || room.players.length >= room.maxPlayers ||
+      room.players.includes(state.currentUser) || !room.players.includes(targetUid) || !profile()?.friends?.includes(targetUid)) return false;
+  if (!await pushFriendRequest("joinRequest", targetUid, room, friendDirectorySnapshot()[targetUid]?.nick)) return false;
+  message("Prośba o dołączenie wysłana.", "info");
+  return true;
+}
+
+function acceptGameInvite(request) {
+  if (request?.type !== "gameInvite" || request.toUid !== state.currentUser) return false;
+  return actions.joinRoom(request.roomId, "", {
+    fromInvite:true, inviteMode:request.gameMode,
+    onJoined:() => {
+      document.querySelector("[data-friends-panel]")?.remove();
+      return resolveFriendRequest(request, "accepted");
+    },
+  });
+}
+
+async function acceptJoinRequest(requestId) {
+  const request = friendRequests(profile()).incoming[requestId];
+  if (request?.type !== "joinRequest") return false;
+  const result = await resolveRoomForJoin(request.roomId);
+  if (!result.ok && !result.missing) {
+    friendNetworkError();
+    return false;
+  }
+  const room = result.room;
+  if (request.toUid !== state.currentUser) return false;
+  if (!room || room.status !== "lobby" || !room.players.includes(state.currentUser) ||
+      room.players.length >= (room.maxPlayers || getGameMode(room.gameMode).maxPlayers)) {
+    message("To lobby jest już niedostępne.", "info");
+    return resolveFriendRequest(request, "cancelled");
+  }
+  if (!await pushFriendRequest("gameInvite", request.fromUid, room, request.fromNick, "Prośba o dołączenie przyjęta.")) return false;
+  return resolveFriendRequest(request, "accepted");
+}
+const friendPresence = () => Object.fromEntries(sitePresenceIds.map(uid => [uid,true]));
 
 function animateHostSettingChange(value) {
   const control = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -2436,8 +2607,9 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   goLobby() { setModeUrl(state.selectedGameMode); Router.go("lobby"); },
   goHome() { const destination=state.shopReturnScreen||"platform";state.shopReturnScreen=null;Router.go(destination); },
   openShop() { document.querySelectorAll(".modal-backdrop").forEach(dismissTopbarModal); const room=activeRoom();state.shopReturnScreen=room?(room.status==="lobby"?"room":"game"):(Router.current==="shop"?state.shopReturnScreen:Router.current);Audio.play("shopOpen");Router.go("shop"); },
-  async openFriends(options={}) { await refreshFriendsData(); friendsModal({ ...options, account:profile(), directory:friendDirectorySnapshot(), rooms:friendRooms(), presence:friendPresence, actions:{...actions, getAccount:()=>profile(), getFriendDirectory:()=>friendDirectorySnapshot(), getRooms:friendRooms, getPresence:()=>friendPresence, refreshFriendsData} }); },
-  getAccount:()=>profile(), getFriendDirectory:()=>friendDirectorySnapshot(), getRooms:friendRooms, getPresence:()=>friendPresence,
+  openFriends(options={}) { if (!profile()) return; friendsModal({ ...options, actions }); void refreshFriendDirectory().then(updateFriendPanel); },
+  getAccount:()=>profile(), getFriendDirectory:()=>friendDirectorySnapshot(), getRooms:friendRooms, getPresence:friendPresence,
+  getFriendUid:()=>state.currentUser, getInviteRoom:activeRoom,
   searchFriends, sendFriendRequest, acceptFriendRequest, rejectFriendRequest, cancelFriendRequest, inviteFriend, requestJoinFriend, acceptGameInvite, acceptJoinRequest,
   joinByCode(roomId,password="") {
     const code=String(roomId||"").trim().toUpperCase();
@@ -2750,7 +2922,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
       state.currentUser = accountId; state.popularitySoloLeaderboard = {}; state.popularitySoloLeaderboardLoadedAt = 0; state.popularitySoloLeaderboardRegion = "global"; state.popularitySoloLeaderboardMetric = "views"; saveAccounts(state.accounts);persistSession(); syncPlayerProfile(accountId,state.accounts[accountId]);refreshPresence();connectRooms();Audio.play("success"); actions.finishLogin(); return true;
     } catch { message("Nie udało się zalogować. Spróbuj ponownie."); return false; }
   },
-  finishLogin() { if(state.pendingInviteRoom)return handlePendingInvite();if(state.pendingJoin){const pending=state.pendingJoin;state.pendingJoin=null;return actions.joinRoom(pending.roomId,pending.password);}const destination = state.afterLogin || (Router.current==="three-fronts"?"three-fronts":"platform"); state.afterLogin = null; if(destination==="lobby")setModeUrl(state.selectedGameMode); Router.go(destination); },
+  finishLogin() { connectOnlineCount(); startFriendWatcher(); if(state.pendingInviteRoom)return handlePendingInvite();if(state.pendingJoin){const pending=state.pendingJoin;state.pendingJoin=null;return actions.joinRoom(pending.roomId,pending.password);}const destination = state.afterLogin || (Router.current==="three-fronts"?"three-fronts":"platform"); state.afterLogin = null; if(destination==="lobby")setModeUrl(state.selectedGameMode); Router.go(destination); },
   async logout() {
     if (activeRoom()?.soloPractice) detachActiveRoom();
     const roomUpdates=state.rooms.filter(room => room.players.includes(state.currentUser)).map(room => {
@@ -2765,7 +2937,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     });
     await Promise.allSettled(roomUpdates);
     state.rooms = state.rooms.filter(room => roomHasHumanPlayers(room));
-    stopFriendRequestsSubscription(); stopFriendRequestsSubscription=()=>{};
+    stopFriendWatcher();
     stopPresence();
     await logoutAuth();
     state.currentUser = null; state.popularitySoloLeaderboard = {}; state.popularitySoloLeaderboardLoadedAt = 0; state.popularitySoloLeaderboardRegion = "global"; state.popularitySoloLeaderboardMetric = "views"; state.activeRoomId = null;clearPendingInvite({clearUrl:true});clearSession();refreshPresence(); Router.go("platform");
@@ -2886,14 +3058,19 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     if(!alreadyInRoom && room.players.length >= roomCapacity)return fail("Ten pokój jest już pełny.");
     if(await guardBan(room.gameMode))return false;
     if(roomIsAdult(room)&&!options.adultConfirmed)return withAdultWarning(mode,()=>actions.joinRoom(roomId,password,{...options,adultConfirmed:true}),true);
-    if (room.isPrivate && !alreadyInRoom && room.passwordHash !== hashRoomPassword(password)) return options.fromInvite && !password ? invitePasswordModal(room, options.inviteMode) : (message("Złe hasło do pokoju."), false);
+    if (room.isPrivate && !alreadyInRoom && room.passwordHash !== hashRoomPassword(password)) return options.fromInvite && !password ? invitePasswordModal(room, options) : (message("Złe hasło do pokoju."), false);
     if (room.roomType === "betting" && !alreadyInRoom && !options.wagerConfirmed) return bettingJoinModal(room, () => actions.joinRoom(roomId,password,{...options,wagerConfirmed:true}));
     if (room.roomType === "betting" && !alreadyInRoom && playerMoney(room,state.currentUser) < roomEntryFee(room)) return fail(`Potrzebujesz co najmniej ${roomEntryFee(room).toLocaleString("pl-PL")}$, aby dołączyć do tego pokoju.`);
     if (!alreadyInRoom) {
       room.players.push(state.currentUser); room.joinedAt={...(room.joinedAt||{}),[state.currentUser]:Date.now()}; room.playerProfiles={...(room.playerProfiles||{}),[state.currentUser]:publicProfile(profile())}; addRoomActivity(room, `${profile().nick} dołączył do pokoju.`); touchRoom(room);
-      await roomSyncChains.get(room.roomId)?.catch?.(() => {});
+      const membership = await roomSyncChains.get(room.roomId);
+      if (options.onJoined && (!membership?.ok || !membership.room?.players?.includes(state.currentUser))) {
+        removeRoomLocally(room.roomId);
+        connectRooms();
+        return fail("Nie udało się potwierdzić dołączenia do pokoju.");
+      }
     }
-    state.rooms = [room, ...state.rooms.filter(item=>item.roomId!==room.roomId)]; state.selectedGameMode = room.gameMode; state.activeRoomId = room.roomId;clearPendingInvite();persistSession(); setRoomUrl(room); Audio.play("joinRoom"); Router.go(room.status === "lobby" ? "room" : "game"); return true;
+    state.rooms = [room, ...state.rooms.filter(item=>item.roomId!==room.roomId)]; state.selectedGameMode = room.gameMode; state.activeRoomId = room.roomId;clearPendingInvite();persistSession(); setRoomUrl(room); Audio.play("joinRoom"); Router.go(room.status === "lobby" ? "room" : "game"); void options.onJoined?.(); return true;
   },
   leaveRoom(destination = "lobby") {
     const room = activeRoom();
@@ -3774,7 +3951,15 @@ actions.openLuckySpin = wrapTopbarAction("open-lucky-spin", actions.openLuckySpi
 actions.openEquipment = wrapTopbarAction("open-equipment", actions.openEquipment);
 actions.openProgression = wrapTopbarAction("open-progression", actions.openProgression);
 actions.openReportModal = wrapTopbarAction("open-report", actions.openReportModal);
-actions.openFriends = wrapTopbarAction("open-friends", actions.openFriends);
+const openFriendsFromTopbar = wrapTopbarAction("open-friends", actions.openFriends);
+actions.openFriends = (options = {}) => {
+  const existing = document.querySelector("[data-friends-panel]");
+  if (options.tab && existing) {
+    existing.querySelector(`[data-friends-tab="${CSS.escape(options.tab)}"]`)?.click();
+    return;
+  }
+  return openFriendsFromTopbar(options);
+};
 actions.openChangelog = wrapTopbarAction("open-changelog", () => changelogModal());
 
 function audioModal() {
@@ -4437,44 +4622,107 @@ function connectRooms(){
     if(Number(remote.room.updatedAt||0)>Number(local.updatedAt||0)||playersChanged){installRemoteRoom(remote.room);if(currentScreenSignature()!==lastRenderedScreenSignature){if(Router.current === "game" && remote.room.gameMode === "songspot" && root.querySelector(".route-game")) repaintSongSpot(); else render({preserveDrafts:true});}}
   },5000);
 }
-async function checkFriendNotifications(bucket = null) {
-  const user=profile(); if(!user)return;
-  if (checkFriendNotifications.running) return;
-  checkFriendNotifications.running = true;
-  try {
-  const local=loadAccounts(); if(local[state.currentUser])state.accounts[state.currentUser]={...state.accounts[state.currentUser],...local[state.currentUser]};
-  const remoteState=await loadRemoteProfileState(state.currentUser), remote=remoteState.profile; if(remote){const currentFriendRequests=state.accounts[state.currentUser]?.friendRequests;state.accounts[state.currentUser]={...state.accounts[state.currentUser],...remote,potionInventory:normalizePotionInventory(remote.potionInventory),friendRequests:currentFriendRequests||remote.friendRequests};}else await recoverMissingRemoteProfile(remoteState);
-  const syncedHonor=await loadHonorCounts(state.currentUser); if(syncedHonor){const account=state.accounts[state.currentUser];const current=account?.honorCounts||{};account.honorCounts=Object.fromEntries(Object.keys(syncedHonor).map(type=>[type,Math.max(Number(current[type])||0,Number(syncedHonor[type])||0)]));saveAccounts(state.accounts);}
-  const remoteRequests=bucket || await loadFriendRequestBucket(state.currentUser), account=profile(), requests=friendRequests(account);
-  const previousIncomingSignature=JSON.stringify(Object.keys(requests.incoming).sort());
-  requests.incoming={...requests.incoming,...Object.fromEntries(Object.entries(remoteRequests).filter(([,request])=>!request?.status).map(([id,request])=>[id,request]))};
-  account.friendRequests=requests; persistFriendAccount(state.currentUser);
-  let friendStateChanged=false;
-  for (const [requestId, request] of Object.entries(requests.incoming)) {
-    if (!request?.roomId || !["gameInvite", "joinRequest"].includes(request.type)) continue;
-    const localRoom=state.rooms.find(room=>room.roomId===request.roomId);
-    const roomResult=localRoom ? {ok:true,room:localRoom} : await loadRemoteRoom(request.roomId);
-    const invitationAge=Date.now()-Number(request.createdAt||0), invitationExpired=Number.isFinite(invitationAge)&&invitationAge>30*60*1000;
-    if ((roomResult.ok && roomResult.room && roomResult.room.status !== "lobby") || roomResult.missing || invitationExpired) {
-      delete requests.incoming[requestId];
-      await updateFriendRequest(state.currentUser,requestId,{status:"cancelled",updatedAt:Date.now()});
-      document.querySelector(`[data-friend-toast="${requestId}"]`)?.remove();
-      friendSeenNotifications.delete(requestId);
-      friendStateChanged=true;
-    }
+let watchedFriendUid = "";
+let watchedFriendBucket = {};
+let friendSyncJob;
+
+function applyIncomingFriendRequests(uid, bucket) {
+  if (state.currentUser !== uid || watchedFriendUid !== uid) return;
+  watchedFriendBucket = bucket;
+  const account = profile(), requests = friendRequests(account);
+  const incoming = Object.fromEntries(Object.entries(bucket).filter(([, request]) =>
+    request?.toUid === uid && !request.status && ["friend","joinRequest","gameInvite"].includes(request.type) &&
+    (request.type === "friend" ? !account.friends?.includes(request.fromUid) : Date.now() - request.createdAt < friendInviteExpiry)
+  ));
+  if (stableStringify(requests.incoming) !== stableStringify(incoming)) {
+    account.friendRequests = { ...requests, incoming };
+    saveAccounts(state.accounts);
+    updateFriendPanel();
   }
-  for (const request of Object.values(requests.outgoing)) { const remoteRequest=await loadFriendRequest(request.toUid,request.id); if (!remoteRequest || ["rejected","cancelled"].includes(remoteRequest.status)) { delete requests.outgoing[request.id]; friendStateChanged=true; } else if (remoteRequest.status === "accepted") { if(request.type === "joinRequest" && !activeRoom()) actions.joinRoom(request.roomId,"",{fromInvite:true,inviteMode:request.gameMode}); else account.friends=[...new Set([...(account.friends||[]),request.toUid])]; delete requests.outgoing[request.id]; friendStateChanged=true; } }
-  account.friendRequests=requests; persistFriendAccount(state.currentUser);
-  const incoming=Object.values(friendRequests(profile()).incoming);
-  const incomingSignature=JSON.stringify(incoming.map(request=>request.id).sort());
-  await refreshFriendDirectory();
-  incoming.forEach(request=>{if(!friendSeenNotifications.has(request.id)){friendSeenNotifications.add(request.id);showFriendNotification(request,{directory:friendDirectorySnapshot(),actions});}});
-  if(friendStateChanged || incomingSignature!==previousIncomingSignature)render({preserveDrafts:true});
-  } finally {
-    checkFriendNotifications.running = false;
+  for (const toast of document.querySelectorAll("[data-friend-toast]")) {
+    if (!incoming[toast.dataset.friendToast]) toast.remove();
+  }
+  const activeKeys = new Set(Object.values(incoming).map(request => `${request.id}:${request.createdAt}`));
+  for (const key of friendSeenNotifications) if (!activeKeys.has(key)) friendSeenNotifications.delete(key);
+  for (const request of Object.values(incoming)) {
+    const key = `${request.id}:${request.createdAt}`;
+    if (friendSeenNotifications.has(key)) continue;
+    friendSeenNotifications.add(key);
+    showFriendNotification(request, { directory:friendDirectorySnapshot(), actions });
   }
 }
-function startFriendWatcher() { stopFriendRequestsSubscription(); clearInterval(friendPollTimer); stopFriendRequestsSubscription=subscribeFriendRequests(state.currentUser, bucket => checkFriendNotifications(bucket)); friendPollTimer=setInterval(checkFriendNotifications,5000); checkFriendNotifications(); }
+
+async function checkFriendNotifications(uid = state.currentUser) {
+  if (!uid || uid !== state.currentUser || uid !== watchedFriendUid || !state.networkOnline) return;
+  if (friendSyncJob?.uid === uid) return friendSyncJob.promise;
+  const job = { uid }, startedAt = Date.now();
+  friendSyncJob = job;
+  job.promise = (async () => {
+    applyIncomingFriendRequests(uid, watchedFriendBucket);
+    const outgoing = await loadOutgoingFriendRequests(uid);
+    if (!outgoing || state.currentUser !== uid || friendSyncJob !== job) return;
+    const entries = Object.values(outgoing).filter(request => request?.fromUid === uid && request.id && request.toUid);
+    const results = await Promise.all(entries.map(request => loadFriendRequest(request.toUid, request.id)));
+    if (state.currentUser !== uid || friendSyncJob !== job) return;
+    const completed = [], additions = new Set();
+    const account = profile();
+    for (const request of Object.values(watchedFriendBucket)) {
+      if (request?.type === "friend" && request.status === "accepted" && request.toUid === uid && request.fromUid &&
+          !account.friends?.includes(request.fromUid)) additions.add(request.fromUid);
+    }
+    entries.forEach((request, index) => {
+      const remote = results[index];
+      const expired = request.type !== "friend" && Date.now() - request.createdAt >= friendInviteExpiry;
+      if (remote === undefined && !expired) return;
+      if (remote?.status === "accepted" && request.type === "friend") additions.add(request.toUid);
+      if (expired || !remote || remote.status || remote.createdAt !== request.createdAt) completed.push(request);
+    });
+    const friends = await syncFriendRoster(uid, [...additions], completed, account.privacy?.friendsPublic !== false);
+    if (friends === null || state.currentUser !== uid || friendSyncJob !== job) return;
+    const latest = profile(), requests = friendRequests(latest);
+    const completedVersions = new Map(completed.map(request => [request.id,request.createdAt]));
+    const merged = { ...outgoing };
+    for (const [id, request] of Object.entries(requests.outgoing)) {
+      if (request.createdAt >= startedAt && request.createdAt > (merged[id]?.createdAt || 0)) merged[id] = request;
+    }
+    for (const [id, request] of Object.entries(merged)) {
+      if (completedVersions.get(id) === request.createdAt) delete merged[id];
+    }
+    if (stableStringify([latest.friends || [], requests.outgoing]) !== stableStringify([friends, merged])) {
+      latest.friends = friends;
+      latest.friendRequests = { ...requests, outgoing:merged };
+      saveAccounts(state.accounts);
+      applyIncomingFriendRequests(uid, watchedFriendBucket);
+      updateFriendPanel();
+    }
+  })().finally(() => { if (friendSyncJob === job) friendSyncJob = null; });
+  return job.promise;
+}
+
+function stopFriendWatcher() {
+  stopFriendRequestsSubscription();
+  stopFriendRequestsSubscription = () => {};
+  clearInterval(friendPollTimer);
+  watchedFriendUid = "";
+  watchedFriendBucket = {};
+  friendSyncJob = null;
+  friendSeenNotifications.clear();
+  document.querySelectorAll("[data-friend-toast], [data-friends-panel]").forEach(node => node.remove());
+}
+
+function startFriendWatcher() {
+  const uid = state.currentUser;
+  if (uid && watchedFriendUid === uid) return;
+  stopFriendWatcher();
+  if (!uid || !hasOnlineBackend()) return;
+  watchedFriendUid = uid;
+  void publishFriendIdentity(uid, profile());
+  stopFriendRequestsSubscription = subscribeFriendRequests(uid, bucket => {
+    applyIncomingFriendRequests(uid, bucket);
+    void checkFriendNotifications(uid);
+  });
+  friendPollTimer = setInterval(() => { void checkFriendNotifications(uid); }, 6000);
+}
 function clickedRoomPlayerUid(target) {
   // Voting cards contain avatars and nicknames, but the entire card casts a vote.
   // Do not intercept their clicks in the capture-phase profile listener.
@@ -4545,7 +4793,7 @@ window.addEventListener("popstate", () => {
   }
   if ((!route.mode && !route.room && ["/","/index.html"].includes(window.location.pathname)) || Router.current.startsWith("public:")) Router.go("platform");
 });
-window.addEventListener("online", () => { state.networkOnline = true; state.syncStatus = "idle"; updateConnectionStatus(); if (state.currentUser) connectRooms(); root.querySelector(".circle-board")?.dispatchEvent(new Event("figure-records-online")); });
+window.addEventListener("online", () => { state.networkOnline = true; state.syncStatus = "idle"; updateConnectionStatus(); if (state.currentUser) { connectRooms(); startFriendWatcher(); void checkFriendNotifications(); } root.querySelector(".circle-board")?.dispatchEvent(new Event("figure-records-online")); });
 window.addEventListener("offline", () => { state.networkOnline = false; updateConnectionStatus(); });
 const entryUrl = window.location.href;
 const entryMode = initialUrlRoute.mode && getGameMode(initialUrlRoute.mode);

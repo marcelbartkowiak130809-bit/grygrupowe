@@ -529,6 +529,19 @@ const sanitizePublicProfile = profile => {
   if (privacy.friendsPublic) result.friends = Array.isArray(profile.friends) ? profile.friends : [];
   return result;
 };
+function publicProfileUpdate(profile) {
+  const data = publicProfile(profile);
+  // These values come from honor counters and room cosmetics, respectively.
+  delete data.honorCounts;
+  delete data.selectedMarkerSkin;
+  delete data.selectedSequenceSkin;
+  delete data.selectedBoardLudoSkin;
+  delete data.selectedBoardMemorySkin;
+  for (const field of ["friends","gameHistory","gameStats","stats"]) {
+    if (!Object.hasOwn(data, field)) data[field] = null;
+  }
+  return data;
+}
 const savedProfile = profile => ({ nick:profile.nick, birthDate:profile.birthDate || "", inbox:profile.inbox || [], friends:Array.isArray(profile.friends) ? profile.friends : [], friendRequests:profile.friendRequests || { incoming:{}, outgoing:{} }, avatarImage:profile.avatarImage || "", money:profile.money || 0, xp:Number(profile.xp)||0, sessionMoney:Number(profile.sessionMoney)||0, sessionXp:Number(profile.sessionXp)||0, luckySpin:profile.luckySpin || null, honorCounts:{...honorDefaults,...(profile.honorCounts||{})}, claimedLevelRewards:profile.claimedLevelRewards || {}, ownedCosmetics:{ defaultNick:true, defaultFrame:true, noAura:true, defaultCandy:true, defaultBomb:true, defaultClock:true, defaultMarker:true, defaultSequence:true, ...(profile.ownedCosmetics || {}) }, gamePasses:profile.gamePasses || {}, minecraftHints:profile.minecraftHints || {}, selectedNickEffect:profile.selectedNickEffect || "defaultNick", selectedAvatarFrame:profile.selectedAvatarFrame || "defaultFrame", selectedAura:profile.selectedAura || "noAura", selectedCandySkin:profile.selectedCandySkin || "defaultCandy", selectedBombSkin:profile.selectedBombSkin || "defaultBomb", selectedClockSkin:profile.selectedClockSkin || "defaultClock", selectedMarkerSkin:profile.selectedMarkerSkin || "defaultMarker", selectedSequenceSkin:profile.selectedSequenceSkin || "defaultSequence", selectedBoardLudoSkin:profile.selectedBoardLudoSkin || "defaultLudoBoard", selectedBoardMemorySkin:profile.selectedBoardMemorySkin || "defaultMemoryBoard", selectedIdleAnimation:profile.selectedIdleAnimation || "", selectedWinAnimation:profile.selectedWinAnimation || "", selectedLoseAnimation:profile.selectedLoseAnimation || "", potionInventory:profile.potionInventory || {}, coinBooster:profile.coinBooster || null, xpBooster:profile.xpBooster || null, privacy:profilePrivacy(profile), gameHistory:Array.isArray(profile.gameHistory) ? profile.gameHistory : [], answeredWouldYouRather:profile.answeredWouldYouRather || {}, stats:profile.stats || {}, createdAt:profile.createdAt || Date.now(), updatedAt:Date.now() });
 export async function loadRemoteProfile(uid) {
   return (await loadRemoteProfileState(uid)).profile;
@@ -567,9 +580,7 @@ export async function claimAdventDatabase(uid, applyReward) {
     current ? applyReward(current, serverNow()) || undefined : null, { applyLocally:false });
   const profile = result.snapshot.val();
   if (result.committed && profile) {
-    const data = publicProfile(profile);
-    delete data.honorCounts;
-    void firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `publicProfiles/${uid}`), data).catch(() => {});
+    void firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `publicProfiles/${uid}`), publicProfileUpdate(profile)).catch(() => {});
   }
   return { claimed:result.committed && Boolean(profile), profile };
 }
@@ -585,8 +596,7 @@ export async function saveGuestUpgrade(uid, profile, coins) {
   }, { applyLocally:false });
   const saved = result.snapshot.val();
   if (!saved?.guestWalletTransferred) throw new Error("Guest wallet transfer was not confirmed");
-  const publicData = publicProfile({ ...profile, ...saved });
-  delete publicData.honorCounts;
+  const publicData = publicProfileUpdate({ ...profile, ...saved });
   void firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `publicProfiles/${uid}`), publicData).catch(() => {});
   return saved;
 }
@@ -594,9 +604,11 @@ export async function saveGuestUpgrade(uid, profile, coins) {
 export async function syncPlayerProfile(uid, profile, { restorePotions = false, spinReward } = {}) {
   if (!canUseRemote() || !uid || !profile || profile.nickOnly) return false;
   try {
-    const publicData = publicProfile(profile);
-    delete publicData.honorCounts;
+    const publicData = publicProfileUpdate(profile);
     const privateData = savedProfile(profile);
+    // Friend requests and the private roster are synchronized independently of profile saves.
+    delete privateData.friendRequests;
+    delete privateData.friends;
     if (!restorePotions) {
       delete privateData.potionInventory;
       delete privateData.coinBooster;
@@ -608,10 +620,8 @@ export async function syncPlayerProfile(uid, profile, { restorePotions = false, 
         privateData[spinReward.type] = profile[spinReward.type];
       }
     }
-    await Promise.all([
-      firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `profiles/${uid}`), privateData),
-      firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `publicProfiles/${uid}`), publicData),
-    ]);
+    await firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `profiles/${uid}`), privateData);
+    await firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `publicProfiles/${uid}`), publicData);
     return true;
   } catch { return false; }
 }
@@ -1035,26 +1045,75 @@ export async function loadHonorCounts(uid) {
   } catch {}
   return counts;
 }
-export async function loadFriendRequestBucket(uid) {
-  if (!canUseRemote() || !uid) return {};
-  try { return (await firebaseDatabaseApi.get(firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${uid}`))).val() || {}; } catch { return {}; }
+export async function loadOutgoingFriendRequests(uid) {
+  if (!canUseRemote() || remoteAuth.currentUser.uid !== uid) return null;
+  try { return (await firebaseDatabaseApi.get(firebaseDatabaseApi.ref(remoteDatabase, `profiles/${uid}/friendRequests/outgoing`))).val() || {}; } catch { return null; }
+}
+export async function publishFriendIdentity(uid, profile) {
+  if (!canUseRemote() || remoteAuth.currentUser.uid !== uid || !profile?.nick || profile.nickOnly) return;
+  const api = firebaseDatabaseApi;
+  const ref = api.ref(remoteDatabase, `publicProfiles/${uid}/nick`);
+  try {
+    if ((await api.get(ref)).val() !== profile.nick) await api.set(ref, profile.nick);
+  } catch {
+    // The usual profile sync can retry when a connection is restored.
+  }
 }
 export async function loadFriendRequest(targetUid, requestId) {
-  if (!canUseRemote() || !targetUid || !requestId) return null;
-  try { return (await firebaseDatabaseApi.get(firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${targetUid}/${requestId}`))).val() || null; } catch { return null; }
+  if (!canUseRemote() || !targetUid || !requestId) return undefined;
+  try { return (await firebaseDatabaseApi.get(firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${targetUid}/${requestId}`))).val() || null; } catch { return undefined; }
 }
-export async function setFriendRequest(targetUid, request) {
-  if (!canUseRemote() || !targetUid || !request?.id) return false;
-  try { await firebaseDatabaseApi.set(firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${targetUid}/${request.id}`), request); return true; } catch { return false; }
+export async function setFriendRequest(request, saveOutgoing = false) {
+  if (!canUseRemote() || !request?.id || remoteAuth.currentUser.uid !== request.fromUid) return false;
+  const updates = { [`friendRequests/${request.toUid}/${request.id}`]:request };
+  if (saveOutgoing) updates[`profiles/${request.fromUid}/friendRequests/outgoing/${request.id}`] = request;
+  try { await firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase), updates); return true; } catch { return false; }
 }
-export async function updateFriendRequest(targetUid, requestId, patch = {}) {
-  if (!canUseRemote() || !targetUid || !requestId) return false;
-  try { await firebaseDatabaseApi.update(firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${targetUid}/${requestId}`), patch); return true; } catch { return false; }
+export async function updateFriendRequest(request, status) {
+  if (!canUseRemote() || !request?.id) return false;
+  const ref = firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${request.toUid}/${request.id}`);
+  try {
+    const snapshot = await firebaseDatabaseApi.get(ref);
+    if (!snapshot.exists()) return false;
+    let firstPass = true;
+    const result = await firebaseDatabaseApi.runTransaction(ref, current => {
+      // A one-shot read does not guarantee a warm transaction cache.
+      if (firstPass && current === null) current = snapshot.val();
+      firstPass = false;
+      if (!current || current.createdAt !== request.createdAt || current.fromUid !== request.fromUid || current.type !== request.type || current.status) return;
+      return { ...current, status, updatedAt:Date.now() };
+    }, { applyLocally:false });
+    const saved = result.snapshot.val();
+    return result.committed || (saved?.createdAt === request.createdAt && saved.status === status);
+  } catch { return false; }
+}
+export async function syncFriendRoster(uid, additions, completed, friendsPublic) {
+  if (!canUseRemote() || remoteAuth.currentUser.uid !== uid) return null;
+  const api = firebaseDatabaseApi;
+  try {
+    const roster = api.ref(remoteDatabase, `profiles/${uid}/friends`);
+    const read = await api.get(roster);
+    const result = additions.length ? await api.runTransaction(roster, current =>
+      [...new Set([...(Array.isArray(current) ? current : []), ...additions])], { applyLocally:false }) : null;
+    const friends = (result?.snapshot || read).val() || [];
+    await Promise.all(completed.map(request => {
+      let firstPass = true;
+      return api.runTransaction(api.ref(remoteDatabase, `profiles/${uid}/friendRequests/outgoing/${request.id}`), current => {
+        const cold = firstPass && current === null;
+        firstPass = false;
+        return cold || current?.createdAt === request.createdAt ? null : undefined;
+      }, { applyLocally:false });
+    }));
+    if (result?.committed && friendsPublic) {
+      void api.set(api.ref(remoteDatabase, `publicProfiles/${uid}/friends`), friends).catch(() => {});
+    }
+    return friends;
+  } catch { return null; }
 }
 export function subscribeFriendRequests(uid, onChange) {
   if (!canUseRemote() || !uid || typeof onChange !== "function") return () => {};
   const ref = firebaseDatabaseApi.ref(remoteDatabase, `friendRequests/${uid}`);
-  return firebaseDatabaseApi.onValue(ref, snapshot => onChange(snapshot.val() || {}), () => onChange({}));
+  return firebaseDatabaseApi.onValue(ref, snapshot => onChange(snapshot.val() || {}));
 }
 
 const pollVoterKey = voterId => hashRoomPassword(`poll:${voterId || "anonymous"}`);

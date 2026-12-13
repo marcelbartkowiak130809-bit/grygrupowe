@@ -2840,3 +2840,25 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .family-page .family-answer-row, .family-page .family-miss { animation: none; }
 }
+
+/* Friends panel */
+.friends-modal .modal-title{flex-direction:row;align-items:flex-start;margin-bottom:12px}
+.friend-search[hidden]{display:none}
+.friends-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+.friends-tabs button{min-width:0;padding:8px 4px;white-space:normal}
+.friends-tabs button.active{color:inherit}
+.friend-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.friends-modal h3{margin:0;font-size:14px}
+.friend-search-results:not(:empty){padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.friend-player b,.friend-request-row b{overflow-wrap:anywhere}
+.friend-actions{flex-shrink:0}
+.friend-action-status{display:inline-block;padding:6px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px;font-weight:700}
+.light-theme .friend-status-online{color:#17663f!important}
+.light-theme .friend-status-playing{color:#3459a3!important}
+.light-theme .friend-status-offline{color:#586276!important}
+@media(max-width:560px){
+  .friends-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .friend-search{flex-direction:row}
+  .friend-row:has(.friend-actions:empty){flex-direction:row;align-items:center}
+  .friend-actions:empty{display:none}
+}
