@@ -412,3 +412,102 @@
   55% {translate:.7em -.25em;rotate:4deg}
   79%,100% {translate:.22em .28em;scale:1.26;rotate:8deg}
 }
+.harbor-exterior { position:relative; isolation:isolate; overflow:hidden; border-radius:14px; }
+.harbor-exterior > .harbor-scene { min-height:300px; filter:brightness(.77); }
+.harbor-entry { position:absolute; inset:0; display:grid; align-items:end; justify-items:center; padding:24px; }
+.harbor-entry-building {
+  position:relative; display:grid; justify-items:center; align-items:end; gap:9px; padding:14px 18px 0;
+  background:repeating-linear-gradient(0deg,#283137 0 11px,#111c24 12px 14px);
+  box-shadow:0 12px 22px #000b, inset 0 0 0 2px #74766c;
+  border-top:8px solid #131f27; border-radius:8px 8px 2px 2px;
+}
+.harbor-entry-window { width:42px;height:24px;border:3px solid #333839;background:linear-gradient(90deg,transparent 46%,#333839 47% 54%,transparent 55%),#e4ad62;box-shadow:0 0 17px #e4ad6291; }
+.harbor-game .harbor-entry-door {
+  max-width:100%; min-height:58px; padding:8px 12px; color:#ffe8b7; border:2px solid #b78b54;
+  border-radius:5px 5px 0 0; background:repeating-linear-gradient(90deg,#423427 0 9px,#38291f 10px 11px);
+}
+.harbor-game .harbor-entry-door:is(:hover,:focus-visible) {background:#665039;color:white;box-shadow:0 0 16px #fbc97b88}
+.harbor-interior {
+  position:relative; isolation:isolate; aspect-ratio:1.75; min-height:260px; overflow:hidden; border-radius:14px;
+  border:1px solid #5b7376; --hm-wall:#273c40; --hm-floor:#302f2b;
+  background:
+    linear-gradient(90deg,#060e1a85,transparent 25% 78%,#08101b73),
+    repeating-linear-gradient(0deg,transparent 0 37px,#0002 38px 39px),
+    var(--hm-wall);
+}
+.harbor-interior[data-site="houses"] {--hm-wall:#3a4242;--hm-floor:#473b32}
+.harbor-interior[data-site="hotel"],.harbor-interior[data-site="theater"] {--hm-wall:#443443;--hm-floor:#3a2a27}
+.harbor-interior[data-site="clinic"],.harbor-interior[data-site="greenhouse"] {--hm-wall:#274940;--hm-floor:#294239}
+.harbor-interior[data-site="docks"],.harbor-interior[data-site="workshop"] {--hm-wall:#394151;--hm-floor:#333b41}
+.harbor-interior[data-room-tone="1"] {--hm-wall:#433b37}
+.harbor-interior[data-room-tone="2"] {--hm-wall:#28364c}
+.harbor-interior:before {
+  content:""; position:absolute; inset:58% -24% -32%; z-index:-1;
+  background:repeating-linear-gradient(90deg,transparent 0 49px,#8d785246 50px 52px),var(--hm-floor);
+  border-top:5px solid #1b2024; transform:perspective(220px) rotateX(38deg); transform-origin:top;
+}
+.harbor-interior-window {
+  position:absolute;top:11%;left:44%;width:18%;height:34%;z-index:-1;border:6px solid #111b22;border-radius:4px;
+  background:linear-gradient(90deg,transparent 46%,#182933 47% 54%,transparent 55%),linear-gradient(transparent 46%,#182933 47% 54%,transparent 55%),linear-gradient(#263b54,#76949a);
+  box-shadow:0 0 42px #99b4c059;
+}
+.harbor-interior-light { position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 63% 73%,#ffe4b02e,transparent 55%); }
+.harbor-interior.is-entering,.harbor-exterior.is-entering { animation:harbor-room-enter 360ms ease-out both; }
+@keyframes harbor-room-enter {from{opacity:.42;transform:translateY(4px) scale(.99)}}
+.harbor-game .harbor-fixture {
+  position:absolute; display:grid; justify-items:center; align-content:end; gap:5px;
+  width:19%; height:58%; bottom:10%; left:calc(3% + var(--hm-slot)*19%);
+  padding:0; border:0; background:transparent; color:#f8e9ca; text-shadow:0 2px 4px #000;
+}
+.harbor-game .harbor-fixture:is(:hover,:focus-visible,.is-open) {background:transparent;color:#ffe4a8;}
+.harbor-fixture-body {
+  position:absolute; bottom:25px; left:50%; translate:-50% 0; display:block; width:91%; height:62%; border-radius:3px; border:2px solid #a87b55;
+  box-shadow:4px 6px #100f17,0 11px 12px #080f18b3;
+  background:linear-gradient(145deg,#715738,#3c3028); transition:filter .2s,transform .24s;
+}
+.harbor-fixture:is(:hover,:focus-visible,.is-open) .harbor-fixture-body {filter:brightness(1.37)}
+.harbor-fixture-body i,.harbor-fixture-body b {position:absolute;display:block;}
+.harbor-fixture-cabinet .harbor-fixture-body,.harbor-fixture-locker .harbor-fixture-body {height:87%;width:67%;perspective:160px;}
+.harbor-fixture-cabinet .harbor-fixture-body i,.harbor-fixture-locker .harbor-fixture-body i {
+  inset:1px; border:1px solid #685035; transform-origin:left; transition:transform .35s;
+  background:repeating-linear-gradient(90deg,#6e523a 0 11px,#614932 12px);
+}
+.harbor-fixture-cabinet .harbor-fixture-body b,.harbor-fixture-locker .harbor-fixture-body b {width:8px;height:4px;right:9%;top:48%;background:#c59f62;border-radius:4px;}
+.harbor-fixture.is-open .harbor-fixture-body i {transform:rotateY(-46deg) translateX(-8%);}
+.harbor-fixture-desk .harbor-fixture-body {height:53%;border-top:7px solid #a17654;background:linear-gradient(90deg,#5b4835 0 12%,#151f26 13% 88%,#5b4835 89%);}
+.harbor-fixture-desk .harbor-fixture-body i {inset:0 3% auto;height:29%;background:#806346;box-shadow:0 3px #241d19;transition:transform .2s;}
+.harbor-fixture-desk.is-open .harbor-fixture-body i {transform:translateY(41%) rotateX(22deg);}
+.harbor-fixture-shelf .harbor-fixture-body {height:85%;background:repeating-linear-gradient(0deg,#9c7951 0 4%,#30291f 5% 30%,#82714a 31% 33%);}
+.harbor-fixture-shelf .harbor-fixture-body i {inset:11% 11% 16%;background:repeating-linear-gradient(90deg,#715b40 0 5px,#3c635c 5px 8px,#975f3f 8px 10px,transparent 10px 14px);opacity:.84;}
+.harbor-fixture-crate .harbor-fixture-body {height:45%;background:repeating-linear-gradient(0deg,#60482e 0 10px,#775c3c 11px 13px);}
+.harbor-fixture-crate .harbor-fixture-body i {inset:-6px -4px auto;height:12px;background:#a47a51;transition:transform .25s;transform-origin:left;}
+.harbor-fixture-crate.is-open .harbor-fixture-body i {transform:rotate(-23deg);}
+.harbor-fixture-frame { bottom:36% !important; height:40% !important; }
+.harbor-fixture-frame .harbor-fixture-body {width:66%;height:67%;border-width:5px;background:linear-gradient(35deg,#798877 50%,#b5a27e 51%);}
+.harbor-fixture-frame.is-open .harbor-fixture-body {transform:rotate(-17deg);}
+.harbor-fixture-bench .harbor-fixture-body {height:35%;border-top:8px solid #83684c;background:linear-gradient(90deg,#6c543a 0 12%,transparent 13% 87%,#6c543a 88%);border-inline:0;border-bottom:0;}
+.harbor-fixture.is-opening .harbor-fixture-body i,.harbor-fixture-frame.is-opening .harbor-fixture-body {animation:harbor-fixture-open 330ms ease-out both;}
+@keyframes harbor-fixture-open {from{transform:none;}}
+.harbor-fixture-name {font-size:clamp(10px,1.15vw,14px);font-weight:750;}
+.harbor-fixture-frame .harbor-fixture-body {bottom:23px;}
+.harbor-game .harbor-entry-building {width:min(190px,94%);}
+.harbor-game .harbor-entry-door {width:100%;}
+.harbor-room-doors {margin-top:8px;}
+.harbor-search-tray {margin-top:10px;padding:12px;border:1px solid var(--hm-edge);border-radius:11px;background:var(--hm-paper);}
+.harbor-search-tray header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.harbor-props {display:flex;flex-wrap:wrap;gap:6px;}
+.harbor-game .harbor-prop {border:1px solid var(--hm-edge);padding:8px 11px;border-radius:6px;background:var(--hm-paper);color:var(--hm-text,var(--hm-gold));}
+.harbor-prop::before {content:"";display:inline-block;width:11px;height:14px;vertical-align:-2px;margin-right:7px;border-radius:1px 3px 1px 1px;background:repeating-linear-gradient(#d5c19a 0 2px,#7b6e59 3px 4px);border:1px solid #d5bd85;box-shadow:2px 2px #10182266;}
+.harbor-game .harbor-prop:hover {border-color:var(--hm-gold);}
+.harbor-examined {margin-top:8px;}
+.harbor-notebook textarea {width:100%;resize:vertical;min-height:110px;margin:6px 0;background:var(--hm-paper);color:inherit;}
+.harbor-notebook small {color:var(--hm-muted);}
+@media (max-width:570px) {
+  .harbor-exterior > .harbor-scene {min-height:225px;}
+  .harbor-interior {min-height:215px;}
+  .harbor-entry {padding:11px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .harbor-interior.is-entering,.harbor-exterior.is-entering,.harbor-fixture.is-opening .harbor-fixture-body i,.harbor-fixture-frame.is-opening .harbor-fixture-body {animation:none;}
+  .harbor-fixture-body,.harbor-fixture-body i {transition:none!important;}
+}

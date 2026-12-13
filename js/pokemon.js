@@ -4,8 +4,8 @@ import { hasGamePass } from "./gamePasses.js?v=20261213-1";
 import { serverNow } from "./firebase.js?v=20261210-9";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { auctionBattleDefaults, auctionBattleLimits, auctionBattlePhases, auctionBattlePokemon, auctionBattleTimeout, auctionShinySprite, battleSlots, battleSurrendered, battleTeam, prepareAuctionBattle, sanitizeAuctionBattleRules } from "./pokemonAuctionBattle.js?v=20261123-10";
-import { renderAuctionBattle } from "./pokemonAuctionBattleView.js?v=20261213-1";
-import { Audio } from "./audio.js?v=20261213-1";
+import { renderAuctionBattle } from "./pokemonAuctionBattleView.js?v=20261213-3";
+import { Audio } from "./audio.js?v=20261213-3";
 
 export const pokemonTypes = ["normal", "fire", "water", "grass", "electric", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"];
 const typeNames = { normal:"Normal", fire:"Fire", water:"Water", grass:"Grass", electric:"Electric", ice:"Ice", fighting:"Fighting", poison:"Poison", ground:"Ground", flying:"Flying", psychic:"Psychic", bug:"Bug", rock:"Rock", ghost:"Ghost", dragon:"Dragon", dark:"Dark", steel:"Steel", fairy:"Fairy" };

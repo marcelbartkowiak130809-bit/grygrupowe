@@ -363,6 +363,18 @@ export const Audio = {
     if (!started || settings.muted || settings.sfxVolume === 0) return;
     if (name==="harborScene") return sequence([[98,.22,"sine",.32],[147,.46,"triangle",.19]],105);
     if (name==="harborPaper") return noise(.09,settings.sfxVolume*.18,undefined,3400);
+    if (name==="harborWalk") {
+      noise(.13,settings.sfxVolume*.16,undefined,510);
+      return sequence([[88,.1,"triangle",.15],[67,.2,"sine",.14]],118);
+    }
+    if (name==="harborDoor") {
+      noise(.17,settings.sfxVolume*.22,undefined,680);
+      return sequence([[112,.12,"triangle",.19],[62,.19,"sine",.23]],122);
+    }
+    if (name==="harborDrawer") {
+      noise(.13,settings.sfxVolume*.19,undefined,1150);
+      return sequence([[170,.05,"triangle",.15],[93,.08,"sine",.16]],78);
+    }
     if (name==="studioPeg") return noise(.026,settings.sfxVolume*.23,undefined,2600);
     if (name==="studioStop") return sequence([[180,.09,"triangle",.4],[439,.13,"sine",.27]],46);
     if (name==="studioLetter") return sequence([[523,.07,"triangle",.3],[784,.14,"sine",.37]],63);
