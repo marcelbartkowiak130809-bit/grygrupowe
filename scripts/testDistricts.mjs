@@ -91,3 +91,42 @@ test("bot games reach ranked results without stuck turns",()=>{
     assert.equal(game.scores[game.winners[0]],Math.max(...Object.values(game.scores)));
   }
 });
+
+test("only the recipient can accept and both properties and cash change atomically",()=>{
+  const game=newGame();
+  game.stage="manage";
+  game.lots={1:{owner:"a",level:1},2:{owner:"a",level:0},4:{owner:"b",level:0},7:{owner:"a",level:2}};
+  const trade={offer:7,request:4,cash:25};
+  assert.match(districtsAction(game,"a","district-trade",{...trade,cash:601},players,1001),/dopłatę/);
+  act(game,"district-trade",trade);
+  assert.match(districtsAction(game,"a","district-trade-accept","",players,game.phaseEndsAt-1),/innego/);
+  act(game,"district-trade-accept");
+  assert.deepEqual(game.lots[7],{owner:"b",level:2});
+  assert.equal(game.lots[4].owner,"a");
+  assert.equal(game.cash.a,555);
+  assert.equal(game.cash.b,605);
+  const rent=districtsRent(game,1);
+  act(game,"district-project","gardens");
+  assert.equal(districtsRent(game,1),rent+12);
+  assert.match(districtsAction(game,"a","district-project","gardens",players,game.phaseEndsAt-1),/Projekt/);
+  act(game,"district-sell",4);
+  assert.ok(districtsRent(game,1)<rent);
+});
+
+test("timed-out and departed trade partners leave ownership and money intact",()=>{
+  const game=newGame();
+  game.stage="manage";
+  game.lots={1:{owner:"a",level:0},7:{owner:"b",level:0}};
+  act(game,"district-trade",{offer:1,request:7,cash:10});
+  act(game,"timeout","","c",game.phaseEndsAt);
+  assert.equal(game.lots[1].owner,"a");
+  assert.equal(game.cash.a,580);
+  assert.equal(game.stage,"manage");
+  game.traded=false;
+  act(game,"district-trade",{offer:1,request:7,cash:10});
+  act(game,"timeout","","a",game.phaseEndsAt,["a","c","d"]);
+  assert.equal(game.stage,"manage");
+  assert.equal(game.currentUid,"a");
+  assert.equal(game.trade,undefined);
+  assert.equal(game.lots[1].owner,"a");
+});

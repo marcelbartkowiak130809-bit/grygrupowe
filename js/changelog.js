@@ -20,6 +20,12 @@ function unlockedModeChanges(now = Date.now()) {
 function buildChangelogEntries(now = Date.now()) {
   return [
     {
+      version: "v5.15.170",
+      date: "2026-12-13",
+      title: "Fortuna Miejska",
+      changes: ["Nowa plansza 3D, wymiana posesji z dopłatą, projekty w kompletnych dzielnicach i dziennik partii."],
+    },
+    {
       version: "v5.15.166",
       date: "2026-12-13",
       title: "Nowe sprawy w Mgle nad Brzegiem",

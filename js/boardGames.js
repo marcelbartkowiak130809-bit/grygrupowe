@@ -31,8 +31,8 @@ import { bluffAction, bluffConversationOptions, bluffDefaults, bluffInfo, bluffM
 import { renderObjectBluff } from "./objectBluffView.js?v=20261213-3";
 import { createFlashSketch, flashSketchAction, flashSketchDefaults, flashSketchInfo, flashSketchMode, sanitizeSketchSettings, sketchCounts, sketchStyles, sketchTimes } from "./flashSketch.js?v=20261209-5";
 import { renderFlashSketch } from "./flashSketchView.js?v=20261213-3";
-import { createDistricts, districtsAction, districtsDefaults, districtsInfo, districtsMode, districtsRounds, districtsTimes, sanitizeDistricts } from "./districts.js?v=20261210-10";
-import { renderDistricts } from "./districtsView.js?v=20261210-10";
+import { createDistricts, districtsAction, districtsDefaults, districtsInfo, districtsMode, districtsRounds, districtsTimes, sanitizeDistricts } from "./districts.js?v=20261213-6";
+import { renderDistricts } from "./districtsView.js?v=20261213-6";
 import { createStudio, studioAction, studioDefaults, studioInfo, studioMode, studioRounds, studioTimes, sanitizeStudio } from "./wordStudio.js?v=20261210-11";
 import { renderWordStudio } from "./wordStudioView.js?v=20261213-3";
 import { createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborInfo, harborMode, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261213-2";

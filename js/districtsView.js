@@ -1,9 +1,10 @@
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml } from "./utils.js?v=20261210-9";
-import { districtsBid, districtsGroups, districtsLots, districtsRent, districtsSale, districtsTiles, districtsUpgradeCost, districtsWorth } from "./districts.js?v=20261210-10";
+import { districtParkArt, districtTileArt } from "./districtsBoardArt.js?v=20261213-6";
+import { districtProjects, districtsBid, districtsGroups, districtsInfo, districtsLots, districtsRent, districtsSale, districtsTiles, districtsUpgradeCost, districtsWorth, ownsDistrict } from "./districts.js?v=20261213-6";
 
 const colors=["#54e4ff","#ff8eb6","#ffd17d","#b79dff"];
-const stages={roll:"Rzut kostkami",travel:"Przejazd przez miasto",offer:"Wolna działka",auction:"Licytacja",manage:"Zarządzanie",debt:"Rozliczenie opłaty"};
+const stages={roll:"Rzut kostkami",travel:"Przejazd przez miasto",offer:"Wolna działka",auction:"Licytacja",manage:"Zarządzanie",debt:"Rozliczenie opłaty",trade:"Oferta wymiany"};
 const views=new WeakMap();
 const money=amount=>`${amount} ₵`;
 const cell=i=>{
@@ -25,13 +26,13 @@ const action=(id,label,payload="",primary=false,disabled=false)=>`<button type="
 function boardHtml(game, name) {
   const dice=game.dice || ["·","·"];
   return `<div class="district-scene"><div class="district-table">
-    <div class="district-park" aria-hidden="true"><div class="district-lake"></div><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="district-park" aria-hidden="true">${districtParkArt}</div>
     ${districtsTiles.map((tile,index)=>{
       const lot=game.lots?.[index], color=districtsGroups[tile.district]?.color||"#859ab6";
       const current=game.positions[game.turnUid]===index;
       const ownerColor=lot?colors[game.seats.indexOf(lot.owner)]:color;
       return `<button type="button" class="district-tile ${lot?"district-owned":""} ${current?"district-active":""}" style="${coordinates(index)};--lot:${color};--owner:${ownerColor}" data-district-tile="${index}" aria-label="${tile.name}${lot?", "+name(lot.owner):""}">
-        ${lot?`<span aria-hidden="true" class="district-building district-level-${lot.level+1}"></span>`:`<span aria-hidden="true" class="district-tile-icon">${tile.icon||"▧"}</span>`}
+        ${districtTileArt(tile,index,lot)}
         <span class="district-tile-name">${tile.name}</span>
       </button>`;
     }).join("")}
@@ -45,13 +46,19 @@ function boardHtml(game, name) {
 function controlsHtml(game, me, name) {
   if(game.finished) return "";
   if(game.stage==="travel") return "<p>Pionek jedzie przez miasto…</p>";
+  if(game.stage==="trade") {
+    const {from,to,offer,request,cash}=game.trade;
+    return `<p><b>${name(from)}</b> daje ${districtsTiles[offer].name}${cash?` i ${money(cash)}`:""}. W zamian prosi gracza <b>${name(to)}</b> o posesję ${districtsTiles[request].name}.</p>
+      ${to===me?`<div class="district-buttons">${action("district-trade-accept","Akceptuję","",true)}${action("district-trade-pass","Odrzuć")}</div>`:""}`;
+  }
   if(game.stage==="auction") {
     const min=districtsBid(game), cash=game.cash[me]||0;
     return `<p><b>${districtsTiles[game.auction.index].name}</b> · ${game.auction.leader?`${name(game.auction.leader)} prowadzi za <strong>${money(game.auction.bid)}</strong>`:"Czekamy na pierwszą ofertę"}</p>
       ${game.currentUid===me?`<div class="district-buttons">
         ${action("district-bid",`Licytuj ${money(min)}`,min,true,cash<min)}
-        ${action("district-bid",`Podbij do ${money(min+30)}`,min+30,false,cash<min+30)}
-        ${action("district-pass","Pasuję")}</div>`:""}`;
+        ${action("district-pass","Pasuję")}</div>
+        ${cash>min?`<form class="district-bid-form" data-district-bid><label>Własna stawka (₵)<input type="number" name="bid" min="${min}" max="${cash}" placeholder="${min}" required></label>
+          <button class="ghost">Podbij</button></form>`:""}`:""}`;
   }
   if(game.currentUid!==me) return `<p>Czekasz na ruch gracza <b>${name(game.currentUid)}</b>.</p>`;
   if(game.stage==="roll") return `<div class="district-buttons">${action("district-roll","🎲 Rzuć kostkami","",true)}</div>`;
@@ -63,7 +70,15 @@ function controlsHtml(game, me, name) {
   }
   if(game.stage==="debt") return `<p>Do zapłaty <b>${money(game.debt.amount)}</b>. Swoje posesje możesz sprzedać poniżej.</p>
     <div class="district-buttons">${action("district-pay",game.cash[me]>=game.debt.amount?"Zapłać":"Rozlicz z gotówki","",true)}</div>`;
-  return `<p>${game.upgraded?"Rozbudowano posesję w tej turze.":"Możesz raz rozbudować posesję albo zakończyć turę."}</p>
+  const entries=Object.entries(districtsLots(game));
+  const mine=entries.filter(([,lot])=>lot.owner===me), theirs=entries.filter(([,lot])=>lot.owner!==me);
+  const options=lots=>lots.map(([index,lot])=>`<option value="${index}">${districtsTiles[index].name}${lot.owner!==me?` · ${name(lot.owner)}`:""}</option>`).join("");
+  return `<p>${game.upgraded?"Wykorzystano rozbudowę w tej turze.":"Rozbuduj posesję lub uruchom projekt w kompletnej dzielnicy."}</p>
+    ${!game.traded&&mine.length&&theirs.length?`<details class="district-trade"><summary>Zaproponuj wymianę</summary>
+      <form data-district-trade><label>Oddaję<select name="offer">${options(mine)}</select></label>
+      <label>Otrzymuję<select name="request">${options(theirs)}</select></label>
+      <label>Moja dopłata (₵)<input type="number" name="cash" min="0" max="${game.cash[me]}" value="0" required></label>
+      <button class="ghost">Wyślij ofertę</button></form></details>`:""}
     <div class="district-buttons">${action("district-end","Zakończ turę","",true)}</div>`;
 }
 
@@ -72,18 +87,24 @@ function portfolioHtml(game, me) {
   if(!lots.length) return "<p>Twoje zakupione posesje pojawią się tutaj.</p>";
   const canManage=!game.finished&&game.currentUid===me&&game.stage==="manage";
   const canSell=canManage||!game.finished&&game.currentUid===me&&game.stage==="debt";
+  const projects=Object.entries(districtProjects).filter(([id])=>ownsDistrict(game,me,id));
   return lots.map(([index,lot])=>{
     const tile=districtsTiles[index], price=districtsUpgradeCost(tile,lot.level);
     return `<div class="district-deed" style="--accent:${districtsGroups[tile.district].color}">
       <div><b>${tile.name}</b><small>Poziom ${lot.level+1} · czynsz ${money(districtsRent(game,Number(index)))}</small></div>
       ${canManage&&!game.upgraded&&lot.level<2?action("district-upgrade",`Rozbuduj · ${money(price)}`,index,false,game.cash[me]<price):""}
       ${canSell?action("district-sell",`Sprzedaj · ${money(districtsSale(tile,lot))}`,index):""}</div>`;
+  }).join("")+projects.map(([id,project])=>{
+    const active=game.projects?.[id]===me;
+    return `<div class="district-deed" style="--accent:${districtsGroups[id].color}">
+      <div><b>${project.name}</b><small>${active?"Projekt działa":"Komplet dzielnicy"} · +${money(project.rent)} czynszu za posesję</small></div>
+      ${!active&&canManage&&!game.upgraded?action("district-project",`Uruchom · ${money(project.cost)}`,id,false,game.cash[me]<project.cost):""}</div>`;
   }).join("");
 }
 
 function detailHtml(game, index, name) {
   const tile=districtsTiles[index], lot=game.lots?.[index];
-  if(lot) return `<b>${tile.name}</b> · ${name(lot.owner)} · poziom ${lot.level+1} · czynsz ${money(districtsRent(game,index))}`;
+  if(lot) return `<b>${tile.name}</b> · ${name(lot.owner)} · poziom ${lot.level+1} · czynsz ${money(districtsRent(game,index))}${game.projects?.[tile.district]===lot.owner&&ownsDistrict(game,lot.owner,tile.district)?` · ${districtProjects[tile.district].name}`:""}`;
   if(tile.type==="lot") return `<b>${tile.name}</b> · ${districtsGroups[tile.district].name} · ${money(tile.price)} · czynsz ${money(tile.rent)}`;
   const details={market:"85 ₵ za każdy przejazd przez Rynek",tram:"Przejazd o 2 dodatkowe pola",grant:"Premia od 30 do 70 ₵",fee:"Opłata w wysokości 45 ₵",rest:"Odpoczynek bez opłat"};
   return `<b>${tile.name}</b> · ${details[tile.type]}`;
@@ -127,7 +148,7 @@ export function renderDistricts(root,{room,accounts,currentUser:me},actions,now)
   const ranked=[...game.players].sort((a,b)=>districtsWorth(game,b)-districtsWorth(game,a));
   const chosen=local.tile??game.positions[game.turnUid]??0;
   const markup=`<section class="board-game-page district-page"><header class="district-header">
-    <div><span class="eyebrow">Planszówki · ${game.finished?"Koniec partii":`Runda ${game.round} / ${game.maxRounds}`}</span><h1>Dzielnice 3D</h1></div>
+    <div><span class="eyebrow">Planszówki · ${game.finished?"Koniec partii":`Runda ${game.round} / ${game.maxRounds}`}</span><h1>${districtsInfo.name}</h1></div>
     <div class="district-buttons"><button type="button" class="ghost" data-district-view aria-pressed="${Boolean(local.flat)}">Widok z góry</button><button type="button" class="ghost" data-district-leave>Wyjdź</button></div>
     </header><div class="district-layout">
       <section class="district-board-panel ${local.flat?"district-flat":""}" aria-label="Plansza miasta">
@@ -146,6 +167,7 @@ export function renderDistricts(root,{room,accounts,currentUser:me},actions,now)
           <span class="district-player-dot" aria-hidden="true"></span><b>${name(uid)}</b><span><strong>${money(game.finished?game.scores[uid]:game.cash[uid])}</strong>
           ${game.finished?"":`<small>Majątek ${money(districtsWorth(game,uid))}</small>`}</span></div>`).join("")}</div></section>
         ${game.finished?"":`<section class="district-panel"><h2>Twoje posesje</h2>${portfolioHtml(game,me)}</section>`}
+        ${game.activity?.length?`<details class="district-panel district-activity"><summary>Przebieg partii</summary><ol>${[...game.activity].reverse().map(line=>`<li>${escapeHtml(line)}</li>`).join("")}</ol></details>`:""}
       </aside>
     </div></section>`;
   patchRoomView(root,key,markup);
@@ -158,6 +180,13 @@ export function renderDistricts(root,{room,accounts,currentUser:me},actions,now)
     Promise.resolve(actions.boardAction(id,payload,expected)).finally(()=>{
       if(local.pending===game.moveCount) delete local.pending;
     });
+  };
+  page.onsubmit=event=>{
+    if(!event.target.matches("[data-district-trade],[data-district-bid]")) return;
+    event.preventDefault();
+    const fields=new FormData(event.target);
+    if(event.target.matches("[data-district-bid]")) send("district-bid",Number(fields.get("bid")));
+    else send("district-trade",{offer:Number(fields.get("offer")),request:Number(fields.get("request")),cash:Number(fields.get("cash"))});
   };
   page.onclick=event=>{
     const button=event.target.closest("button");
