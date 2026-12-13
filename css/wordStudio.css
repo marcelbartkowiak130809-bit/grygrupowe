@@ -212,22 +212,87 @@
 .studio-seat-number { color:var(--seat-color);font-variant-numeric:tabular-nums;font-weight:850;font-size:12px; }
 .studio-seat div small { display:block; }
 .studio-seat small { color:var(--studio-muted);font-size:10px; }
-.studio-cover { display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#415779,#141c30 80%); }
-.studio-cover-board { position:absolute;display:flex;gap:4px;top:17%;padding:5px;border:2px solid #dcbc81;background:#16253c;border-radius:5px; }
-.studio-cover-board i { width:21px;height:24px;display:grid;place-items:center;background:#2e536f;border-radius:2px;color:#292d40;font-size:13px;font-weight:900;font-style:normal; }
-.studio-cover-board i:not(:empty) { background:#eeddbd; }
-.studio-cover-motion {
-  --other-motion:studio-cover-turn 1.65s cubic-bezier(.12,.65,.25,1) both;
-  width:100px;
+
+.studio-cover {
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    conic-gradient(from 147deg at 20% -17%,transparent,#7ddcff35 13deg,#64c9ff17 19deg,transparent 26deg),
+    conic-gradient(from 195deg at 79% -14%,transparent,#f4a1742e 12deg,transparent 24deg),
+    radial-gradient(ellipse at 76% 76%,#3b304a,#14283b 52%,#111b30);
+}
+.studio-cover .studio-cover-set {
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(10px,4%,23px);
+  perspective:440px;
+}
+.studio-cover-board {
+  display:flex;
+  gap:3px;
+  padding:7px;
+  border:1px solid #e6b981;
+  background:linear-gradient(145deg,#2c5060,#111d30);
+  border-radius:8px;
+  box-shadow:inset 0 0 0 2px #d6b38438,0 6px #10192a,0 12px 19px #101723a3;
+  transform:rotateY(12deg) rotateZ(-5deg);
+}
+.studio-cover-board i {
+  width:clamp(17px,7vw,34px);
+  aspect-ratio:.86;
+  border-radius:4px;
+  background:linear-gradient(#fff3ce,#debb85);
+  color:#203348;
+  font-size:clamp(14px,4.7vw,22px);
+  font-weight:950;
+  box-shadow:0 2px #9b724d;
+}
+.studio-cover-board .studio-cover-hidden {
+  background:linear-gradient(#3f7288,#234959);
+  box-shadow:inset 0 0 0 1px #7bb7c888,0 2px #0e2330;
+  color:transparent;
+  --other-motion:studio-cover-reveal .44s .68s ease-out both;
+}
+.studio-cover-board .studio-cover-hidden:nth-child(4) {--other-motion:studio-cover-reveal .44s .85s ease-out both;}
+.studio-cover-wheel {
+  position:relative;
+  width:clamp(68px,26%,112px);
   aspect-ratio:1;
-  margin-top:51px;
+  transform:translateY(7px) rotateX(38deg) rotateZ(9deg);
+}
+.studio-cover-wheel::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  width:15%;height:28%;top:-9%;left:43%;
+  border-radius:3px;
+  background:linear-gradient(90deg,#ac7956,#fff0bd,#aa6847);
+  clip-path:polygon(0 0,100% 0,88% 62%,50% 100%,12% 62%);
+}
+.studio-cover-motion {
+  --other-motion:studio-cover-turn 1.14s cubic-bezier(.16,.71,.22,1) both;
+  display:block;
+  width:100%;
+  aspect-ratio:1;
   border-radius:50%;
   border:5px solid #e6b983;
-  background:radial-gradient(circle,#223142 0 20%,transparent 21%),repeating-conic-gradient(#659cab 0 21deg,#eedcb0 21deg 23deg,#c9946f 23deg 44deg,#eedcb0 44deg 46deg,#946ea0 46deg 67deg,#eedcb0 67deg 69deg);
-  transform:rotateX(47deg);
-  box-shadow:0 6px #865c45,0 12px 12px #0a101d;
+  background:
+    radial-gradient(circle,#172637 0 15%,#f4cb92 16% 19%,transparent 20%),
+    radial-gradient(circle,transparent 38%,#142637 39% 42%,transparent 43%),
+    repeating-conic-gradient(#4fa59e 0 20deg,#fbdcac 20deg 22.5deg,#c37680 22.5deg 42.5deg,#fbdcac 42.5deg 45deg,#617caf 45deg 65deg,#fbdcac 65deg 67.5deg,#c69257 67.5deg 87.5deg,#fbdcac 87.5deg 90deg);
+  box-shadow:0 4px #9d694b,0 8px #523f3b,0 13px 15px #101724b0;
 }
-@keyframes studio-cover-turn { to { transform:rotateX(47deg) rotate(560deg); } }
+@keyframes studio-cover-turn { to { transform:rotate(540deg); } }
+@keyframes studio-cover-reveal {
+  0%,35% { transform:rotateX(75deg); }
+  to { transform:none;background:linear-gradient(#fff3ce,#debb85);color:#203348;box-shadow:0 2px #9b724d; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .game-card .studio-cover [data-cover-motion] {animation:none !important;}
+  .studio-cover-board .studio-cover-hidden {background:linear-gradient(#fff3ce,#debb85);color:#203348;box-shadow:0 2px #9b724d;}
+}
 .light-theme .studio-page { --studio-panel:#dde8ef;--studio-muted:#c6d8e7; }
 .light-theme .route-game .studio-page .studio-board {
   background:linear-gradient(155deg,#d7e3ed,#c0d0e3 60%,#decde0) !important;

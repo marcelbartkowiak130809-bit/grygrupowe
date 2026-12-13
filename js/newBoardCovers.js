@@ -11,8 +11,12 @@ const disc = (x,y,color) => `<g transform="translate(${x} ${y})"><circle r="13" 
 export const newBoardCovers = {
   "board-mgla-nad-brzegiem":'<div class="other-cover harbor-cover" aria-hidden="true"><i></i><span data-cover-motion>🔎</span></div>',
   "board-studio-hasel":`<div class="other-cover studio-cover" aria-hidden="true">
-    <div class="studio-cover-board"><i></i><i>H</i><i>A</i><i></i><i>Ł</i><i></i></div>
-    <div class="studio-cover-motion" data-cover-motion></div>
+    <div class="studio-cover-set">
+      <div class="studio-cover-board">
+        <i>H</i><i class="studio-cover-hidden" data-cover-motion>A</i><i>S</i><i class="studio-cover-hidden" data-cover-motion>Ł</i><i>O</i>
+      </div>
+      <div class="studio-cover-wheel"><i class="studio-cover-motion" data-cover-motion></i></div>
+    </div>
   </div>`,
   "board-dzielnice-3d":`<div class="other-cover fortuna-cover" aria-hidden="true">
     <div class="fortuna-board"><i></i><i></i><i></i><i></i><span class="fortuna-river"></span></div>
