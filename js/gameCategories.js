@@ -15,6 +15,7 @@ export const libraryCategories = [
 const categoryById = new Map(libraryCategories.map(category => [category.id, category]));
 
 export function gameCategory(mode) {
+  if (categoryById.has(mode?.libraryCategory)) return mode.libraryCategory;
   if (tabletopGames.has(mode?.id)) return "board";
   if (categoryById.has(mode?.audience)) return mode.audience;
   return mode?.collections?.find(id => categoryById.has(id)) || "other";

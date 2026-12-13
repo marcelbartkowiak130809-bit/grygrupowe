@@ -241,7 +241,7 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     if(!target) return;
     const {harborAction:command,value}=target.dataset;
     local.message="";
-    if(command==="leave") return shared?actions.leaveRoom():actions.goPlatform();
+    if(command==="leave") return shared?actions.leaveRoom():actions.goLibraryCategory("other");
     if(command==="notebook") {
       const notebook=root.querySelector(".harbor-notebook");
       notebook.open=true;

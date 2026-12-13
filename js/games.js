@@ -55,7 +55,7 @@ import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261213-1";
 import { renderLastBackpack } from './lastBackpack.js?v=20261210-9';
-import { mixMode, renderMixGame } from "./mixGames.js?v=20261210-9";
+import { mixMode, renderMixGame } from "./mixGames.js?v=20261213-5";
 import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261210-3";
 import { renderCityCountry } from "./cityCountryView.js?v=20261213-3";
 import { renderAlexJourney } from './alexJourney.js?v=20261210-9';
@@ -481,6 +481,7 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     symbol:"🔠", art:"city-country", audience:"board", releasedAt:"2026-11-29T20:45:19+01:00", render:renderCityCountry, defaultSettings:cityCountryDefaults,
   },
   [harborMode]: {
+    libraryCategory:"other",
     ...harborInfo, players:"Solo · 2–4 osoby", help:harborInfo.rules, symbol:harborInfo.icon, audience:"board",
     art:"harbor", releasedAt:"2026-12-13T00:00:00+01:00", standardRoomOnly:true,
     supportsLobby:true, supportsSolo:true, soloModeId:harborMode, supportsBots:false, render:renderBoardGame, defaultSettings:boardModeDefaults[harborMode],
