@@ -3,7 +3,7 @@ import { places } from "./harborData.js?v=20261213-1";
 import { buildCase, createHarbor, depthOptions, dialogueTopics, guidanceOptions, harborAction, harborDefaults, harborDialogue, harborPlaces, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, soloStoryOptions, storyOptions } from "./harborMystery.js?v=20261213-2";
 import { harborPortrait, harborScene } from "./harborScenes.js?v=20261213-1";
 import { Audio } from "./audio.js?v=20261213-3";
-import { harborCutaway, propKind, searchFixtures } from "./harborInteriors.js?v=20261213-4";
+import { harborCutaway, interiorDetails, propKind, searchFixtures } from "./harborInteriors.js?v=20261213-10";
 
 const stateByRoot=new WeakMap();
 const saveKey="grygrupowe-harbor-save-v1";
@@ -46,11 +46,12 @@ function roomHtml(data,local,game) {
   const traces=data.traces.filter(trace=>trace.site===local.site&&trace.room===local.room);
   const placed=searchFixtures(local.site,local.room,traces);
   const examined=traces.find(trace=>trace.id===local.examined&&game.found?.[trace.id]);
+  const detail=local.room>=0?interiorDetails(local.site,local.room)[local.look]:null;
   return `<h2>${name}${local.room>=0?` <small>· ${rooms[local.room]}</small>`:""}</h2>
-    ${local.room===-1?`<div class="harbor-exterior">${harborScene(local.site)}${harborCutaway(local.site,-1,rooms,[],null,game,button)}</div>`:
-      `${harborCutaway(local.site,local.room,rooms,placed,local.fixture,game,button)}
-      <nav class="harbor-tabs harbor-room-doors" aria-label="Przejścia">${button("Na zewnątrz","room","-1")}
-      ${rooms.map((room,index)=>index!==local.room?button(room,"room",String(index)):"").join("")}</nav>
+    ${local.room===-1?`<div class="harbor-exterior">${harborScene(local.site)}${harborCutaway(local.site,-1,rooms,[],null,game)}</div>`:
+      `${harborCutaway(local.site,local.room,rooms,placed,local.fixture,game)}
+      ${detail?`<dialog class="harbor-zoom" aria-labelledby="harbor-zoom-name"><div class="harbor-zoom-art"><span class="harbor-set-prop harbor-set-${detail[0]}" aria-hidden="true"><i></i></span></div>
+      <div class="harbor-zoom-copy"><h3 id="harbor-zoom-name">${detail[1]}</h3><p>${detail[2]}</p>${button("Odłóż","put-back","","primary")}</div></dialog>`:""}
       ${examined?`<dialog class="harbor-zoom" aria-labelledby="harbor-zoom-name">
         <div class="harbor-zoom-art"><span class="harbor-object harbor-object-${propKind(examined)}" aria-hidden="true"></span></div>
         <div class="harbor-zoom-copy"><h3 id="harbor-zoom-name">${examined.object}</h3><p>${examined.detail}</p><div class="harbor-actions">
@@ -257,7 +258,7 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     else if(command==="site"||command==="room") {
       if(command==="site") Object.assign(local,{site:value,room:-1,tab:"room"});
       else local.room=Number(value);
-      Object.assign(local,{fixture:null,examined:null});
+      Object.assign(local,{fixture:null,examined:null,look:null});
       local.entryMotion=true;
       Audio.play(command==="site"?"harborWalk":"harborDoor");
     }
@@ -271,11 +272,19 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
       local.examined=value;
       Audio.play("harborPaper");
     }
+    else if(command==="look") {
+      local.examined=null;
+      local.look=Number(value);
+      Audio.play("harborPaper");
+    }
     else if(command==="put-back") {
       const id=local.examined;
+      const prop=local.look;
       local.examined=null;
+      local.look=null;
       draw();
-      root.querySelector(`.harbor-object[data-value="${id}"]`)?.focus({preventScroll:true});
+      const trigger=id?`.harbor-object[data-value="${id}"]`:`.harbor-set-prop[data-value="${prop}"]`;
+      root.querySelector(trigger)?.focus({preventScroll:true});
       return;
     }
     else if(command==="tab") local.tab=value;
@@ -285,7 +294,7 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
       return send(command,{person,topic});
     }
     else if(command==="reset") {
-      Object.assign(local,{game:null,site:null,frame:0,tab:"room",room:-1,notes:"",fixture:null,examined:null});
+      Object.assign(local,{game:null,site:null,frame:0,tab:"room",room:-1,notes:"",fixture:null,examined:null,look:null});
       try { localStorage.removeItem(saveKey); } catch {}
       return draw();
     } else if(command==="resume") {
@@ -316,7 +325,7 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     event.preventDefault();
     const fields=Object.fromEntries(new FormData(event.target));
     if(event.target.matches("[data-harbor-setup]")) {
-      Object.assign(local,{game:createHarbor([currentUser],fields),site:null,frame:0,room:-1,tab:"room",message:"",accused:"",motive:"",destination:"",time:"",person:"",fixture:null,examined:null,notes:""});
+      Object.assign(local,{game:createHarbor([currentUser],fields),site:null,frame:0,room:-1,tab:"room",message:"",accused:"",motive:"",destination:"",time:"",person:"",fixture:null,examined:null,look:null,notes:""});
       local.site=buildCase(local.game).scene;
       save();
       draw();
