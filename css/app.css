@@ -12918,10 +12918,15 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .harbor-interior.is-entering,.harbor-exterior.is-entering { animation:harbor-room-enter 360ms ease-out both; }
 @keyframes harbor-room-enter {from{opacity:.42;transform:translateY(4px) scale(.99)}}
 .harbor-game .harbor-fixture {
-  position:absolute; display:grid; justify-items:center; align-content:end; gap:5px;
+  position:absolute; display:block;
   width:19%; height:58%; bottom:10%; left:calc(3% + var(--hm-slot)*19%);
   padding:0; border:0; background:transparent; color:#f8e9ca; text-shadow:0 2px 4px #000;
 }
+.harbor-game .harbor-furniture-hit,.light-theme .harbor-game .harbor-furniture-hit {
+  position:absolute;inset:0;width:100%;border:0;padding:0;display:flex;align-items:end;justify-content:center;
+  background:transparent;color:#ffe9bd;box-shadow:none;
+}
+.harbor-game .harbor-furniture-hit:hover,.light-theme .harbor-game .harbor-furniture-hit:hover {background:transparent;color:white;}
 .harbor-game .harbor-fixture:is(:hover,:focus-visible,.is-open) {background:transparent;color:#ffe4a8;}
 .harbor-fixture-body {
   position:absolute; bottom:25px; left:50%; translate:-50% 0; display:block; width:91%; height:62%; border-radius:3px; border:2px solid #a87b55;
@@ -12936,7 +12941,11 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   background:repeating-linear-gradient(90deg,#6e523a 0 11px,#614932 12px);
 }
 .harbor-fixture-cabinet .harbor-fixture-body b,.harbor-fixture-locker .harbor-fixture-body b {width:8px;height:4px;right:9%;top:48%;background:#c59f62;border-radius:4px;}
-.harbor-fixture.is-open .harbor-fixture-body i {transform:rotateY(-46deg) translateX(-8%);}
+.harbor-fixture.is-open .harbor-fixture-body i {transform:rotateY(-114deg);filter:brightness(.82);}
+.harbor-fixture:is(.harbor-fixture-cabinet,.harbor-fixture-locker).is-open .harbor-fixture-body {
+  background:repeating-linear-gradient(0deg,#86613f 0 4%,#302219 5% 34%,#886440 35% 38%);
+}
+.harbor-fixture.is-open .harbor-fixture-body b {opacity:0;}
 .harbor-fixture-desk .harbor-fixture-body {height:53%;border-top:7px solid #a17654;background:linear-gradient(90deg,#5b4835 0 12%,#151f26 13% 88%,#5b4835 89%);}
 .harbor-fixture-desk .harbor-fixture-body i {inset:0 3% auto;height:29%;background:#806346;box-shadow:0 3px #241d19;transition:transform .2s;}
 .harbor-fixture-desk.is-open .harbor-fixture-body i {transform:translateY(41%) rotateX(22deg);}
@@ -12944,7 +12953,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .harbor-fixture-shelf .harbor-fixture-body i {inset:11% 11% 16%;background:repeating-linear-gradient(90deg,#715b40 0 5px,#3c635c 5px 8px,#975f3f 8px 10px,transparent 10px 14px);opacity:.84;}
 .harbor-fixture-crate .harbor-fixture-body {height:45%;background:repeating-linear-gradient(0deg,#60482e 0 10px,#775c3c 11px 13px);}
 .harbor-fixture-crate .harbor-fixture-body i {inset:-6px -4px auto;height:12px;background:#a47a51;transition:transform .25s;transform-origin:left;}
-.harbor-fixture-crate.is-open .harbor-fixture-body i {transform:rotate(-23deg);}
+.harbor-fixture-crate.is-open .harbor-fixture-body i {transform:rotate(-23deg);filter:none;}
 .harbor-fixture-frame { bottom:36% !important; height:40% !important; }
 .harbor-fixture-frame .harbor-fixture-body {width:66%;height:67%;border-width:5px;background:linear-gradient(35deg,#798877 50%,#b5a27e 51%);}
 .harbor-fixture-frame.is-open .harbor-fixture-body {transform:rotate(-17deg);}
@@ -12956,13 +12965,46 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .harbor-game .harbor-entry-building {width:min(190px,94%);}
 .harbor-game .harbor-entry-door {width:100%;}
 .harbor-room-doors {margin-top:8px;}
-.harbor-search-tray {margin-top:10px;padding:12px;border:1px solid var(--hm-edge);border-radius:11px;background:var(--hm-paper);}
-.harbor-search-tray header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
-.harbor-props {display:flex;flex-wrap:wrap;gap:6px;}
-.harbor-game .harbor-prop {border:1px solid var(--hm-edge);padding:8px 11px;border-radius:6px;background:var(--hm-paper);color:var(--hm-text,var(--hm-gold));}
-.harbor-prop::before {content:"";display:inline-block;width:11px;height:14px;vertical-align:-2px;margin-right:7px;border-radius:1px 3px 1px 1px;background:repeating-linear-gradient(#d5c19a 0 2px,#7b6e59 3px 4px);border:1px solid #d5bd85;box-shadow:2px 2px #10182266;}
-.harbor-game .harbor-prop:hover {border-color:var(--hm-gold);}
-.harbor-examined {margin-top:8px;}
+.harbor-compartment {
+  position:absolute;z-index:2;inset:auto 10% 27px;min-height:42%;max-height:62%;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:end;gap:4px;
+  padding:4px;background:#1a110b95;border:1px solid #a87b55;border-bottom:4px solid #8a6341;
+  border-radius:3px;overflow:auto;scrollbar-width:thin;
+  animation:harbor-compartment-in .28s ease-out both;
+}
+.harbor-fixture:is(.harbor-fixture-cabinet,.harbor-fixture-locker) .harbor-compartment {
+  left:20%;right:19%;min-height:65%;max-height:79%;align-content:center;
+  background:linear-gradient(transparent 46%,#ad8050 47% 50%,transparent 51%),#2a2119;
+}
+.harbor-fixture.is-open {z-index:2;}
+.harbor-fixture-bench .harbor-compartment {min-height:37%;background:#151c23c9;}
+.harbor-fixture-frame .harbor-compartment {min-height:45%;background:#3a4242;}
+@keyframes harbor-compartment-in {from{opacity:0;translate:0 3px;}}
+.harbor-empty {grid-column:1/-1;color:#e0c290;font-size:10px;text-align:center;padding:5px 0;}
+.harbor-game .harbor-compartment .harbor-object {
+  display:block;position:relative;min-width:0;height:24px;width:100%;padding:0;border:1px solid #e8d2a7;
+  border-radius:2px;box-shadow:2px 3px 4px #000a;cursor:zoom-in;
+}
+.harbor-game .harbor-compartment .harbor-object:hover,
+.harbor-game .harbor-compartment .harbor-object:focus-visible {filter:brightness(1.3);outline:2px solid #ffe6a5;outline-offset:-1px;}
+.harbor-game .harbor-object.harbor-object-paper,.harbor-zoom-art .harbor-object-paper {
+  background:repeating-linear-gradient(0deg,transparent 0 15%,#7c634d65 16% 19%,transparent 20% 27%),linear-gradient(125deg,#f3e5b7,#be9a67);
+}
+.harbor-game .harbor-object.harbor-object-book {background:linear-gradient(90deg,#2c473f 0 15%,#799281 16% 21%,#4a7568 22%);border-color:#b9c9ae;}
+.harbor-game .harbor-object.harbor-object-photo {background:linear-gradient(145deg,#7197aa 0 48%,#54496b 49% 70%,#965b4b 71%);border:3px solid #eaddb5;}
+.harbor-game .harbor-object.harbor-object-tape {background:radial-gradient(circle at 30% 54%,#b5b4aa 0 9%,#252729 10% 17%,transparent 18%),radial-gradient(circle at 70% 54%,#b5b4aa 0 9%,#252729 10% 17%,transparent 18%),linear-gradient(#2b3338 0 25%,#612c32 26% 77%,#21262a 78%);border-color:#a29d85;}
+.harbor-game .harbor-object.harbor-object-key {background:radial-gradient(circle at 27% 50%,#343d45 0 7%,#d1a96e 8% 19%,transparent 20%),linear-gradient(90deg,#625545 0 30%,#e0b778 31% 83%,#625545 84%) center/100% 20% no-repeat,#252e36;border-color:#857454;}
+.harbor-zoom {
+  width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid #8d7556;
+  border-radius:15px;background:#18262d;color:#fae8c4;box-shadow:0 20px 70px #000b;
+  animation:harbor-pick-up .28s cubic-bezier(.16,.75,.32,1) both;
+}
+.harbor-zoom::backdrop {background:#080e15b8;backdrop-filter:blur(4px);}
+.harbor-zoom-art {min-height:158px;display:grid;place-items:center;background:radial-gradient(ellipse,#657271,#293941 59%,#1b2a34);}
+.harbor-zoom-art .harbor-object {display:block;width:145px;height:94px;border:3px solid #c9b180;border-radius:4px;box-shadow:7px 10px 14px #0008;transform:rotate(-6deg);}
+.harbor-zoom-copy {display:grid;gap:10px;padding:17px;}
+.harbor-game .harbor-zoom-copy :is(h3,p) {color:#fae8c4;}
+@keyframes harbor-pick-up {from{opacity:.15;transform:scale(.75) translateY(36px);}}
 .harbor-notebook textarea {width:100%;resize:vertical;min-height:110px;margin:6px 0;background:var(--hm-paper);color:inherit;}
 .harbor-notebook small {color:var(--hm-muted);}
 @media (max-width:570px) {
@@ -12973,6 +13015,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 @media (prefers-reduced-motion:reduce) {
   .harbor-interior.is-entering,.harbor-exterior.is-entering,.harbor-fixture.is-opening .harbor-fixture-body i,.harbor-fixture-frame.is-opening .harbor-fixture-body {animation:none;}
   .harbor-fixture-body,.harbor-fixture-body i {transition:none!important;}
+  .harbor-compartment,.harbor-zoom {animation:none;}
 }
 
 

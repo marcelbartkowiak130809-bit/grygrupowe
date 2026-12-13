@@ -3,7 +3,7 @@ import { places } from "./harborData.js?v=20261213-1";
 import { buildCase, createHarbor, depthOptions, dialogueTopics, guidanceOptions, harborAction, harborDefaults, harborDialogue, harborPlaces, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, soloStoryOptions, storyOptions } from "./harborMystery.js?v=20261213-2";
 import { harborPortrait, harborScene } from "./harborScenes.js?v=20261213-1";
 import { Audio } from "./audio.js?v=20261213-3";
-import { fixtureTitle, harborCutaway, searchFixtures } from "./harborInteriors.js?v=20261213-3";
+import { harborCutaway, propKind, searchFixtures } from "./harborInteriors.js?v=20261213-4";
 
 const stateByRoot=new WeakMap();
 const saveKey="grygrupowe-harbor-save-v1";
@@ -45,19 +45,16 @@ function roomHtml(data,local,game) {
   const [name,,rooms]=harborPlaces(data)[local.site];
   const traces=data.traces.filter(trace=>trace.site===local.site&&trace.room===local.room);
   const placed=searchFixtures(local.site,local.room,traces);
-  const opened=placed.find(fixture=>fixture.id===local.fixture);
-  const examined=opened?.contents.find(trace=>trace.id===local.examined&&game.found?.[trace.id]);
+  const examined=traces.find(trace=>trace.id===local.examined&&game.found?.[trace.id]);
   return `<h2>${name}${local.room>=0?` <small>· ${rooms[local.room]}</small>`:""}</h2>
-    ${local.room===-1?`<div class="harbor-exterior">${harborScene(local.site)}${harborCutaway(local.site,-1,rooms,[],null,button)}</div>`:
-      `${harborCutaway(local.site,local.room,rooms,placed,local.fixture,button)}
+    ${local.room===-1?`<div class="harbor-exterior">${harborScene(local.site)}${harborCutaway(local.site,-1,rooms,[],null,game,button)}</div>`:
+      `${harborCutaway(local.site,local.room,rooms,placed,local.fixture,game,button)}
       <nav class="harbor-tabs harbor-room-doors" aria-label="Przejścia">${button("Na zewnątrz","room","-1")}
       ${rooms.map((room,index)=>index!==local.room?button(room,"room",String(index)):"").join("")}</nav>
-      ${opened?`<section class="harbor-search-tray" aria-label="${fixtureTitle(opened.id)}">
-        <header><h3>${fixtureTitle(opened.id)}</h3>${button("Zamknij","fixture",opened.id)}</header>
-        ${opened.contents.length?`<div class="harbor-props">${opened.contents.map(trace=>button(trace.object,game.found?.[trace.id]?"read":"inspect",trace.id,"harbor-prop")).join("")}</div>`:
-          "<p>W środku nic nie ma.</p>"}
-        ${examined?`<article class="harbor-card harbor-examined"><div><b>${examined.label}</b><p>${examined.detail}</p></div>
-          ${button(game.pins?.[examined.id]?"Odepnij":"Przypnij","clue",examined.id)}</article>`:""}</section>`:""}`}`;
+      ${examined?`<dialog class="harbor-zoom" aria-labelledby="harbor-zoom-name">
+        <div class="harbor-zoom-art"><span class="harbor-object harbor-object-${propKind(examined)}" aria-hidden="true"></span></div>
+        <div class="harbor-zoom-copy"><h3 id="harbor-zoom-name">${examined.object}</h3><p>${examined.detail}</p><div class="harbor-actions">
+        ${button(game.pins?.[examined.id]?"Odepnij":"Przypnij","clue",examined.id)}${button("Odłóż","put-back","","primary")}</div></div></dialog>`:""}`}`;
 }
 
 function peopleHtml(data,game,local) {
@@ -199,6 +196,14 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
       root.querySelector(".harbor-fixture.is-open")?.classList.add("is-opening");
       local.fixtureMotion=false;
     }
+    const zoom=root.querySelector(".harbor-zoom");
+    if(zoom) {
+      zoom.showModal();
+      zoom.oncancel=event=>{
+        event.preventDefault();
+        root.querySelector('[data-harbor-action="put-back"]').click();
+      };
+    }
     const frame=root.querySelector(".harbor-intro");
     if(frame&&local.frame<2&&!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const expected=local.frame;
@@ -265,6 +270,13 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     else if(command==="read") {
       local.examined=value;
       Audio.play("harborPaper");
+    }
+    else if(command==="put-back") {
+      const id=local.examined;
+      local.examined=null;
+      draw();
+      root.querySelector(`.harbor-object[data-value="${id}"]`)?.focus({preventScroll:true});
+      return;
     }
     else if(command==="tab") local.tab=value;
     else if(command==="person") local.person=value;

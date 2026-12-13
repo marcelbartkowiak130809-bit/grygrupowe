@@ -44,7 +44,16 @@ export function searchFixtures(site,room,traces) {
   }));
 }
 
-export function harborCutaway(site,room,rooms,placed,open,button) {
+export function propKind(trace) {
+  const name=trace.object.toLowerCase();
+  if(/nagran|kaset|radio|głosow/.test(name)) return "tape";
+  if(/klucz/.test(name)) return "key";
+  if(/album|zdjęci|fotografi/.test(name)) return "photo";
+  if(/księg|dziennik|katalog|notes/.test(name)) return "book";
+  return "paper";
+}
+
+export function harborCutaway(site,room,rooms,placed,open,game,button) {
   const current=room===-1?null:rooms[room];
   if(!current) {
     return `<div class="harbor-entry">
@@ -53,14 +62,17 @@ export function harborCutaway(site,room,rooms,placed,open,button) {
   }
   return `<div class="harbor-interior" data-site="${site}" data-room-tone="${room%3}" aria-label="${escapeHtml(current)}">
       <div class="harbor-interior-window" aria-hidden="true"></div><div class="harbor-interior-light" aria-hidden="true"></div>
-      ${placed.map(({id,index})=>{
+      ${placed.map(({id,index,contents})=>{
         const [name,label]=fixtures[id];
-        return `<button type="button" class="harbor-fixture harbor-fixture-${id} ${open===id?"is-open":""}" style="--hm-slot:${index}"
+        const opened=open===id;
+        return `<div class="harbor-fixture harbor-fixture-${id} ${opened?"is-open":""}" style="--hm-slot:${index}">
+          <div class="harbor-fixture-body" aria-hidden="true"><i></i><b></b></div>
+          <button type="button" class="harbor-furniture-hit"
           data-harbor-action="fixture" data-value="${id}" aria-label="${label}" aria-pressed="${open===id}">
-          <span class="harbor-fixture-body" aria-hidden="true"><i></i><b></b></span><span class="harbor-fixture-name" aria-hidden="true">${name}</span></button>`;
+          <span class="harbor-fixture-name" aria-hidden="true">${name}</span></button>
+          ${opened?`<div class="harbor-compartment" aria-label="${fixtures[id][2]}">
+            ${contents.map(trace=>`<button type="button" class="harbor-object harbor-object-${propKind(trace)} ${game.found?.[trace.id]?"is-read":""}"
+              data-harbor-action="${game.found?.[trace.id]?"read":"inspect"}" data-value="${trace.id}" title="${escapeHtml(trace.object)}" aria-label="${escapeHtml(trace.object)}"></button>`).join("")}
+            ${contents.length?"":'<span class="harbor-empty" role="status">Pusto</span>'}</div>`:""}</div>`;
       }).join("")}</div>`;
-}
-
-export function fixtureTitle(id) {
-  return fixtures[id][2];
 }
