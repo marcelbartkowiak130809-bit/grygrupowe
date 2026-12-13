@@ -11953,12 +11953,76 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 
 
 /* source: districts.css */
-.board-mini-districts { --mini-glow:#386e7a; --mini-base:#182946; }
-.board-mini-district-raise, .board-mini-district-hop { transform-box: fill-box; transform-origin: center; }
-.board-mini-district-raise { --other-motion: district-cover-build .75s ease-out both; }
-.board-mini-district-hop { --other-motion: district-cover-die .65s ease-out both; }
-@keyframes district-cover-build { 35% { transform: translateY(-11px); filter: brightness(1.35); } }
-@keyframes district-cover-die { 45% { transform: translateY(-13px) rotate(34deg); } }
+.fortuna-cover {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 42% 45%,#4e8d86,#254d57 55%,#152c41 100%);
+}
+.fortuna-board {
+  position:absolute;
+  width:min(73%,310px);
+  height:125%;
+  inset:1% 0 auto;
+  margin:auto;
+  border:3px solid #c5e1d7;
+  border-radius:11px;
+  background:repeating-linear-gradient(90deg,transparent 0 19%,#abc99835 19% 20%),#265a53;
+  box-shadow:0 12px #112a38,0 20px 30px #071a2bc7;
+  transform:perspective(365px) rotateX(55deg) rotateZ(-13deg);
+  overflow:hidden;
+}
+.fortuna-board i {
+  position:absolute;
+  z-index:1;
+  height:13%;
+  inset:auto 0 0;
+  background:repeating-linear-gradient(90deg,transparent 0 11%,#1d334a 11.5% 13%),linear-gradient(90deg,#ffcc85 0 23%,#fd869b 23% 52%,#9fb5f5 52% 76%,#80d3ad 76%);
+}
+.fortuna-board i:nth-child(2) {top:0;bottom:auto;transform:scaleX(-1);}
+.fortuna-board i:nth-child(n+3) {
+  height:auto;width:9%;inset:13% auto 13% 0;
+  background:repeating-linear-gradient(0deg,#8bd4c8 0 12%,#1d334a 13% 16%);
+}
+.fortuna-board i:nth-child(4) {left:auto;right:0;background:repeating-linear-gradient(0deg,#e7a5a9 0 12%,#1d334a 13% 16%);}
+.fortuna-river {
+  position:absolute;inset:19% -13% 22%;border:5px solid #c3ad72;border-radius:48%;
+  transform:rotate(-20deg);
+  background:repeating-linear-gradient(100deg,#49aaa7 0 13%,#409a98 13% 25%);
+}
+.fortuna-skyline {
+  position:absolute;inset:0;
+  display:flex;align-items:end;justify-content:center;gap:clamp(5px,2.4%,14px);
+  padding:0 14% 25px 3%;
+}
+.fortuna-building {
+  position:relative;display:block;width:12%;max-width:48px;height:var(--height);
+  border:1px solid #ffffff50;border-radius:1px;
+  background:radial-gradient(ellipse,#ffe2a1 0 28%,transparent 34%) 0 0/10px 11px,var(--wall);
+  box-shadow:0 8px 8px #11273591;
+  transform:skewY(9deg);
+  --other-motion:fortuna-build .95s cubic-bezier(.15,.72,.26,1) var(--delay,0ms) both;
+}
+.fortuna-building::before,.fortuna-building::after {content:"";position:absolute;background:var(--face);}
+.fortuna-building::before {width:calc(100% + 1px);height:12px;bottom:100%;left:-1px;transform:skewX(-46deg);transform-origin:bottom;}
+.fortuna-building::after {
+  width:12px;height:calc(100% + 2px);left:100%;top:-1px;
+  transform:skewY(-42deg);transform-origin:left;
+  background:radial-gradient(ellipse,#f4dea0 0 15%,transparent 23%) 0 0/8px 12px,color-mix(in srgb,var(--wall),#10213b 46%);
+}
+.fortuna-green {--height:40%;--wall:#419687;--face:#a6e2ae;--delay:40ms;}
+.fortuna-blue {--height:62%;--wall:#4978a6;--face:#a2d9e8;}
+.fortuna-gold {--height:48%;--wall:#a26e47;--face:#ffcd83;--delay:90ms;}
+.fortuna-pink {--height:33%;--wall:#9d5a82;--face:#f2b2c5;--delay:150ms;}
+.fortuna-cover-die {position:absolute;left:76%;bottom:23%;width:26px;height:26px;transform:rotate(19deg);}
+.fortuna-cover-die i {
+  display:block;width:100%;height:100%;border-radius:5px;
+  background:radial-gradient(circle at 25% 25%,#304762 0 8%,transparent 10%),radial-gradient(circle,#304762 0 8%,transparent 10%),radial-gradient(circle at 75% 75%,#304762 0 8%,transparent 10%),#fff3d4;
+  box-shadow:0 4px #bdae8f,0 7px 8px #172438a6;
+  --other-motion:fortuna-roll .82s .12s cubic-bezier(.19,.62,.34,1) both;
+}
+@keyframes fortuna-build { 37% {transform:translateY(-8px) skewY(9deg);filter:brightness(1.32);} }
+@keyframes fortuna-roll { 43% {transform:translateY(-18px) rotate(115deg);} 75% {transform:translateY(-3px) rotate(151deg);} to {transform:rotate(180deg);} }
 .district-page {
   --district-ink: #edf6ff;
   --district-muted: #b6c8df;
@@ -12269,7 +12333,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   .district-inspection { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .game-card .board-mini-districts [data-cover-motion] { animation: none !important; }
+  .game-card .fortuna-cover [data-cover-motion] { animation: none !important; }
   .district-table { transition: none; }
   .district-dice.is-rolling span, .district-current, .district-car { animation: none; }
 }
