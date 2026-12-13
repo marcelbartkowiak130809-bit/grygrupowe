@@ -1,5 +1,5 @@
 import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { Effects } from "./effects.js?v=20261210-11";
+import { Effects } from "./effects.js?v=20261213-1";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || min));
 const arrayOrEmpty = value => Array.isArray(value) ? value : [];

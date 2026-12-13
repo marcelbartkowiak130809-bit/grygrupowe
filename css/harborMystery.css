@@ -1,0 +1,414 @@
+/* Mgła nad Brzegiem · city, field notes and case files */
+.harbor-game.board-game-page {
+  --hm-ink: #edf2eb;
+  --hm-muted: #b1c8cc;
+  --hm-gold: #ffda95;
+  --hm-mint: #8edacc;
+  --hm-edge: #7eb8c33b;
+  --hm-paper: #101f2bdd;
+  --hm-note: #a6d9e40b;
+  --hm-field: #0c1923;
+  --hm-surface: linear-gradient(140deg,#172e3b,#101f2b 62%,#122534);
+  color:var(--hm-ink);
+  width:min(100%,1340px);
+  max-width:1340px;
+  margin-inline:auto;
+  padding:clamp(10px,1.5vw,20px) clamp(6px,1.3vw,18px) 60px;
+  font-size:15px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.light-theme .harbor-game.board-game-page {
+  --hm-ink:#152c39;
+  --hm-muted:#395a65;
+  --hm-gold:#80511a;
+  --hm-mint:#066556;
+  --hm-edge:#35586340;
+  --hm-paper:#dce7eb;
+  --hm-note:#4778870a;
+  --hm-field:#eff4f4;
+  --hm-surface:linear-gradient(140deg,#e1efed,#d2e0e5 70%,#d1e4e6);
+  color-scheme:light;
+}
+.harbor-game :is(h1,h2,h3) {
+  color:var(--hm-ink);
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:600;
+  line-height:1.12;
+  letter-spacing:-.025em;
+  margin:0;
+  text-wrap:balance;
+}
+.harbor-game h1 {font-size:clamp(26px,3vw,42px)}
+.harbor-game h2 {font-size:clamp(24px,2.1vw,32px)}
+.harbor-game h3 {font-size:23px}
+.harbor-game p {margin:0;color:var(--hm-muted)}
+.harbor-top,.harbor-actions,.harbor-tabs,.harbor-card {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.harbor-game .harbor-top {
+  margin-bottom:18px;
+  justify-content:space-between;
+  padding:0 4px;
+  flex-wrap:nowrap;
+}
+.harbor-top p,.harbor-game small {font-size:12px;color:var(--hm-mint)}
+.harbor-top button {flex:none}
+.harbor-game :is(button,select,textarea,input) {
+  color:var(--hm-ink);
+  font-weight:600;
+  min-width:0;
+  font-size:14px;
+  border:1px solid var(--hm-edge);
+  border-radius:10px;
+  background:var(--hm-note);
+  padding:10px 14px;
+  line-height:1.3;
+  box-shadow:none;
+}
+.harbor-game button:enabled:hover {
+  background:color-mix(in srgb,var(--hm-mint) 13%,var(--hm-paper));
+  border-color:var(--hm-mint);
+  transform:translateY(-1px);
+}
+.harbor-game button.primary {
+  background:linear-gradient(120deg,#ffdfa5,#eec07c);
+  color:#302217;
+  border-color:#ffe3a3;
+  box-shadow:inset 0 1px #fff3,0 5px 16px #09111c20;
+  font-weight:800;
+}
+.harbor-game button.primary:enabled:hover {background:#ffe5b6;color:#201608;border-color:#fff2d6}
+.harbor-game button:enabled:active {transform:translateY(1px)}
+.harbor-game :is(button,select,summary,input,textarea):focus-visible {
+  outline:3px solid var(--hm-mint);
+  outline-offset:2px;
+}
+.harbor-game :is(select,input,textarea) {
+  width:100%;
+  background:var(--hm-field);
+  padding:12px;
+  appearance:auto;
+  margin:3px 0 0;
+  font-weight:500;
+}
+.harbor-game select option {background:var(--hm-field);color:var(--hm-ink)}
+.harbor-game label {
+  font-size:13px;
+  font-weight:700;
+  margin:0;
+  line-height:1.5;
+  color:var(--hm-muted);
+  min-width:0;
+}
+.harbor-setup,.harbor-intro,.harbor-map,.harbor-main,.harbor-notes {
+  display:grid;
+  align-content:start;
+  min-width:0;
+  gap:14px;
+  border-radius:20px;
+  background:var(--hm-surface);
+  border:1px solid var(--hm-edge);
+  padding:clamp(12px,1.4vw,18px);
+  box-shadow:inset 0 1px #faf6ea0d,0 16px 38px #03111825;
+}
+.harbor-setup,.harbor-intro {
+  width:min(100%,950px);
+  margin-inline:auto;
+  overflow:hidden;
+  padding:0;
+  gap:0;
+}
+.harbor-setup {padding-bottom:24px}
+.harbor-setup > :not(.harbor-scene) {margin:12px clamp(15px,3vw,34px) 0}
+.harbor-setup > h2 {margin-top:22px}
+.harbor-setup > p {max-width:74ch}
+.harbor-setup > form {
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  align-items:end;
+  gap:12px;
+}
+.harbor-setup > form button {min-height:44px}
+.harbor-setup > button {justify-self:start}
+.harbor-game .harbor-setup > .harbor-scene {aspect-ratio:2.7}
+.harbor-intro {position:relative;background:#07131f}
+.harbor-intro-copy {
+  color:#f8f2de;
+  padding:10px clamp(16px,4vw,44px) clamp(18px,3vw,30px);
+  display:grid;
+  gap:14px;
+  position:relative;
+  z-index:1;
+  animation:hm-caption .55s ease-out both;
+}
+.harbor-intro-copy:before {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:auto 0 100%;
+  height:94px;
+  background:linear-gradient(transparent,#07131f);
+  z-index:-1;
+}
+.harbor-game .harbor-intro-copy h2 {font-size:clamp(29px,4vw,48px);color:#ffdc95}
+.harbor-game .harbor-intro-copy p {font-size:clamp(16px,1.5vw,19px);color:#d8e6e5;max-width:72ch}
+.harbor-game.board-game-page .harbor-intro-copy button.ghost {color:#ebf4f3;border-color:#87b8c757;background:#162835}
+.harbor-intro-cast {
+  display:flex;
+  gap:10px;
+  margin-top:clamp(-158px,-13vw,-78px);
+}
+.harbor-portrait {
+  flex:none;
+  display:block;
+  width:clamp(78px,11vw,142px);
+  border-radius:6px;
+  border:4px solid #eae0ca;
+  box-shadow:0 8px 18px #04142266;
+}
+.harbor-intro-cast .harbor-portrait {transform:rotate(-5deg);animation:hm-photo .6s .2s ease-out backwards}
+.harbor-intro-cast .harbor-portrait + .harbor-portrait {transform:rotate(5deg);animation-delay:.45s}
+.harbor-scene {
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:3;
+  background:#101f2d;
+  border-radius:12px;
+  isolation:isolate;
+  pointer-events:none;
+  user-select:none;
+}
+.harbor-scene svg {display:block;width:100%;height:100%}
+.harbor-scene.hm-intro {aspect-ratio:16/7;border-radius:0}
+.harbor-scene.hm-intro svg {animation:hm-dolly 8s ease-out both}
+.harbor-scene .hm-trawler {animation:hm-bob 4.7s ease-in-out infinite alternate}
+.harbor-scene .hm-beam {animation:hm-beam 8s ease-in-out infinite}
+.harbor-scene .hm-mist {animation:hm-drift 12s ease-in-out infinite alternate}
+.harbor-scene .hm-rain {animation:hm-fall 1s linear infinite;opacity:.63}
+.harbor-scene .hm-steam {animation:hm-rise 3.2s ease-out infinite}
+.harbor-scene .hm-ripples {animation:hm-ripples 3s ease-in-out infinite alternate}
+@keyframes hm-dolly {from{transform:scale(1.015);filter:brightness(.65)} to{transform:scale(1.1) translateX(-1.7%)}}
+@keyframes hm-bob {from{transform:translateY(-3px) rotate(-1deg)}to{transform:translateY(2px) rotate(1deg)}}
+@keyframes hm-beam {0%,100%{transform:scaleX(1) rotate(6deg)}50%{transform:scaleX(-1) rotate(-7deg)}}
+@keyframes hm-drift {from{transform:translateX(-11%);opacity:.5}to{transform:translateX(11%);opacity:.93}}
+@keyframes hm-fall {to{transform:translateY(93px)}}
+@keyframes hm-rise {0%{opacity:0}30%{opacity:.9}100%{transform:translate(6px,-26px);opacity:0}}
+@keyframes hm-ripples {to{transform:translateX(9px);opacity:.45}}
+@keyframes hm-caption {from{opacity:0;transform:translateY(8px)}}
+@keyframes hm-photo {from{opacity:0;translate:0 25px}}
+
+.harbor-layout {
+  display:grid;
+  grid-template-columns:minmax(173px,.93fr) minmax(0,3fr) minmax(216px,1.22fr);
+  align-items:start;
+  gap:14px;
+}
+.harbor-map,.harbor-notes {background:var(--hm-paper);padding:14px}
+.harbor-map {gap:4px}
+.harbor-district {display:grid;min-width:0;gap:3px}
+.harbor-district > small {padding:8px 8px 2px;color:var(--hm-muted);font-weight:750}
+.harbor-game :is(.harbor-map,.harbor-notes) h2 {
+  font-family:inherit;
+  font-size:12px;
+  font-weight:850;
+  color:var(--hm-gold);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  padding:5px 4px;
+}
+.harbor-map button {
+  display:flex;
+  align-items:center;
+  justify-content:start;
+  gap:9px;
+  padding:10px 8px;
+  background:none;
+  text-align:left;
+  font-size:13px;
+  border-color:transparent;
+}
+.harbor-map button:before {
+  content:"";
+  display:block;
+  width:7px;
+  height:7px;
+  flex:none;
+  border:1px solid var(--hm-mint);
+  border-radius:50%;
+}
+.harbor-map button.primary:before {background:currentColor;border-color:currentColor}
+.harbor-game .harbor-tabs button {padding:8px 11px;font-size:13px}
+.harbor-main > nav {border-bottom:1px solid var(--hm-edge);padding-bottom:13px}
+.harbor-game .harbor-main > nav button {
+  flex:1 0 auto;
+  padding-block:10px;
+}
+.harbor-game.board-game-page .harbor-main > nav button.primary {
+  background:#184842;
+  color:#c0fae4;
+  border-color:#4a9989;
+}
+.harbor-game .harbor-main > nav button.primary:hover {background:#205851}
+.harbor-list,.harbor-report {display:grid;min-width:0;gap:10px}
+.harbor-card,.harbor-evidence {
+  min-width:0;
+  border:1px solid var(--hm-edge);
+  background:var(--hm-note);
+  border-radius:12px;
+  padding:13px;
+}
+.harbor-card {justify-content:space-between}
+.harbor-card > div:first-child {flex:1 1 190px}
+.harbor-card > div > b {display:block}
+.harbor-card > div > b::first-letter {text-transform:uppercase}
+.harbor-card p {margin-top:5px;font-size:14px}
+.harbor-card strong,.harbor-game .harbor-evidence small {color:var(--hm-mint)}
+.harbor-game .harbor-card button {font-size:13px;padding:8px 11px}
+.harbor-card.harbor-person {align-items:start;gap:18px;padding:18px}
+.harbor-person > div {flex:1 1 200px;min-width:0}
+.harbor-person > div > button {margin-top:14px}
+.harbor-person blockquote {
+  padding:5px 0 5px 13px;
+  margin:16px 0;
+  border-left:2px solid var(--hm-gold);
+  font:italic 18px/1.5 Georgia,serif;
+}
+.harbor-notes {font-size:14px;gap:8px}
+.harbor-notes summary {cursor:pointer}
+.harbor-notes > details {font-size:13px;border-top:1px solid var(--hm-edge);padding-top:10px}
+.harbor-notes > details > summary {color:var(--hm-gold);font-weight:700}
+.harbor-notes > details > p {margin-top:7px}
+.harbor-setup > form > button {grid-column:1/-1}
+.harbor-notes .harbor-list {margin-top:6px;max-height:62dvh;overflow-y:auto;scrollbar-width:thin}
+.harbor-evidence {padding:10px 12px}
+.harbor-evidence summary {font-weight:700;cursor:pointer}
+.harbor-evidence[open] {background:var(--hm-field)}
+.harbor-evidence p {margin-top:7px}
+.harbor-person .harbor-evidence {margin-top:14px;color:var(--hm-mint)}
+.harbor-game .harbor-message {color:var(--hm-gold);padding:10px 16px;background:var(--hm-field);margin-bottom:12px;border-radius:12px}
+.harbor-report {grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.harbor-report > button {min-height:44px}
+
+@media(max-width:1050px) {
+  .harbor-layout {grid-template-columns:minmax(0,1fr) 238px}
+  .harbor-map {
+    display:flex;
+    grid-column:1/-1;
+    align-items:center;
+    overflow-x:auto;
+    padding:8px;
+    gap:4px;
+    scrollbar-width:thin;
+  }
+  .harbor-map h2,.harbor-map button {flex:none;white-space:nowrap}
+  .harbor-district {grid-auto-flow:column;align-items:center;min-width:max-content;border-right:1px solid var(--hm-edge);padding-right:7px}
+  .harbor-map button {min-height:40px}
+}
+@media(max-width:810px) {
+  .harbor-layout {grid-template-columns:minmax(0,1fr);gap:10px}
+  .harbor-setup > form {grid-template-columns:1fr 1fr}
+  .harbor-setup > form button {grid-column:1/-1}
+  .harbor-game .harbor-setup > .harbor-scene {aspect-ratio:2.4}
+}
+@media(max-width:570px) {
+  .harbor-game.board-game-page {padding-inline:3px}
+  .harbor-game .harbor-top {margin-bottom:12px}
+  .harbor-game .harbor-top button {padding:10px;font-size:12px}
+  .harbor-game .harbor-tabs {gap:6px}
+  .harbor-game .harbor-main > nav {display:grid;grid-template-columns:1fr 1fr}
+  .harbor-game .harbor-tabs button {font-size:12px;min-height:40px;flex:1 0 auto;padding-inline:8px}
+  .harbor-game .harbor-setup > form,.harbor-report {grid-template-columns:minmax(0,1fr)}
+  .harbor-game .harbor-scene,.harbor-game .harbor-setup > .harbor-scene {aspect-ratio:1.95}
+  .harbor-card.harbor-person {gap:14px;padding:12px}
+  .harbor-card.harbor-person .harbor-portrait {width:86px}
+  .harbor-card.harbor-person > div {flex-basis:100%}
+  .harbor-game .harbor-card button {min-height:40px}
+  .harbor-game .harbor-card > div:first-child {flex-basis:135px}
+  .harbor-game select {font-size:16px}
+  .harbor-main,.harbor-notes {padding:12px;gap:12px}
+  .harbor-intro-cast {margin-top:-55px}
+  .harbor-intro-copy:before {height:55px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .harbor-game *,.harbor-game *::before,.harbor-game *::after {animation:none!important;transition:none!important}
+}
+
+/* Miniature case file. The library drives the lens with its shared tap/hover state. */
+.game-card > .game-visual .harbor-cover {
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(ellipse at 42% 28%,#7daf9d55,transparent 71%),
+    repeating-linear-gradient(110deg,transparent 0 25px,#b8e4de10 26px 27px),
+    linear-gradient(125deg,#183240,#36596b 60%,#192e3d);
+}
+.harbor-cover::before,.harbor-cover::after,.harbor-cover > i::before,.harbor-cover > i::after {
+  content:"";
+  position:absolute;
+}
+.harbor-cover::before {
+  width:3.45em;
+  height:2.1em;
+  background:#ce9650;
+  border-radius:.14em;
+  rotate:-9deg;
+  box-shadow:0 .14em #704c34,0 .3em .6em #0a162b94;
+  clip-path:polygon(0 0,40% 0,46% 12%,100% 12%,100% 100%,0 100%);
+}
+.harbor-cover > i {
+  width:2.64em;
+  height:1.88em;
+  background:repeating-linear-gradient(#7e5a4640 0 1px,transparent 1px .19em) center / 82% 66% no-repeat,#fceaca;
+  border-radius:.05em;
+  rotate:6deg;
+  box-shadow:0 3px 4px #23173566;
+}
+.harbor-cover > i::before {
+  width:.83em;
+  height:1.03em;
+  left:-.19em;
+  top:.33em;
+  rotate:-15deg;
+  border:.08em solid #fff3d4;
+  border-bottom-width:.18em;
+  background:
+    radial-gradient(ellipse at 50% 40%,#1d3441 25%,transparent 27%),
+    radial-gradient(ellipse at 50% 115%,#1d3441 42%,transparent 44%),
+    #8099a0;
+  box-shadow:0 3px 5px #200f284d;
+}
+.harbor-cover > i::after {
+  width:.65em;
+  height:.85em;
+  right:.47em;
+  top:.59em;
+  rotate:22deg;
+  border-radius:55%;
+  background:repeating-radial-gradient(ellipse,#572a23 0 1px,transparent 1px 3px);
+}
+.harbor-cover::after {
+  width:.3em;
+  height:.3em;
+  translate:-1em -.58em;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 20%,#ffa88b,#c33a2a 50%,#872c24);
+  box-shadow:1px 3px 2px #3a201975;
+}
+.harbor-cover > span {
+  position:relative;
+  z-index:1;
+  translate:1.18em .19em;
+  font-size:1.14em;
+  filter:drop-shadow(1px 3px 3px #14233491);
+  --other-motion:hm-investigate 2.45s ease-in-out both;
+}
+@keyframes hm-investigate {
+  30% {translate:-.65em .16em;rotate:-20deg}
+  55% {translate:.7em -.25em;rotate:4deg}
+  79%,100% {translate:.22em .28em;scale:1.26;rotate:8deg}
+}

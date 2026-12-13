@@ -1,14 +1,14 @@
-import { Audio } from "./audio.js?v=20261210-11";
-import { Effects } from "./effects.js?v=20261210-11";
+import { Audio } from "./audio.js?v=20261213-1";
+import { Effects } from "./effects.js?v=20261213-1";
 import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261210-9";
 import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261210-9";
 import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261210-11";
+import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261213-1";
 import { serverNow } from "./firebase.js?v=20261210-9";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
 import { renderChessGame } from "./chessView.js?v=20261210-9";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { renderLetterTable } from "./letterTableView.js?v=20261210-11";
+import { renderLetterTable } from "./letterTableView.js?v=20261213-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261210-9";
 
@@ -28,13 +28,14 @@ import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskI
 
 import { bindSnakesGame, createSnakesGame, renderSnakesGame, snakesAction, snakesBoards, snakesDefaults, snakesInfo, snakesMode } from "./snakesLadders.js?v=20261210-9";
 import { bluffAction, bluffConversationOptions, bluffDefaults, bluffInfo, bluffMode, createBluffGame, sanitizeBluffSettings } from "./objectBluff.js?v=20261209-4";
-import { renderObjectBluff } from "./objectBluffView.js?v=20261210-11";
+import { renderObjectBluff } from "./objectBluffView.js?v=20261213-1";
 import { createFlashSketch, flashSketchAction, flashSketchDefaults, flashSketchInfo, flashSketchMode, sanitizeSketchSettings, sketchCounts, sketchStyles, sketchTimes } from "./flashSketch.js?v=20261209-5";
-import { renderFlashSketch } from "./flashSketchView.js?v=20261210-11";
+import { renderFlashSketch } from "./flashSketchView.js?v=20261213-1";
 import { createDistricts, districtsAction, districtsDefaults, districtsInfo, districtsMode, districtsRounds, districtsTimes, sanitizeDistricts } from "./districts.js?v=20261210-10";
 import { renderDistricts } from "./districtsView.js?v=20261210-10";
 import { createStudio, studioAction, studioDefaults, studioInfo, studioMode, studioRounds, studioTimes, sanitizeStudio } from "./wordStudio.js?v=20261210-11";
-import { renderWordStudio } from "./wordStudioView.js?v=20261210-11";
+import { renderWordStudio } from "./wordStudioView.js?v=20261213-1";
+import { createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborInfo, harborMode, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261213-1";
 
 export const boardModeDefinitions = [
   chessInfo,
@@ -52,6 +53,7 @@ export const boardModeDefinitions = [
   flashSketchInfo,
   districtsInfo,
   studioInfo,
+  harborInfo,
   { id:"board-chinczyk", name:"Chińczyk", icon:"🎲", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Rzucaj kostką, wyprowadzaj pionki i zbijaj rywali, zanim oni zrobią to samo.", rules:["Szóstka wyprowadza pionek z bazy.","Po wyrzuceniu szóstki dostajesz dodatkowy rzut.","Pierwszy gracz z czterema pionkami w domu wygrywa."], art:"board-ludo" },
   { id:"board-slowotwor", name:"Słowotwór", icon:"🔤", players:"2–4 osoby", minPlayers:2, maxPlayers:4, description:"Układaj słowa z własnych liter i zbieraj punkty za najciekawsze zagrania.", rules:["Wykorzystuj tylko litery ze swojego stojaka.","Dłuższe słowa i pełny stojak dają więcej punktów.","Jeśli nie masz pomysłu, możesz spasować i dobrać nowe litery."], art:"board-words" },
   { id:"board-statki", name:"Statki", icon:"🚢", players:"2 osoby", minPlayers:2, maxPlayers:2, description:"Ukryj flotę, namierzaj pola przeciwnika i zatop wszystkie jego statki.", rules:["Wybierz dokładnie siedem pól dla swojej floty.","Strzelaj na zmianę — trafione i chybione pola zostają oznaczone.","Zatopienie wszystkich siedmiu pól rywala kończy mecz."], art:"board-ships" },
@@ -79,6 +81,7 @@ export const boardModeDefaults = {
   [flashSketchMode]:flashSketchDefaults,
   [districtsMode]:districtsDefaults,
   [studioMode]:studioDefaults,
+  [harborMode]:harborDefaults,
   "board-chinczyk": { turnTime:45 },
   "board-slowotwor": { turnTime:45, rounds:6 },
   "board-statki": { turnTime:60 },
@@ -105,6 +108,7 @@ export function sanitizeBoardSettings(raw = {}, modeId = "") {
   if (modeId === flashSketchMode) return sanitizeSketchSettings(objectOrEmpty(raw));
   if (modeId === districtsMode) return sanitizeDistricts(objectOrEmpty(raw));
   if (modeId === studioMode) return sanitizeStudio(objectOrEmpty(raw));
+  if (modeId === harborMode) return sanitizeHarbor(objectOrEmpty(raw));
   const settings = { ...(boardModeDefaults[modeId] || boardModeDefaults["board-chinczyk"]), ...objectOrEmpty(raw) };
   settings.turnTime = clamp(settings.turnTime, 15, 180, boardModeDefaults[modeId]?.turnTime || 45);
   if (modeId === "board-slowotwor") settings.rounds = clamp(settings.rounds, 3, 12, 6);
@@ -241,6 +245,7 @@ export function createBoardGame(modeId, players, rawSettings = {}) {
   else if(modeId === flashSketchMode) game=createFlashSketch(playersFor(players,2),settings,serverNow());
   else if(modeId === districtsMode) game=createDistricts(playersFor(players,4),settings,serverNow());
   else if(modeId === studioMode) game=createStudio(playersFor(players,5),settings,serverNow());
+  else if(modeId === harborMode) game=createHarbor(playersFor(players,4),settings);
   else game=createDomino(players,settings);
   return { ...game, passUses:{}, purchaseUses:{} };
 }
@@ -723,6 +728,7 @@ export const BoardEngine = {
     const settings=sanitizeBoardSettings(rawSettings,game.boardMode);
     if(game.boardMode===districtsMode) return districtsAction(game,uid,action,payload,playersFor(players,4),serverNow());
     if(game.boardMode===studioMode) return studioAction(game,uid,action,payload,playersFor(players,5),serverNow());
+    if(game.boardMode===harborMode) return harborAction(game,uid,action,payload,playersFor(players,4));
     if (game.boardMode === GUESS_PEOPLE_MODE) {
       if (reconcileGuessPeople(game,players,settings)) return;
       return guessPeopleAction(game,uid,action,payload,settings);
@@ -788,6 +794,12 @@ export const BoardEngine = {
 
 export function renderBoardLobbySettings(room, isHost) {
   const mode=room.gameMode,s=sanitizeBoardSettings(room.settings,mode), timeOptions=[15,30,45,60,90,120];
+  if(mode===harborMode) return `<div class="board-lobby-settings">${[
+    ["harborDepth","Zakres śledztwa",depthOptions],
+    ["harborStory","Sprawa",storyOptions],
+    ["harborGuidance","Podpowiedzi",guidanceOptions],
+  ].map(([key,label,options])=>`<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>
+    ${options.map(([id,text])=>`<option value="${id}" ${s[key]===id?"selected":""}>${text}</option>`).join("")}</select></label>`).join("")}</div>`;
   if ([cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode,bluffMode,flashSketchMode,districtsMode,studioMode].includes(mode)) {
     const select = (key,label,options) => `<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>${options.map(([value,name])=>`<option value="${value}" ${s[key]===value?"selected":""}>${name}</option>`).join("")}</select></label>`;
     if (mode===studioMode) return `<div class="board-lobby-settings">

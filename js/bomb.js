@@ -1,6 +1,6 @@
 import { $, boardPlayerStripHtml, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { Audio } from "./audio.js?v=20261210-11";
-import { Effects } from "./effects.js?v=20261210-11";
+import { Audio } from "./audio.js?v=20261213-1";
+import { Effects } from "./effects.js?v=20261213-1";
 
 let timerId;
 let tickBeat = 0;

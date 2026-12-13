@@ -1,0 +1,61 @@
+export const places = {
+  archives:["Archiwum portowe","Centrum",["Czytelnia","Magazyn akt","Portiernia"],["księga pożyczek","mikrofilm","dziennik wejść"]],
+  docks:["Przystań","Nabrzeże",["Pomost","Kapitanat","Magazyn lin"],["wykaz cumowań","radio","tablica przypływów"]],
+  theater:["Teatr Latarnia","Centrum",["Widownia","Garderoba","Kabina techniczna"],["plan prób","lustro","konsola światła"]],
+  hotel:["Hotel Fala","Nabrzeże",["Recepcja","Taras","Pokój gościnny"],["księga gości","paragon","karta do pokoju"]],
+  cafe:["Kawiarnia pod Zegarem","Centrum",["Sala","Kuchnia","Zaplecze"],["rachunek","grafik zmian","tablica rezerwacji"]],
+  station:["Dworzec Północny","Północ",["Hala","Peron","Dyżurka"],["kasownik","rozkład jazdy","księga dyżurów"]],
+  houses:["Kamienice przy Siennej","Północ",["Klatka schodowa","Mieszkanie","Strych"],["domofon","pudełko listów","rejestr lokatorów"]],
+  workshop:["Warsztat Kotwica","Nabrzeże",["Hala napraw","Biuro","Skład części"],["karta napraw","notatnik","dokument dostawy"]],
+  clinic:["Przychodnia","Północ",["Poczekalnia","Gabinet","Rejestracja"],["lista wizyt","kalendarz","bilet z kolejki"]],
+  market:["Hala Targowa","Centrum",["Stoisko","Biuro hali","Zaplecze dostaw"],["paragon","lista dostaw","dziennik otwarcia"]],
+  observatory:["Obserwatorium","Wzgórze",["Kopuła","Sala wykładowa","Taras"],["dziennik obserwacji","lista obecności","notatnik pogodowy"]],
+  greenhouse:["Oranżeria","Wzgórze",["Szklarnia","Pracownia","Biuro"],["rejestr sadzonek","dziennik wejść","grafik podlewania"]],
+};
+
+export const scenarios = [
+  ["Zniknięcie w archiwum","archives","Mira Dąbrowska","archiwistka","księga przekazania zabytków"],
+  ["Ostatnia próba","theater","Borys Wrona","reżyser","oryginalny zapis premiery"],
+  ["Nocny gość","hotel","Ida Domańska","inspektorka","teczka z wynikami kontroli"],
+  ["Cisza na nabrzeżu","docks","Leon Kaleta","kapitan","dziennik ładunków"],
+  ["Światła nad wzgórzem","observatory","Nina Leśna","badaczka","notatnik z odkryciem"],
+  ["Martwy sezon","greenhouse","Maks Lipa","kurator","umowa dotycząca kolekcji"],
+  ["Ostatni pociąg","station","Teodor Wilk","dyżurny ruchu","akta niejawnej skargi"],
+  ["Klucz spod piątki","houses","Róża Ptak","administratorka","oryginał spornego testamentu"],
+];
+
+export const people = [
+  ["Daria Szeląg","fotografka","spostrzegawcza, mówi krótko","miedziane włosy i zielony płaszcz"],
+  ["Olaf Kurek","elektryk","nieufny, pamięta detale","ogolona głowa i robocza kurtka"],
+  ["Hanna Mirek","konserwatorka","metodyczna, skryta","krótkie siwe włosy i okrągłe okulary"],
+  ["Kamil Żur","dostawca","towarzyski, niecierpliwy","kręcone włosy i pomarańczowa czapka"],
+  ["Iga Most","ratowniczka","opanowana, zasadnicza","jasny warkocz i granatowy szalik"],
+  ["Konrad Nycz","opiekun muzeum","uprzejmy, łatwo się peszy","wąsy i brązowa marynarka"],
+  ["Maja Rybak","kwiaciarka","dociekliwa, lubi porządek","ciemne loki i jasnozielona opaska"],
+  ["Oskar Cichy","montażysta","milczący, techniczny","ciemnoróżowa bluza i słuchawki"],
+  ["Pola Jeż","przewodniczka","pewna siebie, gadatliwa","blond bob i czerwony beret"],
+  ["Wiktor Ryś","szewc","cierpliwy, pamiętliwy","siwa broda i niebieski fartuch"],
+  ["Ada Sowa","księgowa","precyzyjna, nie znosi niedomówień","długie ciemne włosy i kremowa kurtka"],
+  ["Mikołaj Kłos","reporter","wścibski, szybko zmienia temat","czarna czapka i prążkowany szal"],
+  ["Lena Polak","cukierniczka","serdeczna, unika sporów","rudy kok i fioletowy płaszcz"],
+  ["Tymon Róg","maszynista","punktualny, uparty","jasne brwi i grafitowy golf"],
+  ["Julia Szpak","studentka","odważna, zapominalska","krótkie czarne włosy i barwna kurtka"],
+  ["Dawid Żak","ogrodnik","małomówny, pomocny","siwy kucyk i oliwkowa kamizelka"],
+  ["Marta Śliwa","introligatorka","dokładna, ironiczna","brązowe włosy i okulary w złotej oprawie"],
+  ["Bruno Szary","portier","rozmowny, przesądny","gęste brwi i bordowy sweter"],
+  ["Nadia Bąk","dyspozytorka","konkretna, mówi szybko","ciemny warkocz i błękitna koszula"],
+  ["Filip Zięba","aktor","ekspresyjny, lubi przesadzać","faliste włosy i żółty szalik"],
+  ["Ula Sarna","meteorolożka","spokojna, rzeczowa","siwe pasemko i czerwona peleryna"],
+  ["Adam Borek","zegarmistrz","skrupulatny, trzyma dystans","ciemna broda i lniana marynarka"],
+  ["Nela Grab","animatorka","pomysłowa, łatwo się rozprasza","krótkie loki i turkusowy sweter"],
+  ["Emil Las","bibliotekarz","powściągliwy, życzliwy","okrągłe okulary i wełniana czapka"],
+].map(([name,job,trait,look],style)=>({name,job,trait,look,style}));
+
+export const motives = [
+  ["ukrycie fałszerstwa","W korespondencji jest zapowiedź kontroli podpisów."],
+  ["zatrzymanie sprzedaży","W projekcie umowy skreślono warunki, które doprowadziłyby do utraty lokalu."],
+  ["przejęcie znaleziska","W notatkach ktoś zakwestionował autorstwo znaleziska i domagał się wyłączności."],
+  ["zablokowanie publikacji","W szkicu artykułu zaznaczono akapit, którego ujawnienia ktoś próbował uniknąć."],
+  ["odzyskanie dokumentu","Z zachowanej wiadomości wynika, że dokument miał ujawnić dawną zamianę akt."],
+  ["ochrona reputacji","List zapowiada publiczne sprostowanie, które obciąża autora wcześniejszego oświadczenia."],
+];

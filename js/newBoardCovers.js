@@ -9,6 +9,7 @@ const cup = (x,y,color) => `<g transform="translate(${x} ${y})" style="--cup:${c
 const disc = (x,y,color) => `<g transform="translate(${x} ${y})"><circle r="13" fill="${color}" stroke="#f8efda" stroke-width="4" stroke-dasharray="2 2"/><circle r="7" fill="none" stroke="#fff8" stroke-width="1.5"/></g>`;
 
 export const newBoardCovers = {
+  "board-mgla-nad-brzegiem":'<div class="other-cover harbor-cover" aria-hidden="true"><i></i><span data-cover-motion>🔎</span></div>',
   "board-studio-hasel":`<div class="other-cover studio-cover" aria-hidden="true">
     <div class="studio-cover-board"><i></i><i>H</i><i>A</i><i></i><i>Ł</i><i></i></div>
     <div class="studio-cover-motion" data-cover-motion></div>

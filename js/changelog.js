@@ -20,6 +20,12 @@ function unlockedModeChanges(now = Date.now()) {
 function buildChangelogEntries(now = Date.now()) {
   return [
     {
+      version: "v5.15.165",
+      date: "2026-12-13",
+      title: "Mgła nad Brzegiem",
+      changes: ["Przeszukuj portowe miasto, rozmawiaj z podejrzanymi i weryfikuj alibi. Śledztwo jest dostępne solo oraz w pokojach współpracy w wersji beta."],
+    },
+    {
       version: "v5.15.164",
       date: "2026-12-10",
       title: "Studio Haseł",

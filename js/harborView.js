@@ -1,0 +1,211 @@
+import { escapeHtml } from "./utils.js?v=20261210-9";
+import { places } from "./harborData.js?v=20261213-1";
+import { buildCase, createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261213-1";
+import { harborPortrait, harborScene } from "./harborScenes.js?v=20261213-1";
+import { Audio } from "./audio.js?v=20261213-1";
+
+const stateByRoot=new WeakMap();
+const saveKey="grygrupowe-harbor-save-v1";
+const modes=[["room","Pomieszczenia"],["people","Rozmowy"],["timeline","Oś czasu"],["report","Raport"]];
+const districts=[...new Set(Object.values(places).map(([,district])=>district))];
+const escape=escapeHtml;
+const button=(name,action,value="",cls="ghost")=>`<button type="button" class="${cls}" data-harbor-action="${action}" data-value="${escape(value)}">${escape(name)}</button>`;
+
+export function harborSettings(settings, host, shared=false) {
+  const config=sanitizeHarbor(settings);
+  const setting=(key,label,options)=>`<label class="setting-row">${label}<select name="${key}" ${shared?`data-board-setting="${key}"`:""} ${host?"":"disabled"}>
+    ${options.map(([id,text])=>`<option value="${id}" ${config[key]===id?"selected":""}>${text}</option>`).join("")}</select></label>`;
+  return setting("harborDepth","Zakres śledztwa",depthOptions)+setting("harborStory","Sprawa",storyOptions)+setting("harborGuidance","Podpowiedzi",guidanceOptions);
+}
+
+function setupHtml() {
+  let saved=false;
+  try { saved=Boolean(localStorage.getItem(saveKey)); } catch {}
+  return `<section class="harbor-setup">${harborScene("docks",{intro:true})}<h2>Otwórz akta sprawy</h2>
+    <p>W porcie zaginął dokument. Osoba, która miała go przekazać, nie pojawiła się na spotkaniu. Sprawdź kto za tym stoi.</p>
+    <form data-harbor-setup>${harborSettings(harborDefaults,true)}<button class="primary">Rozpocznij śledztwo</button></form>
+    ${saved?button("Wznów zapisane śledztwo","resume"):""}</section>`;
+}
+
+function introHtml(data,index) {
+  const frames=[
+    [data.scene,data.title,`${data.time}. „${data.missing}” znika. ${data.victim}, ${data.job}, nie pojawia się na umówionym spotkaniu.`],
+    [data.suspects[0].alibi,"Głosy w porcie",`${data.suspects[0].name} i ${data.suspects[1].name} składają pierwsze zeznania. Każde trzeba potwierdzić.`],
+    ["houses","Akta są otwarte","Sprawdź wejścia, rozmowy i prywatną korespondencję. W raporcie połącz dowody z zeznaniami."],
+  ];
+  const [site,title,description]=frames[index];
+  return `<section class="harbor-intro" data-frame="${index}">${harborScene(site,{intro:true})}<div class="harbor-intro-copy">
+    ${index===1?`<div class="harbor-intro-cast">${data.suspects.slice(0,2).map(harborPortrait).join("")}</div>`:""}
+    <h2>${title}</h2><p>${description}</p><div class="harbor-actions">${button(index===2?"Wejdź do miasta":"Następna scena","advance","", "primary")}${index<2?button("Pomiń wprowadzenie","skip"):""}</div></div></section>`;
+}
+
+function roomHtml(data,local,game) {
+  const [name,,rooms]=places[local.site];
+  const traces=data.traces.filter(trace=>trace.site===local.site&&trace.room===local.room);
+  return `<h2>${name}</h2>${harborScene(local.site)}<div class="harbor-tabs">${rooms.map((room,index)=>button(room,"room",String(index),index===local.room?"primary":"ghost")).join("")}</div>
+    <div class="harbor-list">${traces.map(trace=>`<article class="harbor-card"><div><b>${trace.object}</b>
+    ${game.found?.[trace.id]?`<p><strong>${trace.label}</strong> · ${trace.detail}</p>`:game.config.harborGuidance!=="expert"&&trace.person?`<p>Dotyczy: ${data.suspects.find(person=>person.id===trace.person).name}</p>`:""}</div>
+    ${game.found?.[trace.id]?button(game.pins?.[trace.id]?"Odepnij":"Przypnij","clue",trace.id):button("Obejrzyj","inspect",trace.id)}</article>`).join("")}</div>`;
+}
+
+function peopleHtml(data,game,local) {
+  const person=data.suspects.find(item=>item.id===local.person)||data.suspects[0];
+  const verified=game.compared?.[person.id];
+  const alibi=data.traces.find(item=>item.person===person.id&&item.kind==="alibi");
+  return `<h2>Osoby w sprawie</h2><div class="harbor-tabs">${data.suspects.map(item=>button(item.name,"person",item.id,item.id===person.id?"primary":"ghost")).join("")}</div>
+    <article class="harbor-card harbor-person">${harborPortrait(person)}<div><h3>${person.name}</h3><p>${person.job} · ${person.trait}</p><p>${person.look}</p>
+      ${game.interviews?.[person.id]?`<blockquote>${harborStatement(person,data)}</blockquote>
+        <div class="harbor-actions">${button("Idź sprawdzić to miejsce","site",person.alibi)}
+        ${game.found?.[alibi.id]&&!verified?button("Skonfrontuj z zapisem","compare",alibi.id,"primary"):""}</div>
+        ${verified?`<p class="harbor-evidence">${person.culprit?"Brak potwierdzenia na czas zdarzenia. Wcześniejszy podpis został przedstawiony jako aktualny.":person.unreliable?"Ukryto powód wizyty na zapleczu. Pobyt w budynku jest potwierdzony.":"Zapis i zeznanie są zgodne."}</p>`:""}`:button("Przesłuchaj","talk",person.id,"primary")}</div></article>`;
+}
+
+function timelineHtml(data,game) {
+  const rows=data.suspects.filter(person=>game.interviews?.[person.id]);
+  return `<h2>Oś czasu · ${data.time}</h2><p>Tu zestawisz zeznania z dokumentacją obecności.</p>
+    <div class="harbor-list">${rows.map(person=>{
+      const trace=data.traces.find(item=>item.kind==="alibi"&&item.person===person.id);
+      return `<article class="harbor-card"><div><b>${person.name}</b><p>${harborStatement(person,data)}</p>
+        ${game.found?.[trace.id]?`<p>${trace.detail}</p>`:"<p>Dokument wciąż w terenie.</p>"}</div><div class="harbor-actions">
+        ${game.found?.[trace.id]&&!game.compared?.[person.id]?button("Sprawdź zgodność","compare",trace.id,"primary"):""}
+        ${button(places[person.alibi][0],"site",person.alibi)}</div></article>`;
+    }).join("")||"<p>Zbierz pierwsze zeznanie.</p>"}</div>`;
+}
+
+function reportHtml(data,game,local) {
+  const selected=local.accused||data.suspects[0].id;
+  const proof=data.traces.filter(trace=>trace.person===selected&&game.found?.[trace.id]);
+  return `<h2>Raport końcowy</h2><p>Po złożeniu raportu sprawa się zamknie. Zweryfikuj alibi i dołącz po jednym śladzie w każdej kategorii.${game.config.harborDepth==="deep"?" W rozszerzonych aktach trzeba również odzyskać dokument.":""}</p>
+   <form class="harbor-report" data-harbor-report>
+   <label>Podejrzana osoba<select name="suspect">${data.suspects.map(person=>`<option value="${person.id}" ${person.id===selected?"selected":""}>${person.name}</option>`).join("")}</select></label>
+   <label>Motyw<select name="motive" required><option value="">Wybierz motyw</option>${motiveChoices.map(name=>`<option ${local.motive===name?"selected":""}>${name}</option>`).join("")}</select></label>
+   ${[["access","Dostęp do miejsca"],["alibi","Weryfikacja alibi"],["motive","Ślad motywu"]].map(([kind,label])=>`<label>${label}<select name="e_${kind}" required><option value="">Wybierz dowód</option>${proof.filter(trace=>trace.kind===kind).map(trace=>`<option value="${trace.id}" ${local["e_"+kind]===trace.id?"selected":""}>${trace.label}</option>`).join("")}</select></label>`).join("")}
+   <button class="primary">Złóż raport</button></form>`;
+}
+
+function closedHtml(data,game,solo,host) {
+  const culprit=data.suspects.find(person=>person.culprit);
+  return `<section class="harbor-setup">${harborScene(data.scene,{intro:true})}<h2>${game.report?.correct?"Sprawa rozwiązana":"Sprawa zamknięta"}</h2>
+    <p><b>${culprit.name}</b> ma potwierdzony dostęp o ${data.time}. Zeznanie o pobycie w miejscu „${places[culprit.alibi][0]}” opierało się na wcześniejszym podpisie.</p>
+    <p>Motyw: ${culprit.motive[0]}. ${culprit.motive[1]}</p>
+    ${data.traces.some(trace=>trace.kind==="recovery"&&game.found?.[trace.id])?`<p>Odzyskano „${data.missing}”.</p>`:""}
+    ${solo?button("Nowa teczka","reset","", "primary"):host?button("Nowa sprawa","restart","", "primary"):""}</section>`;
+}
+
+export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actions) {
+  const incoming=room?.game;
+  const shared=Boolean(room);
+  const key=incoming?.siteGameId||room?.roomId||"solo";
+  let local=stateByRoot.get(root);
+  if(local?.key!==key) {
+    local={key,tab:"room",room:0,frame:0};
+    stateByRoot.set(root,local);
+  }
+  if(shared) local.game=incoming;
+
+  function draw() {
+    const game=local.game;
+    const data=game?buildCase(game):null;
+    if(data&&!local.site) local.site=data.scene;
+    const focus=root.querySelector("[data-harbor-action]:focus");
+    const active=focus?[focus.dataset.harborAction,focus.dataset.value]:null;
+    const mapScroll=root.querySelector(".harbor-map")?.scrollLeft||0;
+    const mapTop=root.querySelector(".harbor-map")?.scrollTop||0;
+    const expanded=new Set([...root.querySelectorAll("details[open][data-evidence]")].map(node=>node.dataset.evidence));
+    let panel=game?.finished?closedHtml(data,game,!shared,room?.hostUid===currentUser):"";
+    if(!game) panel=setupHtml();
+    else if(!game.finished&&local.frame<3) panel=introHtml(data,local.frame);
+    else if(!game.finished) {
+      const main=local.tab==="people"?peopleHtml(data,game,local):local.tab==="timeline"?timelineHtml(data,game):local.tab==="report"?reportHtml(data,game,local):roomHtml(data,local,game);
+      const found=data.traces.filter(trace=>game.found?.[trace.id]&&trace.kind!=="context");
+      panel=`<div class="harbor-layout">
+        <nav class="harbor-map" aria-label="Mapa miasta"><h2>Miasto</h2>${districts.map(district=>`<div class="harbor-district"><small>${district}</small>${Object.entries(places).filter(([,place])=>place[1]===district).map(([id,[name]])=>button(name,"site",id,local.site===id?"primary":"ghost")).join("")}</div>`).join("")}</nav>
+        <section class="harbor-main"><nav class="harbor-tabs" aria-label="Akta sprawy">${modes.map(([tab,name])=>button(name,"tab",tab,local.tab===tab?"primary":"ghost")).join("")}</nav>${main}</section>
+        <aside class="harbor-notes"><h2>Akta i notatki</h2><p>${data.title} · ${data.time}</p><p>${Object.keys(game.interviews||{}).length}/${data.suspects.length} zeznań · ${found.length} dowodów</p>
+          ${game.config.harborGuidance!=="expert"?`<details><summary>Tropy z odprawy</summary><p>Sprawdź rejestry dostępu na miejscu zdarzenia. W sprawie prywatnej korespondencji warto zajrzeć do kamienic i warsztatu.</p></details>`:""}
+          <div class="harbor-list">${found.sort((a,b)=>Number(Boolean(game.pins?.[b.id]))-Number(Boolean(game.pins?.[a.id]))).map(trace=>`<details class="harbor-evidence" data-evidence="${trace.id}" ${expanded.has(trace.id)?"open":""}><summary>${game.pins?.[trace.id]?"📌 ":""}${trace.label}</summary><p>${trace.detail}</p><small>${places[trace.site][0]}${shared&&accounts[game.found[trace.id]]?.nick?` · ${escape(accounts[game.found[trace.id]].nick)}`:""}</small></details>`).join("")}</div></aside></div>`;
+    }
+    const playerIndex=game?.players.indexOf(currentUser)??0;
+    root.innerHTML=`<section class="harbor-game board-game-page"><header class="harbor-top"><div><h1>Mgła nad Brzegiem</h1>
+      ${shared?`<p>Współpraca · beta · ${harborRoles[Math.max(0,playerIndex)]}</p>`:""}</div>${button(shared?"Wyjdź z pokoju":"Wróć do gier","leave")}</header>
+      ${local.message?`<p class="harbor-message" role="status">${escape(local.message)}</p>`:""}${panel}</section>`;
+    const map=root.querySelector(".harbor-map");
+    if(map) {
+      map.scrollLeft=mapScroll;
+      map.scrollTop=mapTop;
+    }
+    if(active) [...root.querySelectorAll("[data-harbor-action]")].find(node=>node.dataset.harborAction===active[0]&&node.dataset.value===active[1])?.focus({preventScroll:true});
+    const frame=root.querySelector(".harbor-intro");
+    if(frame&&local.frame<2&&!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const expected=local.frame;
+      clearTimeout(local.introTimer);
+      local.introTimer=setTimeout(()=>{
+        if(!frame.isConnected||local.frame!==expected||frame.matches(":focus-within")) return;
+        local.frame++;
+        save();
+        draw();
+      },8200);
+    }
+  }
+
+  const save=()=>{
+    if(!shared) try { localStorage.setItem(saveKey,JSON.stringify({game:local.game,site:local.site,room:local.room,frame:local.frame})); } catch {}
+  };
+  const send=async(command,value)=>{
+    if(shared) return actions.boardAction(command,value,{phase:"playing",harborGame:local.game.siteGameId});
+    local.message=harborAction(local.game,currentUser,command,value)||"";
+    if(!local.message) Audio.play(command==="report"?"roundEnd":command==="inspect"?"harborPaper":"choice");
+    save();
+    draw();
+  };
+  // Delegate events to the game shell so replacing location panels does not accumulate listeners.
+  root.onclick=event=>{
+    const target=event.target.closest("[data-harbor-action]");
+    if(!target) return;
+    const {harborAction:command,value}=target.dataset;
+    local.message="";
+    if(command==="leave") return shared?actions.leaveRoom():actions.goPlatform();
+    if(command==="restart") return actions.boardRestart();
+    if(command==="advance"||command==="skip") {
+      local.frame=command==="skip"?3:local.frame+1;
+      Audio.play("harborScene");
+    }
+    else if(command==="site") Object.assign(local,{site:value,room:0,tab:"room"});
+    else if(command==="room") local.room=Number(value);
+    else if(command==="tab") local.tab=value;
+    else if(command==="person") local.person=value;
+    else if(command==="reset") {
+      Object.assign(local,{game:null,site:null,frame:0,tab:"room",room:0});
+      try { localStorage.removeItem(saveKey); } catch {}
+      return draw();
+    } else if(command==="resume") {
+      try {
+        const saved=JSON.parse(localStorage.getItem(saveKey));
+        if(!saved?.game||!places[saved.site]) throw new Error();
+        buildCase(saved.game);
+        Object.assign(local,saved);
+      } catch { local.message="Zapisu nie udało się otworzyć. Możesz zacząć nową sprawę."; }
+    } else return send(command,value);
+    save();
+    draw();
+  };
+  root.onchange=event=>{
+    const form=event.target.closest("[data-harbor-report]");
+    if(!form) return;
+    const {name,value}=event.target;
+    local[name==="suspect"?"accused":name]=value;
+    if(name==="suspect") draw();
+  };
+  root.onsubmit=event=>{
+    if(!event.target.matches("[data-harbor-setup],[data-harbor-report]")) return;
+    event.preventDefault();
+    const fields=Object.fromEntries(new FormData(event.target));
+    if(event.target.matches("[data-harbor-setup]")) {
+      Object.assign(local,{game:createHarbor([currentUser],fields),site:null,frame:0,room:0,tab:"room",message:""});
+      local.site=buildCase(local.game).scene;
+      save();
+      draw();
+    } else return send("report",{suspect:fields.suspect,motive:fields.motive,evidence:[fields.e_access,fields.e_alibi,fields.e_motive]});
+  };
+  draw();
+}

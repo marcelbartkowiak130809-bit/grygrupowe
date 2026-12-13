@@ -361,6 +361,8 @@ export const Audio = {
   },
   play(name) {
     if (!started || settings.muted || settings.sfxVolume === 0) return;
+    if (name==="harborScene") return sequence([[98,.22,"sine",.32],[147,.46,"triangle",.19]],105);
+    if (name==="harborPaper") return noise(.09,settings.sfxVolume*.18,undefined,3400);
     if (name==="studioPeg") return noise(.026,settings.sfxVolume*.23,undefined,2600);
     if (name==="studioStop") return sequence([[180,.09,"triangle",.4],[439,.13,"sine",.27]],46);
     if (name==="studioLetter") return sequence([[523,.07,"triangle",.3],[784,.14,"sine",.37]],63);
