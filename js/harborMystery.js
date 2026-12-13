@@ -1,9 +1,12 @@
 import { motives, people, places, scenarios } from "./harborData.js?v=20261213-1";
+import { soloCases } from "./harborSoloCases.js?v=20261213-2";
 
 export const harborMode="board-mgla-nad-brzegiem";
 export const harborDefaults={harborDepth:"standard",harborStory:"random",harborGuidance:"guided"};
 export const depthOptions=[["short","Krótka sprawa · 4 osoby"],["standard","Pełne śledztwo · 6 osób"],["deep","Rozszerzone akta · 8 osób"]];
 export const storyOptions=[["random","Losowa sprawa"],...scenarios.map(([title],index)=>[String(index),title])];
+export const soloStoryOptions=[["mixed","Losowo z całej puli"],["homicide","Losowe zabójstwo"],["missing","Losowe zaginięcie"],
+  ...soloCases.map(item=>[item.id,`${item.type} · ${item.title}`]),...storyOptions];
 export const guidanceOptions=[["guided","Z tropami"],["expert","Samodzielna dedukcja"]];
 export const harborRoles=["Detektyw","Analityk","Reporter","Archiwistka"];
 export const harborInfo={
@@ -29,10 +32,23 @@ function randomSource(seed) {
 }
 
 export function createHarbor(players,settings,seed=Math.floor(Math.random()*4294967296)) {
-  return {boardMode:harborMode,phase:"playing",players:[...players],config:sanitizeHarbor(settings),seed,moveCount:0};
+  const game={boardMode:harborMode,phase:"playing",players:[...players],config:sanitizeHarbor(settings),seed,moveCount:0};
+  if(players.length===1) {
+    const choice=settings?.harborStory;
+    const specific=soloCases.find(item=>item.id===choice);
+    const random=randomSource(seed ^ 0x9e3779b9);
+    const pool=soloCases.filter(item=>choice==="homicide"?item.type==="Zabójstwo":choice==="missing"?item.type==="Zaginięcie":true);
+    const index=random(pool.length+(choice==="mixed"?scenarios.length:0));
+    const selected=specific||(["mixed","missing","homicide"].includes(choice)?pool[index]:null);
+    if(selected) game.soloCase=selected.id;
+    else if(choice==="mixed") game.config.harborStory=String(index-pool.length);
+  }
+  return game;
 }
 
 export function buildCase(game) {
+  const selected=soloCases.find(item=>item.id===game.soloCase);
+  if(selected) return buildSoloCase(game,selected);
   const random=randomSource(game.seed);
   const pick=list=>list.splice(random(list.length),1)[0];
   const [title,scene,victim,job,missing]=scenarios[game.config.harborStory==="random"?random(scenarios.length):Number(game.config.harborStory)];
@@ -92,6 +108,84 @@ export function buildCase(game) {
   return {title,scene,victim,job,missing,time,suspects,traces,culprit:suspects[culprit].id};
 }
 
+export function harborPlaces(data) {
+  if(!data.caseType) return places;
+  return {...places,houses:["Kamienice przy Siennej","Północ",
+    ["Klatka schodowa","Mieszkanie","Strych","Piwnica","Podwórko","Pokój do wynajęcia"]]};
+}
+
+function buildSoloCase(game,story) {
+  const random=randomSource(game.seed ^ 0x7ab41);
+  const count={short:4,standard:6,deep:8}[game.config.harborDepth];
+  const time=`21:${String(10+5*random(9)).padStart(2,"0")}`;
+  const cast=[...people], routes=Object.keys(places).filter(site=>site!==story.scene);
+  const subject=random(count), liar=(subject+1+random(count-1))%count;
+  const suspects=Array.from({length:count},(_,index)=>({
+    ...cast.splice(random(cast.length),1)[0],id:`p${index}`,alibi:routes.splice(random(routes.length),1)[0],
+    room:random(3),unreliable:index===liar,culprit:index===subject&&story.type==="Zabójstwo",
+  }));
+  const person=suspects[subject];
+  const explanations=[...story.explanations];
+  const offset=random(explanations.length);
+  const data={...story,time,suspects,caseType:story.type,subject:person.id,
+    explanations:[...explanations.slice(offset),...explanations.slice(0,offset)],solution:story.explanations[0]};
+  const traces=[];
+  const add=(site,room,object,label,detail,kind="context",personId="")=>{
+    traces.push({id:`n${traces.length}`,site,room,object,label,detail,kind,person:personId});
+    return traces.at(-1).id;
+  };
+  const domestic=[
+    [["skrzynki pocztowe","W przegródce znajduje się zwrot do nadawcy, ostemplowany trzy dni temu."],["kartka administratora","Administrator uprzedzał lokatorów o wymianie żarówek nad wejściem."],["dzwonek z nazwiskami","Jedno nazwisko zaklejono po wyprowadzce lokatora w zeszłym miesiącu."]],
+    [["pudełko pod łóżkiem","Są w nim programy teatralne i podziękowania dla obsługi."],["pocztówki przy lustrze","Nadawca opisuje wyjazd na drugi brzeg. Wszystkie kartki wysłano latem."],["notes na parapecie","Ktoś zapisał porę karmienia kota sąsiadki."],["kaseta magnetofonowa","Etykieta opisuje domową próbę chóru sprzed roku."]],
+    [["skrzynia po przeprowadzce","Zachowano papier pakowy i cennik nieczynnego przewoźnika."],["album rodzinny","Na zdjęciu widać dziedziniec przed postawieniem bramy."],["pęk kluczy","Na zawieszce zapisano numer dawnego pomieszczenia gospodarczego."]],
+    [["księga liczników","Ostatni odczyt wykonano w obecności administratora dwa dni temu."],["przemoczony karton","W środku są katalogi papiernicze z poprzedniego sezonu."],["stara tabliczka z numerem","Numer odpowiada dawnej numeracji mieszkań."]],
+    [["plan wywozu odpadów","Na rozpisce zmieniono termin odbioru na sobotę."],["paczka pod ławką","Na liście przewozowym widnieje zwrot książek do biblioteki."],["zeszyt dozorcy","Wpisano koszt naprawy furtki oraz nazwisko osoby odbierającej fakturę."]],
+    [["kwit za wynajem","Poprzedni najemca rozliczył opłatę w ubiegłym tygodniu."],["plan podróży","Odręczne strzałki prowadzą do muzeum. Data na planie jest sprzed miesiąca."],["kubek z inicjałami","Inicjały zgadzają się z podpisem na dawnym kwicie najmu."],["zapasowy klucz","Kartka przypomina o oddaniu klucza po wymeldowaniu."]],
+  ];
+  const descriptions=["Powiązanie sprawdzono w aktach. Przedmiot pochodzi sprzed zdarzenia.","Wpis podaje nazwisko sąsiada i datę z poprzedniego tygodnia.","Na odwrocie jest adnotacja o zwrocie właścicielowi.","Nie zgadza się numer adresu. To rzecz z sąsiedniej klatki."];
+  for(const [id,[name,,rooms,objects]] of Object.entries(harborPlaces(data))) {
+    rooms.forEach((room,index)=>{
+      const props=id==="houses"?domestic[index]:[objects[index],"dziennik zamknięcia"].map((object,i)=>[object,descriptions[(i+index)%descriptions.length]]);
+      props.forEach(([object,description])=>add(id,index,object,`${name} · ${room}`,description));
+    });
+  }
+  for(const suspect of suspects) {
+    add(suspect.alibi,suspect.room,"dziennik obecności",`Obecność · ${suspect.name}`,
+      suspect.unreliable?`Wpis potwierdza ${time}, lecz wskazuje pomieszczenie „${places[suspect.alibi][2][suspect.room]}”.`:
+      suspect.culprit?`Wpis jest z wcześniejszej zmiany. O ${time} nie zarejestrowano obecności.`:
+      `Niezależny wpis potwierdza zeznanie z godziny ${time}.`,"alibi",suspect.id);
+  }
+  const fill=line=>line.replaceAll("${time}",time).replaceAll("${who}",person.name).replaceAll("${look}",person.look);
+  const leads=story.leads.map(([label,site,room,object,detail,referenceSite,referenceRoom,referenceObject,reference])=>{
+    const first=add(site,room,object,label,fill(detail),"lead");
+    const second=add(referenceSite,referenceRoom,referenceObject,`Weryfikacja · ${label}`,fill(reference),"lead");
+    return {id:first,first,second,label,conclusion:fill(reference)};
+  });
+  if(game.config.harborDepth==="deep") {
+    const first=add("houses",5,"Odpis zeznania w szufladzie","Korekta pierwszej relacji",`W odpisie podpisano uwagę, że pierwsza relacja o ${time} zawiera skrót myślowy.`,"lead");
+    const conclusion=`Potwierdzono poprawkę oraz tożsamość osoby wymienionej w aktach: ${person.name}.`;
+    const second=add("houses",3,"Teczka lokatorska","Podpisana korekta",conclusion,"lead");
+    leads.push({id:first,first,second,label:"Korekta pierwszej relacji",conclusion});
+  }
+  return {...data,traces,leads};
+}
+
+export const dialogueTopics=[["relationship","O znajomości"],["incident","O zdarzeniu"],["confront","O sprzecznościach"]];
+export function harborDialogue(person,data,topic) {
+  if(topic==="relationship") {
+    const responses=["Znamy się z pracy. Rozmawialiśmy wtedy tylko chwilę.","Widywaliśmy się na odprawach. Tego wieczoru padło kilka ostrych słów.","Sąsiedzi prosili mnie o przekazanie wiadomości. Wciąż pamiętam, jak zareagowano.","Ostatnio rozmawialiśmy przy wejściu. Padła prośba o zachowanie dyskrecji."];
+    return `${responses[person.style%4]} Chodzi o osobę: ${data.victim}.`;
+  }
+  if(topic==="incident") {
+    if(person.unreliable) return "W pierwszej chwili uznałem, że chodzi o inną sprawę. O tej godzinie z nikim się nie umawiałem.";
+    if(person.culprit) return "Słyszałem o tym dopiero po zamknięciu budynku. Proszę zapytać kogoś z nocnej zmiany.";
+    return data.rumor;
+  }
+  if(person.unreliable) return "Chodziło o pobyt na zapleczu. Nie chciałem mieszać do protokołu sprawy osobistej. Godzina się zgadza.";
+  if(person.culprit) return "Nie potwierdzę już tej godziny. W pierwszej rozmowie powołałem się na wcześniejszy wpis.";
+  return "Po obejrzeniu dokumentu podtrzymuję zeznanie. Wpis odpowiada temu, co pamiętam.";
+}
+
 export function harborStatement(person,data) {
   const [location,,rooms]=places[person.alibi];
   const manner=["Proszę zanotować dokładnie.","Nie widzę powodu, by o tym rozmawiać.","Pamiętam zegar przy wejściu.","Już raz to tłumaczyłem.","Jeśli to pomoże, powiem wszystko.","Dobrze, od początku."][person.style%6];
@@ -116,11 +210,38 @@ export function harborAction(game,uid,command,payload,players=game.players) {
     if(trace?.kind!=="alibi"||!game.found?.[payload]||!game.interviews?.[trace.person]) return "Najpierw zdobądź zeznanie i dokument.";
     if(game.compared?.[trace.person]) return "Alibi zostało już sprawdzone.";
     game.compared={...game.compared,[trace.person]:true};
+  } else if(command==="question") {
+    const {person,topic}=payload||{};
+    if(!data.caseType||!game.interviews?.[person]||!dialogueTopics.some(([id])=>id===topic)||
+      (topic==="confront"&&!game.compared?.[person])) return "Najpierw zbierz zeznanie i dokumenty.";
+    const key=`${person}-${topic}`;
+    if(game.dialogue?.[key]) return "Ta odpowiedź jest już w aktach.";
+    game.dialogue={...game.dialogue,[key]:true};
+  } else if(command==="link") {
+    const lead=data.leads?.find(item=>item.id===payload);
+    if(!lead||!game.found?.[lead.first]||!game.found?.[lead.second]) return "Znajdź obie części tropu.";
+    if(game.linked?.[lead.id]) return "Trop został już sprawdzony.";
+    game.linked={...game.linked,[lead.id]:true};
   } else if(command==="clue") {
     const trace=data.traces.find(item=>item.id===payload);
     if(!trace||!game.found?.[payload]) return "Najpierw obejrzyj ten przedmiot.";
     game.pins={...game.pins,[payload]:!game.pins?.[payload]};
   } else if(command==="report") {
+    if(data.caseType) {
+      if(!data.leads.every(lead=>game.linked?.[lead.id])) return "Zweryfikuj wszystkie tropy z akt.";
+      if(!data.suspects.some(item=>item.id===payload?.suspect)||!data.explanations.includes(payload?.motive)) return "Wybierz osobę i wyjaśnienie zdarzenia.";
+      if(data.caseType==="Zabójstwo"&&!game.compared?.[payload.suspect]) return "Porównaj zeznanie wskazanej osoby z dokumentacją obecności.";
+      if(data.caseType==="Zabójstwo"&&!/^21:(?:[1234][05]|50)$/.test(payload.time)) return "Wskaż godzinę zdarzenia na osi czasu.";
+      if(data.destination&&!Object.hasOwn(places,payload.destination)) return "Wskaż ostatnie potwierdzone miejsce pobytu.";
+      const correct=payload.suspect===data.subject&&payload.motive===data.solution&&
+        (data.destination?payload.destination===data.destination:payload.time===data.time);
+      game.report={correct,suspect:payload.suspect,motive:payload.motive};
+      game.finished=true;
+      game.phase="result";
+      game.winners=correct?[...players]:[];
+      game.moveCount++;
+      return;
+    }
     const suspect=data.suspects.find(person=>person.id===payload?.suspect);
     if(!suspect||!Array.isArray(payload?.evidence)||payload.evidence.length!==3||!game.compared?.[suspect.id]) return "Wybierz osobę, sprawdź jej alibi i dołącz trzy dowody.";
     const evidence=data.traces.filter(trace=>payload.evidence.includes(trace.id)&&game.found?.[trace.id]);

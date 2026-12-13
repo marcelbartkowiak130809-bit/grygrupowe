@@ -3,6 +3,7 @@ import test from "node:test";
 import { BoardEngine, createBoardGame } from "../js/boardGames.js";
 import { places } from "../js/harborData.js";
 import { buildCase, createHarbor, harborAction, harborMode } from "../js/harborMystery.js";
+import { soloCases } from "../js/harborSoloCases.js";
 
 test("generated cases have distinct casts, time-matched evidence and a single culprit",()=>{
   const culprits=new Set(), scenes=new Set(), motives=new Set(), lockers=new Set();
@@ -51,4 +52,39 @@ test("cooperation shares evidence and submission enforces all proof",()=>{
   BoardEngine.restart(game,["a","b"],{harborDepth:"short"});
   assert.equal(game.phase,"playing");
   assert.equal(buildCase(game).suspects.length,4);
+});
+
+test("six solo stories have distinct evidence and enforce the right verdict fields",()=>{
+  const proofSignatures=new Set();
+  for(const story of soloCases) {
+    const game=createHarbor(["solo"],{harborStory:story.id,harborDepth:"deep"},42);
+    const data=buildCase(JSON.parse(JSON.stringify(game)));
+    const verdict={suspect:data.subject,motive:data.solution,time:data.time,destination:data.destination};
+    const act=(command,payload)=>harborAction(game,"solo",command,payload);
+    assert.match(act("report",verdict),/tropy/);
+    for(const lead of data.leads) {
+      assert.equal(act("inspect",lead.first),undefined);
+      assert.match(act("link",lead.id),/obie/);
+      assert.equal(act("inspect",lead.second),undefined);
+      assert.equal(act("link",lead.id),undefined);
+    }
+    proofSignatures.add(data.leads.map(lead=>lead.label).join("|"));
+    const person=data.subject;
+    assert.match(act("question",{person,topic:"relationship"}),/Najpierw/);
+    assert.equal(act("talk",person),undefined);
+    assert.equal(act("question",{person,topic:"relationship"}),undefined);
+    assert.match(act("question",{person,topic:"confront"}),/Najpierw/);
+    if(story.destination) assert.match(act("report",{...verdict,destination:""}),/miejsce/);
+    else {
+      assert.match(act("report",verdict),/zeznanie/);
+      const alibi=data.traces.find(trace=>trace.person===person&&trace.kind==="alibi");
+      assert.equal(act("inspect",alibi.id),undefined);
+      assert.equal(act("compare",alibi.id),undefined);
+      assert.equal(act("question",{person,topic:"confront"}),undefined);
+      assert.match(act("report",{...verdict,time:""}),/godzinę/);
+    }
+    assert.equal(act("report",verdict),undefined);
+    assert.equal(game.report.correct,true);
+  }
+  assert.equal(proofSignatures.size,6);
 });

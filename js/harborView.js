@@ -1,6 +1,6 @@
 import { escapeHtml } from "./utils.js?v=20261210-9";
 import { places } from "./harborData.js?v=20261213-1";
-import { buildCase, createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261213-1";
+import { buildCase, createHarbor, depthOptions, dialogueTopics, guidanceOptions, harborAction, harborDefaults, harborDialogue, harborPlaces, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, soloStoryOptions, storyOptions } from "./harborMystery.js?v=20261213-2";
 import { harborPortrait, harborScene } from "./harborScenes.js?v=20261213-1";
 import { Audio } from "./audio.js?v=20261213-1";
 
@@ -9,27 +9,28 @@ const saveKey="grygrupowe-harbor-save-v1";
 const modes=[["room","Pomieszczenia"],["people","Rozmowy"],["timeline","Oś czasu"],["report","Raport"]];
 const districts=[...new Set(Object.values(places).map(([,district])=>district))];
 const escape=escapeHtml;
+const incidentHours=Array.from({length:9},(_,i)=>`21:${10+i*5}`);
 const button=(name,action,value="",cls="ghost")=>`<button type="button" class="${cls}" data-harbor-action="${action}" data-value="${escape(value)}">${escape(name)}</button>`;
 
 export function harborSettings(settings, host, shared=false) {
-  const config=sanitizeHarbor(settings);
+  const config=shared?sanitizeHarbor(settings):{...sanitizeHarbor(settings),harborStory:"mixed"};
   const setting=(key,label,options)=>`<label class="setting-row">${label}<select name="${key}" ${shared?`data-board-setting="${key}"`:""} ${host?"":"disabled"}>
     ${options.map(([id,text])=>`<option value="${id}" ${config[key]===id?"selected":""}>${text}</option>`).join("")}</select></label>`;
-  return setting("harborDepth","Zakres śledztwa",depthOptions)+setting("harborStory","Sprawa",storyOptions)+setting("harborGuidance","Podpowiedzi",guidanceOptions);
+  return setting("harborDepth","Zakres śledztwa",depthOptions)+setting("harborStory","Sprawa",shared?storyOptions:soloStoryOptions)+setting("harborGuidance","Podpowiedzi",guidanceOptions);
 }
 
 function setupHtml() {
   let saved=false;
   try { saved=Boolean(localStorage.getItem(saveKey)); } catch {}
   return `<section class="harbor-setup">${harborScene("docks",{intro:true})}<h2>Otwórz akta sprawy</h2>
-    <p>W porcie zaginął dokument. Osoba, która miała go przekazać, nie pojawiła się na spotkaniu. Sprawdź kto za tym stoi.</p>
+    <p>Wybierz sprawę zabójstwa, zaginięcia osoby lub utraconego dokumentu. Zbieraj ślady, porównuj źródła i przedstaw własne wnioski.</p>
     <form data-harbor-setup>${harborSettings(harborDefaults,true)}<button class="primary">Rozpocznij śledztwo</button></form>
     ${saved?button("Wznów zapisane śledztwo","resume"):""}</section>`;
 }
 
 function introHtml(data,index) {
   const frames=[
-    [data.scene,data.title,`${data.time}. „${data.missing}” znika. ${data.victim}, ${data.job}, nie pojawia się na umówionym spotkaniu.`],
+    [data.scene,data.title,data.opening||`${data.time}. „${data.missing}” znika. ${data.victim}, ${data.job}, nie pojawia się na umówionym spotkaniu.`],
     [data.suspects[0].alibi,"Głosy w porcie",`${data.suspects[0].name} i ${data.suspects[1].name} składają pierwsze zeznania. Każde trzeba potwierdzić.`],
     ["houses","Akta są otwarte","Sprawdź wejścia, rozmowy i prywatną korespondencję. W raporcie połącz dowody z zeznaniami."],
   ];
@@ -40,7 +41,7 @@ function introHtml(data,index) {
 }
 
 function roomHtml(data,local,game) {
-  const [name,,rooms]=places[local.site];
+  const [name,,rooms]=harborPlaces(data)[local.site];
   const traces=data.traces.filter(trace=>trace.site===local.site&&trace.room===local.room);
   return `<h2>${name}</h2>${harborScene(local.site)}<div class="harbor-tabs">${rooms.map((room,index)=>button(room,"room",String(index),index===local.room?"primary":"ghost")).join("")}</div>
     <div class="harbor-list">${traces.map(trace=>`<article class="harbor-card"><div><b>${trace.object}</b>
@@ -52,17 +53,30 @@ function peopleHtml(data,game,local) {
   const person=data.suspects.find(item=>item.id===local.person)||data.suspects[0];
   const verified=game.compared?.[person.id];
   const alibi=data.traces.find(item=>item.person===person.id&&item.kind==="alibi");
+  const dialogue=data.caseType?dialogueTopics.map(([topic,label])=>{
+    if(topic==="confront"&&!verified) return "";
+    if(game.dialogue?.[`${person.id}-${topic}`]) return `<div><b>${label}</b><blockquote>${harborDialogue(person,data,topic)}</blockquote></div>`;
+    return button(label,"question",`${person.id}:${topic}`);
+  }).join(""):"";
   return `<h2>Osoby w sprawie</h2><div class="harbor-tabs">${data.suspects.map(item=>button(item.name,"person",item.id,item.id===person.id?"primary":"ghost")).join("")}</div>
     <article class="harbor-card harbor-person">${harborPortrait(person)}<div><h3>${person.name}</h3><p>${person.job} · ${person.trait}</p><p>${person.look}</p>
       ${game.interviews?.[person.id]?`<blockquote>${harborStatement(person,data)}</blockquote>
         <div class="harbor-actions">${button("Idź sprawdzić to miejsce","site",person.alibi)}
         ${game.found?.[alibi.id]&&!verified?button("Skonfrontuj z zapisem","compare",alibi.id,"primary"):""}</div>
-        ${verified?`<p class="harbor-evidence">${person.culprit?"Brak potwierdzenia na czas zdarzenia. Wcześniejszy podpis został przedstawiony jako aktualny.":person.unreliable?"Ukryto powód wizyty na zapleczu. Pobyt w budynku jest potwierdzony.":"Zapis i zeznanie są zgodne."}</p>`:""}`:button("Przesłuchaj","talk",person.id,"primary")}</div></article>`;
+        ${verified?`<p class="harbor-evidence">${person.culprit?"Brak potwierdzenia na czas zdarzenia. Wcześniejszy podpis został przedstawiony jako aktualny.":person.unreliable?"Zeznanie pomija wizytę w innym pomieszczeniu. Pobyt w budynku jest potwierdzony.":"Zapis i zeznanie są zgodne."}</p>`:""}
+        ${dialogue?`<div class="harbor-list">${dialogue}</div>`:""}`:button("Przesłuchaj","talk",person.id,"primary")}</div></article>`;
 }
 
 function timelineHtml(data,game) {
   const rows=data.suspects.filter(person=>game.interviews?.[person.id]);
-  return `<h2>Oś czasu · ${data.time}</h2><p>Tu zestawisz zeznania z dokumentacją obecności.</p>
+  return `<h2>Oś czasu${data.caseType?"":` · ${data.time}`}</h2><p>Tu zestawisz zeznania z dokumentacją obecności.</p>
+    ${data.leads?`<h3>Tropy do sprawdzenia</h3><div class="harbor-list">${data.leads.map(lead=>{
+      const traces=[lead.first,lead.second].map(id=>data.traces.find(trace=>trace.id===id));
+      return `<article class="harbor-card"><div><b>${lead.label}</b>${traces.map(trace=>game.found?.[trace.id]?`<p>${trace.object} · ${trace.detail}</p>`:
+        `<p>Brak źródła${game.config.harborGuidance==="expert"?"":` · ${button(places[trace.site][0],"site",trace.site)}`}</p>`).join("")}
+        ${game.linked?.[lead.id]?`<p class="harbor-evidence">Potwierdzono. ${lead.conclusion}</p>`:""}</div>
+        ${!game.linked?.[lead.id]&&traces.every(trace=>game.found?.[trace.id])?button("Połącz źródła","link",lead.id,"primary"):""}</article>`;
+    }).join("")}</div>`:""}
     <div class="harbor-list">${rows.map(person=>{
       const trace=data.traces.find(item=>item.kind==="alibi"&&item.person===person.id);
       return `<article class="harbor-card"><div><b>${person.name}</b><p>${harborStatement(person,data)}</p>
@@ -74,6 +88,16 @@ function timelineHtml(data,game) {
 
 function reportHtml(data,game,local) {
   const selected=local.accused||data.suspects[0].id;
+  if(data.caseType) {
+    const linked=data.leads.filter(lead=>game.linked?.[lead.id]).length;
+    return `<h2>Raport końcowy</h2><p>Zweryfikowane tropy: ${linked}/${data.leads.length}. ${data.caseType==="Zabójstwo"?"Sprawdź też alibi wskazanej osoby.":"Odtwórz los zaginionej osoby na podstawie źródeł."}</p>
+    <form class="harbor-report" data-harbor-report>
+    <label>${data.personQuestion||"Kto odpowiada za zdarzenie?"}<select name="suspect">${data.suspects.map(person=>`<option value="${person.id}" ${person.id===selected?"selected":""}>${person.name}</option>`).join("")}</select></label>
+    <label>Co się wydarzyło?<select name="motive" required><option value="">Wybierz wersję</option>${data.explanations.map(item=>`<option ${local.motive===item?"selected":""}>${item}</option>`).join("")}</select></label>
+    ${data.destination?`<label>Ostatnie potwierdzone miejsce pobytu<select name="destination" required><option value="">Wybierz miejsce</option>${Object.entries(places).map(([id,[label]])=>`<option value="${id}" ${local.destination===id?"selected":""}>${label}</option>`).join("")}</select></label>`:""}
+    ${data.caseType==="Zabójstwo"?`<label>Godzina zdarzenia<select name="time" required><option value="">Wybierz godzinę</option>${incidentHours.map(time=>`<option ${local.time===time?"selected":""}>${time}</option>`).join("")}</select></label>`:""}
+    <button class="primary" ${linked<data.leads.length?"disabled":""}>Złóż raport</button></form>`;
+  }
   const proof=data.traces.filter(trace=>trace.person===selected&&game.found?.[trace.id]);
   return `<h2>Raport końcowy</h2><p>Po złożeniu raportu sprawa się zamknie. Zweryfikuj alibi i dołącz po jednym śladzie w każdej kategorii.${game.config.harborDepth==="deep"?" W rozszerzonych aktach trzeba również odzyskać dokument.":""}</p>
    <form class="harbor-report" data-harbor-report>
@@ -84,6 +108,13 @@ function reportHtml(data,game,local) {
 }
 
 function closedHtml(data,game,solo,host) {
+  if(data.caseType) {
+    const subject=data.suspects.find(person=>person.id===data.subject);
+    return `<section class="harbor-setup">${harborScene(data.scene,{intro:true})}<h2>${game.report?.correct?"Sprawa rozwiązana":"Raport nie zgadza się z dowodami"}</h2>
+    <p><b>${subject.name}</b> · ${data.solution}.${data.destination?` Ostatnie potwierdzone miejsce: ${places[data.destination][0]}.`:` Godzina zdarzenia: ${data.time}.`}</p>
+    <div class="harbor-list">${data.leads.map(lead=>`<article class="harbor-card"><div><b>${lead.label}</b><p>${lead.conclusion}</p></div></article>`).join("")}</div>
+    ${button("Nowa teczka","reset","","primary")}</section>`;
+  }
   const culprit=data.suspects.find(person=>person.culprit);
   return `<section class="harbor-setup">${harborScene(data.scene,{intro:true})}<h2>${game.report?.correct?"Sprawa rozwiązana":"Sprawa zamknięta"}</h2>
     <p><b>${culprit.name}</b> ma potwierdzony dostęp o ${data.time}. Zeznanie o pobycie w miejscu „${places[culprit.alibi][0]}” opierało się na wcześniejszym podpisie.</p>
@@ -121,8 +152,8 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
       panel=`<div class="harbor-layout">
         <nav class="harbor-map" aria-label="Mapa miasta"><h2>Miasto</h2>${districts.map(district=>`<div class="harbor-district"><small>${district}</small>${Object.entries(places).filter(([,place])=>place[1]===district).map(([id,[name]])=>button(name,"site",id,local.site===id?"primary":"ghost")).join("")}</div>`).join("")}</nav>
         <section class="harbor-main"><nav class="harbor-tabs" aria-label="Akta sprawy">${modes.map(([tab,name])=>button(name,"tab",tab,local.tab===tab?"primary":"ghost")).join("")}</nav>${main}</section>
-        <aside class="harbor-notes"><h2>Akta i notatki</h2><p>${data.title} · ${data.time}</p><p>${Object.keys(game.interviews||{}).length}/${data.suspects.length} zeznań · ${found.length} dowodów</p>
-          ${game.config.harborGuidance!=="expert"?`<details><summary>Tropy z odprawy</summary><p>Sprawdź rejestry dostępu na miejscu zdarzenia. W sprawie prywatnej korespondencji warto zajrzeć do kamienic i warsztatu.</p></details>`:""}
+        <aside class="harbor-notes"><h2>Akta i notatki</h2><p>${data.title} · ${data.caseType||data.time}</p><p>${Object.keys(game.interviews||{}).length}/${data.suspects.length} zeznań · ${found.length} dowodów</p>
+          ${game.config.harborGuidance!=="expert"?`<details><summary>Tropy z odprawy</summary><p>${data.caseType?`Zacznij od miejsca zdarzenia, potem otwórz oś czasu, żeby zobaczyć, których źródeł brakuje. Temat rozmów: ${data.topic}.`:"Sprawdź rejestry dostępu na miejscu zdarzenia. W sprawie prywatnej korespondencji warto zajrzeć do kamienic i warsztatu."}</p></details>`:""}
           <div class="harbor-list">${found.sort((a,b)=>Number(Boolean(game.pins?.[b.id]))-Number(Boolean(game.pins?.[a.id]))).map(trace=>`<details class="harbor-evidence" data-evidence="${trace.id}" ${expanded.has(trace.id)?"open":""}><summary>${game.pins?.[trace.id]?"📌 ":""}${trace.label}</summary><p>${trace.detail}</p><small>${places[trace.site][0]}${shared&&accounts[game.found[trace.id]]?.nick?` · ${escape(accounts[game.found[trace.id]].nick)}`:""}</small></details>`).join("")}</div></aside></div>`;
     }
     const playerIndex=game?.players.indexOf(currentUser)??0;
@@ -174,6 +205,10 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     else if(command==="room") local.room=Number(value);
     else if(command==="tab") local.tab=value;
     else if(command==="person") local.person=value;
+    else if(command==="question") {
+      const [person,topic]=value.split(":");
+      return send(command,{person,topic});
+    }
     else if(command==="reset") {
       Object.assign(local,{game:null,site:null,frame:0,tab:"room",room:0});
       try { localStorage.removeItem(saveKey); } catch {}
@@ -201,11 +236,11 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     event.preventDefault();
     const fields=Object.fromEntries(new FormData(event.target));
     if(event.target.matches("[data-harbor-setup]")) {
-      Object.assign(local,{game:createHarbor([currentUser],fields),site:null,frame:0,room:0,tab:"room",message:""});
+      Object.assign(local,{game:createHarbor([currentUser],fields),site:null,frame:0,room:0,tab:"room",message:"",accused:"",motive:"",destination:"",time:"",person:""});
       local.site=buildCase(local.game).scene;
       save();
       draw();
-    } else return send("report",{suspect:fields.suspect,motive:fields.motive,evidence:[fields.e_access,fields.e_alibi,fields.e_motive]});
+    } else return send("report",{suspect:fields.suspect,motive:fields.motive,destination:fields.destination,time:fields.time,evidence:[fields.e_access,fields.e_alibi,fields.e_motive]});
   };
   draw();
 }

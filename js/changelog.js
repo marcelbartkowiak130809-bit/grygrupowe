@@ -20,6 +20,12 @@ function unlockedModeChanges(now = Date.now()) {
 function buildChangelogEntries(now = Date.now()) {
   return [
     {
+      version: "v5.15.166",
+      date: "2026-12-13",
+      title: "Nowe sprawy w Mgle nad Brzegiem",
+      changes: ["Solo: trzy sprawy zabójstw, trzy zaginięcia, dodatkowe pomieszczenia i rozmowy. Porównuj niezależne źródła i złóż raport dopasowany do sprawy."],
+    },
+    {
       version: "v5.15.165",
       date: "2026-12-13",
       title: "Mgła nad Brzegiem",
