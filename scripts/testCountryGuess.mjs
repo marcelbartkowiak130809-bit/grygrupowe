@@ -27,6 +27,19 @@ test("animal games draw available photos without repeats and score their names",
   }
 });
 
+test("a hard animal requires the specific kind and accepts small typos",()=>{
+  const elephant = animalPhotos.find(([,name])=>name==="Słoń azjatycki");
+  assert.ok(elephant, "the hard pool includes Asian elephant");
+  assert.equal(elephant[2],"hard");
+  const game = {...gameWithFlags([elephant[0]]),mode:animalGuessMode};
+  for (const guess of ["słoń","elephant","słoń afrykański","słoń leśny"]) {
+    assert.ok(applyCountryGuessAction(game,"a","guess",guess,players,start),guess);
+  }
+  for (const guess of ["słoń azjatycki","slon azjatcyki","słonń azjatycki","Asian elephant"]) {
+    assert.equal(applyCountryGuessAction({...game},"a","guess",guess,players,start),undefined,guess);
+  }
+});
+
 test("round history keeps the scoring player and rounds without a point",()=>{
   const game = gameWithFlags(["pl","fr"]);
   assert.ok(applyCountryGuessAction(game,"a","guess","Niemcy",players,start));

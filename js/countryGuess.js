@@ -1,5 +1,5 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
-import { animalPhotos } from "./animalGuessData.js?v=20261214-18";
+import { animalPhotos } from "./animalGuessData.js?v=20261214-19";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
@@ -96,8 +96,8 @@ function indexAnswers(entries) {
 const countryAnswerOwners = indexAnswers(countries);
 const animalAnswerOwners = indexAnswers(animals);
 
-function oneTypo(guess,answer) {
-  if (Math.min(guess.length,answer.length)<5 || Math.abs(guess.length-answer.length)>1) return false;
+function oneTypo(guess,answer,minLength=5) {
+  if (Math.min(guess.length,answer.length)<minLength || Math.abs(guess.length-answer.length)>1) return false;
   const first = [...guess].findIndex((char,index)=>char!==answer[index]);
   const index = first===-1 ? guess.length : first;
   if (guess.length===answer.length) {
@@ -119,7 +119,7 @@ function matchesCountry(country,raw,answerOwners) {
     const changes = words.filter((word,index)=>word!==parts[index]);
     if (parts.length!==words.length || changes.length!==1) return false;
     const index = words.findIndex((word,i)=>word!==parts[i]);
-    return oneTypo(words[index],parts[index]);
+    return oneTypo(words[index],parts[index],country.level ? 3 : 5);
   };
   if (![...country.answers].some(near)) return false;
   for (const [answer,owners] of answerOwners) {
