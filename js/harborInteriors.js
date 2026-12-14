@@ -1,5 +1,5 @@
 import { escapeHtml } from "./utils.js?v=20261210-9";
-import { harborRoomArt } from "./harborScenes.js?v=20261214-1";
+import { harborFurnitureArt, harborRoomArt } from "./harborScenes.js?v=20261214-11";
 
 const fixtures={
   desk:["biurko","Odsuń szufladę biurka","Szuflada biurka"],
@@ -96,6 +96,58 @@ function passage(label,next,classes,style="") {
     aria-label="${name}"><i aria-hidden="true"></i><span>${name}</span></button>`;
 }
 
+// Scene coordinates use the same 960 × 520 stage as the painted backdrop.
+const shapes={
+  desk:{width:154,height:127,surface:[.52,.11],inside:[.13,.30,.74,.36]},
+  cabinet:{width:102,height:176,inside:[.19,.16,.62,.68]},
+  shelf:{width:125,height:174,surface:[.54,.08],inside:[.14,.20,.72,.68]},
+  crate:{width:122,height:80,inside:[.13,.28,.74,.50]},
+  bench:{width:140,height:77,surface:[.50,.18],inside:[.15,.42,.71,.46]},
+  frame:{width:89,height:83,inside:[.11,.16,.72,.66]},
+  locker:{width:97,height:177,inside:[.18,.19,.64,.65]},
+};
+const propSizes={papers:[43,17],clock:[52,52],rope:[51,22],lamp:[35,46],coat:[60,87],plant:[48,65],cup:[31,33],crateprop:[48,34]};
+const atStage=(x,y,w,h)=>`left:${x/9.6}%;top:${y/5.2}%;width:${w/9.6}%;height:${h/5.2}%`;
+
+function furnishRoom(placed,details) {
+  const floorFixtures=placed.filter(fixture=>fixture.id!=="frame");
+  const hasFrame=floorFixtures.length!==placed.length;
+  const rightEdge=hasFrame&&floorFixtures.at(-1)?.id==="shelf" ? 660 : 774;
+  const furniture=floorFixtures.map((fixture,index)=>{
+    const shape=shapes[fixture.id];
+    const center=floorFixtures.length===1 ? 480 : 186+index*(rightEdge-186)/(floorFixtures.length-1);
+    const floor=450+Math.round(9*Math.sin(index+1));
+    return {...fixture,...shape,x:center-shape.width/2,y:floor-shape.height};
+  });
+  if(hasFrame) furniture.push({...placed.find(fixture=>fixture.id==="frame"),...shapes.frame,x:701,y:166});
+  const occupied=new Map();
+  const props=details.map(([kind,label],index)=>{
+    const [width,height]=propSizes[kind];
+    if(kind==="clock" || kind==="coat") {
+      const [x,y]=kind==="clock" ? [720,90] : [140,169];
+      return {kind,label,index,width,height,x,y};
+    }
+    const preferred=kind==="crateprop" || kind==="rope" ? ["bench","desk","shelf"] : ["desk","shelf","bench"];
+    const candidates=preferred.map(id=>furniture.find(item=>item.id===id)).filter(Boolean);
+    const support=candidates.find(item=>(occupied.get(item)||0)<2) || candidates[0];
+    const slot=occupied.get(support)||0;
+    occupied.set(support,slot+1);
+    return {kind,label,index,width,height,support,slot};
+  });
+  for(const prop of props.filter(item=>item.support)) {
+    const {support,slot}=prop;
+    const count=occupied.get(support);
+    const [anchorX,anchorY]=support.surface;
+    const spacing=count===2 ? .42 : .29;
+    const scale=count===3 ? .78 : 1;
+    prop.width*=scale;
+    prop.height*=scale;
+    prop.x=support.x+support.width*(anchorX+(slot-(count-1)/2)*spacing)-prop.width/2;
+    prop.y=support.y+support.height*anchorY-prop.height;
+  }
+  return {furniture,props};
+}
+
 export function harborCutaway(site,room,rooms,placed,open,game,roomIds=rooms.map((_,index)=>index)) {
   const current=room===-1?null:rooms[room];
   if(!current) {
@@ -105,19 +157,22 @@ export function harborCutaway(site,room,rooms,placed,open,game,roomIds=rooms.map
   const position=roomIds.indexOf(room);
   const previous=roomIds[position-1];
   const next=roomIds[position+1];
+  const {furniture,props}=furnishRoom(placed,interiorDetails(site,room));
+  const wall={frame:furniture.some(item=>item.id==="frame"),clock:props.some(item=>item.kind==="clock")};
   return `<div class="harbor-interior" data-site="${site}" data-room-tone="${room%3}" aria-label="${escapeHtml(current)}">
-      ${harborRoomArt(site,room)}
+      ${harborRoomArt(site,room,wall)}
       <nav class="harbor-passages" aria-label="Przejścia">
         ${passage("Na zewnątrz",-1,"harbor-passage harbor-passage-out","--door-x:11%")}
         ${previous===undefined?"":passage(rooms[previous],previous,"harbor-passage harbor-passage-return","--door-x:25%")}
         ${next===undefined?"":passage(rooms[next],next,"harbor-passage harbor-passage-next","--door-x:88%")}
       </nav>
-      ${interiorDetails(site,room).map(([kind,label],index)=>`<button type="button" class="harbor-set-prop harbor-set-${kind}" style="--prop-slot:${index}" data-harbor-action="look" data-value="${index}" aria-label="${label}"><i></i></button>`).join("")}
-      ${placed.map(({id,index,contents})=>{
+      ${furniture.map(({id,contents,x,y,width,height,inside})=>{
+        const box=atStage(x,y,width,height);
         const [,label]=fixtures[id];
         const opened=open===id;
-        return `<div class="harbor-fixture harbor-fixture-${id} ${opened?"is-open":""}" style="--hm-slot:${index}">
-          <div class="harbor-fixture-body" aria-hidden="true"><i></i><b></b></div>
+        const [ix,iy,iw,ih]=inside.map(value=>value*100);
+        return `<div class="harbor-fixture harbor-fixture-${id} ${opened?"is-open":""}" style="${box};--opening-x:${ix}%;--opening-y:${iy}%;--opening-w:${iw}%;--opening-h:${ih}%">
+          ${harborFurnitureArt(id,opened,site)}
           <button type="button" class="harbor-furniture-hit"
           data-harbor-action="fixture" data-value="${id}" aria-label="${label}" aria-pressed="${open===id}">
           </button>
@@ -125,5 +180,7 @@ export function harborCutaway(site,room,rooms,placed,open,game,roomIds=rooms.map
             ${contents.map(trace=>`<button type="button" class="harbor-object harbor-object-${propKind(trace)} ${game.found?.[trace.id]?"is-read":""}"
               data-harbor-action="${game.found?.[trace.id]?"read":"inspect"}" data-value="${trace.id}" title="${escapeHtml(trace.object)}" aria-label="${escapeHtml(trace.object)}"></button>`).join("")}
             </div>`:""}</div>`;
-      }).join("")}</div>`;
+      }).join("")}
+      ${props.map(({kind,label,index,width,height,support,x,y})=>`<button type="button" class="harbor-set-prop harbor-set-${kind}" style="${atStage(x,y,width,height)}" data-harbor-action="look" data-value="${index}" ${support?`data-support="${support.id}"`:""} aria-label="${escapeHtml(label)}"><i></i></button>`).join("")}
+      </div>`;
 }

@@ -4449,7 +4449,7 @@ function renderNow(options = {}) {
   }
   if (harborSolo) {
     if(preserveHarbor) return finish();
-    return finish(import("./harborView.js?v=20261214-1").then(({renderHarbor})=>{
+    return finish(import("./harborView.js?v=20261214-11").then(({renderHarbor})=>{
       if(view.isConnected) renderHarbor(view,{},actions);
     }).catch(error=>{ if(view.isConnected) renderGameError(view,null,error); }));
   }
@@ -4526,7 +4526,7 @@ function renderNow(options = {}) {
       settleAllResults(room); trackFinishedGame(room); recordCurrentUserGameHistory(room); scheduleRoomBot(room); lastRenderedScreenSignature=currentScreenSignature();
       const customPhaseFeedback=["impostor","quiz","udowodnij"].includes(mode.id);
       const finalOutcome=customPhaseFeedback ? "" : finalGameOutcome(room); if (!customPhaseFeedback && !activeAuctionLots && !popularityRoom && !cityCountry) markGamePhaseTransition(view,room); window.__gameFinalAudio=finalOutcome; window.__lastFinalEffect=false;
-      const rendered=harborShared?import("./harborView.js?v=20261214-1").then(({renderHarbor})=>{
+      const rendered=harborShared?import("./harborView.js?v=20261214-11").then(({renderHarbor})=>{
         if(view.isConnected&&activeRoom()?.roomId===room.roomId) renderHarbor(view,{room:activeRoom(),accounts:state.accounts,currentUser:state.currentUser},actions);
       }).catch(error=>{if(view.isConnected) renderGameError(view,room,error);}):mode.render(view,{room,accounts:state.accounts,currentUser:state.currentUser,mode},actions);
       if(finalOutcome&&!window.__lastFinalEffect) Effects.play(finalOutcome,`${room.roomId}:final:${room.game.phase||""}:${room.game.round||0}:${room.game.finishedAt||""}`);
