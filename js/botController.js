@@ -13,7 +13,7 @@ import { PoisonCandyEngine } from "./poisonCandy.js?v=20261213-3";
 import { BombEngine, bombCategories } from "./bomb.js?v=20261213-3";
 import { closestTruthBotGuess, ClosestTruthEngine } from "./closestTruth.js?v=20261214-5";
 import { applyPriceGuessAction, currentPriceGuessItem, priceGuessBotAnswer, priceGuessHasAnswer, priceGuessMode } from "./priceGuess.js?v=20261214-4";
-import { applyCountryGuessAction, countryGuessBotPlan, countryGuessMode, currentCountry } from "./countryGuess.js?v=20261214-16";
+import { applyCountryGuessAction, countryGuessBotPlan, isPhotoGuessMode, currentCountry } from "./countryGuess.js?v=20261214-18";
 import { applyChartForecastAction, chartForecastMode, currentForecastChart } from "./chartForecast.js?v=20261214-6";
 import { chartForecastBotDueAt, chartForecastBotLine } from "./chartForecastBot.js?v=20261210-8";
 import { RankingEngine } from "./ranking.js?v=20261213-3";
@@ -852,7 +852,7 @@ export function botMutation(room) {
 
 export function scheduleBot(room, { mutate, onDone }) {
   if (!room?.game || !botsOf(room).length) return false;
-  if (room.gameMode===countryGuessMode) {
+  if (isPhotoGuessMode(room.gameMode)) {
     const now=serverNow();
     if (now>=room.game.phaseEndsAt) return false;
     const next=botsOf(room).map(uid=>countryGuessBotPlan(room.game,uid,botDifficulty(room,uid).id))
@@ -864,7 +864,7 @@ export function scheduleBot(room, { mutate, onDone }) {
       delay:Math.max(30,next.dueAt-now),
       run:()=>Promise.resolve().then(()=>mutate((game,current=room)=>{
         const time=serverNow();
-        if (current.hostUid!==host || current.gameMode!==countryGuessMode || gameMomentKey(game)!==moment ||
+        if (current.hostUid!==host || current.gameMode!==room.gameMode || gameMomentKey(game)!==moment ||
           !current.players.includes(next.uid) || game.botPasses?.[next.uid] || time<next.dueAt || time>=game.phaseEndsAt) return;
         if (next.correct) return applyCountryGuessAction(game,next.uid,"guess",currentCountry(game).name,current.players,time);
         (game.botPasses ||= {})[next.uid]=true;

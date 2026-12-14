@@ -198,6 +198,7 @@ const knowledgeCovers = {
     <div class="knowledge-price-label" data-cover-motion><b data-cover-motion>???</b><b data-cover-motion>259 zł</b></div>
     <i class="knowledge-price-coin" data-cover-motion>🪙</i>
   </div>`,
+  "zgadnij-zwierze": `<div class="animal-library-cover" aria-hidden="true"><i>🦜</i><i>🦒</i><i>🐙</i><b>?</b></div>`,
   "guess-the-country": `<div class="other-cover knowledge-cover knowledge-country" aria-hidden="true">
     <i class="knowledge-world" data-cover-motion>🌍</i>
     <i class="knowledge-pin" data-cover-motion>📍</i>

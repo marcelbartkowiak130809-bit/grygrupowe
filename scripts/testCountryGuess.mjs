@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, territoryFlagCodes } from "../js/countryGuess.js";
+import { animalPhotos } from "../js/animalGuessData.js";
+import { animalGuessMode, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, territoryFlagCodes } from "../js/countryGuess.js";
 
 const players = ["a","b"];
 const start = 10_000;
@@ -9,6 +10,22 @@ const start = 10_000;
 function gameWithFlags(flagCodes) {
   return {...createCountryGuessGame(players,{rounds:3,flagSeconds:10},start),flagCodes};
 }
+
+test("animal games draw available photos without repeats and score their names",()=>{
+  assert.ok(animalPhotos.length>=70);
+  assert.equal(new Set(animalPhotos.map(([code])=>code)).size,animalPhotos.length);
+  for (const [code,name] of animalPhotos) {
+    assert.ok(existsSync(new URL(`../assets/animal-guess/${code}.webp`,import.meta.url)),name);
+    const game = {...gameWithFlags([code]),mode:animalGuessMode};
+    assert.equal(currentCountry(game).name,name);
+    assert.equal(applyCountryGuessAction(game,"a","guess",name,players,start),undefined,name);
+  }
+  for (const flagLevel of ["all","easy","medium","hard"]) {
+    const game = createCountryGuessGame(players,{rounds:30,flagLevel},start,animalGuessMode);
+    assert.equal(new Set(game.flagCodes).size,30);
+    assert.ok(game.flagCodes.every(code=>animalPhotos.some(row=>row[0]===code && (flagLevel==="all" || row[2]===flagLevel))));
+  }
+});
 
 test("round history keeps the scoring player and rounds without a point",()=>{
   const game = gameWithFlags(["pl","fr"]);

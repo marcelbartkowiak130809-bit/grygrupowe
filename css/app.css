@@ -8015,6 +8015,27 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
 .game-visual-country-guess {
   background:radial-gradient(circle at 65% 20%,#59edda70,transparent 38%),linear-gradient(145deg,#1d488f,#087e88);
 }
+.game-visual-animal-guess {
+  background:radial-gradient(ellipse at 38% 30%,#58a782,transparent 58%),linear-gradient(145deg,#173b39,#29345a);
+}
+.animal-library-cover { display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;position:relative;user-select:none; }
+.animal-library-cover i {
+  display:grid;place-items:center;width:clamp(44px,14%,66px);aspect-ratio:1;border:1px solid #b4f1cb88;
+  border-radius:14px;background:#1a3e45;box-shadow:0 6px 12px #11253288;font-size:clamp(25px,3vw,39px);font-style:normal;
+  transform:rotate(-9deg);transition:transform .28s ease;
+}
+.animal-library-cover i:nth-child(2) { transform:translateY(-9px);background:#316452; }
+.animal-library-cover i:nth-child(3) { transform:rotate(9deg); }
+.animal-library-cover b { position:absolute;bottom:15%;left:50%;translate:-50% 0;border-radius:20px;padding:2px 9px;color:#1b3c33;background:#d7f0b0; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .game-card:hover .animal-library-cover i:first-child { transform:translate(-5px,3px) rotate(-17deg); }
+  .game-card:hover .animal-library-cover i:nth-child(2) { transform:translateY(-17px) scale(1.09); }
+  .game-card:hover .animal-library-cover i:nth-child(3) { transform:translate(5px,3px) rotate(17deg); }
+}
+.animal-guess-game .country-stage { background:#122321;padding:clamp(5px,1vw,12px); }
+.animal-guess-game .country-summary img { object-fit:cover;border-radius:4px; }
+.animal-photo-credit { display:block;font-size:.67rem;font-weight:400;line-height:1.35; }
+.animal-photo-credit a { color:inherit;text-decoration:underline;text-underline-offset:2px; }
 .country-game { max-width:790px; }
 .country-panel {
   --country-bg:#111c32;--country-text:#f3f7ff;--country-line:#354c6f;

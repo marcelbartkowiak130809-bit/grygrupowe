@@ -1,7 +1,11 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
+import { animalPhotos } from "./animalGuessData.js?v=20261214-18";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
+export const animalGuessMode = "zgadnij-zwierze";
+export const animalGuessSoloMode = "zgadnij-zwierze-solo";
+export const isPhotoGuessMode = mode => mode===countryGuessMode || mode===animalGuessMode;
 export const countryGuessDefaults = {rounds:10,flagSeconds:20,flagLevel:"all",includeTerritories:false};
 export const countryGuessRounds = [3,5,10,15,20,30];
 export const countryGuessTimes = [10,15,20,30,45];
@@ -74,14 +78,23 @@ const countries = new Map([...countryFlagCodes,...territoryFlagCodes].map(code=>
   const answers = [name,localized,english,...(aliases[code] || [])].map(normalizeCountry);
   return [code,{code,name,answers:new Set(answers)}];
 }));
+const animals = new Map(animalPhotos.map(([code,name,level,aliases,photoId,attribution,license])=>[
+  code,{code,name,level,photoId,attribution,license,answers:new Set([name,...aliases].map(normalizeCountry))},
+]));
+const animalPool = level => animalPhotos.filter(([, ,difficulty])=>level==="all" || difficulty===level).map(([code])=>code);
 
-const answerOwners = new Map();
-for (const country of countries.values()) {
-  for (const answer of country.answers) {
-    if (!answerOwners.has(answer)) answerOwners.set(answer,new Set());
-    answerOwners.get(answer).add(country.code);
+function indexAnswers(entries) {
+  const owners = new Map();
+  for (const entry of entries.values()) {
+    for (const answer of entry.answers) {
+      if (!owners.has(answer)) owners.set(answer,new Set());
+      owners.get(answer).add(entry.code);
+    }
   }
+  return owners;
 }
+const countryAnswerOwners = indexAnswers(countries);
+const animalAnswerOwners = indexAnswers(animals);
 
 function oneTypo(guess,answer) {
   if (Math.min(guess.length,answer.length)<5 || Math.abs(guess.length-answer.length)>1) return false;
@@ -96,7 +109,7 @@ function oneTypo(guess,answer) {
   return shorter.slice(index)===longer.slice(index+1);
 }
 
-function matchesCountry(country,raw) {
+function matchesCountry(country,raw,answerOwners) {
   const guess = normalizeCountry(raw);
   if (answerOwners.has(guess)) return answerOwners.get(guess).size===1 && country.answers.has(guess);
   if (!/^[a-z ]{5,80}$/.test(guess)) return false;
@@ -127,10 +140,10 @@ export function countryGuessSettings(raw = {}) {
   };
 }
 
-export function createCountryGuessGame(players,raw,now = Date.now()) {
+export function createCountryGuessGame(players,raw,now = Date.now(),mode=countryGuessMode) {
   const {rounds,flagSeconds,flagLevel,includeTerritories} = countryGuessSettings(raw);
-  const pool = [...countryFlagPool(flagLevel,includeTerritories)];
-  const flagCodes = Array.from({length:rounds},()=>{
+  const pool = mode===animalGuessMode ? animalPool(flagLevel) : [...countryFlagPool(flagLevel,includeTerritories)];
+  const flagCodes = Array.from({length:Math.min(rounds,pool.length)},()=>{
     const index = Math.floor(Math.random()*pool.length);
     const code = pool[index];
     pool[index] = pool[pool.length-1];
@@ -138,12 +151,12 @@ export function createCountryGuessGame(players,raw,now = Date.now()) {
     return code;
   });
   return {
-    mode:countryGuessMode,round:1,phase:"country-guess",phaseEndsAt:now+flagSeconds*1000,
+    mode,round:1,phase:"country-guess",phaseEndsAt:now+flagSeconds*1000,
     flagSeconds,flagLevel,flagCodes,scores:Object.fromEntries(players.map(uid=>[uid,0])),
   };
 }
 
-export const currentCountry = game => countries.get(game.flagCodes?.[game.round-1]);
+export const currentCountry = game => (game.mode===animalGuessMode ? animals : countries).get(game.flagCodes?.[game.round-1]);
 export const countryGuessRanking = (game,players) => players.map(uid=>({uid,score:game.scores?.[uid] || 0})).sort((a,b)=>b.score-a.score);
 
 const botPaces = {
@@ -166,12 +179,12 @@ export function countryGuessBotPlan(game,uid,difficulty) {
   const [min,max,accuracy] = botPaces[difficulty] || botPaces.normal;
   const duration = game.flagSeconds * 1000;
   const elapsed = duration * (min + (max-min)*roundRoll(game,uid,"time"));
-  const flagFactor = {easy:1,medium:.8,hard:.6}[flagLevel(country.code)];
+  const flagFactor = {easy:1,medium:.8,hard:.6}[country.level || flagLevel(country.code)];
   return {uid,dueAt:game.phaseEndsAt-duration+Math.round(elapsed),correct:roundRoll(game,uid,"knowledge")<accuracy*flagFactor};
 }
 
 export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now()) {
-  if (game.mode!==countryGuessMode || !players.includes(uid)) return "Ta partia jest niedostępna.";
+  if (!isPhotoGuessMode(game.mode) || !players.includes(uid)) return "Ta partia jest niedostępna.";
   if (kind==="tick" && game.phase==="country-reveal" && now>=game.phaseEndsAt) {
     if (game.round>=game.flagCodes.length) {
       const ranking = countryGuessRanking(game,players);
@@ -197,7 +210,10 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
     if (now<game.phaseEndsAt) return "Runda jeszcze trwa.";
   } else {
     if (kind!=="guess" || now>=game.phaseEndsAt) return "Czas na odpowiedź minął.";
-    if (!matchesCountry(country,raw)) return "To inny kraj. Spróbuj jeszcze raz!";
+    const animal = game.mode===animalGuessMode;
+    if (!matchesCountry(country,raw,animal ? animalAnswerOwners : countryAnswerOwners)) {
+      return animal ? "To inne zwierzę. Spróbuj jeszcze raz!" : "To inny kraj. Spróbuj jeszcze raz!";
+    }
     game.roundWinner = uid;
     game.scores[uid] = (game.scores[uid] || 0)+1;
   }

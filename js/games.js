@@ -10,8 +10,8 @@ import { bombDefaults, renderBombGame } from "./bomb.js?v=20261213-3";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261214-5";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261214-4";
 import { renderPriceGuessGame } from "./priceGuessView.js?v=20261214-4";
-import { countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261214-16";
-import { renderCountryGuessGame } from "./countryGuessView.js?v=20261214-17";
+import { animalGuessMode, animalGuessSoloMode, countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261214-18";
+import { renderCountryGuessGame } from "./countryGuessView.js?v=20261214-18";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261213-3";
 import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261213-3";
 import { clockDefaults, renderClockGame } from "./clock.js?v=20261213-3";
@@ -272,6 +272,16 @@ export const gamesRegistry = {
   [countryGuessSoloMode]: {
     id:countryGuessSoloMode,name:"Guess the Country · Solo",players:"Tryb solo",minPlayers:1,maxPlayers:1,
     supportsLobby:false,supportsSolo:true,hiddenFromLibrary:true,symbol:"🌍",audience:"knowledge",defaultSettings:countryGuessDefaults,
+  },
+  [animalGuessMode]: {
+    id:animalGuessMode,name:"Zgadnij zwierzę",description:"Rozpoznawaj zwierzęta na zdjęciach. Pierwsza poprawna odpowiedź zdobywa punkt.",
+    help:["Wpisz nazwę zwierzęcia po polsku lub angielsku.","Wybierz poziom trudności lub zagraj ze wszystkimi zdjęciami.","Po partii zobaczysz zdjęcia z nazwami i wynikiem każdej rundy."],
+    players:"2–8 osób",minPlayers:2,maxPlayers:8,supportsLobby:true,supportsSolo:true,soloModeId:animalGuessSoloMode,supportsBots:true,symbol:"🐾",art:"animal-guess",audience:"knowledge",
+    releasedAt:"2026-12-14",render:renderCountryGuessGame,defaultSettings:countryGuessDefaults,
+  },
+  [animalGuessSoloMode]: {
+    id:animalGuessSoloMode,name:"Zgadnij zwierzę · Solo",players:"Tryb solo",minPlayers:1,maxPlayers:1,
+    supportsLobby:false,supportsSolo:true,hiddenFromLibrary:true,symbol:"🐾",audience:"knowledge",defaultSettings:countryGuessDefaults,
   },
   "najblizej-prawdy": {
     id: "najblizej-prawdy",
