@@ -142,5 +142,11 @@ export const lyricsPreviewSync = {
       ]
     ],
     "alignment": "exact existing lyric fragment / ASR word boundaries"
-  }
+  },
+  "lyrics-dec-jingle": {"previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/9c/34/029c34a9-7dd3-497d-2069-7d08c21c3641/mzaf_11113220787373983410.plus.aac.p.m4a","previousLine":"Jingle bell, jingle bell, jingle bell rock","answer":"Jingle bell swing","start":7.72,"stop":11.64,"wordTimes":[[7.76,8.64],[8.64,8.88],[9.2,9.64],[9.64,9.88],[10.18,10.58],[10.58,10.86],[10.86,11.32]]},
+  "lyrics-dec-buble": {"previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ff/95/6a/ff956a33-6a60-935a-f33f-3152fbb452fe/mzaf_869252610755700544.plus.aac.p.m4a","previousLine":"Look a lot like Christmas","answer":"Everywhere you go","start":2.52,"stop":5.7,"wordTimes":[[2.52,2.78],[2.78,3],[3,3.36],[3.36,4.04],[4.04,5.18]]},
+  "lyrics-dec-dean": {"previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9b/71/7f/9b717f87-132f-4430-df30-ed110e362a60/mzaf_16398154185544131298.plus.aac.p.m4a","previousLine":"Outside is frightful","answer":"But the fire is so delightful","start":7.99,"stop":10.21,"wordTimes":[[8,8.78],[8.78,9.38],[9.38,10.14]]},
+  "lyrics-dec-dzien": {"previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/3c/4c/08/3c4c08c5-3148-a7da-e7e7-199f14a1a326/mzaf_822529842232720902.plus.aac.p.m4a","previousLine":"Każdy z nas zna od kołyski","answer":"Niebo ziemi","start":0,"stop":5.75,"wordTimes":[[0,1.32],[1.32,1.52],[1.52,1.68],[1.68,2.64],[2.64,3.54],[3.54,5.42]]},
+  "lyrics-dec-kulig": {"previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/65/63/d5/6563d531-fb1b-3545-cac9-7beb71634e1c/mzaf_5452744923921167339.plus.aac.p.m4a","previousLine":"Coraz który krzyknie","answer":"Nie wiadomo na co","start":2.58,"stop":5.2,"wordTimes":[[2.58,3.4],[3.4,3.96],[3.96,4.84]]},
+  "lyrics-dec-podsiadlo": {"previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/77/18/ae/7718ae77-0279-f2d2-0a71-acdae5afe5af/mzaf_3413445101533455055.plus.aac.p.m4a","previousLine":"Kiedyś w jakiś dzień","answer":"Wtedy nagle wszystko dziwnie straci sens","start":3.13,"stop":5.04,"wordTimes":[[3.16,3.68],[3.68,3.78],[3.78,4.22],[4.22,5.04]]},
 };

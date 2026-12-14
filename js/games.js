@@ -31,10 +31,10 @@ import { connectDefaults, renderConnectGame } from "./connect.js?v=20261210-9";
 import { liarDefaults, renderLiarGame } from "./liar.js?v=20261213-1";
 import { falseMessageDefaults, renderFalseMessageGame } from "./falseMessage.js?v=20261213-1";
 import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=20261213-1";
-import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261213-3";
-import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261213-3";
-import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261213-3";
-import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261213-3";
+import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261214-8";
+import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261214-8";
+import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261214-8";
+import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261214-8";
 
 import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261214-1";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261210-9";
@@ -571,6 +571,16 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
   },
   songspot: {
     id: "songspot", name: "Zgadnij utwór", description: "Rozpoznajcie tę samą piosenkę po krótkim fragmencie i zdobądźcie punkty za szybkość.", help: ["W pokoju wszyscy słuchają tego samego utworu i wpisują własną odpowiedź.", "Każda runda zaczyna się od 0,1 s i ma stałą sekwencję: 0,5 s, 2 s, 8 s oraz 15 s.", "Przycisk Skip przechodzi do następnego czasu tego samego utworu; dopiero Skip po 15 s kończy odsłuch.", "Po ostatniej rundzie zobaczycie pełne wyniki oraz zapis każdej piosenki i odpowiedzi."], allowReports: false, players: "2-8 osób", minPlayers: 2, maxPlayers: 8, supportsLobby: true, supportsSolo: true, soloModeId: "songspot-solo", symbol: "🎧", art: "music-songspot", audience: "music", collections: ["tiktok"], render: renderSongSpotGame, defaultSettings: songSpotDefaults,
+  },
+  [musicReflexMode]: {
+    id:musicReflexMode, name:"Muzyczny refleks", description:"Posłuchaj fragmentu i wybierz właściwy tytuł spośród czterech. Im szybsze trafienie, tym więcej punktów.",
+    help:["Wszyscy słuchają tego samego fragmentu i widzą cztery tytuły z wykonawcami.","Masz jeden wybór na rundę. Trafienie daje od 100 do 1000 pkt, zależnie od czasu.","Zagraj solo albo w pokoju. Wybierz polskie, globalne lub mieszane hity."],
+    players:"2–8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:true, soloModeId:musicReflexSoloMode, supportsBots:false, standardRoomOnly:true,
+    symbol:"🎚️", art:"music-reflex", audience:"music", releasedAt:"2026-12-14T00:00:00+01:00", render:renderMusicReflexGame, defaultSettings:musicReflexDefaults,
+  },
+  [musicReflexSoloMode]: {
+    id:musicReflexSoloMode, name:"Muzyczny refleks · Solo", players:"Tryb solo", minPlayers:1, maxPlayers:1,
+    supportsLobby:false, supportsSolo:true, hiddenFromLibrary:true, symbol:"🎚️", audience:"music", defaultSettings:musicReflexDefaults,
   },
   "playlista-cup": {
     id: "playlista-cup", name: "Turniej hitów", description: "Losuj 8–128 piosenek, odsłuchaj każdą parę i wybieraj zwycięzców aż do finału.",

@@ -351,6 +351,10 @@ const tiktokCovers = {
     <div class="tt-karaoke-blanks">${[..."RYTM"].map(letter=>`<i><b data-cover-motion>${letter}</b></i>`).join("")}</div>
     <i class="tt-karaoke-stop" data-cover-motion>⏸</i>
   </div>`,
+  "muzyczny-refleks": `<div class="other-cover reflex-cover" aria-hidden="true">
+    <span class="reflex-cover-vinyl" data-cover-motion>🎵</span>
+    <span class="reflex-cover-answers">${[..."ABCD"].map(letter=>`<i data-cover-motion>${letter}</i>`).join("")}</span>
+  </div>`,
   songspot: `<div class="other-cover tiktok-cover tt-songspot" aria-hidden="true">
     <i class="tt-song-play" data-cover-motion>▶</i>
     <div class="tt-song-wave">${[20,56,37,84,51,100,69,38,65,24].map(height=>`<i data-cover-motion style="--wave-size:${height}%"></i>`).join("")}</div>

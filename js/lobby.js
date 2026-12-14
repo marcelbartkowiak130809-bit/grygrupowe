@@ -1,11 +1,12 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261214-7";
+import { getGameMode } from "./games.js?v=20261214-8";
 import { soloEntryId } from "./gameCategories.js?v=20261213-5";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261213-1";
 import { minecraftModeIcons } from "./minecraft.js?v=20261213-1";
-import { musicRegionPicker } from "./music.js?v=20261213-3";
+import { musicRegionPicker } from "./music.js?v=20261214-8";
+import { musicReflexMode } from "./deferredMusicModes.js?v=20261214-8";
 
 const isBotId = uid => String(uid || "").startsWith("bot:");
 
@@ -91,6 +92,9 @@ function presetSettingsFor(mode, preset, { mathematicsVariant = "single" } = {})
   } else if (id === "songspot") {
     set("rounds", 3, 10, 5);
     set("answerTime", 10, 30, 20);
+  } else if (id === musicReflexMode) {
+    set("rounds",5,15,7);
+    set("choiceTime",10,20,15);
   } else if (id.startsWith("minecraft-")) {
     set("questionTime", 8, 20, defaults.questionTime);
     set("rounds", 5, 15, defaults.rounds);
@@ -263,6 +267,9 @@ function estimatePreset(mode, preset, playerCount, extra = {}) {
       break;
     case "songspot":
       seconds = rounds * (Math.max(...(Array.isArray(settings.enabledTimes) ? settings.enabledTimes : [15]), 15) + Number(settings.answerTime || 20) + 6);
+      break;
+    case musicReflexMode:
+      seconds = rounds * (Number(settings.choiceTime || 15) + 8.3);
       break;
     default:
       seconds = rounds ? rounds * 45 : 120;

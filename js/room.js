@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261214-7";
+import { getGameMode } from "./games.js?v=20261214-8";
 import { soloEntryId } from "./gameCategories.js?v=20261213-5";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261213-5";
@@ -26,6 +26,7 @@ import { renderWavelengthLobbySettings } from "./wavelength.js?v=20261213-1";
 import { chartForecastMode } from "./chartForecast.js?v=20261214-6";
 import { renderChartForecastLobby } from "./chartForecastView.js?v=20261214-6";
 import { renderQuizLobbySettings } from "./quiz.js?v=20261214-7";
+import { musicReflexMode, renderMusicReflexLobby } from "./deferredMusicModes.js?v=20261214-8";
 import { renderMathematicsLobbySettings } from "./mathematics.js?v=20261210-9";
 import { renderMarkerLobbySettings } from "./marker.js?v=20261210-9";
 import { renderSequenceLobbySettings } from "./sequence.js?v=20261210-9";
@@ -39,14 +40,14 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261210-9";
 import { renderLiarLobbySettings } from "./liar.js?v=20261213-1";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261213-1";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261213-1";
-import { adSenseBlock } from "./publicPages.js?v=20261214-7";
+import { adSenseBlock } from "./publicPages.js?v=20261214-8";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261213-1";
-import { renderMusicDuelLobbySettings, renderMusicArenaLobbySettings } from "./music.js?v=20261213-3";
-import { renderLyricsLobbySettings } from "./lyrics.js?v=20261213-3";
-import { renderPopularityLobbySettings } from "./popularity.js?v=20261213-3";
-import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261213-3";
+import { renderMusicDuelLobbySettings, renderMusicArenaLobbySettings } from "./music.js?v=20261214-8";
+import { renderLyricsLobbySettings } from "./lyrics.js?v=20261214-8";
+import { renderPopularityLobbySettings } from "./popularity.js?v=20261214-8";
+import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261214-8";
 import { renderBoardLobbySettings } from "./boardGames.js?v=20261214-1";
 import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261213-1";
 
@@ -115,6 +116,7 @@ function settingsHtml(mode, room, isHost, actions) {
   if (mode.id === "dokoncz-tekst") return renderLyricsLobbySettings(room, isHost);
   if (mode.id === "popularnosc-hitow") return renderPopularityLobbySettings(room, isHost);
   if (mode.id === "songspot") return renderSongSpotLobbySettings(room, isHost);
+  if (mode.id === musicReflexMode) return renderMusicReflexLobby(room,isHost);
   if (mode.audience === "board") return renderBoardLobbySettings(room, isHost);
   if (mode.audience === "minecraft") return renderMinecraftLobbySettings(room, isHost);
   if (mode.audience === "pokemon") return renderPokemonLobbySettings(room, isHost);
@@ -224,6 +226,7 @@ function bindRoomSettings(root, actions) {
   root.querySelectorAll("[data-lyrics-setting]").forEach(input => { input.onchange = () => actions.setModeSetting(input.dataset.lyricsSetting, input.type === "checkbox" ? input.checked : input.value); });
   root.querySelectorAll("[data-popularity-setting]").forEach(input => { input.onchange = () => actions.setModeSetting(input.dataset.popularitySetting, input.type === "checkbox" ? input.checked : input.value); });
   root.querySelectorAll("[data-songspot-setting]").forEach(input => { input.onchange = () => actions.setModeSetting(input.dataset.songspotSetting, input.type === "checkbox" ? input.checked : input.value); });
+  root.querySelectorAll("[data-reflex-setting]").forEach(input => { input.onchange=()=>actions.setModeSetting(input.dataset.reflexSetting,input.value); });
   root.querySelectorAll("[data-board-setting]").forEach(input => { input.onchange = () => actions.setModeSetting(input.dataset.boardSetting, input.value); });
   root.querySelectorAll("[data-minecraft-setting]").forEach(input => { input.onchange = () => actions.setModeSetting(input.dataset.minecraftSetting, input.value); });
 }

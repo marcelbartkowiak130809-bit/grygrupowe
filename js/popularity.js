@@ -1,7 +1,7 @@
 import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { inGamePurchaseById } from "./gamePasses.js?v=20261213-1";
 import { Audio } from "./audio.js?v=20261213-3";
-import { musicCatalogForRegion, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261213-3";
+import { musicCatalogForRegion, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261214-8";
 import { popularityViewSnapshots, popularityViewAuditMeta } from "./popularityViewSnapshots.js?v=20260903-audit4";
 import { SPOTIFY_MONTHLY_LISTENERS_AUDIT_DATE, spotifyMonthlyListenerSnapshots } from "./spotifyListenerSnapshots.js?v=20260904-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
@@ -15,7 +15,7 @@ const clamp = (value, min, max, fallback) => {
 const deadline = seconds => Date.now() + Math.max(1, Number(seconds) || 10) * 1000;
 const cleanMetric = value => ["listeners", "artistListeners"].includes(value) ? value : "views";
 const normalizedText = value => String(value || "").trim().toLocaleLowerCase("pl-PL");
-const POPULARITY_SNAPSHOT_DATE = "03.09.2026";
+const POPULARITY_SNAPSHOT_DATES = "03.09 i 14.12.2026";
 const snapshotKey = value => String(value || "").toLocaleLowerCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "").trim();
 const MIN_TRUSTED_VIEW_SNAPSHOT = 1000000;
 const auditedViewsFor = (title, artist) => {
@@ -587,29 +587,31 @@ const basePopularityTracks = snapshotRows.map(([id, title, artist, views, listen
 });
 const existingPopularityKeys = new Set(basePopularityTracks.map(track => normalizedText(`${track.title} ${track.artist}`)));
 const extraGlobalPopularityTracks = musicCatalogForRegion("global")
-  .filter(track => String(track.id || "").startsWith("itunes-") && !existingPopularityKeys.has(normalizedText(`${track.title} ${track.artist}`)))
+  .filter(track => String(track.id || "").startsWith("itunes-") && (!track.decemberChart || track.decemberViews) && !existingPopularityKeys.has(normalizedText(`${track.title} ${track.artist}`)))
   .map((track, index) => ({
     id:`global-pop-${index}`,
     title:track.title,
     artist:track.artist,
     // Pozycje bez audytu pozostają w katalogu dla innych metryk, ale nie są
     // losowane w porównaniu wyświetleń (viewsVerified === false).
-    views:verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)) ?? auditedViewsFor(track.title, track.artist) ?? Math.max(18000000, 1500000000 - index * 9100000),
-    viewsVerified:Number.isFinite(Number(verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)))) || auditedViewsFor(track.title, track.artist) != null,
+    views:track.decemberViews?.count ?? verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)) ?? auditedViewsFor(track.title, track.artist) ?? Math.max(18000000, 1500000000 - index * 9100000),
+    viewsVerified:Boolean(track.decemberViews) || Number.isFinite(Number(verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)))) || auditedViewsFor(track.title, track.artist) != null,
+    decemberChart:track.decemberChart === true,
     listeners:Math.max(900000, 88000000 - index * 470000),
     region:"global",
     query:`${track.title} ${track.artist}`,
     coverUrl:track.coverUrl || "",
     previewUrl:track.previewUrl || "",
   }));
-const extraPolishPopularityTracks = polishMusicCatalog.filter(track => !existingPopularityKeys.has(normalizedText(`${track.title} ${track.artist}`))).map((track, index) => ({
+const extraPolishPopularityTracks = polishMusicCatalog.filter(track => (!track.decemberChart || track.decemberViews) && !existingPopularityKeys.has(normalizedText(`${track.title} ${track.artist}`))).map((track, index) => ({
   id:`polish-pop-${index}`,
   title:track.title,
   artist:track.artist,
   // To tylko fallback dla metryk innych niż wyświetlenia. Niezweryfikowane
   // pozycje są odfiltrowane z trybu wyświetleń.
-  views:verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)) ?? auditedViewsFor(track.title, track.artist) ?? Math.max(12000000, 138000000 - index * 870000),
-  viewsVerified:Number.isFinite(Number(verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)))) || auditedViewsFor(track.title, track.artist) != null,
+  views:track.decemberViews?.count ?? verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)) ?? auditedViewsFor(track.title, track.artist) ?? Math.max(12000000, 138000000 - index * 870000),
+  viewsVerified:Boolean(track.decemberViews) || Number.isFinite(Number(verifiedViewOverrides.get(normalizedText(`${track.title} ${track.artist}`)))) || auditedViewsFor(track.title, track.artist) != null,
+  decemberChart:track.decemberChart === true,
   listeners:Math.max(180000, 4200000 - index * 22000),
   region:"polish",
   query:`${track.title} ${track.artist}`,
@@ -626,6 +628,7 @@ const artistIndex = new Map();
 popularityTracks.forEach(track => {
   splitArtistCredits(track.artist).forEach(artist => {
     const key = normalizedText(artist), artistTrack = artistEntryTrack(track, artist), current = artistIndex.get(key), auditedListeners = Number(spotifyMonthlyListenerSnapshots.get(snapshotKey(artist)));
+    if (track.decemberChart && !Number.isFinite(auditedListeners)) return;
     if (!current) {
       artistIndex.set(key, { id:`artist-${encodeURIComponent(key)}`, artist, listeners:Number.isFinite(auditedListeners) ? auditedListeners : Number(track.listeners) || 0, region:track.region || "global", topTrack:artistTrack });
       return;
@@ -667,7 +670,7 @@ function pairKey(pair) { return array(pair).map(track => track?.id || "").sort()
 function nextPair(usedIds = [], metric = "views", region = "global") {
   const selectedRegion = region === "polish" ? "polish" : "global";
   const metricName = cleanMetric(metric);
-  const pool = (metricName === "artistListeners" ? popularityArtists : popularityTracks).filter(item => (item.region || item.topTrack?.region || "global") === selectedRegion && (metricName !== "views" || item.viewsVerified === true));
+  const pool = (metricName === "artistListeners" ? popularityArtists : popularityTracks).filter(item => (item.region || item.topTrack?.region || "global") === selectedRegion && (metricName === "views" ? item.viewsVerified === true : !item.decemberChart));
   const used = new Set(array(usedIds));
   let available = pool.filter(track => !used.has(track.id));
   if (available.length < 2) available = pool;
@@ -791,7 +794,7 @@ function metricEntity(metric) { return isArtistMetric(metric) ? "artysta" : "pio
 function popularityPoolSize(metric, region = "global") {
   const selectedRegion = region === "polish" ? "polish" : "global";
   const metricName = cleanMetric(metric), pool = isArtistMetric(metric) ? popularityArtists : popularityTracks;
-  return Math.max(2, pool.filter(item => (item.region || item.topTrack?.region || "global") === selectedRegion && (metricName !== "views" || item.viewsVerified === true)).length);
+  return Math.max(2, pool.filter(item => (item.region || item.topTrack?.region || "global") === selectedRegion && (metricName === "views" ? item.viewsVerified === true : !item.decemberChart)).length);
 }
 function popularityItemName(item, metric) { return isArtistMetric(metric) ? item?.artist || "artysta" : item?.title || "piosenka"; }
 function formatPopularityExact(value, metric) {
@@ -806,7 +809,7 @@ function metricQuestion(metric, reversed = false) {
   const question = isArtistMetric(metric) ? "Który artysta ma" : cleanMetric(metric) === "listeners" ? "Która piosenka ma" : "Która piosenka ma";
   return `${question} ${reversed ? "mniej" : "więcej"} ${metricQuantity(metric)}?`;
 }
-function metricSource(metric) { return isArtistMetric(metric) ? `Spotify · miesięczni słuchacze artystów · dane z ${SPOTIFY_MONTHLY_LISTENERS_AUDIT_DATE}` : cleanMetric(metric) === "listeners" ? "Spotify nie publikuje miesięcznych słuchaczy osobno dla piosenek" : `YouTube · oficjalne snapshoty wyświetleń · dane z ${POPULARITY_SNAPSHOT_DATE}`; }
+function metricSource(metric) { return isArtistMetric(metric) ? `Spotify · miesięczni słuchacze artystów · dane z ${SPOTIFY_MONTHLY_LISTENERS_AUDIT_DATE}` : cleanMetric(metric) === "listeners" ? "Spotify nie publikuje miesięcznych słuchaczy osobno dla piosenek" : `YouTube · wyświetlenia · odczyty z ${POPULARITY_SNAPSHOT_DATES}`; }
 function hashColor(value) {
   let hash = 0;
   for (const char of String(value || "")) hash = ((hash << 5) - hash + char.charCodeAt(0)) | 0;

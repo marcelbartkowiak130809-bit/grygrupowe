@@ -9,6 +9,7 @@ import { selenaGomezMusicTracks } from "./selenaGomezMusic.js?v=20260903-1";
 import { chartMusicTracks, chartMusicUpdates } from "./chartMusic.js?v=20261010-2";
 import { artistExpansionTracks } from "./artistExpansionMusic.js?v=20261010-3";
 import { polishClassicMusicTracks } from './polishClassicMusic.js?v=20261012-2';
+import { decemberChartTracks } from './decemberChartMusic.js?v=20261214-8';
 
 export const musicDuelDefaults = { rounds: 5, selectionTime: 30, votingTime: 25, category: "all", region: "global" };
 export const musicArenaDefaults = { rounds: 10, selectionTime: 30, votingTime: 25, category: "all", region: "global" };
@@ -301,7 +302,7 @@ const globalMusicPreviewCatalog = fallbackTrackNames.map(([title, artist], index
   const [coverUrl = "", previewUrl = ""] = fallbackTrackAssets[index] || [];
   return { id:`fallback-${index}`, title, artist, region:"global", coverUrl, previewUrl, externalUrl:`https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}`, provider:"preview" };
 });
-export const musicPreviewCatalog = [...globalMusicPreviewCatalog, ...extendedGlobalMusicTracks, ...extendedGlobalMusicTracks2, ...curatedArtistMusicTracks, ...selenaGomezMusicTracks, ...polishTrackData, ...chartMusicTracks, ...artistExpansionTracks, ...polishClassicMusicTracks].map(track => {
+export const musicPreviewCatalog = [...globalMusicPreviewCatalog, ...extendedGlobalMusicTracks, ...extendedGlobalMusicTracks2, ...curatedArtistMusicTracks, ...selenaGomezMusicTracks, ...polishTrackData, ...chartMusicTracks, ...artistExpansionTracks, ...polishClassicMusicTracks, ...decemberChartTracks].map(track => {
   const item=chartMusicUpdates[track.id]?{...track,...chartMusicUpdates[track.id]}:track;
   return {...item,coverUrl:musicArtworkUrl(item.coverUrl)};
 });

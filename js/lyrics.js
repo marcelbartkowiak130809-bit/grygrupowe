@@ -1,8 +1,8 @@
 import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { isMusicTrackInRegion, musicCategories, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261213-3";
+import { isMusicTrackInRegion, musicCategories, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261214-8";
 import { Audio } from "./audio.js?v=20261213-3";
 
-import { lyricsPreviewSync } from '../content/lyricsPreviewSync.js?v=20261117-10';
+import { lyricsPreviewSync } from '../content/lyricsPreviewSync.js?v=20261214-8';
 import { validLyricsSync, lyricsVisibleWordCount } from './lyricsSync.js?v=20261117-10';
 
 export const lyricsDefaults = { rounds: 5, audioSeconds: 8, answerTime: 30, category: "all", region: "global" };
@@ -155,6 +155,12 @@ const lyricSeeds = [
   ["lyrics-pl-dmuchawce", "polish-102", "Dmuchawce, latawce, wiatr", ["all", "polish", "nostalgia"]],
   ["lyrics-pl-jest-taki-dzien", "polish-103", "Jest taki dzień, bardzo ciepły", ["all", "polish", "christmas"]],
   ["lyrics-pl-baska", "polish-113", "Baśka miała fajny biust", ["all", "polish", "rock", "nostalgia"]],
+  ["lyrics-dec-jingle", "itunes-1358462132", "", ["all","christmas"]],
+  ["lyrics-dec-buble", "itunes-669854831", "", ["all","christmas"]],
+  ["lyrics-dec-dean", "itunes-1440830243", "", ["all","christmas"]],
+  ["lyrics-dec-dzien", "itunes-1062831230", "", ["all","polish","christmas"]],
+  ["lyrics-dec-kulig", "itunes-1066512620", "", ["all","polish","christmas"]],
+  ["lyrics-dec-podsiadlo", "itunes-6839271048", "", ["all","polish","pop","2020s","2026"]],
 ];
 
 // Pary są niezależne od siebie: previousLine jest ostatnią pełną linią,

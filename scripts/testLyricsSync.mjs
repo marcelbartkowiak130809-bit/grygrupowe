@@ -11,7 +11,7 @@ test('lyrics reopens only on its weekly release date; SongSpot remains open',()=
  assert.equal(isModeLocked('songspot',unlockAt-1),false);
 });
 test('only URL-bound audio-aligned excerpts are playable in both regions',()=>{
- assert.equal(lyricsTracks.length,5);assert.ok(lyricsTracks.filter(t=>t.region==='global').length>=2);assert.ok(lyricsTracks.filter(t=>t.region==='polish').length>=2);
+ assert.ok(lyricsTracks.length>=11);assert.ok(lyricsTracks.filter(t=>t.region==='global').length>=5);assert.ok(lyricsTracks.filter(t=>t.region==='polish').length>=5);
  for(const track of lyricsTracks){assert.equal(validLyricsSync(track.previewUrl,track.sync),true);assert.equal(validLyricsSync(track.previewUrl+'?different',track.sync),false);assert.equal(track.previousLine,track.sync.previousLine);assert.equal(track.answer,track.sync.answer);assert.deepEqual(track.contextLines,[track.previousLine]);}
 });
 test('word reveal follows the actual audio clock and can move backwards after seek',()=>{
