@@ -1,5 +1,5 @@
 import { easierFormerMediumQuestions, quizQuestionRows } from "../content/quiz/questions.js?v=20261127-10";
-import { casualWorldQuestionRows } from "../content/quiz/casualWorldQuestions.js?v=20261129-1";
+import { casualWorldQuestionRows } from "../content/quiz/casualWorldQuestions.js?v=20261214-7";
 import { Audio } from "./audio.js?v=20261213-3";
 import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 
