@@ -1,4 +1,4 @@
-import { chartForecastData } from "./chartForecastData.js?v=20261210-8";
+import { chartForecastData } from "./chartForecastData.js?v=20261214-6";
 
 export const chartForecastMode = "dorysuj-wykres";
 export const chartForecastDefaults = { rounds:5, chartTime:45 };

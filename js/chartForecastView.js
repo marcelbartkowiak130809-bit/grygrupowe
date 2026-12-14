@@ -1,6 +1,6 @@
-import { applyChartForecastAction, chartForecastDefaults, chartForecastRanking, chartForecastSeen, chartForecastSettings, chartRoundOptions, chartTimeOptions, createChartForecastGame, currentForecastChart, forecastPlayers } from "./chartForecast.js?v=20261210-8";
+import { applyChartForecastAction, chartForecastDefaults, chartForecastRanking, chartForecastSeen, chartForecastSettings, chartRoundOptions, chartTimeOptions, createChartForecastGame, currentForecastChart, forecastPlayers } from "./chartForecast.js?v=20261214-6";
 import { chartNumber, drawForecastSegment, forecastPointer, paintForecastChart } from "./chartForecastCanvas.js?v=20261121-17";
-import { chartForecastData } from "./chartForecastData.js?v=20261210-8";
+import { chartForecastData } from "./chartForecastData.js?v=20261214-6";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
@@ -105,6 +105,7 @@ function chartStage(chart,{editable=false,caption=false}={}) {
   return `<div class="chart-stage">
     ${caption?`<h2>${escapeHtml(chart.title)}</h2>`:""}
     <p class="chart-unit">${escapeHtml(chart.unit)}</p>
+    ${chart.context? `<p class="chart-context">${escapeHtml(chart.context)}</p>` : ""}
     <canvas class="chart-canvas" ${editable?'tabindex="0" aria-label="Wykres. Przeciągnij od punktu startu albo użyj strzałek, aby ustawiać punkty." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"':'role="img" aria-label="Wykres danych i prognoz"'}></canvas>
   </div>`;
 }
