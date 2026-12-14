@@ -1,6 +1,6 @@
 import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { Effects } from "./effects.js?v=20261213-3";
-import { extraTruthQuestions } from "./closestTruthQuestions.js?v=20261214-3";
+import { extraTruthQuestions } from "./closestTruthQuestions.js?v=20261214-5";
 
 export const closestTruthRevealMs = 10000;
 
