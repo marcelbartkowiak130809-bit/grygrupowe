@@ -20,35 +20,14 @@ function unlockedModeChanges(now = Date.now()) {
 function buildChangelogEntries(now = Date.now()) {
   return [
     {
-      version: "v5.15.170",
-      date: "2026-12-13",
-      title: "Fortuna Miejska",
-      changes: ["Nowa plansza 3D, wymiana posesji z dopłatą, projekty w kompletnych dzielnicach i dziennik partii."],
-    },
-    {
-      version: "v5.15.166",
-      date: "2026-12-13",
-      title: "Nowe sprawy w Mgle nad Brzegiem",
-      changes: ["Solo: trzy sprawy zabójstw, trzy zaginięcia, dodatkowe pomieszczenia i rozmowy. Porównuj niezależne źródła i złóż raport dopasowany do sprawy."],
-    },
-    {
-      version: "v5.15.165",
-      date: "2026-12-13",
-      title: "Mgła nad Brzegiem",
-      changes: ["Przeszukuj portowe miasto, rozmawiaj z podejrzanymi i weryfikuj alibi. Śledztwo jest dostępne solo oraz w pokojach współpracy w wersji beta."],
-    },
-    {
-      version: "v5.15.164",
-      date: "2026-12-10",
-      title: "Studio Haseł",
-      changes: ["Zakręć tarczą w studiu, wybieraj litery i odgadnij hasło przed innymi. W puli jest 100 polskich haseł z 10 kategorii."],
-    },
-    {
-      version: "v5.15.163",
-      date: "2026-12-10",
-      title: "Dzielnice 3D",
+      version: "v5.15.177",
+      date: "2026-12-14",
+      title: "Nowe gry i wspólna rozgrywka",
       changes: [
-        "Kupuj działki, licytuj z rywalami i rozwijaj posesje na animowanej planszy 3D. Zagraj w 2–4 osoby lub dodaj boty.",
+        "Fortuna Miejska. Kupuj i licytuj działki na planszy 3D, wymieniaj posesje i realizuj projekty w kompletnych dzielnicach. Zagraj w 2–4 osoby lub dodaj boty.",
+        "Mgła nad Brzegiem. Rozwiąż jedną z sześciu spraw zabójstw i zaginięć w trybie solo. Na klikalnej mapie wybierasz miejsca, w pokojach szukasz dowodów, a zeznania porównujesz z dokumentami. Dostępne są też pokoje współpracy w wersji beta.",
+        "Studio Haseł. Zakręć tarczą, odsłaniaj litery i rozwiąż hasło przed rywalami. W puli jest 100 polskich haseł z 10 kategorii.",
+        "Znajomi. Poprawiono synchronizację zaproszeń, dodano filtr online i szybkie dołączanie do otwartych lobby znajomych.",
       ],
     },
     {

@@ -1,6 +1,6 @@
 import { accountModal, authModal } from "./auth.js?v=20261210-9";
 import { Audio } from "./audio.js?v=20261213-3";
-import { changelogEntries, latestChangelog } from "./changelog.js?v=20261213-6";
+import { changelogEntries, latestChangelog } from "./changelog.js?v=20261214-2";
 import {claimSoloReward} from './soloRewards.js?v=20261117-10';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js?v=20261213-3";
