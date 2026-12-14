@@ -30,7 +30,8 @@ test("replays prioritise products the room has never seen, even with one selecte
   assert.deepEqual(history,first.itemIds);
   const replay=createPriceGuessGame(players,{...settings,priceSeenItems:history},0);
   const fresh=available.filter(id=>!history.includes(id));
-  assert.deepEqual(new Set(replay.itemIds.slice(0,fresh.length)),new Set(fresh));
+  const freshDraws=replay.itemIds.slice(0,Math.min(fresh.length,replay.itemIds.length));
+  assert.ok(freshDraws.every(id=>fresh.includes(id)));
   assert.equal(new Set(replay.itemIds).size,20);
 });
 

@@ -1,4 +1,4 @@
-import { priceGuessItems } from "./priceGuessData.js?v=20261210-7";
+import { priceGuessItems } from "./priceGuessData.js?v=20261214-4";
 
 export const priceGuessMode = "zgadnij-cene";
 export const priceGuessCategories = {
@@ -29,6 +29,8 @@ export const priceGuessCategories = {
   storage:{name:"Pojemniki i organizacja",symbol:"📦"},
   office:{name:"Akcesoria na biurko",symbol:"🗂️"},
   lighting:{name:"Lampy i oświetlenie",symbol:"💡"},
+  tools:{name:"Narzędzia i majsterkowanie",symbol:"🛠️"},
+  garden:{name:"Ogród i balkon",symbol:"🪴"},
 };
 export const priceGuessDefaults = {rounds:8,priceSeconds:30};
 export const priceGuessRoundOptions = [3,5,8,10,12,15,20];
