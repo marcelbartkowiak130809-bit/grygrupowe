@@ -11,7 +11,7 @@ import { MostLikelyEngine } from "./mostLikely.js?v=20261213-3";
 import { FriendshipTestEngine } from "./friendshipTest.js?v=20261213-3";
 import { PoisonCandyEngine } from "./poisonCandy.js?v=20261213-3";
 import { BombEngine, bombCategories } from "./bomb.js?v=20261213-3";
-import { ClosestTruthEngine } from "./closestTruth.js?v=20261213-3";
+import { closestTruthBotGuess, ClosestTruthEngine } from "./closestTruth.js?v=20261214-3";
 import { applyPriceGuessAction, currentPriceGuessItem, priceGuessBotAnswer, priceGuessHasAnswer, priceGuessMode } from "./priceGuess.js?v=20261210-7";
 import { applyCountryGuessAction, countryGuessMode, currentCountry } from "./countryGuess.js?v=20261210-9";
 import { applyChartForecastAction, chartForecastMode, currentForecastChart } from "./chartForecast.js?v=20261210-8";
@@ -202,7 +202,6 @@ const familyAnswer = game => {
   const revealed = new Set(array(game?.revealed));
   return array(question?.answers).find((item, index) => !revealed.has(index))?.[0] || array(question?.answers)[0]?.[0] || "jabłko";
 };
-const numberAnswer = game => Number(game?.target ?? game?.correctAnswer ?? game?.answer ?? game?.value ?? 50) || 50;
 const uniqueAnswerPool = ["pies", "kot", "słoń", "samolot", "telefon", "plecak", "pizza", "morze", "las", "rower", "książka", "czekolada", "parasol", "film", "muzyka", "hotel", "kawa", "lody", "zamek", "rakieta", "góry", "piłka", "aparat", "kurtka"];
 function uniqueAnswerBot(game, room, bot) {
   const used = new Set(Object.values(game?.answers || {}).map(value => String(value).trim().toLocaleLowerCase("pl-PL")));
@@ -476,9 +475,7 @@ function timeoutMutation(room, game, bot) {
     case "test-znajomosci": return g => FriendshipTestEngine.timeout(g, players, settings);
     case "zatruty-cukierek": return g => g.phase === "poisoning" ? PoisonCandyEngine.timeoutPoisoning(g, players, settings) : null;
     case "bomba": return g => BombEngine.timeout(g, "", players, settings, guard(game));
-    case "najblizej-prawdy": return g => {
-      players.forEach(uid => { if (!(uid in object(g.answers))) ClosestTruthEngine.answer(g, uid, numberAnswer(g), players, settings); });
-    };
+    case "najblizej-prawdy": return null;
     case "ranking": return g => {
       players.forEach(uid => { if (!(uid in object(g.submissions))) RankingEngine.submit(g, uid, orderAnswer(g), players, settings); });
     };
@@ -635,7 +632,10 @@ export function botMutation(room) {
         if (game.phase === "answering" && orderUid(game, ["order"]) === bot) return g => BombEngine.answer(g, bot, bombAnswer(g), players, settings);
         break;
       case "najblizej-prawdy":
-        if (game.phase === "answering" && isMissing(game.answers, bot)) return g => ClosestTruthEngine.answer(g, bot, correct() ? numberAnswer(g) : numberAnswer(g) + 17, players, settings);
+        if (game.phase === "answering" && isMissing(game.answers, bot)) {
+          const guess = closestTruthBotGuess(game.question, botDifficulty(room, bot).id);
+          if (guess !== null) return g => ClosestTruthEngine.answer(g, bot, guess, players, settings);
+        }
         break;
       case countryGuessMode:
         if (bot && game.phase==="country-guess" && currentCountry(game) && serverNow()<game.phaseEndsAt) {

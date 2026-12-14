@@ -22,7 +22,7 @@ import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=2026121
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadOutgoingFriendRequests, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, publishFriendIdentity, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncFriendRoster, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261213-11";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261213-11";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261213-5";
-import { gamesList, getGameMode } from "./games.js?v=20261214-1";
+import { gamesList, getGameMode } from "./games.js?v=20261214-3";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261213-1";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261213-11";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261213-11";
@@ -35,7 +35,7 @@ import { createMostLikelyGame, MostLikelyEngine, stopMostLikelyTimer } from "./m
 import { createFriendshipTestGame, FriendshipTestEngine, stopFriendshipTimer } from "./friendshipTest.js?v=20261213-3";
 import { createPoisonCandyGame, PoisonCandyEngine, sanitizePoisonCandySettings, stopPoisonCandyTimer } from "./poisonCandy.js?v=20261213-3";
 import { createBombGame, BombEngine, sanitizeBombSettings, stopBombTimer } from "./bomb.js?v=20261213-3";
-import { createClosestTruthGame, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261213-3";
+import { createClosestTruthGame, closestTruthRevealMs, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261214-3";
 import { applyPriceGuessAction, createPriceGuessGame, priceGuessMode, priceGuessSeenItems, priceGuessSettings } from "./priceGuess.js?v=20261210-7";
 import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261213-11";
 import { applyCountryGuessAction, countryGuessMode, countryGuessSettings, createCountryGuessGame } from "./countryGuess.js?v=20261210-9";
@@ -79,21 +79,21 @@ import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderB
 import { harborMode } from "./harborMystery.js?v=20261214-1";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261213-1";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261214-1";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261214-1";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261214-3";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261214-3";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261214-1";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261214-3";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261213-5";
-import { playerMini, renderRoom } from "./room.js?v=20261214-1";
+import { playerMini, renderRoom } from "./room.js?v=20261214-3";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261213-1";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261210-9";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261210-9";
 import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261210-9";
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261213-11";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261214-1";
+import { scheduleBot } from "./botController.js?v=20261214-3";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261213-1";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261210-9";
 import { potionPackById } from "./potionPacks.js?v=20261210-9";
@@ -3499,7 +3499,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
       return applyPriceGuessAction(game,state.currentUser,kind,value,room.players,serverNow());
     },{quietRejected:kind==="timeout",sound:kind==="guess"?"submit":undefined});
   },
-  closestTruthNext(){const room=activeRoom();if(closeLonelyFinishedRoom(room,{notify:true}))return;return mutateRoomGame((game,current)=>ClosestTruthEngine.nextRound(game,current.players,current.settings),{sound:"turn"});},
+  closestTruthNext(){const room=activeRoom();if(closeLonelyFinishedRoom(room,{notify:true}))return;return mutateRoomGame((game,current)=>ClosestTruthEngine.nextRound(game,current.players,current.settings),{sound:"turn",after:settleClosestTruthResult});},
   rankingSubmit(order){return mutateRoomGame((game,room)=>RankingEngine.submit(game,state.currentUser,order,room.players,room.settings),{sound:"submit",after:settleRankingResult});},
   rankingNext(){const room=activeRoom();if(closeLonelyFinishedRoom(room,{notify:true}))return;return mutateRoomGame((game,current)=>RankingEngine.nextRound(game,current.players,current.settings),{sound:"turn"});},
   fiveSecondsAdvance(expected={}){return mutateRoomGame((game,room)=>FiveSecondsEngine.advance(game,room.players,room.settings,expected),{sound:"turn"});},
@@ -4085,7 +4085,7 @@ const roundAdvanceControls = {
   "inne-pytanie": { selector: "#other-next", action: "otherNext" },
   "kto-najpredzej": { selector: "#most-next", action: "mostLikelyNext" },
   bomba: { selector: "#bomb-next-round", action: "bombNextRound" },
-  "najblizej-prawdy": { selector: "#truth-next-round", action: "closestTruthNext" },
+  "najblizej-prawdy": { selector: "#truth-next-round", action: "closestTruthNext", delay:closestTruthRevealMs },
   ranking: { selector: "#ranking-next-round", action: "rankingNext" },
   zegar: { selector: "#clock-next-round", action: "clockNextRound", delay: 5000 },
   wavelength: { selector: "#wavelength-next", action: "wavelengthNext" },
@@ -4127,7 +4127,8 @@ function setupRoundAdvance(view, room, actions) {
   const storedDeadline = Number(roundAdvanceDeadlines.get(key) || 0);
   const isProve = room.gameMode === "udowodnij";
   const now = isProve ? serverNow : Date.now;
-  const sharedDeadline = isProve ? game.result?.revealEndsAt : isHangman ? Number(game.phaseEndsAt) : null;
+  const sharedDeadline = isProve ? game.result?.revealEndsAt : isHangman ? Number(game.phaseEndsAt)
+    : room.gameMode === "najblizej-prawdy" && game.revealedAt ? Number(game.revealedAt) + delay : null;
   const deadline = sharedDeadline || roundAdvanceDeadline(room.gameMode === "popularnosc-hitow" ? game : {}, storedDeadline, delay, now());
   roundAdvanceDeadlines.set(key, deadline);
   let notice = view.querySelector("[data-prove-round-clock]");

@@ -1,39 +1,41 @@
 import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { Effects } from "./effects.js?v=20261213-3";
+import { extraTruthQuestions } from "./closestTruthQuestions.js?v=20261214-3";
+
+export const closestTruthRevealMs = 10000;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || min));
 const arrayOrEmpty = value => Array.isArray(value) ? value : [];
 const objectOrEmpty = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
-const shuffle = items => [...items].sort(() => Math.random() - .5);
 
 export const closestTruthCategories = [
   { id:"geography", name:"Geografia", questions:[
-    { text:"Ile kilometrow ma Wisla?", answer:1047, unit:"km" },
-    { text:"Ile panstw jest w Europie?", answer:44, unit:"panstw" },
+    { text:"Ile kilometrów wynosi długość Wisły w przybliżeniu?", answer:1047, unit:"km" },
+    { text:"Ile państw liczy Europa według klasyfikacji statystycznej ONZ?", answer:44, unit:"panstw" },
     { text:"Ile kilometrow ma rownik Ziemi?", answer:40075, unit:"km" },
     { text:"Ile metrow wysokosci ma Mount Everest?", answer:8849, unit:"m" },
     { text:"Ile wojewodztw ma Polska?", answer:16, unit:"" },
     { text:"Ile kilometrow ma Nil?", answer:6650, unit:"km" },
     { text:"Ile panstw graniczy z Polska?", answer:7, unit:"panstw" },
-    { text:"Ile metrow glebokosci ma Row Marianski?", answer:10984, unit:"m" },
+    { text:"Ile metrów pod poziomem morza znajduje się w przybliżeniu Głębia Challengera w Rowie Mariańskim?", answer:10984, unit:"m" },
     { text:"Ile kilometrow ma Amazonka?", answer:6400, unit:"km" },
     { text:"Ile kilometrow ma Dunaj?", answer:2850, unit:"km" },
     { text:"Ile metrow wysokosci ma Rysy?", answer:2499, unit:"m" },
     { text:"Ile panstw jest w Unii Europejskiej?", answer:27, unit:"panstw" },
-    { text:"Ile kilometrow kwadratowych ma Polska?", answer:312696, unit:"km2" },
+    { text:"Ile kilometrow kwadratowych ma Polska?", answer:312696, unit:"km²" },
     { text:"Ile oceanow jest na Ziemi?", answer:5, unit:"" },
     { text:"Ile kontynentow najczesciej wyroznia sie na Ziemi?", answer:7, unit:"" },
     { text:"Ile kilometrow ma granica Polski?", answer:3511, unit:"km" },
-    { text:"Ile metrow wysokosci ma Mont Blanc?", answer:4809, unit:"m" },
+    { text:"Ile metrów n.p.m. ma w przybliżeniu szczyt Mont Blanc?", answer:4809, unit:"m" },
     { text:"Ile kilometrow ma rzeka Odra?", answer:854, unit:"km" },
     { text:"Ile panstw lezy w Ameryce Poludniowej?", answer:12, unit:"panstw" },
-    { text:"Ile kilometrow kwadratowych ma Sahara?", answer:9200000, unit:"km2" },
+    { text:"Ile kilometrow kwadratowych ma Sahara?", answer:9200000, unit:"km²" },
     { text:"Ile metrow ponizej poziomu morza lezy powierzchnia Morza Martwego?", answer:430, unit:"m" },
     { text:"Ile kilometrow ma Wielki Mur Chinski wedlug najczestszych szacunkow?", answer:21196, unit:"km" },
     { text:"Ile osob miesci Tauron Arena Krakow podczas duzego koncertu?", answer:22000, unit:"osob" },
     { text:"Ile odcinkow ma serial Simpsonowie?", answer:780, unit:"odcinkow" },
   ] },
-  { id:"animals", name:"Zwierzeta", questions:[
+  { id:"animals", name:"Zwierzęta", questions:[
     { text:"Ile kilogramow wazy dorosly slon afrykanski?", answer:6000, unit:"kg" },
     { text:"Ile lat moze zyc zolw olbrzymi?", answer:150, unit:"lat" },
     { text:"Ile kilometrow na godzine potrafi biec gepard?", answer:110, unit:"km/h" },
@@ -65,7 +67,7 @@ export const closestTruthCategories = [
     { text:"Ile naturalnych ksiezycow ma Mars?", answer:2, unit:"" },
     { text:"Ile kilometrow srednicy ma Ksiezyc?", answer:3474, unit:"km" },
     { text:"Ile lat swietlnych od Ziemi jest Proxima Centauri?", answer:4.24, unit:"lat sw." },
-    { text:"Ile stopni Celsjusza ma srednia temperatura powierzchni Wenus?", answer:464, unit:"C" },
+    { text:"Ile stopni Celsjusza ma srednia temperatura powierzchni Wenus?", answer:464, unit:"°C" },
     { text:"Ile naturalnych ksiezycow ma Ziemia?", answer:1, unit:"" },
     { text:"Ile godzin trwa doba na Ziemi?", answer:24, unit:"h" },
     { text:"Ile ziemskich dni trwa rok na Wenus?", answer:225, unit:"dni" },
@@ -82,14 +84,14 @@ export const closestTruthCategories = [
     { text:"Ile razy czlowiek ladowal na Ksiezycu w misjach Apollo?", answer:6, unit:"razy" },
   ] },
   { id:"history", name:"Historia", questions:[
-    { text:"W ktorym roku odbyl sie chrzest Polski?", answer:966, unit:"rok" },
+    { text:"W którym roku według tradycji odbył się chrzest Polski?", answer:966, unit:"rok" },
     { text:"W ktorym roku wybuchla II wojna swiatowa?", answer:1939, unit:"rok" },
     { text:"Ile lat trwala I wojna swiatowa?", answer:4, unit:"lata" },
     { text:"W ktorym roku czlowiek pierwszy raz stanal na Ksiezycu?", answer:1969, unit:"rok" },
     { text:"W ktorym roku upadl mur berlinski?", answer:1989, unit:"rok" },
     { text:"Ile lat trwala wojna stuletnia?", answer:116, unit:"lat" },
     { text:"W ktorym roku Polska weszla do Unii Europejskiej?", answer:2004, unit:"rok" },
-    { text:"W ktorym roku zakonczyl sie rozbior Polski numer trzy?", answer:1795, unit:"rok" },
+    { text:"W którym roku dokonano trzeciego rozbioru Polski?", answer:1795, unit:"rok" },
     { text:"W ktorym roku wybuchla I wojna swiatowa?", answer:1914, unit:"rok" },
     { text:"W ktorym roku zakonczyla sie II wojna swiatowa w Europie?", answer:1945, unit:"rok" },
     { text:"W ktorym roku podpisano Konstytucje 3 maja?", answer:1791, unit:"rok" },
@@ -134,7 +136,7 @@ export const closestTruthCategories = [
     { text:"Ile bitow ma jeden bajt?", answer:8, unit:"bitow" },
     { text:"Ile znakow ma standardowy kod koloru HEX bez znaku #?", answer:6, unit:"znakow" },
     { text:"W ktorym roku powstal YouTube?", answer:2005, unit:"rok" },
-    { text:"Ile megabajtow ma jeden gigabajt w zapisie binarnym?", answer:1024, unit:"MB" },
+    { text:"Ile mebibajtów ma jeden gibibajt (GiB)?", answer:1024, unit:"MiB" },
     { text:"Ile klawiszy ma standardowa pelna klawiatura PC?", answer:104, unit:"klawisze" },
     { text:"W ktorym roku wystartowal system Android?", answer:2008, unit:"rok" },
     { text:"Ile pikseli szerokosci ma obraz Full HD?", answer:1920, unit:"px" },
@@ -144,9 +146,9 @@ export const closestTruthCategories = [
     { text:"W ktorym roku powstal Facebook?", answer:2004, unit:"rok" },
     { text:"W ktorym roku wystartowal Instagram?", answer:2010, unit:"rok" },
     { text:"W ktorym roku powstal TikTok jako aplikacja Douyin?", answer:2016, unit:"rok" },
-    { text:"Ile znakow ma adres IPv4 w bitach?", answer:32, unit:"bity" },
+    { text:"Z ilu bitów składa się adres IPv4?", answer:32, unit:"bity" },
     { text:"Ile bitow ma adres IPv6?", answer:128, unit:"bitow" },
-    { text:"Ile bajtow ma kilobajt w zapisie binarnym?", answer:1024, unit:"B" },
+    { text:"Ile bajtów ma kibibajt (KiB)?", answer:1024, unit:"B" },
     { text:"Ile hercow ma standardowy odswiezacz ekranu 60 Hz?", answer:60, unit:"Hz" },
     { text:"W ktorym roku zaprezentowano pierwszy komputer Macintosh?", answer:1984, unit:"rok" },
     { text:"W ktorym roku wydano Windows 95?", answer:1995, unit:"rok" },
@@ -160,12 +162,12 @@ export const closestTruthCategories = [
     { text:"Ile diamentow potrzeba do zrobienia diamentowego kilofa?", answer:3, unit:"diamenty" },
     { text:"Ile desek powstaje z jednego bloku drewna?", answer:4, unit:"deski" },
     { text:"Ile kratek ma crafting table?", answer:9, unit:"kratek" },
-    { text:"Ile serc ma gracz z pelnym zdrowiem?", answer:10, unit:"serc" },
-    { text:"Ile punktow zdrowia ma gracz z pelnym zdrowiem?", answer:20, unit:"HP" },
+    { text:"Ile pełnych serc pokazuje pasek zdrowia gracza w trybie Survival w Minecrafcie, bez dodatkowych efektów?", answer:10, unit:"serc" },
+    { text:"Ile punktów zdrowia odpowiada pełnemu paskowi 10 serc w standardowym Minecraft Survival?", answer:20, unit:"HP" },
     { text:"Ile blokow zelaza potrzeba do zbudowania zelaznego golema?", answer:4, unit:"bloki" },
     { text:"Ile sztabek zelaza potrzeba do zrobienia wiadra?", answer:3, unit:"sztabki" },
     { text:"Ile oczu Endera potrzeba maksymalnie do uzupelnienia portalu do Endu?", answer:12, unit:"oczu" },
-    { text:"Ile blokow wysokosci ma standardowy Nether portal bez naroznikow?", answer:5, unit:"blokow" },
+    { text:"Ile bloków wysokości ma zewnętrzna rama najmniejszego portalu do Netheru w Minecrafcie?", answer:5, unit:"blokow" },
     { text:"Ile roznych mobow wystepuje obecnie w Minecraft?", answer:85, unit:"mobow" },
   ] },
   { id:"roblox", name:"Roblox", questions:[
@@ -182,12 +184,12 @@ export const closestTruthCategories = [
   ] },
   { id:"fortnite", name:"Fortnite", questions:[
     { text:"W ktorym roku wystartowal Fortnite Battle Royale?", answer:2017, unit:"rok" },
-    { text:"Ilu graczy startuje w klasycznym solo Battle Royale?", answer:100, unit:"graczy" },
+    { text:"Ilu graczy może zacząć klasyczny mecz solo w Fortnite Battle Royale?", answer:100, unit:"graczy" },
     { text:"Ile osob liczy standardowy squad w Fortnite?", answer:4, unit:"osoby" },
     { text:"Ile osob liczy duet w Fortnite?", answer:2, unit:"osoby" },
-    { text:"Ile paskow tarczy daje pelna tarcza w Fortnite?", answer:100, unit:"pkt" },
-    { text:"Ile punktow zdrowia ma gracz bez tarczy?", answer:100, unit:"HP" },
-    { text:"Ile slotow na bronie i przedmioty ma standardowy ekwipunek gracza?", answer:5, unit:"slotow" },
+    { text:"Ile punktów zwykłej tarczy może mieć gracz w standardowym Fortnite Battle Royale?", answer:100, unit:"pkt" },
+    { text:"Ile punktów zdrowia ma gracz z pełnym życiem w standardowym Fortnite Battle Royale, pomijając tarczę?", answer:100, unit:"HP" },
+    { text:"Ile slotów na broń i przedmioty ma standardowy ekwipunek w Fortnite Battle Royale?", answer:5, unit:"slotow" },
     { text:"Ile materialow maksymalnie jednego typu mozna bylo miec w wielu klasycznych trybach budowania?", answer:999, unit:"materialow" },
     { text:"Ile liter ma slowo Fortnite?", answer:8, unit:"liter" },
     { text:"Ile podstawowych typow materialow budowlanych jest w Fortnite?", answer:3, unit:"typy" },
@@ -230,9 +232,9 @@ export const closestTruthCategories = [
     { text:"Ile sekund ma klasyczny krotki filmik Vine?", answer:6, unit:"s" },
     { text:"Ile bitow ma adres IPv4?", answer:32, unit:"bity" },
     { text:"Ile bitow ma adres IPv6?", answer:128, unit:"bitow" },
-    { text:"Ile bajtow ma kilobajt w zapisie binarnym?", answer:1024, unit:"B" },
+    { text:"Ile bajtów ma kibibajt (KiB)?", answer:1024, unit:"B" },
   ] },
-  { id:"daily-life", name:"Zycie codzienne", questions:[
+  { id:"daily-life", name:"Życie codzienne", questions:[
     { text:"Ile minut ma doba?", answer:1440, unit:"min" },
     { text:"Ile sekund ma godzina?", answer:3600, unit:"s" },
     { text:"Ile dni ma zwykly rok?", answer:365, unit:"dni" },
@@ -244,7 +246,7 @@ export const closestTruthCategories = [
     { text:"Ile gramow ma kilogram?", answer:1000, unit:"g" },
     { text:"Ile mililitrow ma litr?", answer:1000, unit:"ml" },
   ] },
-  { id:"school", name:"Szkola", questions:[
+  { id:"school", name:"Szkoła", questions:[
     { text:"Ile minut trwa typowa lekcja w polskiej szkole?", answer:45, unit:"min" },
     { text:"Ile klas ma szkola podstawowa w Polsce?", answer:8, unit:"klas" },
     { text:"Ile lat trwa zwykle liceum ogolnoksztalcace?", answer:4, unit:"lata" },
@@ -283,11 +285,11 @@ export const closestTruthCategories = [
   { id:"science", name:"Nauka", questions:[
     { text:"Ile litrow krwi krazy w ciele doroslego czlowieka?", answer:5, unit:"l" },
     { text:"Ile kilometrow ma najdluzsza znana jaskinia swiata?", answer:680, unit:"km" },
-    { text:"Ile ton moze wazyc dorosly tyranozaur wedlug szacunkow?", answer:9000, unit:"kg" },
+    { text:"Ile ton ważył w przybliżeniu okaz tyranozaura Scotty według opublikowanych szacunków?", answer:8.9, unit:"t" },
     { text:"Ile lat ma najstarsze znane drzewo klonalne?", answer:9550, unit:"lat" },
     { text:"Ile procent powierzchni Ziemi pokrywaja oceany?", answer:71, unit:"%" },
-    { text:"Ile kilometrow ma najglebsza znana kopalnia na swiecie?", answer:4, unit:"km" },
-    { text:"Ile stopni Celsjusza ma temperatura blysku pioruna?", answer:30000, unit:"C" },
+    { text:"Na jaką głębokość pod ziemię sięga w przybliżeniu południowoafrykańska kopalnia Mponeng?", answer:4, unit:"km" },
+    { text:"Ile stopni Celsjusza ma temperatura blysku pioruna?", answer:30000, unit:"°C" },
     { text:"Ile kilogramow wody moze jednorazowo wypic wielblad?", answer:135, unit:"kg" },
     { text:"Ile metrow moze miec najwiekszy znany kalmar?", answer:13, unit:"m" },
     { text:"Ile lat trwala najdluzsza opisana erupcja wulkanu?", answer:200, unit:"lat" },
@@ -297,20 +299,20 @@ export const closestTruthCategories = [
     { text:"Ile litrow wody moze przefiltrowac dorosla ostryga w ciagu dnia?", answer:190, unit:"l" },
     { text:"Ile metrow ma najwiekszy znany koralowiec?", answer:500, unit:"m" },
   ] },
-  { id:"travel", name:"Podroze", questions:[
+  { id:"travel", name:"Podróże", questions:[
     { text:"Ile kilometrow ma trasa kolei transsyberyjskiej?", answer:9289, unit:"km" },
     { text:"Ile metrow pod ziemia znajduje sie najglebsza stacja metra?", answer:105, unit:"m" },
     { text:"Ile kilometrow ma najdluzszy most drogowy na swiecie?", answer:164, unit:"km" },
     { text:"Ile osob rocznie odwiedza Paryz w przyblizeniu?", answer:38000000, unit:"osob" },
     { text:"Ile kilometrow ma obwodnica wyspy Islandia?", answer:1332, unit:"km" },
-    { text:"Ile schodow prowadzi na szczyt wiezy Eiffla dostepny dla turystow?", answer:1665, unit:"schodow" },
+    { text:"Ile schodów liczy trasa dostępna zwiedzającym od podstawy wieży Eiffla do drugiego piętra?", answer:674, unit:"schodow" },
     { text:"Ile metrow ma najwyzszy wodospad swiata?", answer:979, unit:"m" },
     { text:"Ile kilometrow ma najdluzszy tunel kolejowy?", answer:57, unit:"km" },
     { text:"Ile wysp obejmuje archipelag Filipin?", answer:7640, unit:"wysp" },
     { text:"Ile kilometrow ma najdluzsza linia brzegowa Kanady?", answer:202000, unit:"km" },
     { text:"Ile metrow ma najwyzszy budynek w Dubaju?", answer:828, unit:"m" },
     { text:"Ile kilometrow ma trasa maratonu na Wielkim Murze?", answer:42, unit:"km" },
-    { text:"Ile osob miesci najwiekszy pasazerski samolot?", answer:853, unit:"osob" },
+    { text:"Ilu pasażerów może zabrać Airbus A380 w certyfikowanej konfiguracji o maksymalnej liczbie miejsc?", answer:853, unit:"osob" },
     { text:"Ile kilometrow wynosi najdluzszy lot rejsowy bez miedzyladowania?", answer:19500, unit:"km" },
     { text:"Ile metrow ma najwyzszy posag na swiecie?", answer:182, unit:"m" },
   ] },
@@ -363,6 +365,7 @@ const rejectedQuestionPatterns = [
 
 for (const category of closestTruthCategories) {
   category.questions = category.questions.filter(question => !rejectedQuestionPatterns.some(pattern => pattern.test(question.text)));
+  category.questions.push(...(extraTruthQuestions[category.id] || []).map(([text,answer,unit]) => ({text,answer,unit})));
 }
 
 export const closestTruthDefaults = {
@@ -372,6 +375,9 @@ export const closestTruthDefaults = {
 };
 
 const categoryMap = Object.fromEntries(closestTruthCategories.map(category => [category.id, category]));
+const retiredQuestions = /licz.*obecnie|roznych mobow wystepuje obecnie|odcinkow ma serial Simpsonowie|odwiedza rocznie|wydobywa sie w Polsce rocznie|najstarszy dab|najdluzsza trasa rowerowa|najdluzszy tunel drogowy|Ile litrow wody miesci Zalew|najdluzsza oficjalnie wydana|najdluzszego mixtape|najwieksz.*(?:orkiestra|koncert online)|najdluzsza transmisja|chorzystycznym|najdluzszy album|najdluzszy most drogowy|linia brzegowa Kanady|Ile kilometrow ma Tatry|najdluzszy lot rejsowy|odswiezacz ekranu 60 Hz/i;
+const playable = (question,id) => !retiredQuestions.test(question.text) &&
+  !(id==="internet" && /YouTube|Instagram|Facebook|IPv[46]|HE[Xx]|kibibajt/.test(question.text));
 const minCategories = 3;
 
 export function sanitizeClosestTruthSettings(raw = {}) {
@@ -389,7 +395,8 @@ export function sanitizeClosestTruthSettings(raw = {}) {
 function questionPool(settings, used = []) {
   const blocked = new Set(arrayOrEmpty(used));
   const selected = sanitizeClosestTruthSettings(settings).categories;
-  const pool = selected.flatMap(id => (categoryMap[id]?.questions || []).map((question, index) => ({ ...question, id:`${id}:${index}`, categoryId:id, categoryName:categoryMap[id].name })));
+  const pool = selected.flatMap(id => (categoryMap[id]?.questions || []).map((question, index) => ({ ...question, id:`${id}:${index}`, categoryId:id, categoryName:categoryMap[id].name })))
+    .filter(question => playable(question,question.categoryId));
   const fresh = pool.filter(question => !blocked.has(question.id));
   return fresh.length ? fresh : pool;
 }
@@ -457,10 +464,27 @@ function finishRound(game, players, settings) {
   game.phase = "roundResult";
   game.revealedAt = Date.now();
   const maxScore = Math.max(0, ...Object.values(game.scores || {}).map(Number));
-  if (Number(game.round) >= Number(settings.rounds) || maxScore >= Number(settings.targetScore)) {
-    game.phase = "gameSummary";
-    game.result = { gameOver:true };
+  game.result = { gameOver:Number(game.round) >= Number(settings.rounds) || maxScore >= Number(settings.targetScore) };
+}
+
+export function closestTruthBotGuess(question, level, random = Math.random) {
+  const answer = Number(question?.answer);
+  if (!Number.isFinite(answer)) return null;
+  const accuracy = { easy:.8, normal:.47, hard:.24, expert:.11 }[level] ?? .47;
+  const offset = (random() + random() - 1) * accuracy;
+  const year = ["rok","p.n.e."].includes(question.unit);
+  if (year) {
+    const spread = question.unit === "p.n.e." ? 260 : Math.min(320,Math.max(24,(2030-answer)*.45));
+    const estimate = answer + offset*spread;
+    const step = Math.abs(offset) > .3 ? 10 : 1;
+    return Math.max(1,Math.min(question.unit==="rok"?2030:10000,Math.round(estimate/step)*step));
   }
+  const estimate = answer + offset*Math.max(3,Math.abs(answer));
+  const magnitude = Math.floor(Math.log10(Math.max(1,Math.abs(answer))));
+  const precision = Number.isInteger(answer) ? Math.max(1,10**(magnitude-(Math.abs(offset)>.25?1:2))) : 10**(magnitude-2);
+  const rounded = Number((Math.round(estimate/precision)*precision).toPrecision(12));
+  if (question.unit === "%") return Math.min(100,Math.max(0,rounded));
+  return question.unit === "°C" || question.unit === "C" ? rounded : Math.max(0,rounded);
 }
 
 export const ClosestTruthEngine = {
@@ -482,6 +506,10 @@ export const ClosestTruthEngine = {
     const settings = sanitizeClosestTruthSettings(rawSettings);
     normalize(game, players);
     if (game.phase !== "roundResult") return "Najpierw trzeba odslonic wyniki rundy.";
+    if (game.result?.gameOver) {
+      game.phase = "gameSummary";
+      return null;
+    }
     Object.assign(game, createRound(players, settings, Number(game.round || 1) + 1, game.scores, game.usedQuestions));
     return null;
   },
@@ -493,9 +521,9 @@ export function renderClosestTruthLobbySettings(room, isHost) {
   return `<div class="impostor-settings-grid truth-settings-grid">
     <label>Liczba rund<select data-truth-setting="rounds" ${isHost ? "" : "disabled"}>${[3,5,8,10,12,15,20].map(n => `<option value="${n}" ${settings.rounds === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <label>Punkty do wygranej<select data-truth-setting="targetScore" ${isHost ? "" : "disabled"}>${[10,15,20,25,30,40,60,80].map(n => `<option value="${n}" ${settings.targetScore === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-    <div class="most-category-box"><b>Kategorie</b><small>minimum ${minCategories}, baza: ${closestTruthCategories.reduce((sum, category) => sum + category.questions.length, 0)} pytan</small><div class="multi-category-list">${closestTruthCategories.map(category => {
+    <div class="most-category-box"><b>Kategorie</b><small>Minimum ${minCategories} · ${closestTruthCategories.reduce((sum, category) => sum + category.questions.filter(question => playable(question,category.id)).length, 0)} pytań</small><div class="multi-category-list">${closestTruthCategories.map(category => {
       const disabled = !isHost || selected.includes(category.id) && selected.length <= minCategories;
-      return `<label class="check category-chip"><input data-truth-category="${category.id}" type="checkbox" ${selected.includes(category.id) ? "checked" : ""} ${disabled ? "disabled" : ""}> <span>${escapeHtml(category.name)}</span><span class="category-count">${category.questions.length}</span></label>`;
+      return `<label class="check category-chip"><input data-truth-category="${category.id}" type="checkbox" ${selected.includes(category.id) ? "checked" : ""} ${disabled ? "disabled" : ""}> <span>${escapeHtml(category.name)}</span><span class="category-count">${category.questions.filter(question => playable(question,category.id)).length}</span></label>`;
     }).join("")}</div></div>
   </div>`;
 }
@@ -503,30 +531,34 @@ export function renderClosestTruthLobbySettings(room, isHost) {
 const numberText = (value, unit = "") => `${Number(value).toLocaleString("pl-PL", { maximumFractionDigits:3 })}${unit ? ` ${escapeHtml(unit)}` : ""}`;
 
 function answerForm(game, currentUser) {
-  if (currentUser in objectOrEmpty(game.answers)) return `<div class="waiting-state truth-waiting"><span class="waiting-pulse">OK</span><h3>Odpowiedz zapisana</h3><p>Czekamy na reszte ekipy.</p></div>`;
-  return `<form id="truth-answer-form" class="truth-answer-form"><input id="truth-answer-input" type="number" step="any" placeholder="Twoja liczba..." autocomplete="off" autofocus><button class="primary">Zatwierdz</button></form>`;
+  if (currentUser in objectOrEmpty(game.answers)) return `<div class="waiting-state truth-waiting"><span class="waiting-pulse">OK</span><h3>Odpowiedź zapisana</h3><p>Czekamy na resztę ekipy.</p></div>`;
+  const unit=game.question?.unit;
+  return `<form id="truth-answer-form" class="truth-answer-form"><input id="truth-answer-input" type="number" step="any" aria-label="Twoja odpowiedź" placeholder="${unit ? `Wpisz liczbę (${escapeHtml(unit)})` : "Wpisz liczbę"}" autocomplete="off" autofocus><button class="primary">Zatwierdź</button></form>`;
+}
+
+function questionHeading(game, detail) {
+  return `<div class="truth-question-heading"><span class="truth-category">${escapeHtml(game.question?.categoryName || "Pytanie liczbowe")}</span><span>${detail}</span></div>`;
 }
 
 function answeringStage(room, accounts, currentUser, game) {
   const answered = Object.keys(game.answers || {}).length;
   return `<section class="truth-stage">
     <div class="truth-question-card">
-      <p class="eyebrow">${escapeHtml(game.question?.categoryName || "Kategoria")} - runda ${Number(game.round) || 1}</p>
+      ${questionHeading(game,`Runda ${Number(game.round) || 1}`)}
       <h1>${escapeHtml(game.question?.text || "Pytanie liczbowe")}</h1>
       <div class="truth-progress"><span style="width:${Math.round(answered / Math.max(1, room.players.length) * 100)}%"></span></div>
       <small>${answered}/${room.players.length} odpowiedzi</small>
     </div>
-    <div class="truth-answer-grid">${room.players.map(uid => `<article class="${uid in objectOrEmpty(game.answers) ? "answered" : ""}">${playerMiniHtml(accounts[uid])}<b>${uid in objectOrEmpty(game.answers) ? "Gotowe" : "Mysli..."}</b></article>`).join("")}</div>
+    <div class="truth-answer-grid">${room.players.map(uid => `<article class="${uid in objectOrEmpty(game.answers) ? "answered" : ""}">${playerMiniHtml(accounts[uid])}<b>${uid in objectOrEmpty(game.answers) ? "Gotowe" : "Myśli…"}</b></article>`).join("")}</div>
     ${answerForm(game, currentUser)}
   </section>`;
 }
 
-function resultStage(room, accounts, game) {
+function roundBreakdown(accounts, game) {
   const ranking = arrayOrEmpty(game.ranking);
   const maxDistance = Math.max(1, ...ranking.map(row => Number(row.distance) || 0));
-  return `<section class="truth-stage truth-reveal">
-    <div class="truth-question-card reveal-card">
-      <p class="eyebrow">${escapeHtml(game.question?.categoryName || "Kategoria")} - odpowiedz</p>
+  return `<div class="truth-question-card reveal-card">
+      ${questionHeading(game,"Prawidłowa odpowiedź")}
       <h1>${numberText(game.question?.answer, game.question?.unit)}</h1>
       <p>${escapeHtml(game.question?.text || "")}</p>
     </div>
@@ -535,11 +567,20 @@ function resultStage(room, accounts, game) {
       return `<article class="${index === 0 ? "closest" : ""}" style="--truth:${closeness}">
         <div class="truth-bar-head"><b>#${row.place}</b>${resultPlayerMiniHtml(accounts[row.uid], Number(row.points) > 0 ? "win" : "lose")}<strong>+${row.points} pkt</strong></div>
         <div class="truth-scale"><span></span></div>
-        <div class="truth-values"><span>${numberText(row.value, game.question?.unit)}</span><span>roznica: ${numberText(row.distance, game.question?.unit)}</span></div>
+        <div class="truth-values"><span>${numberText(row.value, game.question?.unit)}</span><span>Różnica: ${numberText(row.distance)}</span></div>
       </article>`;
-    }).join("")}</div>
+    }).join("")}</div>`;
+}
+
+function resultStage(room, accounts, game) {
+  return `<section class="truth-stage truth-reveal">
+    ${roundBreakdown(accounts,game)}
     <div class="truth-round-ranking final-ranking">${room.players.slice().sort((a,b)=>Number(game.scores?.[b]||0)-Number(game.scores?.[a]||0)).map((uid,index,rows)=>{const topScore=Math.max(0,...rows.map(player=>Number(game.scores?.[player]||0)));return `<article class="${Number(game.scores?.[uid]||0)===topScore&&topScore>0?"winner-card":""}"><b>#${index + 1}</b>${resultPlayerMiniHtml(accounts[uid], Number(game.scores?.[uid]||0)===topScore&&topScore>0 ? "win" : "lose")}<strong>${Number(game.scores?.[uid] || 0)} pkt</strong></article>`;}).join("")}</div>
-    <button class="primary" id="truth-next-round">Nastepna runda</button>
+    <button class="primary" id="truth-next-round">${game.result?.gameOver ? "Pokaż wynik gry" : "Następna runda"}</button>
+    <div class="round-advance-notice truth-round-clock" data-prove-round-clock>
+      ${game.result?.gameOver ? "Wynik gry za" : "Następna runda za"} <b data-round-advance-countdown></b>
+      <div class="truth-progress" aria-hidden="true"><span data-prove-advance-fill></span></div>
+    </div>
   </section>`;
 }
 
@@ -547,7 +588,9 @@ function summaryStage(room, accounts, game) {
   const max = Math.max(0, ...Object.values(game.scores || {}).map(Number));
   const winners = room.players.filter(uid => Number(game.scores?.[uid] || 0) === max);
   Effects.play("roundWin", `${room.roomId}:truth:summary`);
-  return `<section class="truth-stage truth-summary"><p class="eyebrow">KONIEC GRY</p><h1>${winners.map(uid => escapeHtml(accounts[uid]?.nick || "Gracz")).join(", ")} najblizej prawdy</h1><div class="final-ranking">${room.players.slice().sort((a,b)=>Number(game.scores?.[b]||0)-Number(game.scores?.[a]||0)).map((uid,index)=>`<article class="${winners.includes(uid) ? "winner-card" : ""}"><b>#${index + 1}</b>${resultPlayerMiniHtml(accounts[uid], winners.includes(uid) ? "win" : "lose")}<strong>${Number(game.scores?.[uid] || 0)} pkt</strong></article>`).join("")}</div><button class="primary" id="truth-lobby">Wroc do lobby</button></section>`;
+  return `<section class="truth-stage truth-summary"><p class="eyebrow">KONIEC GRY</p><h1>${winners.map(uid => escapeHtml(accounts[uid]?.nick || "Gracz")).join(", ")} najbliżej prawdy</h1><div class="final-ranking">${room.players.slice().sort((a,b)=>Number(game.scores?.[b]||0)-Number(game.scores?.[a]||0)).map((uid,index)=>`<article class="${winners.includes(uid) ? "winner-card" : ""}"><b>#${index + 1}</b>${resultPlayerMiniHtml(accounts[uid], winners.includes(uid) ? "win" : "lose")}<strong>${Number(game.scores?.[uid] || 0)} pkt</strong></article>`).join("")}</div>
+    ${game.ranking.length ? `<details class="truth-final-round"><summary>Odpowiedzi z ostatniej rundy</summary>${roundBreakdown(accounts,game)}</details>` : ""}
+    <button class="primary" id="truth-lobby">Wróć do lobby</button></section>`;
 }
 
 export function renderClosestTruthGame(root, { room, accounts, currentUser }, actions) {

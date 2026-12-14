@@ -2865,6 +2865,21 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
   .friend-actions:empty{display:none}
 }
 
+.truth-question-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;color:#cbd5e1;font-weight:800;font-size:13px}
+.truth-category{display:inline-flex;padding:6px 12px;border:1px solid #6bc8d6;border-radius:999px;background:#17536b;color:#effcff;font-size:clamp(15px,2.4vw,20px);line-height:1.2}
+.truth-reveal .truth-question-heading,.truth-final-round .truth-question-heading{justify-content:center}
+.truth-round-clock .truth-progress{max-width:320px;height:7px;margin:6px 0}
+.truth-round-clock [data-prove-advance-fill]{width:100%;transform-origin:left;transition:transform .15s linear}
+.truth-final-round{max-width:820px;margin:14px auto;text-align:left}
+.truth-final-round summary{padding:10px;cursor:pointer;font-weight:800}
+.truth-final-round .reveal-card h1{font-size:clamp(27px,5vw,46px)}
+.light-theme .truth-question-heading{color:#34445f}
+.light-theme .truth-category{background:#d3f0f7;color:#164763;border-color:#76adc2}
+.light-theme .truth-stage{background:linear-gradient(145deg,#e9f4f7,#e3eaf7);border-color:#a2bacd}
+.light-theme .truth-question-card,.light-theme .truth-answer-form,.light-theme .truth-bars article,.light-theme .truth-answer-grid article{background:#f4f8fc;border-color:#a9bdd1}
+.light-theme .truth-reveal .reveal-card h1,.light-theme .truth-question-card p,.light-theme .truth-values{color:#253952;text-shadow:none}
+.light-theme .truth-answer-grid b,.light-theme .truth-bar-head>b,.light-theme .truth-bar-head strong{color:#21526b}
+
 
 /* source: popularitySoloMobile.css */
 /* Solo-only phone layout: keep both choices together, without changing desktop. */
