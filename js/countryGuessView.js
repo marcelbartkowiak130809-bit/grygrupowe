@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-14";
+import { allowsTerritoryFlags, applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-15";
 
 let timer;
 let soloGame;
@@ -64,6 +64,11 @@ export function renderCountryGuessLobby(room,isHost) {
     ${select("Poziom flag","flagLevel",countryFlagLevels)}
     ${select("Liczba rund","rounds",countryGuessRounds.map(value=>[value,value]))}
     ${select("Czas na odpowiedź","flagSeconds",countryGuessTimes.map(value=>[value,`${value} s`]))}
+    <label class="country-territories">
+      <input type="checkbox" name="includeTerritories" data-country-setting="includeTerritories"
+        ${settings.includeTerritories?"checked":""} ${isHost && allowsTerritoryFlags(settings.flagLevel)?"":"disabled"}>
+      <span><b>Flagi terytoriów</b><small>Grenlandia, Hongkong, Portoryko i inne. Dostępne przy poziomie Trudne lub Wszystkie.</small></span>
+    </label>
   </div>`;
 }
 
@@ -161,7 +166,13 @@ export function renderCountryGuessSolo(root,{exit,start,finish}) {
           <button type="submit" class="primary">Zagraj solo</button>
         </form></section><button type="button" class="ghost leave-game" data-country-leave>Wróć do Wiedzy</button></main>`;
       root.querySelector("[data-country-leave]").onclick = exit;
-      root.querySelector("[data-country-setup]").onsubmit = event=>{
+      const setup = root.querySelector("[data-country-setup]");
+      const {flagLevel,includeTerritories} = setup.elements;
+      flagLevel.onchange = ()=>{
+        includeTerritories.disabled = !allowsTerritoryFlags(flagLevel.value);
+        if (includeTerritories.disabled) includeTerritories.checked = false;
+      };
+      setup.onsubmit = event=>{
         event.preventDefault();
         soloGame=createCountryGuessGame([player],Object.fromEntries(new FormData(event.currentTarget)),serverNow());
         soloGame.siteGameId=crypto.randomUUID();

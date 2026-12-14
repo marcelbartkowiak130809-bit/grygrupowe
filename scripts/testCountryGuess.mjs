@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry } from "../js/countryGuess.js";
+import { applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, territoryFlagCodes } from "../js/countryGuess.js";
 
 const players = ["a","b"];
 const start = 10_000;
@@ -33,6 +33,25 @@ test("flag levels partition the full pool and saved settings default to all flag
     const game=createCountryGuessGame(players,{rounds:30,flagLevel},start);
     assert.equal(new Set(game.flagCodes).size,30);
     assert.ok(game.flagCodes.every(code=>countryFlagPool(flagLevel).includes(code)));
+  }
+});
+
+test("territory flags are optional and only enter the all and hard pools",()=>{
+  assert.equal(countryGuessSettings({}).includeTerritories,false);
+  for (const level of ["easy","medium","hard","all"]) {
+    const enabled = level==="hard" || level==="all";
+    assert.equal(countryGuessSettings({flagLevel:level,includeTerritories:"on"}).includeTerritories,enabled);
+    assert.deepEqual(countryFlagPool(level,true),[...countryFlagPool(level),...(enabled ? territoryFlagCodes : [])]);
+  }
+  for (const code of territoryFlagCodes) {
+    assert.ok(!countryFlagCodes.includes(code));
+    assert.ok(existsSync(new URL(`../assets/country-flags/${code}.svg`,import.meta.url)),code);
+    const game = gameWithFlags([code]);
+    assert.equal(applyCountryGuessAction(game,"a","guess",currentCountry(game).name,players,start),undefined,code);
+  }
+  assert.equal(new Set(territoryFlagCodes).size,territoryFlagCodes.length);
+  for (const [code,answer] of [["gl","Greenland"],["hk","Hong Kong"],["pr","Puerto Rico"]]) {
+    assert.equal(applyCountryGuessAction(gameWithFlags([code]),"a","guess",answer,players,start),undefined);
   }
 });
 

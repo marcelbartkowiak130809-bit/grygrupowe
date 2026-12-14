@@ -8074,6 +8074,13 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
 .country-game .leave-game { margin-top:10px; }
 .country-setup { display:grid;gap:14px;justify-items:start; }
 .country-setup .impostor-settings-grid { width:100%; }
+.impostor-settings-grid .country-territories {
+  grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;
+  padding:10px;border:1px solid var(--country-line,currentColor);border-radius:10px;
+}
+.country-territories input[type="checkbox"] { width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:#5786e5; }
+.country-territories small { display:block;margin-top:3px;font-weight:400; }
+.country-territories:has(input:disabled) { opacity:.65; }
 .country-skip { justify-self:start;margin-top:8px; }
 .country-feedback { margin:4px 0 0;color:var(--country-alert);font-size:.87rem; }
 .country-feedback:empty { display:none; }

@@ -2,7 +2,7 @@ import { normalizeAnswer } from "./utils.js?v=20261210-9";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
-export const countryGuessDefaults = {rounds:10,flagSeconds:20,flagLevel:"all"};
+export const countryGuessDefaults = {rounds:10,flagSeconds:20,flagLevel:"all",includeTerritories:false};
 export const countryGuessRounds = [3,5,10,15,20,30];
 export const countryGuessTimes = [10,15,20,30,45];
 export const countryFlagLevels = [["all","Wszystkie"],["easy","Łatwe"],["medium","Średnie"],["hard","Trudne"]];
@@ -11,12 +11,19 @@ const revealMs = 3500;
 export const countryFlagCodes = "ad ae af ag al am ao ar at au az ba bb bd be bf bg bh bi bj bn bo br bs bt bw by bz ca cd cf cg ch ci ck cl cm cn co cr cu cv cy cz de dj dk dm do dz ec ee eg er es et fi fj fm fr ga gb gd ge gh gm gn gq gr gt gw gy hn hr ht hu id ie il in iq ir is it jm jo jp ke kg kh ki km kn kp kr kw kz la lb lc li lk lr ls lt lu lv ly ma mc md me mg mh mk ml mm mn mr mt mu mv mw mx my mz na ne ng ni nl no np nr nu nz om pa pe pg ph pk pl ps pt pw py qa ro rs ru rw sa sb sc sd se sg si sk sl sm sn so sr ss st sv sy sz td tg th tj tl tm tn to tr tt tv tw tz ua ug us uy uz va vc ve vn vu ws xk ye za zm zw".split(" ");
 const easyFlags = new Set("ar at au be bg br by ca ch cn cz de dk eg es fi fr gb gr hr hu ie il in is it jp kr lt mx nl no nz pl pt ro ru se sk tr ua us".split(" "));
 const hardFlags = new Set("ag ao bb bf bi bj bn bs bt bw bz cf cg ci ck cv dj dm er fj fm ga gd gm gn gq gw gy hn ki km kn la lc li lr ls mh ml mr mu mv mw mz ne nr nu om pg pw sb sc sd sl sm sr ss st sv sz td tg tj tl tm to tt tv vc vu ws xk zm zw".split(" "));
-const flagLevel = code => easyFlags.has(code) ? "easy" : hardFlags.has(code) ? "hard" : "medium";
-export const countryFlagPool = level => level==="all" ? countryFlagCodes : countryFlagCodes.filter(code=>flagLevel(code)===level);
+export const territoryFlagCodes = "ai as aw ax bm cw fk fo gg gi gl gu hk im je ky mo mp ms nf pf pn pr sx tc tk vg vi".split(" ");
+const territoryFlags = new Set(territoryFlagCodes);
+const flagLevel = code => easyFlags.has(code) ? "easy" : hardFlags.has(code) || territoryFlags.has(code) ? "hard" : "medium";
+export const allowsTerritoryFlags = level => level==="all" || level==="hard";
+export function countryFlagPool(level,includeTerritories=false) {
+  const countries = level==="all" ? countryFlagCodes : countryFlagCodes.filter(code=>flagLevel(code)===level);
+  return includeTerritories===true && allowsTerritoryFlags(level) ? [...countries,...territoryFlagCodes] : countries;
+}
 const polishNames = new Intl.DisplayNames(["pl"],{type:"region"});
 const englishNames = new Intl.DisplayNames(["en"],{type:"region"});
 const aliases = {
   ae:["ZEA","Emiraty Arabskie","UAE"],
+  ax:["Alandy","Wyspy Alandzkie","Aland Islands"],
   ba:["Bośnia","Bosnia","Bośnia i Hercegowina","Bosnia and Herzegovina"],
   bn:["Brunei Darussalam"],
   cd:["DR Konga","DR Kongo","DR Congo","DRK","DRC","Demokratyczna Republika Konga","Democratic Republic of the Congo","Kongo Kinszasa","Congo Kinshasa"],
@@ -26,15 +33,20 @@ const aliases = {
   cv:["Republika Zielonego Przylądka","Wyspy Zielonego Przylądka","Zielony Przylądek","Cape Verde","Cabo Verde"],
   cz:["Republika Czeska","Czech Republic"],
   gb:["Wielka Brytania","Brytania","Britain","United Kingdom","Great Britain","UK","GB","Zjednoczone Królestwo"],
+  fk:["Malwiny","Islas Malvinas"],
+  fo:["Owcze","Faeroe Islands"],
   gq:["Gwinea Równikowa","Equatorial Guinea"],
+  hk:["Hong Kong","Hongkong"],
   kr:["Korea Południowa","Korea Płd","South Korea","Republika Korei","Republic of Korea"],
   kp:["Korea Północna","Korea Płn","North Korea","KRLD","DPRK"],
   lk:["Cejlon","Ceylon"],
   mk:["Macedonia","Macedonia Północna","North Macedonia"],
   mm:["Birma","Burma","Mjanma","Myanmar"],
+  mo:["Macau","Macao","Makao"],
   nl:["Holandia","Niderlandy","Netherlands","Holland"],
   nz:["NZ"],
   ph:["the Philippines"],
+  pr:["Porto Rico","Puerto Rico","Portoryko"],
   ru:["Federacja Rosyjska","Russian Federation"],
   sd:["Sudan Północny","North Sudan"],
   sa:["Kingdom of Saudi Arabia"],
@@ -54,10 +66,12 @@ const aliases = {
 };
 const normalizeCountry = value => normalizeAnswer(String(value ?? "").replace(/[-–—]/g," ").replace(/&/g," and "));
 
-const countries = new Map(countryFlagCodes.map(code=>{
-  const name = polishNames.of(code.toUpperCase());
+const territoryNames = {hk:"Hongkong",mo:"Makau",pr:"Portoryko"};
+const countries = new Map([...countryFlagCodes,...territoryFlagCodes].map(code=>{
+  const localized = polishNames.of(code.toUpperCase());
+  const name = territoryNames[code] || localized;
   const english = englishNames.of(code.toUpperCase());
-  const answers = [name,english,...(aliases[code] || [])].map(normalizeCountry);
+  const answers = [name,localized,english,...(aliases[code] || [])].map(normalizeCountry);
   return [code,{code,name,answers:new Set(answers)}];
 }));
 
@@ -104,16 +118,18 @@ function matchesCountry(country,raw) {
 export function countryGuessSettings(raw = {}) {
   const rounds = Number(raw.rounds);
   const flagSeconds = Number(raw.flagSeconds);
+  const flagLevel = countryFlagLevels.some(([id])=>id===raw.flagLevel) ? raw.flagLevel : countryGuessDefaults.flagLevel;
   return {
     rounds:countryGuessRounds.includes(rounds) ? rounds : countryGuessDefaults.rounds,
     flagSeconds:countryGuessTimes.includes(flagSeconds) ? flagSeconds : countryGuessDefaults.flagSeconds,
-    flagLevel:countryFlagLevels.some(([id])=>id===raw.flagLevel) ? raw.flagLevel : countryGuessDefaults.flagLevel,
+    flagLevel,
+    includeTerritories:allowsTerritoryFlags(flagLevel) && (raw.includeTerritories===true || raw.includeTerritories==="on"),
   };
 }
 
 export function createCountryGuessGame(players,raw,now = Date.now()) {
-  const {rounds,flagSeconds,flagLevel} = countryGuessSettings(raw);
-  const pool = [...countryFlagPool(flagLevel)];
+  const {rounds,flagSeconds,flagLevel,includeTerritories} = countryGuessSettings(raw);
+  const pool = [...countryFlagPool(flagLevel,includeTerritories)];
   const flagCodes = Array.from({length:rounds},()=>{
     const index = Math.floor(Math.random()*pool.length);
     const code = pool[index];
