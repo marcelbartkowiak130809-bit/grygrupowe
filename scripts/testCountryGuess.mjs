@@ -11,7 +11,7 @@ function gameWithFlags(flagCodes) {
 }
 
 test("draws distinct countries with real SVG flag assets",()=>{
-  assert.equal(countryFlagCodes.length,197);
+  assert.equal(countryFlagCodes.length,199);
   assert.equal(new Set(countryFlagCodes).size,countryFlagCodes.length);
   for (const code of countryFlagCodes) {
     assert.match(code,/^[a-z]{2}$/);

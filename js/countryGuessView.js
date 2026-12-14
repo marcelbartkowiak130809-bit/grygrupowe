@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-10";
+import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-14";
 
 let timer;
 let soloGame;
