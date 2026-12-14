@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { applyCountryGuessAction, countryFlagCodes, createCountryGuessGame, currentCountry } from "../js/countryGuess.js";
+import { applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry } from "../js/countryGuess.js";
 
 const players = ["a","b"];
 const start = 10_000;
@@ -11,7 +11,7 @@ function gameWithFlags(flagCodes) {
 }
 
 test("draws distinct countries with real SVG flag assets",()=>{
-  assert.ok(countryFlagCodes.length>=150);
+  assert.equal(countryFlagCodes.length,197);
   assert.equal(new Set(countryFlagCodes).size,countryFlagCodes.length);
   for (const code of countryFlagCodes) {
     assert.match(code,/^[a-z]{2}$/);
@@ -22,6 +22,38 @@ test("draws distinct countries with real SVG flag assets",()=>{
     const {flagCodes} = createCountryGuessGame(players,{rounds:30},start);
     assert.equal(new Set(flagCodes).size,30);
   }
+});
+
+test("flag levels partition the full pool and saved settings default to all flags",()=>{
+  assert.equal(countryGuessSettings({rounds:30}).flagLevel,"all");
+  assert.equal(countryGuessSettings({flagLevel:"invalid"}).flagLevel,"all");
+  const grouped=["easy","medium","hard"].flatMap(countryFlagPool);
+  assert.deepEqual(grouped.sort(),[...countryFlagCodes].sort());
+  for (const flagLevel of ["easy","medium","hard"]) {
+    const game=createCountryGuessGame(players,{rounds:30,flagLevel},start);
+    assert.equal(new Set(game.flagCodes).size,30);
+    assert.ok(game.flagCodes.every(code=>countryFlagPool(flagLevel).includes(code)));
+  }
+});
+
+test("easy bots wait longer and presence updates keep their plan stable",()=>{
+  const game=gameWithFlags(["pl"]);
+  const easy=countryGuessBotPlan(game,"bot:one","easy");
+  const expert=countryGuessBotPlan(game,"bot:one","expert");
+  assert.ok(easy.dueAt>=start+6800 && easy.dueAt<=start+9200);
+  assert.ok(expert.dueAt>=start+2700 && expert.dueAt<=start+5500);
+  assert.deepEqual(countryGuessBotPlan({...game,scores:{a:1}},"bot:one","easy"),easy);
+  assert.equal(countryGuessBotPlan({...game,botPasses:{"bot:one":true}},"bot:one","easy"),null);
+});
+
+test("solo skips a flag without scoring and recognizes names from the expanded pool",()=>{
+  const game=gameWithFlags(["ae","tw"]);
+  assert.ok(applyCountryGuessAction(game,"a","skip",null,players,start));
+  assert.equal(applyCountryGuessAction(game,"a","skip",null,["a"],start),undefined);
+  assert.equal(game.scores.a,0);
+  assert.equal(applyCountryGuessAction(game,"a","tick",null,["a"],game.phaseEndsAt),undefined);
+  assert.equal(applyCountryGuessAction(game,"a","guess","Tajwan",["a"],game.phaseEndsAt-1),undefined);
+  assert.equal(game.scores.a,1);
 });
 
 test("wrong answers leave the race open and a second correct answer earns nothing",()=>{

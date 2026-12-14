@@ -8058,6 +8058,11 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
 .country-scores .level-badge:not(.bot-level-badge) { display:none; }
 .country-panel>.primary { justify-self:start; }
 .country-game .leave-game { margin-top:10px; }
+.country-setup { display:grid;gap:14px;justify-items:start; }
+.country-setup .impostor-settings-grid { width:100%; }
+.country-skip { justify-self:start;margin-top:8px; }
+.country-feedback { margin:4px 0 0;color:var(--country-alert);font-size:.87rem; }
+.country-feedback:empty { display:none; }
 .light-theme .country-panel {
   --country-bg:#fafcff;--country-text:#162c48;--country-line:#afc3d8;
   --country-tile:#eaf3fa;--country-accent:#065950;--country-alert:#a02b1a;

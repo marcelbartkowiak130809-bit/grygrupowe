@@ -1,15 +1,22 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
 
 export const countryGuessMode = "guess-the-country";
-export const countryGuessDefaults = {rounds:10,flagSeconds:20};
+export const countryGuessSoloMode = "guess-the-country-solo";
+export const countryGuessDefaults = {rounds:10,flagSeconds:20,flagLevel:"all"};
 export const countryGuessRounds = [3,5,10,15,20,30];
 export const countryGuessTimes = [10,15,20,30,45];
+export const countryFlagLevels = [["all","Wszystkie"],["easy","Łatwe"],["medium","Średnie"],["hard","Trudne"]];
 const revealMs = 3500;
 
-export const countryFlagCodes = "ad ag al am ao ar at au az ba bb bd be bf bg bh bi bj bn bo br bs bt bw by ca cd cf cg ch ci cl cm cn co cr cu cv cy cz de dj dk dm do dz ec ee eg er es et fi fj fm fr ga gb gd ge gh gm gn gr gt gy hn hr ht hu id ie il in iq ir is it jm jo jp ke kg kh ki km kn kr kw kz la lb lc li lk lt lv ly ma md me mg mh mk ml mm mn mr mt mu mv mw mx my mz na ne ng ni nl no np nr nz om pa pe pg ph pk pl pt pw py qa ro rs ru rw sa sb sc se sg si sk sm sn so sr sv sz tg th tj tl tm tn to tr tt tv tz ua ug us uy uz vc ve vn vu ws za zm zw".split(" ");
+export const countryFlagCodes = "ad ae af ag al am ao ar at au az ba bb bd be bf bg bh bi bj bn bo br bs bt bw by bz ca cd cf cg ch ci cl cm cn co cr cu cv cy cz de dj dk dm do dz ec ee eg er es et fi fj fm fr ga gb gd ge gh gm gn gq gr gt gw gy hn hr ht hu id ie il in iq ir is it jm jo jp ke kg kh ki km kn kp kr kw kz la lb lc li lk lr ls lt lu lv ly ma mc md me mg mh mk ml mm mn mr mt mu mv mw mx my mz na ne ng ni nl no np nr nz om pa pe pg ph pk pl ps pt pw py qa ro rs ru rw sa sb sc sd se sg si sk sl sm sn so sr ss st sv sy sz td tg th tj tl tm tn to tr tt tv tw tz ua ug us uy uz va vc ve vn vu ws xk ye za zm zw".split(" ");
+const easyFlags = new Set("ar at au be bg br by ca ch cn cz de dk eg es fi fr gb gr hr hu ie il in is it jp kr lt mx nl no nz pl pt ro ru se sk tr ua us".split(" "));
+const hardFlags = new Set("ag ao bb bf bi bj bn bs bt bw bz cf cg ci cv dj dm er fj fm ga gd gm gn gq gw gy hn ki km kn la lc li lr ls mh ml mr mu mv mw mz ne nr om pg pw sb sc sd sl sm sr ss st sv sz td tg tj tl tm to tt tv vc vu ws xk zm zw".split(" "));
+const flagLevel = code => easyFlags.has(code) ? "easy" : hardFlags.has(code) ? "hard" : "medium";
+export const countryFlagPool = level => level==="all" ? countryFlagCodes : countryFlagCodes.filter(code=>flagLevel(code)===level);
 const polishNames = new Intl.DisplayNames(["pl"],{type:"region"});
 const englishNames = new Intl.DisplayNames(["en"],{type:"region"});
 const aliases = {
+  ae:["ZEA","Emiraty Arabskie","UAE"],
   ba:["Bośnia","Bosnia"],
   cd:["DR Konga","DR Kongo","DR Congo","Democratic Republic of the Congo","Kongo Kinszasa","Congo Kinshasa"],
   cf:["Republika Środkowoafrykańska","Central African Republic"],
@@ -18,6 +25,7 @@ const aliases = {
   cz:["Republika Czeska","Czech Republic"],
   gb:["Wielka Brytania","United Kingdom","Great Britain","UK","Zjednoczone Królestwo"],
   kr:["Korea Południowa","South Korea","Republika Korei"],
+  kp:["Korea Północna","North Korea","KRLD"],
   mk:["Macedonia","Macedonia Północna","North Macedonia"],
   mm:["Birma","Burma","Mjanma","Myanmar"],
   nl:["Holandia","Niderlandy","Netherlands","Holland"],
@@ -25,11 +33,16 @@ const aliases = {
   ph:["the Philippines"],
   ru:["Federacja Rosyjska","Russian Federation"],
   sa:["Kingdom of Saudi Arabia"],
+  ps:["Palestyna","Państwo Palestyna","Palestine"],
+  st:["Wyspy Świętego Tomasza i Książęca","São Tomé and Príncipe"],
   sz:["Eswatini","Suazi","Swaziland"],
   tl:["Timor Wschodni","East Timor","Timor Leste"],
   tr:["Turkey","Türkiye"],
+  tw:["Tajwan","Taiwan"],
   us:["USA","US","U.S.A.","Stany Zjednoczone Ameryki","United States of America","Ameryka"],
   vc:["Saint Vincent i Grenadyny","St Vincent and the Grenadines"],
+  va:["Watykan","Vatican City","Holy See"],
+  xk:["Kosowo","Kosovo"],
   za:["RPA","Republika Południowej Afryki","South Africa"],
 };
 const normalizeCountry = value => normalizeAnswer(String(value ?? "").replace(/[-–—]/g," "));
@@ -47,12 +60,13 @@ export function countryGuessSettings(raw = {}) {
   return {
     rounds:countryGuessRounds.includes(rounds) ? rounds : countryGuessDefaults.rounds,
     flagSeconds:countryGuessTimes.includes(flagSeconds) ? flagSeconds : countryGuessDefaults.flagSeconds,
+    flagLevel:countryFlagLevels.some(([id])=>id===raw.flagLevel) ? raw.flagLevel : countryGuessDefaults.flagLevel,
   };
 }
 
 export function createCountryGuessGame(players,raw,now = Date.now()) {
-  const {rounds,flagSeconds} = countryGuessSettings(raw);
-  const pool = [...countryFlagCodes];
+  const {rounds,flagSeconds,flagLevel} = countryGuessSettings(raw);
+  const pool = [...countryFlagPool(flagLevel)];
   const flagCodes = Array.from({length:rounds},()=>{
     const index = Math.floor(Math.random()*pool.length);
     const code = pool[index];
@@ -62,12 +76,36 @@ export function createCountryGuessGame(players,raw,now = Date.now()) {
   });
   return {
     mode:countryGuessMode,round:1,phase:"country-guess",phaseEndsAt:now+flagSeconds*1000,
-    flagSeconds,flagCodes,scores:Object.fromEntries(players.map(uid=>[uid,0])),
+    flagSeconds,flagLevel,flagCodes,scores:Object.fromEntries(players.map(uid=>[uid,0])),
   };
 }
 
 export const currentCountry = game => countries.get(game.flagCodes?.[game.round-1]);
 export const countryGuessRanking = (game,players) => players.map(uid=>({uid,score:game.scores?.[uid] || 0})).sort((a,b)=>b.score-a.score);
+
+const botPaces = {
+  easy:[.68,.92,.35],
+  normal:[.52,.83,.57],
+  hard:[.38,.69,.76],
+  expert:[.27,.55,.92],
+};
+
+function roundRoll(game,uid,purpose) {
+  const key = `${game.siteGameId || game.flagCodes.join("")}:${game.phaseEndsAt}:${game.round}:${uid}:${purpose}`;
+  let hash = 2166136261;
+  for (const char of key) hash = Math.imul(hash ^ char.charCodeAt(0),16777619);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+}
+
+export function countryGuessBotPlan(game,uid,difficulty) {
+  const country = currentCountry(game);
+  if (game.phase!=="country-guess" || !country || game.botPasses?.[uid]) return null;
+  const [min,max,accuracy] = botPaces[difficulty] || botPaces.normal;
+  const duration = game.flagSeconds * 1000;
+  const elapsed = duration * (min + (max-min)*roundRoll(game,uid,"time"));
+  const flagFactor = {easy:1,medium:.8,hard:.6}[flagLevel(country.code)];
+  return {uid,dueAt:game.phaseEndsAt-duration+Math.round(elapsed),correct:roundRoll(game,uid,"knowledge")<accuracy*flagFactor};
+}
 
 export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now()) {
   if (game.mode!==countryGuessMode || !players.includes(uid)) return "Ta partia jest niedostępna.";
@@ -90,7 +128,9 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
   if (game.phase!=="country-guess") return "Ta runda już się skończyła.";
   const country = currentCountry(game);
   if (!country) return "Flaga tej rundy jest niedostępna.";
-  if (kind==="tick") {
+  if (kind==="skip") {
+    if (players.length!==1 || now>=game.phaseEndsAt) return "Tej flagi nie można już pominąć.";
+  } else if (kind==="tick") {
     if (now<game.phaseEndsAt) return "Runda jeszcze trwa.";
   } else {
     if (kind!=="guess" || now>=game.phaseEndsAt) return "Czas na odpowiedź minął.";

@@ -13,7 +13,7 @@ import { PoisonCandyEngine } from "./poisonCandy.js?v=20261213-3";
 import { BombEngine, bombCategories } from "./bomb.js?v=20261213-3";
 import { closestTruthBotGuess, ClosestTruthEngine } from "./closestTruth.js?v=20261214-5";
 import { applyPriceGuessAction, currentPriceGuessItem, priceGuessBotAnswer, priceGuessHasAnswer, priceGuessMode } from "./priceGuess.js?v=20261214-4";
-import { applyCountryGuessAction, countryGuessMode, currentCountry } from "./countryGuess.js?v=20261210-9";
+import { applyCountryGuessAction, countryGuessBotPlan, countryGuessMode, currentCountry } from "./countryGuess.js?v=20261214-9";
 import { applyChartForecastAction, chartForecastMode, currentForecastChart } from "./chartForecast.js?v=20261214-6";
 import { chartForecastBotDueAt, chartForecastBotLine } from "./chartForecastBot.js?v=20261210-8";
 import { RankingEngine } from "./ranking.js?v=20261213-3";
@@ -155,7 +155,6 @@ export function botActor(room) {
   if (room.gameMode === "pokemon-types" && game.phase === "choose") return bots.find(uid => isMissing(game.selectedTypes, uid)) || "";
   if (room.gameMode === "sequence" && game.phase === "create") return bots.find(uid => !game.ready?.[uid]) || "";
   if (room.gameMode === priceGuessMode && game.phase === "price-guess") return bots.find(uid=>!priceGuessHasAnswer(game,uid)) || "";
-  if (room.gameMode === countryGuessMode && game.phase === "country-guess") return bots.find(uid=>!game.botPasses?.[uid]) || "";
   if (room.gameMode === "pokemon-auction") {
     if (game.phase === "auction-prep") return bots.find(uid => battleTeam(game, uid).length && !game.battle.prep?.[uid]?.ready) || "";
     if (game.battle?.duel) return bots.find(uid=>auctionDuelNeedsBot(game,uid)) || "";
@@ -637,14 +636,6 @@ export function botMutation(room) {
           if (guess !== null) return g => ClosestTruthEngine.answer(g, bot, guess, players, settings);
         }
         break;
-      case countryGuessMode:
-        if (bot && game.phase==="country-guess" && currentCountry(game) && serverNow()<game.phaseEndsAt) {
-          return g=>{
-            if (correct()) return applyCountryGuessAction(g,bot,"guess",currentCountry(g).name,players,serverNow());
-            (g.botPasses ||= {})[bot] = true;
-          };
-        }
-        break;
       case priceGuessMode:
         if (game.phase==="price-guess" && !priceGuessHasAnswer(game,bot) && currentPriceGuessItem(game)) {
           const guess=priceGuessBotAnswer(game,botDifficulty(room,bot).id);
@@ -861,6 +852,25 @@ export function botMutation(room) {
 
 export function scheduleBot(room, { mutate, onDone }) {
   if (!room?.game || !botsOf(room).length) return false;
+  if (room.gameMode===countryGuessMode) {
+    const now=serverNow();
+    if (now>=room.game.phaseEndsAt) return false;
+    const next=botsOf(room).map(uid=>countryGuessBotPlan(room.game,uid,botDifficulty(room,uid).id))
+      .filter(Boolean).sort((a,b)=>a.dueAt-b.dueAt)[0];
+    if (!next) return false;
+    const moment=gameMomentKey(room.game), host=room.hostUid;
+    return {
+      key:JSON.stringify([room.roomId,host,moment,next.uid,next.dueAt]),
+      delay:Math.max(30,next.dueAt-now),
+      run:()=>Promise.resolve().then(()=>mutate((game,current=room)=>{
+        const time=serverNow();
+        if (current.hostUid!==host || current.gameMode!==countryGuessMode || gameMomentKey(game)!==moment ||
+          !current.players.includes(next.uid) || game.botPasses?.[next.uid] || time<next.dueAt || time>=game.phaseEndsAt) return;
+        if (next.correct) return applyCountryGuessAction(game,next.uid,"guess",currentCountry(game).name,current.players,time);
+        (game.botPasses ||= {})[next.uid]=true;
+      })).finally(()=>onDone?.()),
+    };
+  }
   if (room.gameMode===cityCountryMode) {
     const now=serverNow(), next=nextCityBotMove(room,now);
     if (!next) return false;
@@ -892,10 +902,10 @@ export function scheduleBot(room, { mutate, onDone }) {
     : `${room.roomId}:${room.updatedAt}:${room.game.phase}:${room.game.turnIndex || 0}:${room.game.turnUid || ""}:${room.game.phaseEndsAt || ""}`;
   const deadline = room.game.variant === "full-test" ? room.game.testEndsAt
     : room.game.guessEndsAt || (room.game.phase === "create" ? room.game.createEndsAt : room.game.phaseEndsAt);
-  const timeLeft = Number(deadline || 0) - (chess || ["pokemon-auction","pokemon-type-draw",countryGuessMode].includes(room.gameMode) ? serverNow() : Date.now());
+  const timeLeft = Number(deadline || 0) - (chess || ["pokemon-auction","pokemon-type-draw"].includes(room.gameMode) ? serverNow() : Date.now());
   const baseDelay = bidding ? (currentBid ? 600 : 850)+Math.round(Math.random()*450)
     : chess ? 650+Math.round(Math.random()*650) : botDelay(room, "answer", scheduledActor);
-  const think = ["pokemon-type-draw",countryGuessMode].includes(room.gameMode) ? Math.max(2500,baseDelay) : baseDelay;
+  const think = room.gameMode==="pokemon-type-draw" ? Math.max(2500,baseDelay) : baseDelay;
   const delay = cups ? Math.max(0,Number(room.game.turnOpensAt || 0)-serverNow()) + think
     : chart ? Math.max(50,chartBotDueAt(room,actor)-serverNow())
     : expired(room.game) ? 80 : timeLeft > 0 ? Math.min(think, Math.max(80, timeLeft - 190)) : think;

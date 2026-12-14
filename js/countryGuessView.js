@@ -1,9 +1,12 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, currentCountry } from "./countryGuess.js?v=20261210-9";
+import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-9";
 
 let timer;
+let soloGame;
+
+export function closeCountryGuessSolo() { soloGame = null; }
 
 export function stopCountryGuessTimer() {
   clearInterval(timer);
@@ -12,17 +15,18 @@ export function stopCountryGuessTimer() {
 
 export function renderCountryGuessLobby(room,isHost) {
   const settings = countryGuessSettings(room.settings);
-  const select = (label,key,values,suffix="") => `<label>${label}
-    <select data-country-setting="${key}" ${isHost?"":"disabled"}>
-      ${values.map(value=>`<option value="${value}" ${value===settings[key]?"selected":""}>${value}${suffix}</option>`).join("")}
+  const select = (label,key,options) => `<label>${label}
+    <select name="${key}" data-country-setting="${key}" ${isHost?"":"disabled"}>
+      ${options.map(([value,title])=>`<option value="${value}" ${value===settings[key]?"selected":""}>${title}</option>`).join("")}
     </select></label>`;
   return `<div class="impostor-settings-grid">
-    ${select("Liczba rund","rounds",countryGuessRounds)}
-    ${select("Czas na odpowiedź","flagSeconds",countryGuessTimes," s")}
+    ${select("Poziom flag","flagLevel",countryFlagLevels)}
+    ${select("Liczba rund","rounds",countryGuessRounds.map(value=>[value,value]))}
+    ${select("Czas na odpowiedź","flagSeconds",countryGuessTimes.map(value=>[value,`${value} s`]))}
   </div>`;
 }
 
-export function renderCountryGuessGame(root,{room,accounts,currentUser},actions) {
+export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=false},actions) {
   stopCountryGuessTimer();
   const game = room.game;
   const profiles = {...room.playerProfiles,...accounts};
@@ -38,12 +42,12 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser},actions)
   patchRoomView(root,key,`<main class="page country-game" data-country-game>
     <section class="country-panel">
       <header class="country-heading">
-        <p class="eyebrow">GUESS THE COUNTRY · ${game.round}/${game.flagCodes.length}</p>
+        <p class="eyebrow">GUESS THE COUNTRY${solo?" · SOLO":""} · ${game.round}/${game.flagCodes.length}</p>
         ${done ? "" : '<span class="country-timer" data-country-timer></span>'}
       </header>
-      ${done ? `<h1>${winners.length===1 ? `${winners[0]} wygrywa!` : winners.length ? `Remis · ${winners.join(", ")}` : "Brak rozstrzygnięcia"}</h1>
-        ${scores}
-        ${room.hostUid===currentUser?'<button type="button" class="primary" data-country-lobby>Wróć do pokoju</button>':""}`
+      ${done ? `<h1>${solo?`Twój wynik · ${game.scores[currentUser]||0}/${game.flagCodes.length}`:winners.length===1 ? `${winners[0]} wygrywa!` : winners.length ? `Remis · ${winners.join(", ")}` : "Brak rozstrzygnięcia"}</h1>
+        ${solo?"":scores}
+        ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}`
       : !country ? "<h1>Flaga niedostępna</h1>" : `
         <h1>${guessing ? "Co to za kraj?" : escapeHtml(country.name)}</h1>
         <div class="country-stage"><img src="/assets/country-flags/${country.code}.svg" alt="${guessing ? "Flaga do odgadnięcia" : `Flaga · ${escapeHtml(country.name)}`}" draggable="false"></div>
@@ -51,11 +55,11 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser},actions)
           ${guessing ? `<form class="country-form" data-country-form>
             <input name="country" aria-label="Nazwa kraju" placeholder="Wpisz nazwę kraju" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
             <button type="submit" class="primary">Zgadnij</button>
-          </form>` : `<p class="country-reveal" role="status">${game.roundWinner ? `${nick(game.roundWinner)} · +1 pkt` : "Nikt nie odgadł flagi"}</p>`}
+          </form>${solo?'<button type="button" class="ghost country-skip" data-country-skip>Pomiń flagę</button><p class="country-feedback" data-country-feedback role="status"></p>':""}` : `<p class="country-reveal" role="status">${game.roundWinner ? `${nick(game.roundWinner)} · +1 pkt` : solo?"Flaga nieodgadnięta":"Nikt nie odgadł flagi"}</p>`}
         </div>
         ${scores}`}
     </section>
-    <button type="button" class="ghost leave-game" data-country-leave>Wyjdź z pokoju</button>
+    <button type="button" class="ghost leave-game" data-country-leave>${solo?"Wróć do Wiedzy":"Wyjdź z pokoju"}</button>
   </main>`);
 
   const expected = {round:game.round,phase:game.phase};
@@ -73,6 +77,8 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser},actions)
   };
   const lobby = root.querySelector("[data-country-lobby]");
   if (lobby) lobby.onclick = actions.returnToRoom;
+  const skip = root.querySelector("[data-country-skip]");
+  if (skip) skip.onclick = ()=>actions.countryGuessAction("skip",null,expected);
   root.querySelector("[data-country-leave]").onclick = actions.leaveRoom;
 
   const clock = root.querySelector("[data-country-timer]");
@@ -92,4 +98,46 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser},actions)
   };
   timer = setInterval(tick,250);
   tick();
+}
+
+export function renderCountryGuessSolo(root,{exit,start,finish}) {
+  const player = "solo";
+  const draw = ()=>{
+    if (!soloGame) {
+      stopCountryGuessTimer();
+      root.innerHTML = `<main class="page country-game" data-country-game><section class="country-panel">
+        <p class="eyebrow">GUESS THE COUNTRY · SOLO</p><h1>Zgadnij flagę</h1>
+        <form class="country-setup" data-country-setup>${renderCountryGuessLobby({},true)}
+          <button type="submit" class="primary">Zagraj solo</button>
+        </form></section><button type="button" class="ghost leave-game" data-country-leave>Wróć do Wiedzy</button></main>`;
+      root.querySelector("[data-country-leave]").onclick = exit;
+      root.querySelector("[data-country-setup]").onsubmit = event=>{
+        event.preventDefault();
+        soloGame=createCountryGuessGame([player],Object.fromEntries(new FormData(event.currentTarget)),serverNow());
+        soloGame.siteGameId=crypto.randomUUID();
+        start();
+        draw();
+      };
+      return;
+    }
+    const game = soloGame;
+    const room = {roomId:"solo-flags",hostUid:player,players:[player],game};
+    renderCountryGuessGame(root,{room,accounts:{[player]:{nick:"Ty"}},currentUser:player,solo:true},{
+      leaveRoom:exit,
+      returnToRoom:()=>{closeCountryGuessSolo();draw();},
+      countryGuessAction(kind,value,{round,phase}) {
+        if (soloGame!==game || !root.isConnected || game.round!==round || game.phase!==phase) return false;
+        const error = applyCountryGuessAction(game,player,kind,value,room.players,serverNow());
+        if (error) {
+          const feedback = root.querySelector("[data-country-feedback]");
+          if (kind==="guess" && feedback) feedback.textContent = error;
+          return false;
+        }
+        if (game.finished) finish();
+        draw();
+        return true;
+      },
+    });
+  };
+  draw();
 }
