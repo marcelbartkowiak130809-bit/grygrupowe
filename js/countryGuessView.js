@@ -5,6 +5,33 @@ import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countr
 
 let timer;
 let soloGame;
+const flagImages = new WeakMap();
+
+function prepareFlag(document, code, priority) {
+  const image = document.createElement("img");
+  image.draggable = false;
+  image.fetchPriority = priority;
+  image.src = `/assets/country-flags/${code}.svg`;
+  return {code,image};
+}
+
+function showFlag(root, country, nextCode, guessing) {
+  const stage = root.querySelector(".country-stage");
+  const previous = flagImages.get(root);
+  const current = [previous?.current,previous?.next].find(flag=>flag?.code===country.code)
+    || prepareFlag(root.ownerDocument,country.code,"high");
+  const {image} = current;
+  image.alt = guessing ? "Flaga do odgadnięcia" : `Flaga · ${country.name}`;
+  image.fetchPriority = "high";
+  if (image.parentElement!==stage) {
+    const updateLoading = ()=>stage.toggleAttribute("data-loading",!image.complete);
+    image.onload = image.onerror = updateLoading;
+    updateLoading();
+    stage.replaceChildren(image);
+  }
+  const next = nextCode && (previous?.next?.code===nextCode ? previous.next : prepareFlag(root.ownerDocument,nextCode,"low"));
+  flagImages.set(root,{current,next});
+}
 
 export function closeCountryGuessSolo() { soloGame = null; }
 
@@ -52,7 +79,7 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
         ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}`
       : !country ? "<h1>Flaga niedostępna</h1>" : `
         <h1>${guessing ? "Co to za kraj?" : escapeHtml(country.name)}</h1>
-        <div class="country-stage"><img src="/assets/country-flags/${country.code}.svg" alt="${guessing ? "Flaga do odgadnięcia" : `Flaga · ${escapeHtml(country.name)}`}" draggable="false"></div>
+        <div class="country-stage" data-loading></div>
         <div class="country-controls">
           ${guessing ? `<form class="country-form" data-country-form>
             <input id="${escapeHtml(inputId)}" name="country" aria-label="Nazwa kraju" placeholder="Wpisz nazwę kraju" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
@@ -63,6 +90,9 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
     </section>
     <button type="button" class="ghost leave-game" data-country-leave>${solo?"Wróć do Wiedzy":"Wyjdź z pokoju"}</button>
   </main>`);
+
+  if (country && !done) showFlag(root,country,game.flagCodes[game.round],guessing);
+  else flagImages.delete(root);
 
   const expected = {round:game.round,phase:game.phase};
   const form = root.querySelector("[data-country-form]");
