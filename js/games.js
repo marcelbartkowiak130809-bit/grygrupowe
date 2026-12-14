@@ -36,13 +36,13 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261213-3";
 import { renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261213-3";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261213-11";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261214-1";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261210-9";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";
 import { districtsInfo, districtsMode } from "./districts.js?v=20261213-7";
 import { studioInfo, studioMode } from "./wordStudio.js?v=20261210-11";
-import { harborInfo, harborMode } from "./harborMystery.js?v=20261213-2";
+import { harborInfo, harborMode } from "./harborMystery.js?v=20261214-1";
 import { missingDeskInfo, missingDeskMode } from "./missingDesk.js?v=20261210-9";
 import { foldedStoryInfo, foldedStoryMode } from "./foldedStory.js?v=20261210-9";
 import { noYesInfo, noYesMode } from "./noYes.js?v=20261210-9";

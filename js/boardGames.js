@@ -35,7 +35,7 @@ import { createDistricts, districtsAction, districtsDefaults, districtsInfo, dis
 import { renderDistricts } from "./districtsView.js?v=20261213-7";
 import { createStudio, studioAction, studioDefaults, studioInfo, studioMode, studioRounds, studioTimes, sanitizeStudio } from "./wordStudio.js?v=20261210-11";
 import { renderWordStudio } from "./wordStudioView.js?v=20261213-3";
-import { createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborInfo, harborMode, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261213-2";
+import { createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborInfo, harborMode, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261214-1";
 
 export const boardModeDefinitions = [
   chessInfo,

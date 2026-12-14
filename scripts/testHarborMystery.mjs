@@ -4,6 +4,7 @@ import { BoardEngine, createBoardGame } from "../js/boardGames.js";
 import { places } from "../js/harborData.js";
 import { buildCase, createHarbor, harborAction, harborMode } from "../js/harborMystery.js";
 import { soloCases } from "../js/harborSoloCases.js";
+import { searchFixtures } from "../js/harborInteriors.js";
 
 test("generated cases have distinct casts, time-matched evidence and a single culprit",()=>{
   const culprits=new Set(), scenes=new Set(), motives=new Set(), lockers=new Set();
@@ -87,4 +88,31 @@ test("six solo stories have distinct evidence and enforce the right verdict fiel
     assert.equal(game.report.correct,true);
   }
   assert.equal(proofSignatures.size,6);
+});
+
+test("short cases hide unrelated sites and retain reachable evidence and claimed alibis",()=>{
+  const stories=[...soloCases.map(story=>story.id),...Array.from({length:8},(_,index)=>String(index))];
+  for(const harborStory of stories) for(let seed=0;seed<32;seed++) {
+    const game=createHarbor(["solo"],{harborStory,harborDepth:"short"},seed);
+    const data=buildCase(game);
+    assert.ok(Object.keys(data.roomIds).length<12);
+    assert.ok(data.roomIds[data.scene].includes(0));
+    const previous={...game};
+    delete previous.cityEdition;
+    const oldData=buildCase(previous);
+    assert.equal(oldData.roomIds,undefined);
+    if(data.caseType) assert.ok(Object.keys(data.roomIds).length<=7);
+    for(const trace of oldData.traces.filter(trace=>trace.kind!=="context"&&(!data.caseType||trace.kind!=="alibi"))) {
+      assert.deepEqual(data.traces.find(item=>item.id===trace.id),trace);
+    }
+    for(const suspect of data.suspects) {
+      assert.ok(data.roomIds[suspect.alibi].includes(suspect.unreliable?(suspect.room+1)%3:suspect.room));
+    }
+    for(const [site,rooms] of Object.entries(data.roomIds)) for(const room of rooms) {
+      const local=data.traces.filter(trace=>trace.site===site&&trace.room===room);
+      const placed=searchFixtures(site,room,local).flatMap(fixture=>fixture.contents);
+      assert.deepEqual(placed.map(trace=>trace.id).sort(),local.map(trace=>trace.id).sort());
+    }
+    assert.equal(data.traces.filter(trace=>trace.kind==="tip").length%2,0);
+  }
 });

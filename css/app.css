@@ -12793,7 +12793,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   color:var(--hm-muted);
   min-width:0;
 }
-.harbor-setup,.harbor-intro,.harbor-map,.harbor-main,.harbor-notes {
+.harbor-setup,.harbor-intro,.harbor-main,.harbor-notes {
   display:grid;
   align-content:start;
   min-width:0;
@@ -12893,15 +12893,12 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 
 .harbor-layout {
   display:grid;
-  grid-template-columns:minmax(173px,.93fr) minmax(0,3fr) minmax(216px,1.22fr);
+  grid-template-columns:minmax(0,1fr) minmax(200px,255px);
   align-items:start;
   gap:14px;
 }
-.harbor-map,.harbor-notes {background:var(--hm-paper);padding:14px}
-.harbor-map {gap:4px}
-.harbor-district {display:grid;min-width:0;gap:3px}
-.harbor-district > small {padding:8px 8px 2px;color:var(--hm-muted);font-weight:750}
-.harbor-game :is(.harbor-map,.harbor-notes) h2 {
+.harbor-notes {background:var(--hm-paper);padding:14px}
+.harbor-game :is(.harbor-notes) h2 {
   font-family:inherit;
   font-size:12px;
   font-weight:850;
@@ -12910,27 +12907,6 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   letter-spacing:.14em;
   padding:5px 4px;
 }
-.harbor-map button {
-  display:flex;
-  align-items:center;
-  justify-content:start;
-  gap:9px;
-  padding:10px 8px;
-  background:none;
-  text-align:left;
-  font-size:13px;
-  border-color:transparent;
-}
-.harbor-map button:before {
-  content:"";
-  display:block;
-  width:7px;
-  height:7px;
-  flex:none;
-  border:1px solid var(--hm-mint);
-  border-radius:50%;
-}
-.harbor-map button.primary:before {background:currentColor;border-color:currentColor}
 .harbor-game .harbor-tabs button {padding:8px 11px;font-size:13px}
 .harbor-main > nav {border-bottom:1px solid var(--hm-edge);padding-bottom:13px}
 .harbor-game .harbor-main > nav button {
@@ -12983,21 +12959,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .harbor-report {grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 .harbor-report > button {min-height:44px}
 
-@media(max-width:1050px) {
-  .harbor-layout {grid-template-columns:minmax(0,1fr) 238px}
-  .harbor-map {
-    display:flex;
-    grid-column:1/-1;
-    align-items:center;
-    overflow-x:auto;
-    padding:8px;
-    gap:4px;
-    scrollbar-width:thin;
-  }
-  .harbor-map h2,.harbor-map button {flex:none;white-space:nowrap}
-  .harbor-district {grid-auto-flow:column;align-items:center;min-width:max-content;border-right:1px solid var(--hm-edge);padding-right:7px}
-  .harbor-map button {min-height:40px}
-}
+
 @media(max-width:810px) {
   .harbor-layout {grid-template-columns:minmax(0,1fr);gap:10px}
   .harbor-setup > form {grid-template-columns:1fr 1fr}
@@ -13102,59 +13064,7 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
   79%,100% {translate:.22em .28em;scale:1.26;rotate:8deg}
 }
 .harbor-exterior { position:relative; isolation:isolate; overflow:hidden; border-radius:14px; }
-.harbor-exterior > .harbor-scene { min-height:300px; filter:brightness(.77); }
-.harbor-entry { position:absolute; inset:0; display:grid; align-items:end; justify-items:center; padding:24px; }
-.harbor-entry-building {
-  position:relative; display:grid; justify-items:center; align-items:end; gap:9px; padding:14px 18px 0;
-  background:repeating-linear-gradient(0deg,#283137 0 11px,#111c24 12px 14px);
-  box-shadow:0 12px 22px #000b, inset 0 0 0 2px #74766c;
-  border-top:8px solid #131f27; border-radius:8px 8px 2px 2px;
-}
-.harbor-entry-window { width:42px;height:24px;border:3px solid #333839;background:linear-gradient(90deg,transparent 46%,#333839 47% 54%,transparent 55%),#e4ad62;box-shadow:0 0 17px #e4ad6291; }
-.harbor-game :is(.harbor-entry-door,.harbor-passage) {
-  position:relative;min-width:30px;min-height:44px;padding:0;cursor:pointer;
-  border:3px ridge #82674f;border-radius:4px 4px 0 0;
-  background:linear-gradient(90deg,#32251e,transparent 16% 85%,#31251d),repeating-linear-gradient(90deg,#584433 0 9px,#493526 10px 11px);
-  box-shadow:inset 0 0 0 3px #241d21,2px 3px 4px #12151b90;
-}
-.harbor-game :is(.harbor-entry-door,.harbor-passage)::after {content:"";position:absolute;right:13%;top:51%;width:5px;height:5px;border-radius:50%;background:#dfaa61;box-shadow:0 1px 3px #12151b;}
-.harbor-game :is(.harbor-entry-door,.harbor-passage):is(:hover,:focus-visible) {filter:brightness(1.23);}
-.harbor-interior {
-  position:relative; isolation:isolate; aspect-ratio:1.75; min-height:260px; overflow:hidden; border-radius:14px;
-  border:1px solid #5b7376; --hm-wall:#273c40; --hm-floor:#302f2b;
-  background:
-    linear-gradient(90deg,#060e1a85,transparent 25% 78%,#08101b73),
-    repeating-linear-gradient(0deg,transparent 0 37px,#0002 38px 39px),
-    var(--hm-wall);
-}
-.harbor-interior[data-site="houses"] {--hm-wall:#3a4242;--hm-floor:#473b32}
-.harbor-interior[data-site="hotel"],.harbor-interior[data-site="theater"] {--hm-wall:#443443;--hm-floor:#3a2a27}
-.harbor-interior[data-site="clinic"],.harbor-interior[data-site="greenhouse"] {--hm-wall:#274940;--hm-floor:#294239}
-.harbor-interior[data-site="docks"],.harbor-interior[data-site="workshop"] {--hm-wall:#394151;--hm-floor:#333b41}
-.harbor-interior[data-room-tone="1"] {--hm-wall:#433b37}
-.harbor-interior[data-room-tone="2"] {--hm-wall:#28364c}
-.harbor-interior:before {
-  content:""; position:absolute; inset:58% -24% -32%; z-index:-1;
-  background:repeating-linear-gradient(90deg,transparent 0 49px,#8d785246 50px 52px),var(--hm-floor);
-  border-top:5px solid #1b2024; transform:perspective(220px) rotateX(38deg); transform-origin:top;
-}
-.harbor-interior-window {
-  position:absolute;top:11%;left:44%;width:18%;height:34%;z-index:-1;border:6px solid #111b22;border-radius:4px;
-  background:linear-gradient(90deg,transparent 46%,#182933 47% 54%,transparent 55%),linear-gradient(transparent 46%,#182933 47% 54%,transparent 55%),repeating-linear-gradient(116deg,transparent 0 17px,#b8e4ed25 18px 19px,transparent 20px 34px),linear-gradient(#263b54,#76949a);
-  box-shadow:0 0 42px #99b4c059;
-}
-.harbor-interior-window::after {content:"";position:absolute;inset:auto -12% -8px;height:7px;background:linear-gradient(#736349,#40392d);box-shadow:0 3px 4px #12191c85;}
-.harbor-interior-light { position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 63% 73%,#ffe4b02e,transparent 55%); }
-.harbor-wall-trim {
-  position:absolute;inset:42% 0 40%;z-index:-1;pointer-events:none;
-  border-block:3px ridge #b99a7950;
-  background:repeating-linear-gradient(90deg,#171b201a 0 2px,transparent 2px 29px),linear-gradient(#352a2452,#231d244d);
-}
-.harbor-room-rug {position:absolute;inset:77% 21% 5%;z-index:-1;pointer-events:none;border:4px double #b597647a;border-radius:40%;background:repeating-linear-gradient(87deg,#632d3c84 0 6px,#50344184 7px 10px);transform:skewX(-11deg);box-shadow:3px 5px 6px #0006;}
-.harbor-interior:is([data-site="docks"],[data-site="workshop"],[data-site="market"]) .harbor-room-rug {background:repeating-linear-gradient(90deg,#3b4146 0 6px,#525b59 7px 9px);border-color:#9b8e6860;border-radius:7px;}
-.harbor-passages {position:absolute;top:11%;right:3%;z-index:3;display:flex;gap:4px;max-width:38%;flex-wrap:wrap;justify-content:end;}
-.harbor-game .harbor-passage {height:clamp(34px,6vw,61px);width:clamp(22px,3.8vw,40px);min-width:22px;min-height:34px;}
-.harbor-game .harbor-passage-out {border-color:#60797c;background:linear-gradient(100deg,#26394a,#52676a);}
+.harbor-interior {position:relative;isolation:isolate;overflow:hidden;border:1px solid #5b7376;border-radius:14px;}
 .harbor-interior.is-entering,.harbor-exterior.is-entering { animation:harbor-room-enter 360ms ease-out both; }
 @keyframes harbor-room-enter {from{opacity:.42;transform:translateY(4px) scale(.99)}}
 .harbor-game .harbor-fixture {
@@ -13206,8 +13116,6 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .harbor-fixture.is-opening .harbor-fixture-body i,.harbor-fixture-frame.is-opening .harbor-fixture-body {animation:harbor-fixture-open 330ms ease-out both;}
 @keyframes harbor-fixture-open {from{transform:none;}}
 .harbor-fixture-frame .harbor-fixture-body {bottom:23px;}
-.harbor-game .harbor-entry-building {width:min(124px,42%);}
-.harbor-game .harbor-entry-door {width:50px;height:66px;}
 .harbor-game .harbor-set-prop {
   position:absolute;z-index:3;left:calc(16% + var(--prop-slot)*31%);bottom:4%;display:block;
   width:clamp(24px,6%,47px);height:clamp(23px,9%,45px);padding:0;border:0;border-radius:0;
@@ -13227,9 +13135,6 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 .harbor-interior .harbor-set-coat {bottom:auto;top:27%;left:5%;height:19%;}
 .harbor-interior .harbor-set-lamp {bottom:auto;top:29%;left:calc(18% + var(--prop-slot)*22%);}
 .harbor-interior .harbor-set-papers {rotate:-8deg;}
-.harbor-interior[data-site="houses"] .harbor-interior-window {left:34%;border-radius:35% 35% 3px 3px;}
-.harbor-interior:is([data-site="docks"],[data-site="workshop"]) .harbor-wall-trim {inset:30% 0 41%;background:repeating-linear-gradient(0deg,#503f355e 0 14px,#211f256a 15px 17px);}
-.harbor-interior[data-room-tone="2"] .harbor-interior-window {height:23%;width:14%;top:9%;}
 .harbor-zoom-art .harbor-set-prop {position:relative;inset:auto;width:125px;height:100px;cursor:auto;}
 .harbor-compartment {
   position:absolute;z-index:2;inset:auto 10% 27px;min-height:42%;max-height:62%;
@@ -13273,15 +13178,82 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 @keyframes harbor-pick-up {from{opacity:.15;transform:scale(.75) translateY(36px);}}
 .harbor-notebook textarea {width:100%;resize:vertical;min-height:110px;margin:6px 0;background:var(--hm-paper);color:inherit;}
 .harbor-notebook small {color:var(--hm-muted);}
-@media (max-width:570px) {
-  .harbor-exterior > .harbor-scene {min-height:225px;}
-  .harbor-interior {min-height:215px;}
-  .harbor-entry {padding:11px;}
-}
 @media (prefers-reduced-motion:reduce) {
   .harbor-interior.is-entering,.harbor-exterior.is-entering,.harbor-fixture.is-opening .harbor-fixture-body i,.harbor-fixture-frame.is-opening .harbor-fixture-body {animation:none;}
   .harbor-fixture-body,.harbor-fixture-body i {transition:none!important;}
   .harbor-compartment,.harbor-zoom {animation:none;}
+}
+
+.harbor-city {position:relative;isolation:isolate;min-height:320px;aspect-ratio:1.75;overflow:hidden;border:1px solid #6b8377;border-radius:12px;background:#263e3c}
+.harbor-city > svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.harbor-game .harbor-city-pin {
+  position:absolute;left:var(--map-x);top:var(--map-y);translate:-50% -23%;z-index:1;display:grid;place-items:center;gap:3px;
+  min-height:42px;width:max-content;max-width:22%;padding:0 3px;border:0;background:transparent;box-shadow:none;
+  color:#fbebc8;text-align:center;line-height:1.1;
+}
+.harbor-city-pin > svg {width:clamp(34px,6.6vw,65px);height:auto;overflow:visible;filter:drop-shadow(0 3px 4px #0e1c24)}
+.harbor-city-pin path {fill:#33504c;stroke:#e7c787;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.harbor-city-pin > span {max-width:122px;padding:4px 6px;border-radius:5px;background:#162b31;color:#f9ecd4;font-size:clamp(9px,1.35vw,13px);font-weight:750;overflow-wrap:normal}
+.harbor-game .harbor-city-pin:is(:hover,:focus-visible,[aria-current]) {z-index:2;background:transparent;color:#fff4d8;transform:none}
+.harbor-city-pin:is(:hover,:focus-visible,[aria-current]) path {fill:#396857;stroke:#ffe09f;stroke-width:2.6}
+.harbor-city-pin[aria-current] > span {color:#212521;background:#f0cd90}
+.harbor-game .harbor-city-pin.is-scenery {opacity:.33;pointer-events:none}
+.harbor-game .harbor-city-pin.is-scenery path {stroke:#99b2a1}
+.harbor-room-art {position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1}
+.harbor-exterior > .harbor-scene {filter:none;min-height:0;aspect-ratio:960/420}
+.harbor-exterior > .harbor-scene svg {height:100%;width:100%}
+.harbor-interior {aspect-ratio:960/520;min-height:300px;background:#27353a}
+.harbor-interior::before {content:none}
+.harbor-passages {position:absolute;inset:0;pointer-events:none;display:block;max-width:none;z-index:3}
+.harbor-game :is(.harbor-entry-door,.harbor-passage) {
+  position:absolute;left:var(--door-x);translate:-50% 0;bottom:auto;top:17%;z-index:2;pointer-events:auto;
+  width:clamp(30px,8%,73px);height:43%;min-width:0;min-height:0;padding:0;
+  background:linear-gradient(100deg,#101d24 18%,#324547 75%,#c9a477 200%);
+  border:clamp(2px,.5vw,6px) solid #997a58;border-bottom:3px solid #b49572;border-radius:35% 35% 2px 2px;
+  box-shadow:inset 4px 0 0 #121b23,0 6px 12px #11141180;perspective:150px;overflow:visible;
+}
+.harbor-game .harbor-station-entry {height:35%;width:10%;border-radius:8% 8% 2px 2px;border-color:#58736e}
+.harbor-game .harbor-station-entry > i {
+  border-color:#6f9892;
+  background:radial-gradient(circle at 79% 59%,#ead39c 0 2px,transparent 3px),linear-gradient(90deg,transparent 46%,#344b54 47% 54%,transparent 55%) center 18%/76% 38% no-repeat,linear-gradient(#89a9a9,#344b54) center 18%/76% 38% no-repeat,linear-gradient(90deg,#2c3c45,#527371);
+  box-shadow:inset 0 0 0 3px #344b54;
+}
+.harbor-game .harbor-passage-return {width:clamp(28px,6%,58px)}
+.harbor-game .harbor-passage-out {border-color:#648485;background:linear-gradient(105deg,#10242e,#42676b)}
+.harbor-game :is(.harbor-entry-door,.harbor-passage)::after {content:none}
+.harbor-game :is(.harbor-entry-door,.harbor-passage) > i {
+  position:absolute;inset:2% 5% 0 2%;transform-origin:left;transform:rotateY(-27deg);
+  background:radial-gradient(circle at 81% 57%,#f1cc89 0 2px,transparent 3px),linear-gradient(90deg,#372d28,#82644b 15% 87%,#4c392c);
+  border:2px solid #bd9a70;border-radius:inherit;box-shadow:inset 0 0 0 4px #543f32;transition:transform .23s ease;
+}
+.harbor-game :is(.harbor-entry-door,.harbor-passage):is(:hover,:focus-visible) > i {transform:rotateY(-51deg)}
+.harbor-game :is(.harbor-entry-door,.harbor-passage) > span {
+  position:absolute;left:50%;bottom:calc(100% + 5px);translate:-50% 3px;width:max-content;max-width:110px;
+  padding:4px 6px;border-radius:4px;font-size:11px;line-height:1.15;background:#14252d;color:#ffeed0;
+  opacity:0;transition:opacity .15s,translate .15s;pointer-events:none;
+}
+.harbor-game :is(.harbor-entry-door,.harbor-passage):is(:hover,:focus-visible) > span {opacity:1;translate:-50% 0}
+.harbor-game :is(.harbor-entry-door,.harbor-passage):is(:hover,:focus-visible) {z-index:5;transform:none}
+.harbor-game .harbor-fixture {bottom:-1%;height:42%;left:calc(18% + var(--hm-slot)*14%);width:13%}
+.harbor-game .harbor-fixture-frame {bottom:7% !important;height:30% !important}
+.harbor-game button.harbor-furniture-hit:is(:hover,:focus-visible) {background:transparent!important;transform:none;box-shadow:none!important}
+.harbor-game button.harbor-furniture-hit:focus-visible {outline:1px dashed #ffe0aa;outline-offset:0}
+.harbor-interior .harbor-set-prop {
+  bottom:auto;top:calc(30% + var(--prop-slot)*9%);left:calc(34% + var(--prop-slot)*15%);
+}
+.harbor-notes .harbor-evidence[data-kind="tip"] summary {color:var(--hm-gold)}
+@media(max-width:570px) {
+  .harbor-city {min-height:300px;aspect-ratio:auto}
+  .harbor-city-pin > span {font-size:9px;padding-inline:3px}
+  .harbor-interior {min-height:236px}
+  .harbor-exterior > .harbor-scene {aspect-ratio:960/420}
+  .harbor-game .harbor-passage-next {left:85%}
+  .harbor-game .harbor-station-entry {min-width:28px}
+  .harbor-game .harbor-main > nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .harbor-game .harbor-main > nav [data-value="map"] {grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce) {
+  .harbor-game :is(.harbor-entry-door,.harbor-passage) > :is(i,span) {transition:none}
 }
 
 

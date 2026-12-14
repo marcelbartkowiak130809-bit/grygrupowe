@@ -144,7 +144,12 @@ function station() {
     lamp(254,73,.7)+box(314,273,261,40,"#60382a",7)+
     line("M337 284V372M553 284V372",ink,13)+
     box(303,326,273,12,brass,4)+box(630,302,90,66,"url(#hm-timber)",9)+
-    line("M664 304V291H686V304M648 303V368M705 303V368",ink,6);
+    line("M664 304V291H686V304M648 303V368M705 303V368",ink,6)+
+    path("M801 325V164Q801 106 865 106H892Q953 106 953 164V325Z","#101e28")+
+    line("M802 325V164Q802 106 865 106H891Q951 106 951 164V325","#678a86",5)+
+    path("M819 326V173Q819 129 866 129H890Q934 129 934 173V326Z","#263d48")+
+    box(813,308,128,12,"#8e775d")+box(800,320,153,13,"#394a4e")+
+    box(828,145,98,24,"#15252d",4)+text(877,162,"HALA",12,"#e6c690");
 }
 function counter() {
   return path("M176 266H757L820 298H120Z","#ad7754")+box(120,298,700,110,"url(#hm-timber)")+
@@ -299,4 +304,69 @@ export function harborPortrait(person) {
     ${line(i%3?"M42 68Q49 66 58 68":"M42 67Q50 71 57 66","#71353c",2)}
     ${accessories(i,hair)}
   </svg>`;
+}
+
+// Each interior has its own palette, focal object and architectural details.
+const interiors = {
+  archives:[["#35434b","records"],["#41413c","stacks"],["#465456","counter"]],
+  docks:[["#283e4a","dock"],["#3b4548","radio"],["#454035","rope"]],
+  theater:[["#492d3f","stage"],["#513b47","mirror"],["#293747","console"]],
+  hotel:[["#43434b","reception"],["#294553","terrace"],["#55414a","bed"]],
+  cafe:[["#54413d","booths"],["#485956","kitchen"],["#564838","pantry"]],
+  station:[["#374b54","tickets"],["#2b424d","platform"],["#465151","signals"]],
+  houses:[["#47494c","stairs"],["#57483f","living"],["#484036","rafters"],["#3f4844","pipes"],["#3e5048","courtyard"],["#52606a","bed"]],
+  workshop:[["#414945","tools"],["#4a4341","office"],["#374551","parts"]],
+  clinic:[["#3e5653","chairs"],["#42605b","exam"],["#375052","counter"]],
+  market:[["#584641","fruit"],["#494a41","office"],["#404950","parts"]],
+  observatory:[["#354156","scope"],["#484650","lecture"],["#28424d","terrace"]],
+  greenhouse:[["#34564a","plants"],["#435544","potting"],["#475748","records"]],
+};
+
+function roomFurniture(kind) {
+  const wood="#a07756", panel="#654c3e", shadow="#18242b", steel="#799198", linen="#cad2ba";
+  const shelf=()=>box(0,0,320,174,shadow,5)+many(3,row=>box(8,49+row*55,304,6,wood)+many(15,i=>
+    box(12+i*20,42+row*55-(i*7%26),15,7+(i*7%26),["#9c7951","#6a855e","#a55c4a","#548187"][(i+row)%4],2)));
+  const console=()=>box(0,75,314,79,shadow,5)+path("M0 75L45 33H284L314 75Z",steel)+many(12,i=>box(38+i*20,53,10,9,i%3?"#658e89":"#efbe72",2))+many(3,i=>box(62+i*71,85,56,35,panel,3));
+  const table=()=>box(14,79,10,89,shadow)+box(289,79,10,89,shadow)+box(0,72,314,12,wood,3);
+  const chair=(x,y)=>at(x,y,1,box(0,0,62,54,"#516f74",8)+box(-5,48,72,12,steel,4)+line("M7 56v22m48-22v22",shadow,6));
+  const blind=()=>box(8,0,276,150,shadow,4)+many(12,i=>line(`M15 ${9+i*12}H279`,"#6f8b86",3));
+  if(["records","stacks","pantry","parts"].includes(kind)) return shelf()+ (kind==="stacks"?line("M62 7L7 181M106 7L49 181M52 39H95M36 86H78M22 131H65",steel,5):"");
+  if(["counter","reception","tickets","office"].includes(kind)) return blind()+box(0,112,310,60,panel,4)+box(-7,106,326,14,wood,4)+at(146,93,.7,kind==="reception"?oval(0,0,28,12,brass):paperwork(0,0))+box(199,36,72,42,shadow,3)+line("M207 49h52m-52 11h34",gold,2);
+  if(["radio","signals","console"].includes(kind)) return console()+many(3,i=>box(45+i*80,0,68,31,shadow,3)+line(`M${51+i*80} 19l11-6 10 8 14-9 24 6`,i===1?gold:"#7fc5b2"));
+  if(["dock","platform","terrace","courtyard"].includes(kind)) return box(0,16,321,104,"#183344",5)+many(18,i=>box(i*19,31+i*11%63,12,10,i%3?"#2d4d56":"#d6ac6f",2))+line("M2 80H319M2 108H319M12 72V163M81 72V157M240 72V157M310 72V165",steel,5)+(kind==="platform"?line("M0 150H290M20 169H320","#ba9e72",5):plant(274,147,1));
+  if(kind==="rope") return line("M12 13H308",wood,7)+many(5,i=>at(37+i*59,78,1,oval(0,0,20,45,panel)+oval(0,0,13,37,shadow)+line("M0-51V-34",brass,5)))+box(18,134,279,28,shadow);
+  if(kind==="stage") return path("M0 0H319V154H0ZM82 8Q46 105 53 136H265Q273 103 236 8Z","#6d2d46").replace("<path ",'<path fill-rule="evenodd" ')+oval(160,139,112,13,wood)+line("M160 65v75m-17 0h34",steel,4);
+  if(kind==="mirror") return box(53,0,211,113,wood,8)+box(66,12,185,88,"#667d86",4)+path("M83 96L168 17H202L117 96Z","#ccdacc33")+many(8,i=>oval(70+i*26,9,5,5,gold))+table();
+  if(kind==="bed"||kind==="exam") return box(45,34,237,128,shadow,13)+box(31,83,268,62,kind==="bed"?"#557e87":"#779985",8)+box(42,71,237,22,linen,9)+box(49,46,87,32,linen,12)+box(146,46,87,32,"#b7bda8",12)+line("M44 145v20m229-20v20",shadow,9);
+  if(["booths","chairs","lecture"].includes(kind)) return many(4,i=>chair(10+80*i,50+(i%2)*18))+(kind==="lecture"?box(39,0,232,42,"#28483e",3)+line("M64 29l22-12 17 10 22-13","#99cabb"):kind==="booths"?oval(174,142,107,14,wood):"");
+  if(kind==="kitchen"||kind==="potting"||kind==="plants") return table()+many(6,i=>kind==="kitchen"?at(20+i*51,55,1,box(0,-29,33,45,steel,4)+oval(16,-26,20,5,linen)+line("M17-31v-24",brass,3)):plant(20+i*52,72,.72+i%3*.15));
+  if(kind==="stairs") return path("M14 164H88V144H117V124H145V102H176V79H211V57H244V32H278V8H314V172H14Z",panel)+line("M22 95L296 1M37 87v73M113 61v61M197 33v53M278 5v33",wood,6);
+  if(kind==="living") return box(40,54,234,103,"#704957",17)+box(32,102,253,45,"#966272",12)+box(89,69,55,38,"#c0ab85",8)+box(183,67,54,39,"#69948a",8)+oval(159,157,129,9,"#d1a26d");
+  if(kind==="rafters"||kind==="pipes") return line(kind==="rafters"?"M9 115L160 0 310 115M41 107H283M119 32L190 107M208 34L129 107":"M15 111H81V22H242V67H309M57 16V153H263V98H308",kind==="rafters"?wood:steel,13)+box(102,131,115,31,panel,4);
+  if(kind==="tools") return box(12,9,290,111,shadow,5)+many(10,i=>line(`M${27+27*i} 24v45m-6-4 6 7 6-7`,i%3?steel:brass,4))+table();
+  if(kind==="fruit") return box(2,22,314,137,panel,4)+many(3,row=>box(6,66+row*36,305,6,wood)+many(17,i=>oval(14+i*18,53+row*36+i%2*4,8,7,["#bd7844","#b64b4c","#8f9b5b"][(i+row)%3])));
+  return oval(158,55,102,53,"#213a54")+line("M158 0V110M55 55H258","#698eaa")+line("M155 87L106 167M155 87l63 80M156 87v80",steel,6)+path("M71 79L213 26 229 49 83 105Z",wood)+oval(217,37,13,17,steel);
+}
+
+export function harborRoomArt(site,room) {
+  const [wall,kind]=interiors[site][room];
+  const perspective=many(14,i=>line(`M${140+i*50} 324L${-425+i*142} 520`,"#b1967150",2));
+  const brick=site==="station"||site==="workshop"||kind==="pipes"||kind==="rafters";
+  const wallTexture=brick?"url(#hm-tile)":"#0000";
+  const window=at(184,92,.88,box(0,0,113,139,"#1b2b32",7)+
+    box(7,7,99,125,"url(#hm-glass)",3)+line("M56 8v124M8 67h98","#20343e",6)+
+    path("M7 111L89 7H106L7 131Z","#e8f1f418")+box(-6,132,126,9,"#a38768",2));
+  const doorwayLights=lamp(88,128,.48)+lamp(862,128,.48);
+  const rail=line("M40 265H920M40 284H920","#705944",3);
+  return `<svg class="harbor-room-art" viewBox="0 0 960 520" preserveAspectRatio="none" aria-hidden="true">
+    ${defs}${box(0,0,960,520,wall)}${box(0,0,960,330,wallTexture)}
+    ${box(0,311,960,209,"#302c2c")}${perspective}${many(6,i=>line(`M0 ${330+8*i*i}H960`,"#191b2266",2))}
+    ${box(0,178,960,10,"#897357")}${box(0,308,960,6,"#ac9171")}
+    ${path("M0 0H960L890 55H72Z","#19262b")}${path("M0 0L72 55V312L0 376ZM960 0L890 55V312L960 376Z","#101d2555")}
+    ${rail}${doorwayLights}${window}
+    ${at(292,81,1.19,roomFurniture(kind))}${lamp(478,61,.8)}${glow(470,169,177)}
+    ${oval(685,310,75,10,"#161d23b0")}${kind==="rafters"||kind==="parts"?at(647,247,.7,roomFurniture("fruit")):plant(729,305,.84)}
+    ${path("M231 485L756 485 710 385H285Z","#77605b6e")}${line("M248 473H739L698 396H297Z","#b3957350",3)}
+    ${box(0,0,960,520,"url(#hm-vignette)")}
+  </svg>`.replaceAll("#hm-", "#hm-interior-").replaceAll('id="hm-', 'id="hm-interior-');
 }

@@ -32,7 +32,7 @@ function randomSource(seed) {
 }
 
 export function createHarbor(players,settings,seed=Math.floor(Math.random()*4294967296)) {
-  const game={boardMode:harborMode,phase:"playing",players:[...players],config:sanitizeHarbor(settings),seed,moveCount:0};
+  const game={boardMode:harborMode,phase:"playing",players:[...players],config:sanitizeHarbor(settings),seed,moveCount:0,cityEdition:2};
   if(players.length===1) {
     const choice=settings?.harborStory;
     const specific=soloCases.find(item=>item.id===choice);
@@ -47,6 +47,45 @@ export function createHarbor(players,settings,seed=Math.floor(Math.random()*4294
 }
 
 export function buildCase(game) {
+  const data=buildCaseDetails(game);
+  if(game.cityEdition!==2) return data;
+  const random=randomSource(game.seed ^ 0x52dce729);
+  const occupied=new Set(data.traces.filter(trace=>trace.kind!=="context").map(trace=>trace.site));
+  occupied.add(data.scene);
+  if(data.destination) occupied.add(data.destination);
+  const spare=Object.keys(places).filter(site=>!occupied.has(site));
+  const detour=spare.length?spare[random(spare.length)]:null;
+  if(detour) occupied.add(detour);
+  const traces=[...data.traces];
+  let falseTip;
+  if(random(3)!==0) {
+    const author=data.suspects.find(person=>person.unreliable);
+    const blamed=data.suspects.find(person=>person.id!==author.id&&person.id!==data.subject&&!person.culprit);
+    const site=detour||data.scene;
+    const secondRoom=author.room;
+    falseTip={author:author.id,blamed:blamed.id};
+    traces.push(
+      {id:"false-tip",site,room:0,kind:"tip",object:"Anonimowa koperta",label:"Anonimowy donos",
+        detail:`Ktoś twierdzi, że widział osobę o nazwisku ${blamed.name} na miejscu zdarzenia o ${data.time}. Kartka ma naderwany prawy róg i nie ma podpisu.`},
+      {id:"false-tip-source",site:author.alibi,room:secondRoom,kind:"tip",object:"Kopia notatki",label:"Źródło donosu",
+        detail:`W papierach osoby o nazwisku ${author.name} jest brudnopis z tym samym naderwanym rogiem. Na pierwszej wersji widnieje inne nazwisko. Dopisek „niech poszukają u kogoś innego” zdradza próbę zmylenia śledztwa.`},
+    );
+  }
+  const roomIds={};
+  for(const [id,[,,rooms]] of Object.entries(harborPlaces(data))) {
+    if(!occupied.has(id)) continue;
+    const required=new Set(traces.filter(trace=>trace.site===id&&trace.kind!=="context").map(trace=>trace.room));
+    required.add(0);
+    for(const suspect of data.suspects) {
+      if(suspect.alibi===id&&suspect.unreliable) required.add((suspect.room+1)%3);
+    }
+    if(game.config.harborDepth==="standard"&&id===data.scene) rooms.forEach((_,index)=>required.add(index));
+    roomIds[id]=rooms.map((_,index)=>index).filter(index=>game.config.harborDepth==="deep"||required.has(index));
+  }
+  return {...data,falseTip,roomIds,traces:traces.filter(trace=>roomIds[trace.site]?.includes(trace.room))};
+}
+
+function buildCaseDetails(game) {
   const selected=soloCases.find(item=>item.id===game.soloCase);
   if(selected) return buildSoloCase(game,selected);
   const random=randomSource(game.seed);
@@ -118,12 +157,19 @@ function buildSoloCase(game,story) {
   const random=randomSource(game.seed ^ 0x7ab41);
   const count={short:4,standard:6,deep:8}[game.config.harborDepth];
   const time=`21:${String(10+5*random(9)).padStart(2,"0")}`;
-  const cast=[...people], routes=Object.keys(places).filter(site=>site!==story.scene);
+  const cast=[...people];
+  const nearbySites=new Set(story.leads.flatMap(([,site,,,,referenceSite])=>[site,referenceSite]));
+  if(story.destination) nearbySites.add(story.destination);
+  nearbySites.delete(story.scene);
+  const routes=Object.keys(places).filter(site=>site!==story.scene);
+  const localRoutes=game.cityEdition===2&&game.config.harborDepth==="short"?[...nearbySites]:[];
   const subject=random(count), liar=(subject+1+random(count-1))%count;
-  const suspects=Array.from({length:count},(_,index)=>({
-    ...cast.splice(random(cast.length),1)[0],id:`p${index}`,alibi:routes.splice(random(routes.length),1)[0],
-    room:random(3),unreliable:index===liar,culprit:index===subject&&story.type==="Zabójstwo",
-  }));
+  const suspects=Array.from({length:count},(_,index)=>{
+    const person=cast.splice(random(cast.length),1)[0];
+    const originalSite=routes.splice(random(routes.length),1)[0];
+    const alibi=localRoutes.length?localRoutes[index%localRoutes.length]:originalSite;
+    return {...person,id:`p${index}`,alibi,room:random(3),unreliable:index===liar,culprit:index===subject&&story.type==="Zabójstwo"};
+  });
   const person=suspects[subject];
   const explanations=[...story.explanations];
   const offset=random(explanations.length);
@@ -177,6 +223,10 @@ export function harborDialogue(person,data,topic) {
     return `${responses[person.style%4]} Chodzi o osobę: ${data.victim}.`;
   }
   if(topic==="incident") {
+    if(data.falseTip?.author===person.id) {
+      const blamed=data.suspects.find(suspect=>suspect.id===data.falseTip.blamed);
+      return `Widziałem tam kogoś podobnego do tej osoby: ${blamed.name}. Mogę się mylić. Został po tym jakiś ślad w papierach?`;
+    }
     if(person.unreliable) return "W pierwszej chwili uznałem, że chodzi o inną sprawę. O tej godzinie z nikim się nie umawiałem.";
     if(person.culprit) return "Słyszałem o tym dopiero po zamknięciu budynku. Proszę zapytać kogoś z nocnej zmiany.";
     return data.rumor;

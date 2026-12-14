@@ -1,5 +1,5 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261213-11";
+import { getGameMode } from "./games.js?v=20261214-1";
 import { soloEntryId } from "./gameCategories.js?v=20261213-5";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";

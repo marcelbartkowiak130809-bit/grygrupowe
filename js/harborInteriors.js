@@ -1,4 +1,5 @@
 import { escapeHtml } from "./utils.js?v=20261210-9";
+import { harborRoomArt } from "./harborScenes.js?v=20261214-1";
 
 const fixtures={
   desk:["biurko","Odsuń szufladę biurka","Szuflada biurka"],
@@ -11,12 +12,18 @@ const fixtures={
 };
 
 const furnishings={
-  archives:["shelf","desk","cabinet","crate"], docks:["cabinet","desk","crate","bench"],
-  theater:["crate","cabinet","desk","frame"], hotel:["desk","cabinet","frame","bench"],
-  cafe:["bench","desk","cabinet","shelf"], station:["bench","cabinet","desk","frame"],
-  houses:["cabinet","desk","crate","frame"], workshop:["desk","shelf","cabinet","crate"],
-  clinic:["cabinet","desk","shelf","bench"], market:["crate","desk","shelf","bench"],
-  observatory:["desk","cabinet","bench","shelf"], greenhouse:["bench","shelf","crate","cabinet"],
+  archives:["shelf desk frame cabinet","crate shelf desk locker","desk cabinet frame shelf"],
+  docks:["cabinet desk crate bench","desk shelf cabinet frame","crate bench shelf cabinet"],
+  theater:["bench crate frame desk","frame desk cabinet crate","desk locker shelf crate"],
+  hotel:["desk locker frame bench","bench crate frame","desk frame cabinet bench"],
+  cafe:["bench frame desk shelf","shelf cabinet crate desk","crate shelf cabinet"],
+  station:["bench desk frame locker","bench crate frame","desk cabinet shelf frame"],
+  houses:["cabinet bench frame desk","frame cabinet desk bench","crate shelf frame","shelf crate locker desk","bench crate frame","desk bench cabinet frame"],
+  workshop:["desk shelf cabinet crate","frame desk cabinet shelf","shelf crate locker"],
+  clinic:["bench frame shelf desk","desk cabinet shelf","desk shelf locker frame"],
+  market:["crate bench shelf","desk frame cabinet","crate shelf locker bench"],
+  observatory:["desk cabinet bench frame","bench frame desk shelf","bench crate cabinet"],
+  greenhouse:["bench shelf crate","desk shelf crate cabinet","shelf desk cabinet frame"],
 };
 const roomDetails={
   archives:[["papers","Kartoteka","Karty ułożono według ulic. Brakuje kilku numerów ze starej numeracji."],["clock","Zegar","Wskazówki wyraźnie się spóźniają. Mechanizm tyka nierówno."]],
@@ -55,17 +62,16 @@ function preferredFixture(trace) {
 
 export function searchFixtures(site,room,traces) {
   if(room<0) return [];
-  const group=furnishings[site];
-  const offset=room%group.length;
-  const available=[...group.slice(offset),...group.slice(0,offset)];
-  if(traces.some(trace=>trace.kind==="recovery")) available.push("locker");
+  const group=furnishings[site][room].split(" ");
+  const available=[...group];
+  if(!available.includes("locker")&&traces.some(trace=>trace.kind==="recovery")) available.push("locker");
   return available.map((id,index)=>({
     id,index,contents:traces.filter(trace=>{
       let preferred=preferredFixture(trace);
       if(site==="docks"&&room===0&&trace.kind==="lead") preferred="cabinet";
       if(available.includes(preferred)) return id===preferred;
-      const number=Number(trace.id.slice(1));
-      return index===(number+room)%furnishings[site].length;
+      const number=Number(trace.id.slice(1))||traces.indexOf(trace);
+      return index===(number+room)%group.length;
     }),
   }));
 }
@@ -79,19 +85,32 @@ export function propKind(trace) {
   return "paper";
 }
 
-export function harborCutaway(site,room,rooms,placed,open,game) {
+const entries={
+  archives:[91,70],docks:[85,78],theater:[93,76],hotel:[91,76],cafe:[91,75],station:[91.3,75],
+  houses:[61,79],workshop:[92,77],clinic:[58,72],market:[93,77],observatory:[91,76],greenhouse:[92,75],
+};
+
+function passage(label,next,classes,style="") {
+  const name=escapeHtml(label);
+  return `<button type="button" class="${classes}" style="${style}" data-harbor-action="room" data-value="${next}"
+    aria-label="${name}"><i aria-hidden="true"></i><span>${name}</span></button>`;
+}
+
+export function harborCutaway(site,room,rooms,placed,open,game,roomIds=rooms.map((_,index)=>index)) {
   const current=room===-1?null:rooms[room];
   if(!current) {
-    return `<div class="harbor-entry">
-      <div class="harbor-entry-building"><div class="harbor-entry-window"></div>
-      <button type="button" class="harbor-entry-door" data-harbor-action="room" data-value="0" aria-label="${escapeHtml(rooms[0])}"><i></i></button></div></div>`;
+    const [x,y]=entries[site];
+    return passage(rooms[0],0,`harbor-entry-door${site==="station"?" harbor-station-entry":""}`,`--door-x:${x}%;--door-y:${y}%`);
   }
+  const position=roomIds.indexOf(room);
+  const previous=roomIds[position-1];
+  const next=roomIds[position+1];
   return `<div class="harbor-interior" data-site="${site}" data-room-tone="${room%3}" aria-label="${escapeHtml(current)}">
-      <div class="harbor-wall-trim" aria-hidden="true"></div><div class="harbor-interior-window" aria-hidden="true"></div><div class="harbor-interior-light" aria-hidden="true"></div>
-      <div class="harbor-room-rug" aria-hidden="true"></div>
+      ${harborRoomArt(site,room)}
       <nav class="harbor-passages" aria-label="Przejścia">
-        <button type="button" class="harbor-passage harbor-passage-out" data-harbor-action="room" data-value="-1" aria-label="Na zewnątrz" title="Na zewnątrz"></button>
-        ${rooms.map((label,index)=>index===room?"":`<button type="button" class="harbor-passage" data-harbor-action="room" data-value="${index}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"></button>`).join("")}
+        ${passage("Na zewnątrz",-1,"harbor-passage harbor-passage-out","--door-x:11%")}
+        ${previous===undefined?"":passage(rooms[previous],previous,"harbor-passage harbor-passage-return","--door-x:25%")}
+        ${next===undefined?"":passage(rooms[next],next,"harbor-passage harbor-passage-next","--door-x:88%")}
       </nav>
       ${interiorDetails(site,room).map(([kind,label],index)=>`<button type="button" class="harbor-set-prop harbor-set-${kind}" style="--prop-slot:${index}" data-harbor-action="look" data-value="${index}" aria-label="${label}"><i></i></button>`).join("")}
       ${placed.map(({id,index,contents})=>{

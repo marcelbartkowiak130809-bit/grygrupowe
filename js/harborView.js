@@ -1,14 +1,13 @@
 import { escapeHtml } from "./utils.js?v=20261210-9";
 import { places } from "./harborData.js?v=20261213-1";
-import { buildCase, createHarbor, depthOptions, dialogueTopics, guidanceOptions, harborAction, harborDefaults, harborDialogue, harborPlaces, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, soloStoryOptions, storyOptions } from "./harborMystery.js?v=20261213-2";
-import { harborPortrait, harborScene } from "./harborScenes.js?v=20261213-1";
+import { buildCase, createHarbor, depthOptions, dialogueTopics, guidanceOptions, harborAction, harborDefaults, harborDialogue, harborPlaces, harborRoles, harborStatement, motiveChoices, sanitizeHarbor, soloStoryOptions, storyOptions } from "./harborMystery.js?v=20261214-1";
+import { harborPortrait, harborScene } from "./harborScenes.js?v=20261214-1";
 import { Audio } from "./audio.js?v=20261213-3";
-import { harborCutaway, interiorDetails, propKind, searchFixtures } from "./harborInteriors.js?v=20261213-10";
+import { harborCutaway, interiorDetails, propKind, searchFixtures } from "./harborInteriors.js?v=20261214-1";
 
 const stateByRoot=new WeakMap();
 const saveKey="grygrupowe-harbor-save-v1";
-const modes=[["room","Pomieszczenia"],["people","Rozmowy"],["timeline","Oś czasu"],["report","Raport"]];
-const districts=[...new Set(Object.values(places).map(([,district])=>district))];
+const modes=[["map","Mapa miasta"],["room","Pomieszczenia"],["people","Rozmowy"],["timeline","Oś czasu"],["report","Raport"]];
 const escape=escapeHtml;
 const incidentHours=Array.from({length:9},(_,i)=>`21:${10+i*5}`);
 const button=(name,action,value="",cls="ghost")=>`<button type="button" class="${cls}" data-harbor-action="${action}" data-value="${escape(value)}">${escape(name)}</button>`;
@@ -41,15 +40,56 @@ function introHtml(data,index) {
     <h2>${title}</h2><p>${description}</p><div class="harbor-actions">${button(index===2?"Wejdź do miasta":"Następna scena","advance","", "primary")}${index<2?button("Pomiń wprowadzenie","skip"):""}</div></div></section>`;
 }
 
+
+const mapSites={
+  observatory:[77,11,"M-17 9v-9a17 17 0 0 1 34 0v9Z M-21 10h42v6h-42Z"],
+  greenhouse:[91,24,"M-21 14V-1L0-17 21-1v15Z M0-16v30 M-20 1h40"],
+  clinic:[53,20,"M-18-14h36v29h-36Z M0-8V8 M-8 0H8"],
+  houses:[36,13,"M-24 13v-24l8-6 8 6v24 M-8 13v-27L0-20l8 6v27 M8 13v-22l8-7 8 7v22"],
+  station:[15,14,"M-26 13V-9h52v22Z M-15-9l15-10 15 10 M-18-1h36 M-18 6h36"],
+  archives:[48,43,"M-19 14V-4L0-17 19-4v18Z M-11 0v14 M0 0v14 M11 0v14"],
+  theater:[23,37,"M-22 14v-26h44v26Z M-15-4q15-9 30 0l-4 14q-11 8-22 0Z"],
+  cafe:[35,59,"M-19 14v-19h38v19Z M-21-5l4-9h34l4 9Z M-12 5h8v9 M3 1h10v8H3Z"],
+  market:[12,61,"M-24 14V-4L0-17 24-4v18Z M-24-4h48 M-18 1h10v13 M-5 1h10v13 M8 1h10v13"],
+  hotel:[69,49,"M-17 14v-30h34v30Z M-11-9h5m5 0h5m5 0h5M-11 0h5m5 0h5m5 0h5M-4 14V7h8v7"],
+  workshop:[55,70,"M-24 14V-7l10-7v7l14-7v7l15-7v7h9v21Z M-15 14V0h13v14 M4 0h12v8H4Z"],
+  docks:[82,71,"M-18 1h36l-8 10h-20Z M-5 1v-15l14 13 M-24 17q8-5 16 0 8-5 16 0 7-5 16 0"],
+};
+
+function harborCityMap(data,local) {
+  return `<div class="harbor-city" aria-label="Plan miasta">
+    <svg viewBox="0 0 1000 550" preserveAspectRatio="none" aria-hidden="true">
+      <defs><pattern id="harbor-city-grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#516c68" opacity=".27"/></pattern></defs>
+      <rect width="1000" height="550" fill="#263e3c"/>
+      <rect width="1000" height="550" fill="url(#harbor-city-grid)"/>
+      <path d="M0 480Q153 501 263 461T447 457Q519 487 611 461T788 441Q851 414 879 342T1000 297V550H0Z" fill="#182f44" stroke="#77978d" stroke-width="4"/>
+      <path d="M732 52Q822 3 914 37T982 177Q880 168 806 145T732 52ZM420 10Q525 6 671 51L616 129 502 96Z" fill="#3c5446"/>
+      <path d="M19 97L168 121 336 111 533 149 793 88 958 181M6 247L237 246 461 268 689 284 928 222M23 406L140 403 267 377 368 343 573 409 825 413M136 13L161 117 228 242 151 397M381 0L337 108 385 206 464 269 366 343M561 0L535 146 463 270 578 408M795 84L694 284 829 414" fill="none" stroke="#15272a" stroke-width="13" stroke-linecap="round"/>
+      <path d="M19 97L168 121 336 111 533 149 793 88 958 181M6 247L237 246 461 268 689 284 928 222M23 406L140 403 267 377 368 343 573 409 825 413M136 13L161 117 228 242 151 397M381 0L337 108 385 206 464 269 366 343M561 0L535 146 463 270 578 408M795 84L694 284 829 414" fill="none" stroke="#a49e78" stroke-width="3"/>
+      <g fill="#759084" opacity=".48">${Array.from({length:34},(_,i)=>`<rect x="${40+i*173%886}" y="${38+i*139%363}" width="${12+i%4*5}" height="${8+i%3*3}" rx="2" transform="rotate(${i%2?18:-12} ${40+i*173%886} ${38+i*139%363})"/>`).join("")}</g>
+      <g fill="#a9c5b4" font-family="Georgia,serif" font-size="16" letter-spacing="3"><text x="330" y="215">CENTRUM</text><text x="744" y="212">WZGÓRZE</text><text x="205" y="488">ZATOKA</text></g>
+      <path d="M914 473V445M906 453l8-8 8 8" stroke="#d4cda9" fill="none" stroke-width="2"/><text x="908" y="492" fill="#d4cda9" font-size="14">N</text>
+    </svg>
+    ${Object.entries(mapSites).map(([id,[x,y,path]])=>{
+      const available=!data.roomIds||Object.hasOwn(data.roomIds,id);
+      const name=escape(places[id][0]);
+      const mark=`<svg viewBox="-28 -22 56 44" aria-hidden="true"><path d="${path}"/></svg>`;
+      const pos=`--map-x:${x}%;--map-y:${y}%`;
+      return available?`<button type="button" class="harbor-city-pin" style="${pos}" data-harbor-action="site" data-value="${id}" ${local.site===id?'aria-current="location"':""}>${mark}<span>${name}</span></button>`:`<span aria-hidden="true" class="harbor-city-pin is-scenery" style="${pos}">${mark}</span>`;
+    }).join("")}
+  </div>`;
+}
+
 function roomHtml(data,local,game) {
   const [name,,rooms]=harborPlaces(data)[local.site];
   const traces=data.traces.filter(trace=>trace.site===local.site&&trace.room===local.room);
+  const roomIds=data.roomIds?.[local.site];
   const placed=searchFixtures(local.site,local.room,traces);
   const examined=traces.find(trace=>trace.id===local.examined&&game.found?.[trace.id]);
   const detail=local.room>=0?interiorDetails(local.site,local.room)[local.look]:null;
   return `<h2>${name}${local.room>=0?` <small>· ${rooms[local.room]}</small>`:""}</h2>
-    ${local.room===-1?`<div class="harbor-exterior">${harborScene(local.site)}${harborCutaway(local.site,-1,rooms,[],null,game)}</div>`:
-      `${harborCutaway(local.site,local.room,rooms,placed,local.fixture,game)}
+    ${local.room===-1?`<div class="harbor-exterior">${harborScene(local.site)}${harborCutaway(local.site,-1,rooms,[],null,game,roomIds)}</div>`:
+      `${harborCutaway(local.site,local.room,rooms,placed,local.fixture,game,roomIds)}
       ${detail?`<dialog class="harbor-zoom" aria-labelledby="harbor-zoom-name"><div class="harbor-zoom-art"><span class="harbor-set-prop harbor-set-${detail[0]}" aria-hidden="true"><i></i></span></div>
       <div class="harbor-zoom-copy"><h3 id="harbor-zoom-name">${detail[1]}</h3><p>${detail[2]}</p>${button("Odłóż","put-back","","primary")}</div></dialog>`:""}
       ${examined?`<dialog class="harbor-zoom" aria-labelledby="harbor-zoom-name">
@@ -150,8 +190,6 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     if(data&&!local.site) local.site=data.scene;
     const focus=root.querySelector("[data-harbor-action]:focus");
     const active=focus?[focus.dataset.harborAction,focus.dataset.value]:null;
-    const mapScroll=root.querySelector(".harbor-map")?.scrollLeft||0;
-    const mapTop=root.querySelector(".harbor-map")?.scrollTop||0;
     const expanded=new Set([...root.querySelectorAll("details[open][data-evidence]")].map(node=>node.dataset.evidence));
     const oldNotebook=root.querySelector("[data-harbor-notebook]");
     const caret=oldNotebook&&document.activeElement===oldNotebook?[oldNotebook.selectionStart,oldNotebook.selectionEnd]:null;
@@ -160,28 +198,22 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     if(!game) panel=setupHtml();
     else if(!game.finished&&local.frame<3) panel=introHtml(data,local.frame);
     else if(!game.finished) {
-      const main=local.tab==="people"?peopleHtml(data,game,local):local.tab==="timeline"?timelineHtml(data,game):local.tab==="report"?reportHtml(data,game,local):roomHtml(data,local,game);
+      const main=local.tab==="map"?harborCityMap(data,local):local.tab==="people"?peopleHtml(data,game,local):local.tab==="timeline"?timelineHtml(data,game):local.tab==="report"?reportHtml(data,game,local):roomHtml(data,local,game);
       const found=data.traces.filter(trace=>game.found?.[trace.id]&&trace.kind!=="context");
       panel=`<div class="harbor-layout">
-        <nav class="harbor-map" aria-label="Mapa miasta"><h2>Miasto</h2>${districts.map(district=>`<div class="harbor-district"><small>${district}</small>${Object.entries(places).filter(([,place])=>place[1]===district).map(([id,[name]])=>button(name,"site",id,local.site===id?"primary":"ghost")).join("")}</div>`).join("")}</nav>
         <section class="harbor-main"><nav class="harbor-tabs" aria-label="Akta sprawy">${modes.map(([tab,name])=>button(name,"tab",tab,local.tab===tab?"primary":"ghost")).join("")}</nav>${main}</section>
         <aside class="harbor-notes"><h2>Akta i notatki</h2><p>${data.title} · ${data.caseType||data.time}</p><p>${Object.keys(game.interviews||{}).length}/${data.suspects.length} zeznań · ${found.length} dowodów</p>
           <details class="harbor-notebook" ${local.notebookOpen?"open":""}><summary>Własny notatnik</summary>
             <textarea data-harbor-notebook maxlength="8000" rows="6" aria-label="Prywatne notatki ze śledztwa" placeholder="Zapisz pytanie, podejrzenie albo miejsce do sprawdzenia…">${escape(local.notes||"")}</textarea>
             <small>Zapis na tym urządzeniu</small></details>
           ${game.config.harborGuidance!=="expert"?`<details><summary>Tropy z odprawy</summary><p>${data.caseType?`Zacznij od miejsca zdarzenia, potem otwórz oś czasu, żeby zobaczyć, których źródeł brakuje. Temat rozmów: ${data.topic}.`:"Sprawdź rejestry dostępu na miejscu zdarzenia. W sprawie prywatnej korespondencji warto zajrzeć do kamienic i warsztatu."}</p></details>`:""}
-          <div class="harbor-list">${found.sort((a,b)=>Number(Boolean(game.pins?.[b.id]))-Number(Boolean(game.pins?.[a.id]))).map(trace=>`<details class="harbor-evidence" data-evidence="${trace.id}" ${expanded.has(trace.id)?"open":""}><summary>${game.pins?.[trace.id]?"📌 ":""}${trace.label}</summary><p>${trace.detail}</p><small>${places[trace.site][0]}${shared&&accounts[game.found[trace.id]]?.nick?` · ${escape(accounts[game.found[trace.id]].nick)}`:""}</small></details>`).join("")}</div></aside></div>`;
+          <div class="harbor-list">${found.sort((a,b)=>Number(Boolean(game.pins?.[b.id]))-Number(Boolean(game.pins?.[a.id]))).map(trace=>`<details class="harbor-evidence" data-kind="${trace.kind}" data-evidence="${trace.id}" ${expanded.has(trace.id)?"open":""}><summary>${game.pins?.[trace.id]?"📌 ":""}${trace.label}</summary><p>${trace.detail}</p><small>${places[trace.site][0]}${shared&&accounts[game.found[trace.id]]?.nick?` · ${escape(accounts[game.found[trace.id]].nick)}`:""}</small></details>`).join("")}</div></aside></div>`;
     }
     const playerIndex=game?.players.indexOf(currentUser)??0;
     root.innerHTML=`<section class="harbor-game board-game-page"><header class="harbor-top"><div><h1>Mgła nad Brzegiem</h1>
       ${shared?`<p>Współpraca · beta · ${harborRoles[Math.max(0,playerIndex)]}</p>`:""}</div><div class="harbor-actions">
       ${game&&!game.finished&&local.frame>=3?button("Notatnik","notebook"):""}${button(shared?"Wyjdź z pokoju":"Wróć do gier","leave")}</div></header>
       ${local.message?`<p class="harbor-message" role="status">${escape(local.message)}</p>`:""}${panel}</section>`;
-    const map=root.querySelector(".harbor-map");
-    if(map) {
-      map.scrollLeft=mapScroll;
-      map.scrollTop=mapTop;
-    }
     if(active) [...root.querySelectorAll("[data-harbor-action]")].find(node=>node.dataset.harborAction===active[0]&&node.dataset.value===active[1])?.focus({preventScroll:true});
     const notebook=root.querySelector(".harbor-notebook");
     if(notebook&&caret) {
