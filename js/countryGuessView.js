@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { allowsTerritoryFlags, applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-15";
+import { allowsTerritoryFlags, applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-16";
 
 let timer;
 let soloGame;
@@ -33,15 +33,21 @@ function showFlag(root, country, nextCode, guessing) {
   flagImages.set(root,{current,next});
 }
 
-function renderFlagSummary(flagCodes) {
+function renderFlagSummary({flagCodes,roundResults},currentUser,solo) {
   return `<section class="country-summary" aria-label="Flagi z tej gry">
     <h2>Flagi z tej gry</h2>
+    ${roundResults?`<p class="country-summary-legend"><span data-outcome="correct">✓ ${solo?"Odgadnięta":"Twój punkt"}</span><span data-outcome="missed">✕ ${solo?"Nieodgadnięta":"Bez punktu"}</span></p>`:""}
     <ol>${flagCodes.map((_,index)=>{
       const country = currentCountry({flagCodes,round:index+1});
-      return `<li>
+      const result = roundResults?.[index+1];
+      const correct = Boolean(result?.winnerUid && result.winnerUid===currentUser);
+      const outcome = result ? (correct ? "correct" : "missed") : "unknown";
+      const label = correct ? (solo ? "Odgadnięta" : "Twój punkt") : (solo ? "Nieodgadnięta" : "Bez punktu");
+      return `<li data-outcome="${outcome}">
         <span class="country-summary-round" aria-hidden="true">${index+1}.</span>
         ${country ? `<img src="/assets/country-flags/${country.code}.svg" alt="" width="56" height="38" loading="lazy" decoding="async">` : ""}
         <span>${country ? escapeHtml(country.name) : "Flaga niedostępna"}</span>
+        ${result?`<span class="country-summary-mark" role="img" aria-label="${label}" title="${label}">${correct?"✓":"✕"}</span>`:""}
       </li>`;
     }).join("")}</ol>
   </section>`;
@@ -96,7 +102,7 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
       ${done ? `<h1>${solo?`Twój wynik · ${game.scores[currentUser]||0}/${game.flagCodes.length}`:winners.length===1 ? `${winners[0]} wygrywa!` : winners.length ? `Remis · ${winners.join(", ")}` : "Brak rozstrzygnięcia"}</h1>
         ${solo?"":scores}
         ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}
-        ${renderFlagSummary(game.flagCodes)}`
+        ${renderFlagSummary(game,currentUser,solo)}`
       : !country ? "<h1>Flaga niedostępna</h1>" : `
         <h1>${guessing ? "Co to za kraj?" : escapeHtml(country.name)}</h1>
         <div class="country-stage" data-loading></div>

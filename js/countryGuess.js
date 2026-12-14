@@ -201,6 +201,7 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
     game.roundWinner = uid;
     game.scores[uid] = (game.scores[uid] || 0)+1;
   }
+  game.roundResults = {...game.roundResults,[game.round]:{winnerUid:game.roundWinner || ""}};
   game.phase = "country-reveal";
   game.phaseEndsAt = now+revealMs;
 }

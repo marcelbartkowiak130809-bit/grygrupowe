@@ -10,6 +10,18 @@ function gameWithFlags(flagCodes) {
   return {...createCountryGuessGame(players,{rounds:3,flagSeconds:10},start),flagCodes};
 }
 
+test("round history keeps the scoring player and rounds without a point",()=>{
+  const game = gameWithFlags(["pl","fr"]);
+  assert.ok(applyCountryGuessAction(game,"a","guess","Niemcy",players,start));
+  assert.equal(game.roundResults,undefined);
+  applyCountryGuessAction(game,"b","guess","Polska",players,start);
+  applyCountryGuessAction(game,"a","tick",null,players,game.phaseEndsAt);
+  applyCountryGuessAction(game,"a","tick",null,players,game.phaseEndsAt);
+  applyCountryGuessAction(game,"a","tick",null,players,game.phaseEndsAt);
+  assert.equal(game.phase,"result");
+  assert.deepEqual(game.roundResults,{1:{winnerUid:"b"},2:{winnerUid:""}});
+});
+
 test("draws distinct countries with real SVG flag assets",()=>{
   assert.equal(countryFlagCodes.length,199);
   assert.equal(new Set(countryFlagCodes).size,countryFlagCodes.length);
