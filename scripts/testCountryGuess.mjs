@@ -66,6 +66,21 @@ test("wrong answers leave the race open and a second correct answer earns nothin
   assert.equal(game.roundWinner,"b");
 });
 
+test("accepted names and clear single typos score, while other or ambiguous countries do not",()=>{
+  for (const [code,answer] of [
+    ["nl","Holland"],["us","U.S.A."],["gb","Britain"],["cd","DRC"],["de","Germany"],
+    ["pl","Poslka"],["br","Brazyliia"],["ro","Rumuna"],["kr","Korea Poludniwowa"],["nz","New Zealnad"],
+  ]) {
+    assert.equal(applyCountryGuessAction(gameWithFlags([code]),"a","guess",answer,players,start),undefined,answer);
+  }
+  for (const [code,answer] of [
+    ["ir","Iraq"],["sd","South Sudan"],["kp","Korea"],["kr","Korea Północna"],["cd","Congo"],
+    ["ne","Nigera"],["ng","Nigera"],["se","Szwajcaria"],["us","USX"],["pl","Psolak"],
+  ]) {
+    assert.ok(applyCountryGuessAction(gameWithFlags([code]),"a","guess",answer,players,start),answer);
+  }
+});
+
 test("expiry reveals the answer, advances after the reveal and counts only winning guesses",()=>{
   const game = gameWithFlags(["np","kr"]);
   assert.ok(applyCountryGuessAction(game,"a","guess","Nepal",players,20_000));

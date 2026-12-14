@@ -17,35 +17,42 @@ const polishNames = new Intl.DisplayNames(["pl"],{type:"region"});
 const englishNames = new Intl.DisplayNames(["en"],{type:"region"});
 const aliases = {
   ae:["ZEA","Emiraty Arabskie","UAE"],
-  ba:["Bośnia","Bosnia"],
-  cd:["DR Konga","DR Kongo","DR Congo","Democratic Republic of the Congo","Kongo Kinszasa","Congo Kinshasa"],
+  ba:["Bośnia","Bosnia","Bośnia i Hercegowina","Bosnia and Herzegovina"],
+  bn:["Brunei Darussalam"],
+  cd:["DR Konga","DR Kongo","DR Congo","DRK","DRC","Demokratyczna Republika Konga","Democratic Republic of the Congo","Kongo Kinszasa","Congo Kinshasa"],
   cf:["Republika Środkowoafrykańska","Central African Republic"],
   cg:["Republika Konga","Republic of the Congo","Kongo Brazzaville","Congo Brazzaville"],
   ci:["Wybrzeże Kości Słoniowej","Ivory Coast","Côte d’Ivoire"],
+  cv:["Republika Zielonego Przylądka","Wyspy Zielonego Przylądka","Zielony Przylądek","Cape Verde","Cabo Verde"],
   cz:["Republika Czeska","Czech Republic"],
-  gb:["Wielka Brytania","United Kingdom","Great Britain","UK","Zjednoczone Królestwo"],
-  kr:["Korea Południowa","South Korea","Republika Korei"],
-  kp:["Korea Północna","North Korea","KRLD"],
+  gb:["Wielka Brytania","Brytania","Britain","United Kingdom","Great Britain","UK","GB","Zjednoczone Królestwo"],
+  gq:["Gwinea Równikowa","Equatorial Guinea"],
+  kr:["Korea Południowa","Korea Płd","South Korea","Republika Korei","Republic of Korea"],
+  kp:["Korea Północna","Korea Płn","North Korea","KRLD","DPRK"],
+  lk:["Cejlon","Ceylon"],
   mk:["Macedonia","Macedonia Północna","North Macedonia"],
   mm:["Birma","Burma","Mjanma","Myanmar"],
   nl:["Holandia","Niderlandy","Netherlands","Holland"],
   nz:["NZ"],
   ph:["the Philippines"],
   ru:["Federacja Rosyjska","Russian Federation"],
+  sd:["Sudan Północny","North Sudan"],
   sa:["Kingdom of Saudi Arabia"],
   ps:["Palestyna","Państwo Palestyna","Palestine"],
+  ss:["Sudan Płd","South Sudan"],
   st:["Wyspy Świętego Tomasza i Książęca","São Tomé and Príncipe"],
   sz:["Eswatini","Suazi","Swaziland"],
-  tl:["Timor Wschodni","East Timor","Timor Leste"],
+  tl:["Timor Wschodni","Timor Wsch","East Timor","Timor Leste"],
   tr:["Turkey","Türkiye"],
   tw:["Tajwan","Taiwan"],
+  tz:["Tanzania","Zjednoczona Republika Tanzanii"],
   us:["USA","US","U.S.A.","Stany Zjednoczone Ameryki","United States of America","Ameryka"],
   vc:["Saint Vincent i Grenadyny","St Vincent and the Grenadines"],
   va:["Watykan","Vatican City","Holy See"],
   xk:["Kosowo","Kosovo"],
   za:["RPA","Republika Południowej Afryki","South Africa"],
 };
-const normalizeCountry = value => normalizeAnswer(String(value ?? "").replace(/[-–—]/g," "));
+const normalizeCountry = value => normalizeAnswer(String(value ?? "").replace(/[-–—]/g," ").replace(/&/g," and "));
 
 const countries = new Map(countryFlagCodes.map(code=>{
   const name = polishNames.of(code.toUpperCase());
@@ -53,6 +60,46 @@ const countries = new Map(countryFlagCodes.map(code=>{
   const answers = [name,english,...(aliases[code] || [])].map(normalizeCountry);
   return [code,{code,name,answers:new Set(answers)}];
 }));
+
+const answerOwners = new Map();
+for (const country of countries.values()) {
+  for (const answer of country.answers) {
+    if (!answerOwners.has(answer)) answerOwners.set(answer,new Set());
+    answerOwners.get(answer).add(country.code);
+  }
+}
+
+function oneTypo(guess,answer) {
+  if (Math.min(guess.length,answer.length)<5 || Math.abs(guess.length-answer.length)>1) return false;
+  const first = [...guess].findIndex((char,index)=>char!==answer[index]);
+  const index = first===-1 ? guess.length : first;
+  if (guess.length===answer.length) {
+    return guess.slice(index+1)===answer.slice(index+1) ||
+      (guess[index]===answer[index+1] && guess[index+1]===answer[index] &&
+        guess.slice(index+2)===answer.slice(index+2));
+  }
+  const [shorter,longer] = guess.length<answer.length ? [guess,answer] : [answer,guess];
+  return shorter.slice(index)===longer.slice(index+1);
+}
+
+function matchesCountry(country,raw) {
+  const guess = normalizeCountry(raw);
+  if (answerOwners.has(guess)) return answerOwners.get(guess).size===1 && country.answers.has(guess);
+  if (!/^[a-z ]{5,80}$/.test(guess)) return false;
+  const words = guess.split(" ");
+  const near = answer=>{
+    const parts = answer.split(" ");
+    const changes = words.filter((word,index)=>word!==parts[index]);
+    if (parts.length!==words.length || changes.length!==1) return false;
+    const index = words.findIndex((word,i)=>word!==parts[i]);
+    return oneTypo(words[index],parts[index]);
+  };
+  if (![...country.answers].some(near)) return false;
+  for (const [answer,owners] of answerOwners) {
+    if ((owners.size!==1 || !owners.has(country.code)) && near(answer)) return false;
+  }
+  return true;
+}
 
 export function countryGuessSettings(raw = {}) {
   const rounds = Number(raw.rounds);
@@ -134,7 +181,7 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
     if (now<game.phaseEndsAt) return "Runda jeszcze trwa.";
   } else {
     if (kind!=="guess" || now>=game.phaseEndsAt) return "Czas na odpowiedź minął.";
-    if (!country.answers.has(normalizeCountry(raw))) return "To inny kraj. Spróbuj jeszcze raz!";
+    if (!matchesCountry(country,raw)) return "To inny kraj. Spróbuj jeszcze raz!";
     game.roundWinner = uid;
     game.scores[uid] = (game.scores[uid] || 0)+1;
   }

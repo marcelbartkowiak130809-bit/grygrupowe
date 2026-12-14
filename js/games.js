@@ -10,8 +10,8 @@ import { bombDefaults, renderBombGame } from "./bomb.js?v=20261213-3";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261214-5";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261214-4";
 import { renderPriceGuessGame } from "./priceGuessView.js?v=20261214-4";
-import { countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261214-9";
-import { renderCountryGuessGame } from "./countryGuessView.js?v=20261214-9";
+import { countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261214-10";
+import { renderCountryGuessGame } from "./countryGuessView.js?v=20261214-10";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261213-3";
 import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261213-3";
 import { clockDefaults, renderClockGame } from "./clock.js?v=20261213-3";
@@ -264,7 +264,7 @@ export const gamesRegistry = {
   [countryGuessMode]: {
     id:countryGuessMode,name:"Guess the Country",
     description:"Zgadnij kraj po fladze. Pierwsza poprawna odpowiedź zdobywa punkt.",
-    help:["Wpisz nazwę kraju po polsku lub angielsku.","Jeśli nie trafisz, próbuj dalej do końca rundy.","Wygrywa osoba z największą liczbą odgadniętych flag."],
+    help:["Wpisz nazwę kraju po polsku lub angielsku. Gra rozpoznaje też popularne nazwy, skróty i drobne literówki.","Jeśli nie trafisz, próbuj dalej do końca rundy.","Wygrywa osoba z największą liczbą odgadniętych flag."],
     players:"2–8 osób",minPlayers:2,maxPlayers:8,allowReports:true,
     supportsLobby:true,supportsSolo:true,soloModeId:countryGuessSoloMode,symbol:"🌍",art:"country-guess",audience:"knowledge",
     render:renderCountryGuessGame,defaultSettings:countryGuessDefaults,

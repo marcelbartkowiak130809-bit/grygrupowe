@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-9";
+import { applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-10";
 
 let timer;
 let soloGame;
@@ -36,6 +36,8 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
   const done = game.phase==="result";
   const winners = (game.winners || []).filter(uid=>room.players.includes(uid)).map(nick);
   const key = JSON.stringify([room.roomId,game.siteGameId,game.round,done]);
+  const previousInput = root.querySelector("[data-country-form] input");
+  const inputId = `country-answer-${game.siteGameId || room.roomId}-${game.round}`;
   const scores = `<ol class="country-scores" aria-label="Punkty">${countryGuessRanking(game,room.players).map(({uid,score})=>`<li>
     ${resultPlayerMiniHtml(profiles[uid] || {nick:"Gracz"},(done ? game.winners?.includes(uid) : uid===game.roundWinner)?"win":"")}
     <b>${score} pkt</b></li>`).join("")}</ol>`;
@@ -53,7 +55,7 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
         <div class="country-stage"><img src="/assets/country-flags/${country.code}.svg" alt="${guessing ? "Flaga do odgadnięcia" : `Flaga · ${escapeHtml(country.name)}`}" draggable="false"></div>
         <div class="country-controls">
           ${guessing ? `<form class="country-form" data-country-form>
-            <input name="country" aria-label="Nazwa kraju" placeholder="Wpisz nazwę kraju" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
+            <input id="${escapeHtml(inputId)}" name="country" aria-label="Nazwa kraju" placeholder="Wpisz nazwę kraju" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
             <button type="submit" class="primary">Zgadnij</button>
           </form>${solo?'<button type="button" class="ghost country-skip" data-country-skip>Pomiń flagę</button><p class="country-feedback" data-country-feedback role="status"></p>':""}` : `<p class="country-reveal" role="status">${game.roundWinner ? `${nick(game.roundWinner)} · +1 pkt` : solo?"Flaga nieodgadnięta":"Nikt nie odgadł flagi"}</p>`}
         </div>
@@ -64,6 +66,9 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
 
   const expected = {round:game.round,phase:game.phase};
   const form = root.querySelector("[data-country-form]");
+  const answerInput = form?.elements.country;
+  if (answerInput && answerInput!==previousInput &&
+    !root.ownerDocument.querySelector(".modal-backdrop, dialog[open]")) answerInput.focus({preventScroll:true});
   if (form) form.onsubmit = async event=>{
     event.preventDefault();
     const input = form.elements.country;
