@@ -33,6 +33,20 @@ function showFlag(root, country, nextCode, guessing) {
   flagImages.set(root,{current,next});
 }
 
+function renderFlagSummary(flagCodes) {
+  return `<section class="country-summary" aria-label="Flagi z tej gry">
+    <h2>Flagi z tej gry</h2>
+    <ol>${flagCodes.map((_,index)=>{
+      const country = currentCountry({flagCodes,round:index+1});
+      return `<li>
+        <span class="country-summary-round" aria-hidden="true">${index+1}.</span>
+        ${country ? `<img src="/assets/country-flags/${country.code}.svg" alt="" width="56" height="38" loading="lazy" decoding="async">` : ""}
+        <span>${country ? escapeHtml(country.name) : "Flaga niedostępna"}</span>
+      </li>`;
+    }).join("")}</ol>
+  </section>`;
+}
+
 export function closeCountryGuessSolo() { soloGame = null; }
 
 export function stopCountryGuessTimer() {
@@ -76,7 +90,8 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
       </header>
       ${done ? `<h1>${solo?`Twój wynik · ${game.scores[currentUser]||0}/${game.flagCodes.length}`:winners.length===1 ? `${winners[0]} wygrywa!` : winners.length ? `Remis · ${winners.join(", ")}` : "Brak rozstrzygnięcia"}</h1>
         ${solo?"":scores}
-        ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}`
+        ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}
+        ${renderFlagSummary(game.flagCodes)}`
       : !country ? "<h1>Flaga niedostępna</h1>" : `
         <h1>${guessing ? "Co to za kraj?" : escapeHtml(country.name)}</h1>
         <div class="country-stage" data-loading></div>
