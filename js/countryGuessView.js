@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { allowsTerritoryFlags, applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry } from "./countryGuess.js?v=20261214-16";
+import { allowsTerritoryFlags, applyCountryGuessAction, countryFlagLevels, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, territoryFlagCodes } from "./countryGuess.js?v=20261214-16";
 
 let timer;
 let soloGame;
@@ -84,6 +84,9 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
   const profiles = {...room.playerProfiles,...accounts};
   const nick = uid => escapeHtml(profiles[uid]?.nick || "Gracz");
   const country = currentCountry(game);
+  const isTerritory = territoryFlagCodes.includes(country?.code);
+  const question = isTerritory ? "Co to za terytorium lub wyspa?" : "Co to za kraj?";
+  const answerLabel = isTerritory ? "Nazwa terytorium lub wyspy" : "Nazwa kraju";
   const guessing = game.phase==="country-guess";
   const done = game.phase==="result";
   const winners = (game.winners || []).filter(uid=>room.players.includes(uid)).map(nick);
@@ -104,11 +107,11 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
         ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}
         ${renderFlagSummary(game,currentUser,solo)}`
       : !country ? "<h1>Flaga niedostępna</h1>" : `
-        <h1>${guessing ? "Co to za kraj?" : escapeHtml(country.name)}</h1>
+        <h1>${guessing ? question : escapeHtml(country.name)}</h1>
         <div class="country-stage" data-loading></div>
         <div class="country-controls">
           ${guessing ? `<form class="country-form" data-country-form>
-            <input id="${escapeHtml(inputId)}" name="country" aria-label="Nazwa kraju" placeholder="Wpisz nazwę kraju" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
+            <input id="${escapeHtml(inputId)}" name="country" aria-label="${answerLabel}" placeholder="${isTerritory ? "Wpisz nazwę" : "Wpisz nazwę kraju"}" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
             <button type="submit" class="primary">Zgadnij</button>
           </form>${solo?'<button type="button" class="ghost country-skip" data-country-skip>Pomiń flagę</button><p class="country-feedback" data-country-feedback role="status"></p>':""}` : `<p class="country-reveal" role="status">${game.roundWinner ? `${nick(game.roundWinner)} · +1 pkt` : solo?"Flaga nieodgadnięta":"Nikt nie odgadł flagi"}</p>`}
         </div>

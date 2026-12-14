@@ -11,7 +11,7 @@ import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261214-4";
 import { renderPriceGuessGame } from "./priceGuessView.js?v=20261214-4";
 import { countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261214-16";
-import { renderCountryGuessGame } from "./countryGuessView.js?v=20261214-16";
+import { renderCountryGuessGame } from "./countryGuessView.js?v=20261214-17";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261213-3";
 import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261213-3";
 import { clockDefaults, renderClockGame } from "./clock.js?v=20261213-3";
