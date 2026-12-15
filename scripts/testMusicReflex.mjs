@@ -8,7 +8,7 @@ import {
 } from "../js/musicReflex.js";
 
 test("the December charts extend both audio catalogues and verified popularity comparisons",()=>{
-  assert.equal(decemberChartTracks.length,80);
+  assert.equal(decemberChartTracks.length,86);
   for (const track of decemberChartTracks) {
     assert.ok(musicCatalogForRegion(track.region).some(item=>item.id===track.id));
     assert.equal(reflexTrack(track.id)?.previewUrl,track.previewUrl);

@@ -1,6 +1,6 @@
-import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261214-8";
+import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261215-4";
 import { cupTrackKey } from "./tournamentMusicKey.js?v=20261117-10";
-import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261215-1";
+import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261215-4";
 
 export { musicReflexMode, musicReflexDefaults };
 export const musicReflexRounds = [5,7,10,15];

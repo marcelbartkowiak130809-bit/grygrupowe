@@ -12,7 +12,7 @@ import {novemberTrendTracks} from '../js/novemberTrendMusic.js';
 import {americanRapTracks} from '../js/americanRapMusic.js';
 import {decemberChartTracks} from '../js/decemberChartMusic.js';
 test('shared tournament and quiz pool retains the original 1200 and adds user playlist songs',()=>{
- assert.equal(musicPreviewCatalog.length,866+decemberChartTracks.length);assert.equal(tournamentExtraTracks.length,367);assert.equal(tournamentMusicCatalog.length,1200+userPlaylistTracks.length+octoberChartTracks.length+novemberTrendTracks.length+americanRapTracks.length+decemberChartTracks.length);
+ assert.equal(musicPreviewCatalog.length,867+decemberChartTracks.length);assert.equal(tournamentExtraTracks.length,367);assert.equal(tournamentMusicCatalog.length,1201+userPlaylistTracks.length+octoberChartTracks.length+novemberTrendTracks.length+americanRapTracks.length+decemberChartTracks.length);
  const baseIds=new Set(musicPreviewCatalog.map(t=>String(t.id))),baseKeys=new Set(musicPreviewCatalog.map(cupTrackKey));
  for(const track of tournamentExtraTracks){assert.ok(!baseIds.has(track.id),track.title);assert.ok(!baseKeys.has(cupTrackKey(track)),track.title);}
  assert.equal(new Set(tournamentMusicCatalog.map(cupTrackKey)).size,tournamentMusicCatalog.length);

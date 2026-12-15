@@ -5,7 +5,7 @@ import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import {
   applyMusicReflexAction, createMusicReflexGame, musicReflexMaxPoints, musicReflexMode, musicReflexRegions, musicReflexRevealMs,
   musicReflexRounds, musicReflexSettings, musicReflexTimes, reflexRound, reflexTrack,
-} from "./musicReflex.js?v=20261215-1";
+} from "./musicReflex.js?v=20261215-4";
 
 export { applyMusicReflexAction, createMusicReflexGame };
 
