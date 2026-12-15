@@ -1,6 +1,6 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261215-5";
-import { soloEntryId } from "./gameCategories.js?v=20261213-5";
+import { getGameMode } from "./games.js?v=20261215-6";
+import { soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { commerceCreationHtml, commerceSummaryHtml, defaultCommercePreferences, normalizeCommerceSettings, saveCommercePreferences } from "./gamePasses.js?v=20261213-1";

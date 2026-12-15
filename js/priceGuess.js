@@ -64,7 +64,7 @@ function shuffle(list) {
   return copy;
 }
 
-export function createPriceGuessGame(players,raw,now = Date.now()) {
+export function createPriceGuessGame(players,raw,now = Date.now(),solo = false) {
   const settings = priceGuessSettings(raw);
   const pool = priceGuessItems.filter(item=>settings.priceCategories.includes(item.category));
   const seen = new Set(priceGuessSeenItems(null,raw?.priceSeenItems));
@@ -83,6 +83,7 @@ export function createPriceGuessGame(players,raw,now = Date.now()) {
   }
   return {
     mode:priceGuessMode,round:1,phase:"price-guess",phaseEndsAt:now+settings.priceSeconds*1000,
+    ...(solo ? {solo:true, soloAttempts:0} : {}),
     priceSeconds:settings.priceSeconds,itemIds,guesses:{},scores:Object.fromEntries(players.map(uid=>[uid,0])),
   };
 }
@@ -100,6 +101,18 @@ export function parsePriceGuess(raw) {
 }
 
 function reveal(game,players) {
+  if (game.solo) {
+    const [uid] = players;
+    const cents = currentPriceGuessItem(game).cents;
+    const answered = priceGuessHasAnswer(game,uid);
+    const error = answered ? Math.abs(game.guesses[uid] - cents) : cents;
+    game.soloRoundPoints = Math.max(0, Math.floor(100 * (cents - error) / cents));
+    game.soloAttempts += Number(answered);
+    game.scores[uid] += game.soloRoundPoints;
+    game.phase = "price-reveal";
+    game.phaseEndsAt = 0;
+    return;
+  }
   const item = currentPriceGuessItem(game);
   const rows = players.filter(uid=>priceGuessHasAnswer(game,uid)).map(uid=>({
     uid,guess:game.guesses[uid],distance:Math.abs(game.guesses[uid]-item.cents),
@@ -115,7 +128,7 @@ export function applyPriceGuessAction(game,uid,kind,raw,players,now = Date.now()
   if (kind==="next" && game.phase==="price-reveal") {
     if (game.round>=game.itemIds.length) {
       const ranking = priceGuessRanking(game,players);
-      game.winners = ranking.filter(row=>row.score>0 && row.score===ranking[0]?.score).map(row=>row.uid);
+      game.winners = game.solo ? [] : ranking.filter(row=>row.score>0 && row.score===ranking[0]?.score).map(row=>row.uid);
       game.phase = "result";
       game.finished = true;
     } else {

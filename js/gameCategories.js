@@ -31,7 +31,7 @@ export function libraryModesFor(games, category) {
 }
 
 const normalize = value => String(value || "").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").trim();
-export const supportsSoloPractice = mode => Boolean(mode?.supportsLobby && mode.minPlayers === 1 && !mode.soloModeId);
+export const supportsSoloPractice = mode => Boolean(mode?.supportsLobby && !mode.soloModeId && (mode.minPlayers === 1 || mode.soloPractice));
 export const soloEntryId = mode => mode?.soloModeId || (supportsSoloPractice(mode) ? mode.id : "");
 
 export function libraryBadgeRanks(games, now = Date.now(), modeCounts = {}) {

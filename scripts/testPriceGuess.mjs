@@ -66,3 +66,27 @@ test("timeouts count submitted players only and a match with no guesses yields n
   assert.equal(blank.phase,"result");
   assert.deepEqual(blank.winners,[]);
 });
+
+test("solo scores accuracy, including exact prices, missed prices and timeouts", () => {
+  const solo = ["a"];
+  const game = createPriceGuessGame(solo, {rounds:3}, 1000, true);
+  const firstPrice = currentPriceGuessItem(game).cents;
+  applyPriceGuessAction(game, "a", "guess", firstPrice/100, solo, 1100);
+  assert.equal(game.phase, "price-reveal");
+  assert.equal(game.soloRoundPoints, 100);
+  applyPriceGuessAction(game, "a", "next", null, solo, 1200);
+
+  const price = currentPriceGuessItem(game).cents;
+  const guess = price + Math.ceil(price / 4);
+  applyPriceGuessAction(game, "a", "guess", guess/100, solo, 1300);
+  const partial = game.soloRoundPoints;
+  assert.ok(partial >= 74 && partial <= 75);
+  applyPriceGuessAction(game, "a", "next", null, solo, 1400);
+  applyPriceGuessAction(game, "a", "timeout", null, solo, game.phaseEndsAt);
+  assert.equal(game.soloRoundPoints, 0);
+  applyPriceGuessAction(game, "a", "next", null, solo, 50000);
+  assert.equal(game.phase, "result");
+  assert.equal(game.scores.a, 100 + partial);
+  assert.equal(game.soloAttempts, 2);
+  assert.deepEqual(game.winners, []);
+});

@@ -1,4 +1,4 @@
-import { libraryCategories, libraryModesFor } from './gameCategories.js?v=20261213-5';
+import { libraryCategories, libraryModesFor } from './gameCategories.js?v=20261215-6';
 import { modeUnlockInfo } from './upcomingModes.js?v=20261210-9';
 
 export function homeMusicFeatureHtml() {

@@ -90,10 +90,45 @@ function readAnswer(game, question, value) {
   return Number.isFinite(parseAnswer(text)) ? text : null;
 }
 const renderMathSettingsBase=renderMathematicsLobbySettings;
-renderMathematicsLobbySettings=(room,isHost)=>{const html=renderMathSettingsBase(room,isHost),s={...mathematicsDefaults,...(room.settings||{})},variant=s.mathematicsVariant==="full-test"?"full-test":"single";return html.replace("<fieldset>",`<label class="math-variant-setting">Podtryb<select data-math-setting="mathematicsVariant" ${isHost?"":"disabled"}><option value="single" ${variant==="single"?"selected":""}>1 pytanie na raz</option><option value="full-test" ${variant==="full-test"?"selected":""}>Cały test</option></select></label>${variant==="full-test"?`<label class="math-test-time-setting">Czas na cały test<select data-math-setting="testTime" ${isHost?"":"disabled"}><option value="180" ${Number(s.testTime)===180?"selected":""}>3 min</option><option value="300" ${Number(s.testTime)!==180&&Number(s.testTime)!==600?"selected":""}>5 min</option><option value="600" ${Number(s.testTime)===600?"selected":""}>10 min</option></select></label>`:""}<label class="math-visibility-setting"><span>Pokazuj odpowiedzi przeciwników</span><input type="checkbox" data-math-setting="showOpponentAnswers" ${s.showOpponentAnswers!==false?"checked":""} ${isHost?"":"disabled"}></label><fieldset>`);};
+renderMathematicsLobbySettings=(room,isHost)=>{const html=renderMathSettingsBase(room,isHost),s={...mathematicsDefaults,...(room.settings||{})},variant=s.mathematicsVariant==="full-test"?"full-test":"single";return html.replace("<fieldset>",`<label class="math-variant-setting">Podtryb<select data-math-setting="mathematicsVariant" ${isHost?"":"disabled"}><option value="single" ${variant==="single"?"selected":""}>1 pytanie na raz</option><option value="full-test" ${variant==="full-test"?"selected":""}>Cały test</option></select></label>${variant==="full-test"?`<label class="math-test-time-setting">Czas na cały test<select data-math-setting="testTime" ${isHost?"":"disabled"}><option value="180" ${Number(s.testTime)===180?"selected":""}>3 min</option><option value="300" ${Number(s.testTime)!==180&&Number(s.testTime)!==600?"selected":""}>5 min</option><option value="600" ${Number(s.testTime)===600?"selected":""}>10 min</option></select></label>`:""}${room.soloPractice?"":`<label class="math-visibility-setting"><span>Pokazuj odpowiedzi przeciwników</span><input type="checkbox" data-math-setting="showOpponentAnswers" ${s.showOpponentAnswers!==false?"checked":""} ${isHost?"":"disabled"}></label>`}<fieldset>`);};
 const renderMathematicsGameBase=renderMathematicsGame;
 function renderFullTestGame(root,{room,accounts,currentUser},actions){const game=room.game;stopMathematicsTimer();if(game.phase==="result"){const rows=Object.entries(game.scores||{}).sort(([,a],[,b])=>b-a).map(([uid,score],i)=>`<div class="math-result-row"><b>${i+1}. ${escapeHtml(accounts[uid]?.nick||"Gracz")}</b><strong>${score} pkt</strong></div>`).join("");root.innerHTML=`<main class="page mathematics-page"><section class="panel mathematics-panel center"><p class="eyebrow">MATEMATYKA · WYNIKI</p><h1>Ranking</h1><div class="math-results">${rows}</div><button class="primary" id="math-room">Wróć do lobby</button></section></main>`;root.querySelector("#math-room").addEventListener("click",actions.returnToRoom);return;}const index=Math.max(0,Number(game.progress?.[currentUser])||0),done=Boolean(game.completed?.[currentUser]),q=game.questions?.[index],expected={phase:game.phase,testEndsAt:game.testEndsAt,questionIndex:index};if(done||!q){root.innerHTML=`<main class="page mathematics-page enter"><section class="panel mathematics-panel center"><p class="eyebrow">MATEMATYKA · CAŁY TEST</p><h1>Test ukończony</h1><p class="muted">Twój wynik: <b>${game.scores?.[currentUser]||0}/${game.questions?.length||0}</b></p><p class="muted">Czekamy, aż pozostali gracze skończą.</p><strong data-math-countdown>${Math.max(0,Math.ceil((game.testEndsAt-Date.now())/1000))}s</strong></section></main>`;}else{root.innerHTML=`<main class="page mathematics-page enter"><section class="panel mathematics-panel"><p class="eyebrow">MATEMATYKA · CAŁY TEST · PYTANIE ${index+1}/${game.questions.length} · ${escapeHtml(labels[q.category])}</p><h1>${escapeHtml(q.prompt)}</h1>${game.answerMode==="abcd"?`<div class="math-options">${q.options.map((option,i)=>`<button class="math-option" data-math-full-answer="${i}">${escapeHtml(String(option))}</button>`).join("")}</div>`:answerForm(game, expected)}<div class="math-footer"><strong data-math-countdown>${Math.max(0,Math.ceil((game.testEndsAt-Date.now())/1000))}s</strong><span>${index}/${game.questions.length} ukończonych</span></div></section></main>`;root.querySelectorAll("[data-math-full-answer]").forEach(button=>button.addEventListener("click",()=>actions.mathematicsAnswer(button.dataset.mathFullAnswer,expected)));if(game.answerMode==="input")bindAnswerForm(root,actions,expected);}renderMathematicsGame.countdown=setInterval(()=>{const node=root.querySelector("[data-math-countdown]");if(node)node.textContent=`${Math.max(0,Math.ceil((game.testEndsAt-Date.now())/1000))}s`;},250);renderMathematicsGame.timer=setTimeout(()=>actions.mathematicsTimeout(expected),Math.max(100,game.testEndsAt-Date.now()+50));}
-renderMathematicsGame=(root,context,actions)=>{const game=context?.room?.game;if(game?.variant==="full-test")return renderFullTestGame(root,context,actions);if(game?.phase==="question"&&(!Array.isArray(game.questions)||!game.questions[game.questionIndex]||!Array.isArray(game.questions[game.questionIndex].options))){game.phase="result";game.finished=true;}return renderMathematicsGameBase(root,context,actions);};
+renderMathematicsGame=(root,context,actions)=>{
+  const {room, currentUser} = context;
+  const game = room.game;
+  if (room.soloPractice && game.phase === "result") {
+    stopMathematicsTimer();
+    const answers = game.variant === "full-test" ? game.testAnswers?.[currentUser] || []
+      : game.history.map(row => row.answers?.[currentUser]);
+    root.innerHTML = `<main class="page mathematics-page"><section class="panel mathematics-panel center">
+      <p class="eyebrow">MATEMATYKA · SOLO</p>
+      <h1>Twój wynik · ${Number(game.scores?.[currentUser]) || 0}/${game.questions.length}</h1>
+      <ol class="math-results">${game.questions.map((question,index) => `<li class="math-result-row">
+        <b>${escapeHtml(question.prompt)}</b>
+        <span>${escapeHtml(answers[index] ?? "Brak odpowiedzi")}</span>
+        <strong aria-label="Poprawna odpowiedź">${escapeHtml(question.display ?? question.answer)}</strong>
+      </li>`).join("")}</ol>
+      <button class="primary" data-math-replay>Zagraj jeszcze raz</button>
+    </section></main>`;
+    root.querySelector("[data-math-replay]").onclick = actions.returnToRoom;
+  } else if (game.variant === "full-test") {
+    renderFullTestGame(root,context,actions);
+  } else {
+    if (game.phase === "question" && !Array.isArray(game.questions?.[game.questionIndex]?.options)) {
+      game.phase = "result";
+      game.finished = true;
+    }
+    renderMathematicsGameBase(root,context,actions);
+  }
+  if (room.soloPractice) {
+    const button = root.ownerDocument.createElement("button");
+    button.type = "button";
+    button.className = "ghost leave-game";
+    button.textContent = "Wróć do biblioteki";
+    button.onclick = () => actions.leaveRoom();
+    root.querySelector(".mathematics-page").append(button);
+  }
+};
 function normalizeGame(game, players = []) {
   game.answers = game.answers && typeof game.answers === "object" && !Array.isArray(game.answers) ? game.answers : {};
   game.history = Array.isArray(game.history) ? game.history : [];

@@ -8,8 +8,8 @@ import { friendshipDefaults, renderFriendshipTestGame } from "./friendshipTest.j
 import { poisonCandyDefaults, renderPoisonCandyGame } from "./poisonCandy.js?v=20261213-3";
 import { bombDefaults, renderBombGame } from "./bomb.js?v=20261213-3";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261214-5";
-import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261214-4";
-import { renderPriceGuessGame } from "./priceGuessView.js?v=20261214-4";
+import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261215-6";
+import { renderPriceGuessGame } from "./priceGuessView.js?v=20261215-6";
 import { arenaDefaults, arenaMode, arenaSoloMode } from "./arena.js?v=20261215-3";
 import { renderArenaRoom } from "./arenaView.js?v=20261215-3";
 import { animalGuessMode, animalGuessSoloMode, countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261215-3";
@@ -22,7 +22,7 @@ import { wavelengthDefaults, renderWavelengthGame } from "./wavelength.js?v=2026
 import { chartForecastDefaults, chartForecastMode } from "./chartForecast.js?v=20261214-6";
 import { chartForecastSoloMode, renderChartForecastGame } from "./chartForecastView.js?v=20261215-1";
 import { quizDefaults, renderQuizGame } from "./quiz.js?v=20261214-7";
-import { mathematicsDefaults, renderMathematicsGame } from "./mathematics.js?v=20261215-5";
+import { mathematicsDefaults, renderMathematicsGame } from "./mathematics.js?v=20261215-6";
 import { markerDefaults, renderMarkerGame } from "./marker.js?v=20261210-9";
 import { sequenceDefaults, renderSequenceGame } from "./sequence.js?v=20261210-9";
 import { familyDefaults, renderFamilyGame } from "./family.js?v=20261210-9";
@@ -57,7 +57,7 @@ import { chessInfo, chessMode } from "./chessGame.js?v=20261121-8";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261213-1";
 import { renderLastBackpack } from './lastBackpack.js?v=20261210-9';
-import { mixMode, renderMixGame } from "./mixGames.js?v=20261213-5";
+import { mixMode, renderMixGame } from "./mixGames.js?v=20261215-6";
 import { cityCountryMode, cityCountryDefaults } from "./cityCountry.js?v=20261210-3";
 import { renderCityCountry } from "./cityCountryView.js?v=20261213-3";
 import { renderAlexJourney } from './alexJourney.js?v=20261210-9';
@@ -258,9 +258,9 @@ export const gamesRegistry = {
   [priceGuessMode]: {
     id:priceGuessMode,name:"Zgadnij cenę",
     description:"Ile kosztuje ten samochód, kubek albo zestaw LEGO? Zgaduj ceny w złotówkach.",
-    help:["Każdy podaje jeden strzał w złotówkach.","Po rundzie zobaczysz cenę referencyjną i źródło.","Punkt zdobywa każdy, kto był najbliżej ceny."],
+    help:["Każdy podaje jeden strzał w złotówkach.","Po rundzie zobaczysz cenę referencyjną i źródło.","W pokoju punkt zdobywa każdy, kto był najbliżej ceny. Solo zdobywasz do 100 punktów za dokładność."],
     players:"2–8 osób",minPlayers:2,maxPlayers:8,allowReports:true,
-    supportsLobby:true,supportsSolo:false,symbol:"🏷️",art:"price-guess",audience:"knowledge",
+    supportsLobby:true,supportsSolo:true,soloPractice:true,symbol:"🏷️",art:"price-guess",audience:"knowledge",
     render:renderPriceGuessGame,defaultSettings:priceGuessDefaults,
   },
   [countryGuessMode]: {
@@ -412,7 +412,7 @@ export const gamesRegistry = {
     id: "quiz", name: "Quiz", description: "Sprawdźcie wiedzę w trybie Casual albo zmierzcie się w teleturniejowej rywalizacji.", help: ["Najpierw wybierzcie wariant Casual albo Rywalizacja.", "Casual pozwala hostowi ustawić liczbę i czas pytań.", "Rywalizacja dobiera graczy do szybkiego meczu 2–4 osób."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"?", art:"quiz", audience:"everyone", collections:["knowledge"], render:renderQuizGame, defaultSettings:quizDefaults,
   },
   mathematics: {
-    id: "mathematics", name: "Matematyka", description: "Rozwiązujcie proceduralnie generowane zadania i ścigajcie się o poprawne odpowiedzi.", help: ["Host wybiera liczbę pytań, czas, sposób odpowiedzi i typy zadań.", "Pytania rosną z poziomem trudności wraz z numerem pytania.", "Pierwsza poprawna odpowiedź daje punkt."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:false, symbol:"∑", art:"mathematics", audience:"everyone", collections:["knowledge"], render:renderMathematicsGame, defaultSettings:mathematicsDefaults,
+    id: "mathematics", name: "Matematyka", description: "Rozwiązujcie proceduralnie generowane zadania i ścigajcie się o poprawne odpowiedzi.", help: ["Host wybiera liczbę pytań, czas, sposób odpowiedzi i typy zadań.", "Pytania rosną z poziomem trudności wraz z numerem pytania.", "Każda poprawna odpowiedź daje punkt."], allowReports:true, players:"2-8 osób", minPlayers:2, maxPlayers:8, supportsLobby:true, supportsSolo:true, soloPractice:true, symbol:"∑", art:"mathematics", audience:"everyone", collections:["knowledge"], render:renderMathematicsGame, defaultSettings:mathematicsDefaults,
   },
   marker: {
 id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik znajdzie liczbę. Zapełnij swoją planszę jako pierwszy.", help: ["Wybierz liczbę na planszy. Przeciwnik od razu zaczyna jej szukać.", "W tym samym czasie rysuj po dwie duże, przecinające się kreski w pustych polach swojej planszy. Krzyżyki zapisują się automatycznie.", "Znalezienie liczby zamienia role. Każdy zachowuje swoje krzyżyki. Wygrywa pierwszy, który zapełni całe własne pole."], allowReports:true, players:"2 osoby", minPlayers:2, maxPlayers:2, supportsLobby:true, supportsSolo:false, symbol:"✎", art:"marker", audience:"everyone", collections:["tiktok"], render:renderMarkerGame, defaultSettings:markerDefaults,

@@ -99,7 +99,7 @@ test('Idealne figury appears in Inne as a solo-only game',()=>{
 test('playable one-person rooms and native solo variants share library entry detection',()=>{
   const practice=gamesList.filter(supportsSoloPractice);
   assert.deepEqual(practice.map(mode=>mode.id).sort(),[
-    "minecraft-biome","minecraft-crafting","minecraft-mob","minecraft-redstone","minecraft-sprint","minecraft-truth","zegar",
+    "mathematics","minecraft-biome","minecraft-crafting","minecraft-mob","minecraft-redstone","minecraft-sprint","minecraft-truth","zegar","zgadnij-cene",
   ]);
   const soloFilter=filterLibraryGames(gamesList,"solo","");
   assert.ok(practice.every(mode=>soloFilter.includes(mode) && soloEntryId(mode)===mode.id));

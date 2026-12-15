@@ -2,7 +2,7 @@ import { escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=2
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { priceGuessSourceDate, priceGuessItems } from "./priceGuessData.js?v=20261214-4";
-import { currentPriceGuessItem, priceGuessCategories, priceGuessHasAnswer, priceGuessRanking, priceGuessRoundOptions, priceGuessSettings, priceGuessTimeOptions } from "./priceGuess.js?v=20261214-4";
+import { currentPriceGuessItem, priceGuessCategories, priceGuessHasAnswer, priceGuessRanking, priceGuessRoundOptions, priceGuessSettings, priceGuessTimeOptions } from "./priceGuess.js?v=20261215-6";
 
 const formatter = new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN",minimumFractionDigits:0,maximumFractionDigits:2});
 const currency = cents => formatter.format(cents/100);
@@ -52,17 +52,18 @@ function productMarkup(item,reveal) {
 
 function guessMarkup(game,players,accounts,uid) {
   const submitted = priceGuessHasAnswer(game,uid);
+  const fieldId = game.solo ? `price-amount-${Number(game.startedAt) || 0}-${game.round}` : "price-amount";
   return `<div class="price-guess-controls">
     ${submitted ? '<p class="price-saved" role="status">✓ Twój strzał zapisany</p>' : `<form data-price-guess-form class="price-guess-form">
-      <label for="price-amount">Ile to kosztuje?</label>
-      <div><input id="price-amount" name="price" inputmode="decimal" maxlength="18" required placeholder="np. 49,99" autocomplete="off"><span aria-hidden="true">zł</span></div>
+      <label for="${fieldId}">Ile to kosztuje?</label>
+      <div><input id="${fieldId}" name="price" inputmode="decimal" maxlength="18" required placeholder="np. 49,99" autocomplete="off"><span aria-hidden="true">zł</span></div>
       <button class="primary" type="submit">Zatwierdź strzał</button>
     </form>`}
-    <ul class="price-players" aria-label="Odpowiedzi graczy">${players.map(id=>{
+    ${game.solo ? "" : `<ul class="price-players" aria-label="Odpowiedzi graczy">${players.map(id=>{
       const answered = priceGuessHasAnswer(game,id);
       return `<li data-answered="${answered}">${playerMiniHtml(accounts[id] || {nick:"Gracz"})}
         <small aria-label="${answered?"Gotowe":"Czeka na strzał"}">${answered?"✓":"…"}</small></li>`;
-    }).join("")}</ul>
+    }).join("")}</ul>`}
   </div>`;
 }
 
@@ -73,6 +74,17 @@ function scoresMarkup(game,players,accounts) {
 }
 
 function revealMarkup(game,players,accounts,item,isHost) {
+  const next = `<button type="button" class="primary" data-price-next>${game.round===game.itemIds.length?"Wyniki gry":"Następny produkt"}</button>`;
+  if (game.solo) {
+    const [uid] = players;
+    const guess = game.guesses?.[uid];
+    const distance = guess == null ? null : Math.abs(guess - item.cents);
+    const feedback = distance === null ? "Minął czas" : distance === 0 ? "W punkt!" : `${currency(distance)} różnicy`;
+    return `<ul class="price-guesses" aria-label="Wynik rundy"><li>
+      <span>${guess == null ? "Brak strzału" : `Twój strzał · ${currency(guess)}`}</span>
+      <span>${feedback}</span><b>+${game.soloRoundPoints} pkt</b>
+    </li></ul>${next}`;
+  }
   const rows = players.map(uid=>({uid,guess:priceGuessHasAnswer(game,uid)? game.guesses[uid]:null}))
     .sort((a,b)=>(a.guess===null?Infinity:Math.abs(a.guess-item.cents))-(b.guess===null?Infinity:Math.abs(b.guess-item.cents)));
   return `<ul class="price-guesses" aria-label="Wynik rundy">${rows.map(row=>{
@@ -82,7 +94,7 @@ function revealMarkup(game,players,accounts,item,isHost) {
       <span>${row.guess===null?"Brak strzału":currency(row.guess)}</span>
       <b>${distance===null?"—":distance===0?"W punkt!":`${currency(distance)} różnicy`}${win?" · +1 pkt":""}</b></li>`;
   }).join("")}</ul>${scoresMarkup(game,players,accounts)}
-  ${isHost ? `<button type="button" class="primary" data-price-next>${game.round===game.itemIds.length?"Wyniki gry":"Następny produkt"}</button>` : '<p class="price-wait">Czekamy na hosta.</p>'}`;
+  ${isHost ? next : '<p class="price-wait">Czekamy na hosta.</p>'}`;
 }
 
 export function renderPriceGuessGame(root,{room,accounts,currentUser},actions) {
@@ -94,16 +106,18 @@ export function renderPriceGuessGame(root,{room,accounts,currentUser},actions) {
   const done = game.phase==="result";
   const winners = (game.winners || []).filter(uid=>room.players.includes(uid)).map(uid=>escapeHtml(profiles[uid]?.nick || "Gracz"));
   const key = JSON.stringify([room.roomId,game.siteGameId,game.round,game.phase]);
-  const progress = `<header class="price-heading"><p class="eyebrow">ZGADNIJ CENĘ · ${game.round}/${game.itemIds.length}</p>
+  const progress = `<header class="price-heading"><p class="eyebrow">ZGADNIJ CENĘ · ${game.solo?"SOLO · ":""}${game.round}/${game.itemIds.length}</p>
     ${guessing ? '<span class="price-countdown" data-price-countdown></span>' : ""}</header>`;
   patchRoomView(root,key,`<main class="page price-game" data-price-game><section class="price-panel">
     ${progress}
-    ${done ? `<h1>${winners.length ? (winners.length===1?`${winners[0]} wygrywa`:`Remis · ${winners.join(", ")}`) : "Brak rozstrzygnięcia"}</h1>
+    ${done && game.solo ? `<h1>Twój wynik · ${game.scores[currentUser]} / ${game.itemIds.length * 100} pkt</h1>
+      <button class="primary" data-price-lobby>Zagraj jeszcze raz</button>`
+      : done ? `<h1>${winners.length ? (winners.length===1?`${winners[0]} wygrywa`:`Remis · ${winners.join(", ")}`) : "Brak rozstrzygnięcia"}</h1>
       ${scoresMarkup(game,room.players,profiles)}
       ${isHost?'<button class="primary" data-price-lobby>Wróć do pokoju</button>':""}`
       : !item ? "<h1>Produkt niedostępny</h1>" : `${productMarkup(item,!guessing)}
         ${guessing ? guessMarkup(game,room.players,profiles,currentUser) : revealMarkup(game,room.players,profiles,item,isHost)}`}
-  </section><button class="ghost leave-game" data-price-leave>Wyjdź z pokoju</button></main>`);
+  </section><button class="ghost leave-game" data-price-leave>${game.solo ? "Wróć do biblioteki" : "Wyjdź z pokoju"}</button></main>`);
   const expected = {round:game.round,phase:game.phase};
   const form = root.querySelector("[data-price-guess-form]");
   if (form) form.onsubmit=async event=>{
@@ -118,7 +132,8 @@ export function renderPriceGuessGame(root,{room,accounts,currentUser},actions) {
   if(next) next.onclick=()=>actions.priceGuessAction("next",null,expected);
   const lobby=root.querySelector("[data-price-lobby]");
   if(lobby) lobby.onclick=actions.returnToRoom;
-  root.querySelector("[data-price-leave]").onclick=actions.leaveRoom;
+  root.querySelector("[data-price-leave]").onclick=()=>actions.leaveRoom();
+  if (game.solo && form && !form.elements.price.value) form.elements.price.focus({ preventScroll:true });
   const image=root.querySelector(".price-photo img");
   if(image) {
     const hide=()=>{image.hidden=true;};

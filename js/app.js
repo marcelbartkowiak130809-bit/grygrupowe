@@ -12,7 +12,7 @@ import { minecraftHintPurchase } from './minecraftHints.js?v=20261210-9';
 import { renderLastBackpack } from './lastBackpack.js?v=20261210-9';
 import { renderAlexJourney } from './alexJourney.js?v=20261210-9';
 import { gameMomentKey, roundAdvanceDeadline } from "./roomLifecycle.js";
-import { advanceMix, createMixGame, filterMixBallot, mixBallot, mixCategoryOptions, mixMinCategories, mixMode, mixRosterChanged, mixRoundRoom, settleMixRound, voteMix } from "./mixGames.js?v=20261213-5";
+import { advanceMix, createMixGame, filterMixBallot, mixBallot, mixCategoryOptions, mixMinCategories, mixMode, mixRosterChanged, mixRoundRoom, settleMixRound, voteMix } from "./mixGames.js?v=20261215-6";
 import { createMixMiniGame, isMixMiniGame, mixMiniGames, renderMixMiniGame, submitMixMiniMove } from "./mixMiniGames.js?v=20261210-9";
 import { applyCityCountryAction, cityCategoryName, cityCountryDefaults, cityCountryMode, cityCountrySettings, cityCustomCategoryLimit, createCityCountryGame } from "./cityCountry.js?v=20261210-3";
 import { cityAiAnswerHint, cityAiCandidates } from "./cityCountryHints.js?v=20261210-6";
@@ -23,8 +23,8 @@ import { adventDay, adventDoors, adventStatus, grantAdventDoor } from "./advent.
 import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=20261213-11";
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadOutgoingFriendRequests, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, publishFriendIdentity, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncFriendRoster, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261213-11";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261213-11";
-import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261213-5";
-import { gamesList, getGameMode } from "./games.js?v=20261215-5";
+import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261215-6";
+import { gamesList, getGameMode } from "./games.js?v=20261215-6";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261213-1";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261213-11";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261213-11";
@@ -38,8 +38,8 @@ import { createFriendshipTestGame, FriendshipTestEngine, stopFriendshipTimer } f
 import { createPoisonCandyGame, PoisonCandyEngine, sanitizePoisonCandySettings, stopPoisonCandyTimer } from "./poisonCandy.js?v=20261213-3";
 import { createBombGame, BombEngine, sanitizeBombSettings, stopBombTimer } from "./bomb.js?v=20261213-3";
 import { createClosestTruthGame, closestTruthRevealMs, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261214-5";
-import { applyPriceGuessAction, createPriceGuessGame, priceGuessMode, priceGuessSeenItems, priceGuessSettings } from "./priceGuess.js?v=20261214-4";
-import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261214-4";
+import { applyPriceGuessAction, createPriceGuessGame, priceGuessMode, priceGuessSeenItems, priceGuessSettings } from "./priceGuess.js?v=20261215-6";
+import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261215-6";
 import { animalGuessMode, animalGuessSoloMode, applyCountryGuessAction, countryGuessMode, countryGuessSettings, countryGuessSoloMode, createCountryGuessGame, isPhotoGuessMode, rememberAnimalRounds } from "./countryGuess.js?v=20261215-3";
 import { closeCountryGuessSolo, renderCountryGuessSolo, stopCountryGuessTimer } from "./countryGuessView.js?v=20261215-3";
 import { createRankingGame, RankingEngine, sanitizeRankingSettings } from "./ranking.js?v=20261213-3";
@@ -53,7 +53,7 @@ import { createWavelengthGame, WavelengthEngine, stopWavelengthTimer } from "./w
 import { applyChartForecastAction, chartForecastMode, chartForecastSeen, createChartForecastGame } from "./chartForecast.js?v=20261214-6";
 import { chartForecastSoloMode, renderChartForecastSolo, stopChartForecastTimer, stopChartForecastView } from "./chartForecastView.js?v=20261215-1";
 import { collectQuizQuestionUsage, createQuizGame, QuizEngine, quizCasualStageKey, renderQuizSelect, stopQuizTimer } from "./quiz.js?v=20261214-7";
-import { createMathematicsGame, MathematicsEngine, stopMathematicsTimer } from "./mathematics.js?v=20261215-5";
+import { createMathematicsGame, MathematicsEngine, stopMathematicsTimer } from "./mathematics.js?v=20261215-6";
 import { createMarkerGame, MarkerEngine, stopMarkerTimer, renderMarkerGame, markerViewKey, ensureMarkerState } from "./marker.js?v=20261210-9";
 import { markerActionMatches } from './markerDrawing.js?v=20261117-10';
 import { createSequenceGame, SequenceEngine, markSequenceReady, timeoutSequenceCreation, stopSequenceTimer } from "./sequence.js?v=20261210-9";
@@ -82,21 +82,21 @@ import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderB
 import { harborMode } from "./harborMystery.js?v=20261214-1";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261213-1";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261215-5";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261215-5";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261215-6";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261215-6";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261215-5";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261215-6";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
-import { Router } from "./router.js?v=20261213-5";
-import { playerMini, renderRoom } from "./room.js?v=20261215-5";
+import { Router } from "./router.js?v=20261215-6";
+import { playerMini, renderRoom, renderSoloPracticeSettings } from "./room.js?v=20261215-6";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261213-1";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261210-9";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261210-9";
 import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261210-9";
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261213-11";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261215-5";
+import { scheduleBot } from "./botController.js?v=20261215-6";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261213-1";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261210-9";
 import { potionPackById } from "./potionPacks.js?v=20261210-9";
@@ -1270,6 +1270,21 @@ function settleAdditionalModeResult(room) {
   const config = additionalModeRewardConfig[room?.gameMode];
   if (!room?.game || !config || !["result", "gameSummary"].includes(room.game.phase) || !room.game.finished || room.game.rewarded) return;
   if (room.hostUid!==state.currentUser) return;
+  if (room.soloPractice && getGameMode(room.gameMode).soloPractice) {
+    const game = room.game, uid = state.currentUser;
+    const rounds = room.gameMode === priceGuessMode
+      ? game.soloAttempts || 0
+      : game.variant === "full-test" ? (game.testAnswers?.[uid]?.length || 0)
+      : game.history.filter(question => Object.hasOwn(question.answers, uid)).length;
+    const score = Math.max(0, Number(game.scores?.[uid]) || 0);
+    game.finishedAt ||= serverNow();
+    game.rewarded = true;
+    if (rounds) awardSoloCompletion(room.gameMode, {
+      id:game.siteGameId, startedAt:game.startedAt, finishedAt:game.finishedAt, rounds,
+      score:room.gameMode === priceGuessMode ? Math.floor(score / 100) : score,
+    });
+    return;
+  }
   if (room.gameMode?.startsWith("minecraft-") && Array.isArray(room.game.usedQuestionIds)) {
     room.settings = {
       ...(room.settings || {}),
@@ -1564,7 +1579,7 @@ async function guardBan(modeId = "") {
 }
 function shouldCloseLonelyFinishedRoom(room) {
   const mode = getGameMode(room?.gameMode);
-  return mode.minPlayers > 1 && room?.players?.length === 1 && (room.status !== "lobby" || Boolean(room.game) || Boolean(room.everStarted));
+  return !room?.soloPractice && mode.minPlayers > 1 && room?.players?.length === 1 && (room.status !== "lobby" || Boolean(room.game) || Boolean(room.everStarted));
 }
 function showRoomClosedNotice() {
   if (document.querySelector("[data-room-closed-modal]")) return;
@@ -2716,6 +2731,10 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
       state.selectedGameMode = mode.id;
       state.activeRoomId = soloPracticeRoom.roomId;
       persistSession();
+      if (mode.soloPractice) {
+        setRoomUrl(soloPracticeRoom);
+        return Router.go("room");
+      }
       return actions.startGame();
     }
     if (from) detachActiveRoom();
@@ -3180,6 +3199,12 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
       room.settings={...room.settings,...arenaSettings({...room.settings,[key]:value})};
       touchRoom(room); render(); return;
     }
+    if (room.gameMode === "mathematics" && key === "mathematicsVariant" && room.status === "lobby") {
+      room.settings = {...room.settings, mathematicsVariant:value === "full-test" ? "full-test" : "single"};
+      touchRoom(room);
+      render();
+      return;
+    }
     if (room.gameMode===priceGuessMode && ["rounds","priceSeconds","priceCategories"].includes(key)) {
       if (room.status!=="lobby") return;
       const settings={...room.settings,[key]:value};
@@ -3221,7 +3246,8 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     if(!room.soloPractice && await guardBan(room.gameMode))return;
     if(roomIsAdult(room)&&roomHasNonAdultPlayer(room))return message("W pokoju jest gracz bez potwierdzonego 18+, wiec nie mozna wystartowac gry 18+.", "info");
     const players = normalizedRoomPlayers(room);
-    if (players.length < mode.minPlayers) return message(`Ten tryb wymaga minimum ${mode.minPlayers} graczy.`, "info");
+    const minPlayers = room.soloPractice ? 1 : mode.minPlayers;
+    if (players.length < minPlayers) return message(`Ten tryb wymaga minimum ${mode.minPlayers} graczy.`, "info");
     if (mode.id === "polacz-nas" && (players.length !== 2 || players.some(isBotId))) return message("Połącz nas jest dla dwóch osób.", "info");
     if (mode.id === "pokemon-auction" && !canStartPokemonAuction(room.settings)) return message("Wybrane filtry nie dają żadnego Pokémona. Zmień ustawienia puli.", "info");
     const fee=roomEntryFee(room);
@@ -3231,7 +3257,7 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
      room.status = "playing"; room.everStarted = true; addRoomActivity(room, "Host rozpoczął grę."); room.settings=mode.id==="impostor"?sanitizeImpostorSettings(room.settings,room.players.length):mode.id==="zatruty-cukierek"?sanitizePoisonCandySettings(room.settings,room.players.length):mode.id==="bomba"?sanitizeBombSettings(room.settings):mode.id==="dokoncz-tekst"?sanitizeLyricsSettings(room.settings):mode.id==="songspot"?sanitizeSongSpotSettings(room.settings):mode.audience==="board"?sanitizeBoardSettings(room.settings,mode.id):mode.audience==="minecraft"?sanitizeMinecraftSettings(room.settings,mode.id):room.settings;
      room.game = mode.id === cityCountryMode ? createCityCountryGame(room.players,room.settings,serverNow()) : mode.id === "udowodnij" ? createNewRound(room.players, room.settings.answerTime, 1, room.settings.rounds) : mode.id === "impostor" ? createImpostorGame(room.players,room.settings) : mode.id === "kim-jestem" ? createIdentityGame(room.players,room.settings,room.customWords) : mode.id === "inne-pytanie" ? createOtherQuestionGame(room.players,room.settings) : mode.id === "kto-najpredzej" ? createMostLikelyGame(room.players,room.settings) : mode.id === "test-znajomosci" ? createFriendshipTestGame(room.players,room.settings) : mode.id === "zatruty-cukierek" ? createPoisonCandyGame(room.players,room.settings) : mode.id === "bomba" ? createBombGame(room.players,room.settings) : mode.id === "najblizej-prawdy" ? createClosestTruthGame(room.players,room.settings) : mode.id === "ranking" ? createRankingGame(room.players,room.settings) : mode.id === "5-sekund" ? createFiveSecondsGame(room.players,room.settings) : mode.id === "zegar" ? createClockGame(room.players,room.settings) : mode.id === chartForecastMode ? createChartForecastGame(room.players, room.settings, serverNow()): mode.id === "wavelength" ? createWavelengthGame(room.players,room.settings) : mode.id === "quiz" ? createQuizGame(room.players,room.settings,room.settings.quizQuestionUsage) : mode.id === "mathematics" ? createMathematicsGame(room.players,room.settings) : mode.id === "marker" ? createMarkerGame(room.players,room.settings) : mode.id === "sequence" ? createSequenceGame(room.players,room.settings) : mode.id === "family" ? createFamilyGame(room.players,room.settings) : mode.id === "word-chain" ? createWordChainGame(room.players,room.settings) : mode.id === "charades" ? createCharadesGame(room.players,room.settings) : mode.id === "hangman" ? createHangmanGame(room.players,room.settings) : mode.id === "number-mystery" ? createNumberMysteryGame(room.players,room.settings) : mode.id === "unique-answer" ? createUniqueAnswerGame(room.players,room.settings,room.hostUid) : mode.id === "polacz-nas" ? createConnectGame(room.players,room.settings) : mode.id === "klamca" ? createLiarGame(room.players,room.settings) : mode.id === "pojedynek-hitow" ? createMusicDuelGame(room.players,room.settings) : mode.id === "bitwa-hitow" ? createMusicArenaGame(room.players,room.settings) : mode.id === "dokoncz-tekst" ? createLyricsGame(room.players,room.settings) : mode.id === "popularnosc-hitow" ? createPopularityGame(room.players,room.settings) : mode.id === "songspot" ? createSongSpotGame(room.players,room.settings) : mode.audience === "board" ? createBoardGame(mode.id, room.players, room.settings) : mode.audience === "pokemon" ? createPokemonGame(mode.id, room.players, room.settings) : mode.audience === "minecraft" ? createMinecraftGame(mode.id, room.players,room.settings) : {};
     if (mode.id === "falszywa-wiadomosc") room.game = createFalseMessageGame(room.players, room.settings);
-    if (mode.id === priceGuessMode) room.game = createPriceGuessGame(room.players,room.settings,serverNow());
+    if (mode.id === priceGuessMode) room.game = createPriceGuessGame(room.players, room.settings, serverNow(), room.soloPractice === true);
     if (mode.id === musicReflexMode) room.game = createMusicReflexGame(room.players,room.settings,serverNow());
     if (isPhotoGuessMode(mode.id)) room.game = createCountryGuessGame(room.players,room.settings,serverNow(),mode.id);
     if (mode.id === "tajna-zasada") room.game = createSecretRuleGame(room.players, room.settings);
@@ -3277,7 +3303,10 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
   returnToRoom() {
     const room = activeRoom();
     if (!room || (room.gameMode === chartForecastMode && room.hostUid !== state.currentUser)) return;
-    if (room.soloPractice) return actions.startGame();
+    if (room.soloPractice) {
+      if (room.gameMode === priceGuessMode) room.settings.priceSeenItems = priceGuessSeenItems(room.game, room.settings.priceSeenItems);
+      return actions.startGame();
+    }
     if ([mixMode,cityCountryMode].includes(room.gameMode) && (!room.game?.finished || room.hostUid !== state.currentUser)) return;
     if (closeLonelyFinishedRoom(room,{notify:true})) return;
     keepRoomCategoryUsage(room);
@@ -4654,6 +4683,7 @@ function renderNow(options = {}) {
       return finish(rendered);
     } catch(error) { window.__gameFinalAudio=""; window.__lastFinalEffect=false; identityVoiceChat.stop(); return finish(renderGameError(view,room,error)); }
   }
+  if (room.soloPractice) return finish(renderSoloPracticeSettings(view, room, actions));
   const renderedRoom = renderRoom(view,{room,accounts:state.accounts,currentUser:state.currentUser},actions);
   renderHostAnnouncements(view, room, state.currentUser, actions, () => { if (Router.current === "room" && activeRoom()?.roomId === room.roomId) render({ preserveDrafts:true }); });
   return finish(renderedRoom);
@@ -4928,7 +4958,7 @@ window.addEventListener("popstate", () => {
   const route = readUrlRoute();
   const current = activeRoom();
   if (current?.soloPractice) {
-    if (route.solo && route.mode === current.gameMode && !route.room) return Router.go("game");
+    if (route.solo && route.mode === current.gameMode && !route.room) return Router.go(current.status === "lobby" ? "room" : "game");
     detachActiveRoom();
   }
   const screen = Router.publicScreenFromPath() || Router.appScreenFromPath();

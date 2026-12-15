@@ -1,8 +1,8 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261215-5";
-import { soloEntryId } from "./gameCategories.js?v=20261213-5";
+import { getGameMode } from "./games.js?v=20261215-6";
+import { soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
-import { mixMinCategories, mixMode } from "./mixGames.js?v=20261213-5";
+import { mixMinCategories, mixMode } from "./mixGames.js?v=20261215-6";
 import { cityCountryMode } from "./cityCountry.js?v=20261210-3";
 import { cityStopOptions, renderCityCountrySettings } from "./cityCountryView.js?v=20261213-3";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
@@ -14,8 +14,8 @@ import { renderFriendshipLobbySettings } from "./friendshipTest.js?v=20261213-3"
 import { renderPoisonCandyLobbySettings } from "./poisonCandy.js?v=20261213-3";
 import { renderBombLobbySettings } from "./bomb.js?v=20261213-3";
 import { renderClosestTruthLobbySettings } from "./closestTruth.js?v=20261214-5";
-import { priceGuessMode } from "./priceGuess.js?v=20261214-4";
-import { renderPriceGuessLobby } from "./priceGuessView.js?v=20261214-4";
+import { priceGuessMode } from "./priceGuess.js?v=20261215-6";
+import { renderPriceGuessLobby } from "./priceGuessView.js?v=20261215-6";
 import { arenaMode } from "./arena.js?v=20261215-3";
 import { arenaLobby } from "./arenaView.js?v=20261215-3";
 import { isPhotoGuessMode } from "./countryGuess.js?v=20261215-3";
@@ -29,7 +29,7 @@ import { chartForecastMode } from "./chartForecast.js?v=20261214-6";
 import { renderChartForecastLobby } from "./chartForecastView.js?v=20261215-1";
 import { renderQuizLobbySettings } from "./quiz.js?v=20261214-7";
 import { musicReflexMode, renderMusicReflexLobby } from "./deferredMusicModes.js?v=20261215-4";
-import { renderMathematicsLobbySettings } from "./mathematics.js?v=20261215-5";
+import { renderMathematicsLobbySettings } from "./mathematics.js?v=20261215-6";
 import { renderMarkerLobbySettings } from "./marker.js?v=20261210-9";
 import { renderSequenceLobbySettings } from "./sequence.js?v=20261210-9";
 import { renderFamilyLobbySettingsV2 as renderFamilyLobbySettings } from "./family.js?v=20261210-9";
@@ -42,7 +42,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261210-9";
 import { renderLiarLobbySettings } from "./liar.js?v=20261213-1";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261213-1";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261213-1";
-import { adSenseBlock } from "./publicPages.js?v=20261215-5";
+import { adSenseBlock } from "./publicPages.js?v=20261215-6";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261213-1";
@@ -261,6 +261,24 @@ function roomPlayerRow(uid, room, accounts, currentUser, isHost, canReport) {
       ${BOT_DIFFICULTIES.map(item => `<option value="${item.id}" ${item.id === (profile.botDifficulty || "normal") ? "selected" : ""}>${item.label}</option>`).join("")}
     </select>` : ""}
   </li>`;
+}
+
+export function renderSoloPracticeSettings(root, room, actions) {
+  const mode = getGameMode(room.gameMode);
+  patchRoomView(root, room.roomId, `<main class="page room-page compact-room enter">
+    <section class="panel room-header">
+      <div class="room-heading"><p class="eyebrow">TRYB SOLO</p><h1>${escapeHtml(mode.name)}</h1></div>
+      <button class="ghost" type="button" data-exit-practice>Wróć do biblioteki</button>
+    </section>
+    <section class="panel lobby-settings">
+      <h2>Ustawienia gry</h2>
+      ${settingsHtml(mode, room, true, actions)}
+      <button class="primary" type="button" data-start-practice>${icon("play", 16)} Zagraj solo</button>
+    </section>
+  </main>`);
+  bindRoomSettings(root, actions);
+  root.querySelector("[data-start-practice]").onclick = actions.startGame;
+  root.querySelector("[data-exit-practice]").onclick = () => actions.leaveRoom();
 }
 
 export function renderRoom(root, { room, accounts, currentUser }, actions) {
