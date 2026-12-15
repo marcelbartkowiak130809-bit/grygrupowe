@@ -1,5 +1,5 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
-import { animalPhotos } from "./animalGuessData.js?v=20261214-19";
+import { animalPhotos } from "./animalGuessData.js?v=20261215-3";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
@@ -81,7 +81,39 @@ const countries = new Map([...countryFlagCodes,...territoryFlagCodes].map(code=>
 const animals = new Map(animalPhotos.map(([code,name,level,aliases,photoId,attribution,license])=>[
   code,{code,name,level,photoId,attribution,license,answers:new Set([name,...aliases].map(normalizeCountry))},
 ]));
-const animalPool = level => animalPhotos.filter(([, ,difficulty])=>level==="all" || difficulty===level).map(([code])=>code);
+const animalPool = level => animalPhotos.filter(([code,,difficulty])=>level==="all" || difficulty===level || (level==="hard"&&hardAnimalCodes.has(code))).map(([code])=>code);
+const animalFamilies = [
+  [["słoń","elephant"],"a008 a180 a181"],
+  [["lis","fox"],"a017 a186 a187"],
+  [["wiewiórka","squirrel"],"a019 a188"],
+  [["pingwin","penguin"],"a030 a182 a184 a185 a368"],
+  [["żółw","żółw morski","turtle","sea turtle"],"a034 a197 a198"],
+  [["krokodyl","crocodile"],"a035 a193 a194"],
+  [["ryś","lynx"],"a041 a190 a191 a369"],
+  [["tapir"],"a052 a206"],
+  [["tukan","toucan"],"a062 a200 a201"],
+  [["kazuar","cassowary"],"a064 a202"],
+  [["kameleon","chameleon"],"a070 a210 a211"],
+  [["zebra"],"a004 a208 a209"],
+  [["niedźwiedź","bear"],"a152 a153 a204"],
+  [["krab","crab"],"a118 a221 a222"],
+  [["legwan","iguana"],"a071 a212"],
+];
+const familyByCode = new Map(animalFamilies.flatMap(([names,codes])=>{
+  const options=codes.split(" ");
+  return options.map(code=>[code,{names:names.map(normalizeCountry),options}]);
+}));
+const hardAnimalCodes = new Set(["a008"]);
+
+export function animalHintOptions(game,uid) {
+  const options=familyByCode.get(currentCountry(game)?.code)?.options || [];
+  return options.map(code=>animals.get(code)).sort((a,b)=>roundRoll(game,uid,a.code)-roundRoll(game,uid,b.code));
+}
+
+export function rememberAnimalRounds(game,previous=[]) {
+  const played=game.flagCodes.slice(0,game.phase==="country-guess"?game.round-1:game.round).reverse();
+  return [...new Set([...played,...(Array.isArray(previous)?previous:[])])].filter(code=>animals.has(code));
+}
 
 function indexAnswers(entries) {
   const owners = new Map();
@@ -143,11 +175,16 @@ export function countryGuessSettings(raw = {}) {
 export function createCountryGuessGame(players,raw,now = Date.now(),mode=countryGuessMode) {
   const {rounds,flagSeconds,flagLevel,includeTerritories} = countryGuessSettings(raw);
   const pool = mode===animalGuessMode ? animalPool(flagLevel) : [...countryFlagPool(flagLevel,includeTerritories)];
+  const recent = new Set(mode===animalGuessMode && Array.isArray(raw?.animalRecent) ? raw.animalRecent : []);
+  const unseen = pool.filter(code=>!recent.has(code));
+  // When the pool runs out, resume with the oldest pictures first.
+  const oldest = [...recent].reverse().filter(code=>pool.includes(code));
   const flagCodes = Array.from({length:Math.min(rounds,pool.length)},()=>{
-    const index = Math.floor(Math.random()*pool.length);
-    const code = pool[index];
-    pool[index] = pool[pool.length-1];
-    pool.pop();
+    if (!unseen.length) return oldest.shift();
+    const index = Math.floor(Math.random()*unseen.length);
+    const code = unseen[index];
+    unseen[index] = unseen[unseen.length-1];
+    unseen.pop();
     return code;
   });
   return {
@@ -199,26 +236,44 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
       game.phaseEndsAt = now+game.flagSeconds*1000;
       delete game.roundWinner;
       delete game.botPasses;
+      delete game.animalHints;
     }
     return;
   }
   if (game.phase!=="country-guess") return "Ta runda już się skończyła.";
   const country = currentCountry(game);
+  let points = 1;
   if (!country) return "Flaga tej rundy jest niedostępna.";
   if (kind==="skip") {
     if (players.length!==1 || now>=game.phaseEndsAt) return "Tej flagi nie można już pominąć.";
   } else if (kind==="tick") {
     if (now<game.phaseEndsAt) return "Runda jeszcze trwa.";
   } else {
-    if (kind!=="guess" || now>=game.phaseEndsAt) return "Czas na odpowiedź minął.";
+    if ((kind!=="guess" && kind!=="hint-choice") || now>=game.phaseEndsAt) return "Czas na odpowiedź minął.";
     const animal = game.mode===animalGuessMode;
-    if (!matchesCountry(country,raw,animal ? animalAnswerOwners : countryAnswerOwners)) {
+    const hint = game.animalHints?.[uid];
+    const family = animal && (country.level==="hard" || game.flagLevel==="hard") ? familyByCode.get(country.code) : null;
+    if (hint==="missed") return "Wykorzystano już wybór w tej rundzie.";
+    if (kind==="hint-choice") {
+      if (!family?.options.includes(raw) || hint!=="offered") return "Podpowiedź nie jest dostępna.";
+      if (raw!==country.code) {
+        game.animalHints[uid]="missed";
+        return;
+      }
+    } else if (family?.options.length>1 && family.names.includes(normalizeCountry(raw))) {
+      if (hint) return "Wybierz gatunek z podpowiedzi.";
+      game.animalHints={...game.animalHints,[uid]:"offered"};
+      return;
+    } else if (!matchesCountry(country,raw,animal ? animalAnswerOwners : countryAnswerOwners)) {
       return animal ? "To inne zwierzę. Spróbuj jeszcze raz!" : "To inny kraj. Spróbuj jeszcze raz!";
     }
+    if (hint==="offered") points=.5;
     game.roundWinner = uid;
-    game.scores[uid] = (game.scores[uid] || 0)+1;
+    game.scores[uid] = (game.scores[uid] || 0)+points;
   }
-  game.roundResults = {...game.roundResults,[game.round]:{winnerUid:game.roundWinner || ""}};
+  const result={winnerUid:game.roundWinner || ""};
+  if (points===.5) result.points=points;
+  game.roundResults = {...game.roundResults,[game.round]:result};
   game.phase = "country-reveal";
   game.phaseEndsAt = now+revealMs;
 }

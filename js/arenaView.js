@@ -1,4 +1,4 @@
-import { arenaCategories, arenaDefaults, arenaDuels, arenaMode, arenaPicture, arenaPictureById, arenaSeconds, arenaSettings, applyArena, createArena } from "./arena.js?v=20261215-2";
+import { arenaCategories, arenaDefaults, arenaDuels, arenaMode, arenaPicture, arenaPictureById, arenaSeconds, arenaSettings, applyArena, createArena } from "./arena.js?v=20261215-3";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";

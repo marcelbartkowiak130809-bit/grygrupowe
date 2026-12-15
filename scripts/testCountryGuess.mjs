@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { animalPhotos } from "../js/animalGuessData.js";
-import { animalGuessMode, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, territoryFlagCodes } from "../js/countryGuess.js";
+import { animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "../js/countryGuess.js";
 
 const players = ["a","b"];
 const start = 10_000;
@@ -23,7 +23,7 @@ test("animal games draw available photos without repeats and score their names",
   for (const flagLevel of ["all","easy","medium","hard"]) {
     const game = createCountryGuessGame(players,{rounds:30,flagLevel},start,animalGuessMode);
     assert.equal(new Set(game.flagCodes).size,30);
-    assert.ok(game.flagCodes.every(code=>animalPhotos.some(row=>row[0]===code && (flagLevel==="all" || row[2]===flagLevel))));
+    assert.ok(game.flagCodes.every(code=>animalPhotos.some(row=>row[0]===code && (flagLevel==="all" || row[2]===flagLevel || (flagLevel==="hard"&&code==="a008")))));
   }
 });
 
@@ -32,12 +32,47 @@ test("a hard animal requires the specific kind and accepts small typos",()=>{
   assert.ok(elephant, "the hard pool includes Asian elephant");
   assert.equal(elephant[2],"hard");
   const game = {...gameWithFlags([elephant[0]]),mode:animalGuessMode};
-  for (const guess of ["słoń","elephant","słoń afrykański","słoń leśny"]) {
+  for (const guess of ["słoń afrykański","słoń leśny"]) {
     assert.ok(applyCountryGuessAction(game,"a","guess",guess,players,start),guess);
   }
   for (const guess of ["słoń azjatycki","slon azjatcyki","słonń azjatycki","Asian elephant"]) {
     assert.equal(applyCountryGuessAction({...game},"a","guess",guess,players,start),undefined,guess);
   }
+});
+
+test("a generic elephant guess opens a single choice for half a point",()=>{
+  const game={...gameWithFlags(["a008","a180"]),mode:animalGuessMode,flagLevel:"hard"};
+  assert.ok(applyCountryGuessAction(game,"a","hint-choice","a008",players,start));
+  assert.equal(applyCountryGuessAction(game,"a","guess","słoń",players,start),undefined);
+  assert.equal(game.phase,"country-guess");
+  assert.equal(game.scores.a,0);
+  assert.deepEqual(animalHintOptions(game,"a").map(item=>item.code).sort(),["a008","a180","a181"]);
+  assert.equal(applyCountryGuessAction(game,"a","hint-choice","a180",players,start),undefined);
+  assert.ok(applyCountryGuessAction(game,"a","hint-choice","a008",players,start));
+  assert.equal(applyCountryGuessAction(game,"b","guess","elephant",players,start),undefined);
+  assert.equal(applyCountryGuessAction(game,"b","hint-choice","a008",players,start),undefined);
+  assert.equal(game.scores.b,.5);
+  assert.deepEqual(game.roundResults[1],{winnerUid:"b",points:.5});
+  applyCountryGuessAction(game,"b","tick",null,players,game.phaseEndsAt);
+  assert.equal(game.animalHints,undefined);
+});
+
+test("medium animal replays prioritize unseen pictures before the oldest ones",()=>{
+  let history=[];
+  const drawn=new Set();
+  for(let i=0;i<2;i++) {
+    const game=createCountryGuessGame(players,{rounds:30,flagLevel:"medium",animalRecent:history},start,animalGuessMode);
+    for (const code of game.flagCodes) {
+      assert.ok(!drawn.has(code));
+      drawn.add(code);
+    }
+    history=rememberAnimalRounds({...game,round:30,phase:"result"},history);
+  }
+  assert.equal(history.length,60);
+  const game=createCountryGuessGame(players,{rounds:30,flagLevel:"medium",animalRecent:history},start,animalGuessMode);
+  assert.equal(new Set(game.flagCodes).size,30);
+  const recycled = Math.max(0,90-animalPhotos.filter(row=>row[2]==="medium").length);
+  assert.deepEqual(game.flagCodes.slice(30-recycled),history.slice(60-recycled).reverse());
 });
 
 test("round history keeps the scoring player and rounds without a point",()=>{
