@@ -1,4 +1,30 @@
 export const SOLO_DAILY_COINS=120;
+
+export function gameplayLengthBonus(startedAt, finishedAt, rounds = 0) {
+  const elapsed = startedAt > 0 && finishedAt >= startedAt ? finishedAt - startedAt : 0;
+  const minutes = Math.min(20, Math.floor(elapsed/60000));
+  const completed = Math.min(30, Math.max(0, Math.floor(Number(rounds) || 0)));
+  return {coins:minutes*3 + completed*2,xp:minutes*4 + completed*3};
+}
+
+export function completedSoloReward({startedAt,finishedAt,rounds=1,score=0,baseCoins=8,baseXp=12}) {
+  const length = gameplayLengthBonus(startedAt,finishedAt,rounds);
+  const performance = Math.min(30,Math.max(0,Math.floor(Number(score)||0)));
+  return {coins:baseCoins+length.coins+performance*2,xp:baseXp+length.xp+performance*2};
+}
+
+export function claimSoloCompletion(storage,uid,mode,id,reward) {
+  if (!uid || !id || (!reward?.coins && !reward?.xp)) return false;
+  const key=`grygrupowe-solo-completions:${uid}`;
+  const claim=JSON.stringify([mode,String(id)]);
+  try {
+    const saved=JSON.parse(storage.getItem(key)||"[]");
+    const claims=Array.isArray(saved) ? saved : [];
+    if(claims.includes(claim)) return false;
+    storage.setItem(key,JSON.stringify([...claims.slice(-999),claim]));
+    return true;
+  } catch {return false;}
+}
 export function soloRewardOffer(mode,state){
   if(mode==='playlista-cup'){
     if(state?.status!=='done'||!state.session||!state.winnerId||state.history?.length!==state.tracks?.length-1)return null;

@@ -29,7 +29,7 @@ export async function verifyFrontsPreview(preview) {
   return response.status===204;
 }
 
-export function mountFronts(container, {accountId, getNick, openAuth, playSound, preloadSound, preview=''}) {
+export function mountFronts(container, {accountId, getNick, openAuth, playSound, preloadSound, complete, preview=''}) {
   const scope = document.createElement('div');
   scope.className = 'fronts';
   const root = document.createElement('div');
@@ -79,6 +79,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
   let mode = null;
   let view = null;
   let matchId = '';
+  let matchStartedAt;
   let offset = 0;
   let searching = '';
   let error = '';
@@ -620,6 +621,8 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     }
     else if (next.revision===0 && !next.opening) dealCards();
     if (next.phase === 'finished') {
+      const id = mode==='online' ? matchId : practice?.runId;
+      if (id && next.turn>=3 && !preview) complete?.({id,startedAt:mode==='online'?matchStartedAt:practice.startedAt,finishedAt:Date.now(),rounds:next.turn,score:next.winner===next.you?6:0});
       if (dialog.open) dialog.close();
       const current = generation;
       setTimeout(()=>{
@@ -664,6 +667,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
       mode = 'online';
       if (matchId!==response.id) {
         clearCombat();
+        matchStartedAt=Date.now();
         matchId = response.id;
         view = null;
         announcedResult = false;
@@ -784,7 +788,7 @@ export function mountFronts(container, {accountId, getNick, openAuth, playSound,
     error='';
     searching='';
     announcedResult=false;
-    if (!resume || !resumeAvailable) practice=createMatch([getNick(),'Strażnik Szlaku'],now());
+    if (!resume || !resumeAvailable) practice={...createMatch([getNick(),'Strażnik Szlaku'],now()),runId:crypto.randomUUID(),startedAt:Date.now()};
     else {
       practice = hydrateMatch(practice);
       practice.deadline = now()+(practice.opening ? openingMs : turnMs);

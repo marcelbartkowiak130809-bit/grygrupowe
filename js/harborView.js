@@ -263,7 +263,12 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
       if(saved&&command==="inspect") Audio.play("harborPaper");
       return;
     }
+    const wasFinished=local.game.finished;
     local.message=harborAction(local.game,currentUser,command,value)||"";
+    if (!wasFinished && local.game.finished) {
+      const {soloStartedAt,soloRunId}=local.game;
+      actions.completeSoloGame?.(harborMode,soloRunId || `case:${local.game.seed}`,soloStartedAt || Date.now(),Date.now());
+    }
     if(!local.message) Audio.play(command==="report"?"roundEnd":command==="inspect"?"harborPaper":"choice");
     save();
     draw();
@@ -357,7 +362,8 @@ export function renderHarbor(root,{room,accounts={},currentUser="solo"}={},actio
     event.preventDefault();
     const fields=Object.fromEntries(new FormData(event.target));
     if(event.target.matches("[data-harbor-setup]")) {
-      Object.assign(local,{game:createHarbor([currentUser],fields),site:null,frame:0,room:-1,tab:"room",message:"",accused:"",motive:"",destination:"",time:"",person:"",fixture:null,examined:null,look:null,notes:""});
+      const game={...createHarbor([currentUser],fields),soloStartedAt:Date.now(),soloRunId:crypto.randomUUID()};
+      Object.assign(local,{game,site:null,frame:0,room:-1,tab:"room",message:"",accused:"",motive:"",destination:"",time:"",person:"",fixture:null,examined:null,look:null,notes:""});
       local.site=buildCase(local.game).scene;
       save();
       draw();

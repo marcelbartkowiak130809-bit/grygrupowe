@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { allowsTerritoryFlags, animalGuessMode, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, territoryFlagCodes } from "./countryGuess.js?v=20261214-19";
+import { allowsTerritoryFlags, animalGuessMode, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, territoryFlagCodes } from "./countryGuess.js?v=20261215-1";
 
 let timer;
 let soloGame;
@@ -203,6 +203,7 @@ export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuess
         event.preventDefault();
         soloGame=createCountryGuessGame([player],Object.fromEntries(new FormData(event.currentTarget)),serverNow(),mode);
         soloGame.siteGameId=crypto.randomUUID();
+        soloGame.startedAt=serverNow();
         start();
         draw();
       };
@@ -216,12 +217,13 @@ export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuess
       countryGuessAction(kind,value,{round,phase}) {
         if (soloGame!==game || !root.isConnected || game.round!==round || game.phase!==phase) return false;
         const error = applyCountryGuessAction(game,player,kind,value,room.players,serverNow());
+        if (kind==="guess" && (!error || error.startsWith("To "))) game.soloAttempts={...game.soloAttempts,[round]:true};
         if (error) {
           const feedback = root.querySelector("[data-country-feedback]");
           if (kind==="guess" && feedback) feedback.textContent = error;
           return false;
         }
-        if (game.finished) finish();
+        if (game.finished) finish(game);
         draw();
         return true;
       },

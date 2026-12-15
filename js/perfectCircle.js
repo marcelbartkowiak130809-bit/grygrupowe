@@ -79,7 +79,7 @@ export function scoreCircle(points, figure = "circle") {
 
 const format = new Intl.NumberFormat("pl-PL", { minimumFractionDigits:1, maximumFractionDigits:1 });
 
-export function renderPerfectCircle(root, {back, accountId, syncRecords}) {
+export function renderPerfectCircle(root, {back, accountId, syncRecords, complete}) {
   let figure = "circle";
   const keyFor = id => id === "circle" ? recordKey : `${recordKey}-${id}`;
   const records = {};
@@ -195,11 +195,13 @@ export function renderPerfectCircle(root, {back, accountId, syncRecords}) {
     path += `${last ? "L" : "M"}${x} ${y}`;
   }
 
+  let startedAt;
   board.addEventListener("pointerdown", event => {
     if (pointer !== undefined || !event.isPrimary || event.button !== 0) return;
     clear();
     bounds = board.getBoundingClientRect();
     pointer = event.pointerId;
+    startedAt=Date.now();
     board.setPointerCapture(pointer);
     addPoint(event);
     start.setAttribute("cx", points[0][0]);
@@ -225,6 +227,9 @@ export function renderPerfectCircle(root, {back, accountId, syncRecords}) {
       return;
     }
     const { score, radius, rotation, coverage, closure } = attempt;
+    if (coverage>=.78 && closure>=.75 && score>=35) {
+      complete?.({id:crypto.randomUUID(),startedAt,finishedAt:Date.now(),score:Math.floor(score/20),baseCoins:1,baseXp:2,rounds:0});
+    }
     const sides = figures[figure].sides;
     if (sides) {
       const vertices = Array.from({length:sides}, (_, index) => {

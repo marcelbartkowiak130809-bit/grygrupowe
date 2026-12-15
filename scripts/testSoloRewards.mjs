@@ -1,10 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {claimSoloReward,soloRewardOffer,SOLO_DAILY_COINS} from '../js/soloRewards.js';
+import {claimSoloCompletion,claimSoloReward,completedSoloReward,gameplayLengthBonus,soloRewardOffer,SOLO_DAILY_COINS} from '../js/soloRewards.js';
 import {PlaylistTournamentEngine as engine,tournamentMatchKey,tournamentPair} from '../js/playlistTournamentEngine.js';
 const store=()=>{const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};};
 const now=Date.parse('2026-10-14T12:00:00Z');
 const correct=(trackId='song')=>({status:'reveal',rankedRun:true,lastResult:{correct:true,trackId}});
+test('longer completed games award more coins and XP, once per account and run',()=>{
+ const short=completedSoloReward({startedAt:now,finishedAt:now+46000,rounds:3,score:1});
+ const long=completedSoloReward({startedAt:now,finishedAt:now+360000,rounds:12,score:1});
+ assert.ok(long.coins>short.coins && long.xp>short.xp);
+ assert.deepEqual(gameplayLengthBonus(now,now+3600000,40),gameplayLengthBonus(now,now+1200000,30));
+ assert.deepEqual(gameplayLengthBonus(undefined,now),{coins:0,xp:0});
+ const storage=store();
+ assert.equal(claimSoloCompletion(storage,'user','guess-the-country','run',short),true);
+ assert.equal(claimSoloCompletion(storage,'user','guess-the-country','run',long),false);
+ assert.equal(claimSoloCompletion(storage,'other','guess-the-country','run',short),true);
+});
 test('fast solo rewards are small, only correct results qualify',()=>{
  assert.equal(soloRewardOffer('songspot',correct()).amount,2);
  assert.equal(soloRewardOffer('songspot',{...correct(),rankedRun:false}).amount,1);

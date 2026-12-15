@@ -24,11 +24,11 @@ function readSoloHistory() {
   catch { return []; }
 }
 
-export function renderChartForecastSolo(root,onExit) {
+export function renderChartForecastSolo(root,onExit,onFinish) {
   soloHistory ??= readSoloHistory();
   const room = soloRoom ??= {
     roomId:chartForecastSoloMode, hostUid:soloPlayer, players:[soloPlayer],
-    game:{...createChartForecastGame([soloPlayer],{...chartForecastDefaults,chartSeen:soloHistory},serverNow()), siteGameId:crypto.randomUUID()},
+    game:{...createChartForecastGame([soloPlayer],{...chartForecastDefaults,chartSeen:soloHistory},serverNow()), siteGameId:crypto.randomUUID(),startedAt:serverNow()},
   };
   const currentId=room.game.chartIds[room.game.round-1];
   if (currentId && soloHistory[0]!==currentId) {
@@ -40,12 +40,13 @@ export function renderChartForecastSolo(root,onExit) {
       const game = room.game;
       if (!root.isConnected || room!==soloRoom || game.phase!==expected.phase || game.phaseEndsAt!==expected.phaseEndsAt) return false;
       if (applyChartForecastAction(game,soloPlayer,action,payload,room.players,serverNow())) return false;
-      renderChartForecastSolo(root,onExit);
+      if(game.finished) onFinish?.(game);
+      renderChartForecastSolo(root,onExit,onFinish);
       return true;
     },
     restartChartForecast() {
       soloRoom = null;
-      renderChartForecastSolo(root,onExit);
+      renderChartForecastSolo(root,onExit,onFinish);
     },
     leaveRoom() {
       soloRoom = null;

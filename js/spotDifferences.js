@@ -39,17 +39,22 @@ const svgNode = (tag, attributes) => {
 const progressKey = "grygrupowe-znajdz-roznice-v1";
 const layoutVersion = 2;
 
-export function renderSpotDifferences(root, {back, playSound}) {
+export function renderSpotDifferences(root, {back, playSound, complete}) {
   let levels = shuffledLevels();
   let round = 0;
   let restored = null;
+  let runId=crypto.randomUUID(), startedAt=Date.now();
   try {
     const saved = JSON.parse(sessionStorage.getItem(progressKey));
     const restoredOrder = restoreDifferenceOrder(saved,levels);
     if (restoredOrder) {
       levels = restoredOrder;
       round = saved.round;
-      if (saved.layoutVersion === layoutVersion) restored = saved;
+      if (saved.layoutVersion === layoutVersion) {
+        restored = saved;
+        runId = saved.runId || runId;
+        startedAt = saved.startedAt || startedAt;
+      }
     }
   } catch {}
   let pair, found;
@@ -84,7 +89,7 @@ export function renderSpotDifferences(root, {back, playSound}) {
 
   function save() {
     try { sessionStorage.setItem(progressKey, JSON.stringify({
-      layoutVersion, order:levels.map(level=>level.id), round, found:[...found], hinted,
+      layoutVersion, order:levels.map(level=>level.id), round, found:[...found], hinted, runId, startedAt,
     })); } catch {}
   }
 
@@ -162,6 +167,7 @@ export function renderSpotDifferences(root, {back, playSound}) {
     mark(index);
     paintProgress();
     save();
+    if (!next.disabled) complete?.({id:`${runId}:${round}`,startedAt,finishedAt:Date.now(),score:found.size,baseCoins:4,baseXp:6});
     playSound?.(next.disabled ? "toggleOn" : "success");
   }
 
@@ -206,7 +212,9 @@ export function renderSpotDifferences(root, {back, playSound}) {
       levels = shuffledLevels();
       if (levels[0] === lastPair) [levels[0],levels[1]] = [levels[1],levels[0]];
       round = 0;
+      runId=crypto.randomUUID();
     }
+    startedAt=Date.now();
     startRound();
     panels.querySelector("svg").focus({preventScroll:true});
   });

@@ -192,6 +192,7 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
       game.phase = "result";
       game.phaseEndsAt = 0;
       game.finished = true;
+      game.finishedAt = now;
     } else {
       game.round++;
       game.phase = "country-guess";

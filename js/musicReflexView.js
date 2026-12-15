@@ -5,7 +5,7 @@ import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import {
   applyMusicReflexAction, createMusicReflexGame, musicReflexMaxPoints, musicReflexMode, musicReflexRegions, musicReflexRevealMs,
   musicReflexRounds, musicReflexSettings, musicReflexTimes, reflexRound, reflexTrack,
-} from "./musicReflex.js?v=20261214-8";
+} from "./musicReflex.js?v=20261215-1";
 
 export { applyMusicReflexAction, createMusicReflexGame };
 
@@ -185,6 +185,7 @@ export function renderMusicReflexSolo(root,actions) {
         event.preventDefault();
         soloGame=createMusicReflexGame([soloPlayer],Object.fromEntries(new FormData(event.currentTarget)),serverNow());
         soloGame.siteGameId=crypto.randomUUID();
+        soloGame.startedAt=serverNow();
         actions.start?.();
         draw();
       };
@@ -198,7 +199,7 @@ export function renderMusicReflexSolo(root,actions) {
         const game=soloGame;
         if (!game || !root.isConnected || game.siteGameId!==expected.match || game.round!==expected.round || game.phase!==expected.phase) return false;
         if (applyMusicReflexAction(game,soloPlayer,action,choice,room.players,serverNow())) return false;
-        if (game.finished) actions.finish?.();
+        if (game.finished) actions.finish?.(game);
         draw();
         return true;
       },
