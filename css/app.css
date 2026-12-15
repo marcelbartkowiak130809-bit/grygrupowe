@@ -3126,10 +3126,10 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
   .is-playing .playlist-cup-track h2{font-size:22px;margin-bottom:5px}
   .is-playing .playlist-cup-wave{height:14px}
   .is-playing .playlist-cup-round>.music-track-volume{grid-column:2;grid-row:2;align-self:center;margin:0;max-width:none;width:56px;box-sizing:border-box;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .is-playing .music-track-volume-label{font-size:18px}
-  .is-playing .music-track-volume-label b{display:none}
-  .is-playing [data-track-volume]{writing-mode:vertical-lr;direction:rtl;width:28px!important;height:190px!important;min-width:0;flex:none}
-  .is-playing [data-track-volume-value]{font-size:11px}
+  .playlist-cup-page.is-playing .music-track-volume-label{font-size:18px}
+  .playlist-cup-page.is-playing .music-track-volume-label b{display:none}
+  .playlist-cup-page.is-playing [data-track-volume]{writing-mode:vertical-lr;direction:rtl;width:28px!important;height:190px!important;min-width:0;flex:none}
+  .playlist-cup-page.is-playing [data-track-volume-value]{font-size:11px}
   .is-playing .playlist-cup-toolbar{grid-column:1/-1;margin:0;justify-content:space-between;gap:8px}
   .is-playing .playlist-cup-listen-status{font-size:12px;min-height:0}
   .is-playing .playlist-cup-controls{gap:8px}
@@ -3428,7 +3428,15 @@ body:has(.songspot-in-game){display:flow-root}
 .reflex-reveal>div:last-child b,.reflex-standings strong,.reflex-history strong { color: var(--reflex-accent); white-space: nowrap; }
 .reflex-reveal img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
 .reflex-toolbar { flex-wrap: wrap; }
-.reflex-toolbar .music-track-volume { margin: 0; }
+.reflex-toolbar .music-track-volume {
+  flex: 0 1 270px; min-width: 0; margin: 0; align-items: center; flex-wrap: nowrap;
+}
+.reflex-toolbar .music-track-volume-label { width: auto; }
+.reflex-toolbar .music-track-volume input { flex: 1 1 70px; width: auto; min-width: 0; }
+@media (max-width: 520px) {
+  .reflex-toolbar .music-track-volume { flex: 1 1 140px; }
+  .reflex-toolbar .music-track-volume-label b { display: none; }
+}
 .reflex-settings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .reflex-setup>p:not(.eyebrow) { color: var(--muted); }
 .reflex-setup>form>button { margin-top: 12px; }

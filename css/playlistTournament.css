@@ -181,10 +181,10 @@
   .is-playing .playlist-cup-track h2{font-size:22px;margin-bottom:5px}
   .is-playing .playlist-cup-wave{height:14px}
   .is-playing .playlist-cup-round>.music-track-volume{grid-column:2;grid-row:2;align-self:center;margin:0;max-width:none;width:56px;box-sizing:border-box;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .is-playing .music-track-volume-label{font-size:18px}
-  .is-playing .music-track-volume-label b{display:none}
-  .is-playing [data-track-volume]{writing-mode:vertical-lr;direction:rtl;width:28px!important;height:190px!important;min-width:0;flex:none}
-  .is-playing [data-track-volume-value]{font-size:11px}
+  .playlist-cup-page.is-playing .music-track-volume-label{font-size:18px}
+  .playlist-cup-page.is-playing .music-track-volume-label b{display:none}
+  .playlist-cup-page.is-playing [data-track-volume]{writing-mode:vertical-lr;direction:rtl;width:28px!important;height:190px!important;min-width:0;flex:none}
+  .playlist-cup-page.is-playing [data-track-volume-value]{font-size:11px}
   .is-playing .playlist-cup-toolbar{grid-column:1/-1;margin:0;justify-content:space-between;gap:8px}
   .is-playing .playlist-cup-listen-status{font-size:12px;min-height:0}
   .is-playing .playlist-cup-controls{gap:8px}
