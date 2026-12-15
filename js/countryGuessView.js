@@ -1,7 +1,7 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { allowsTerritoryFlags, animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "./countryGuess.js?v=20261215-3";
+import { allowsTerritoryFlags, animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "./countryGuess.js?v=20261215-7";
 
 let timer;
 let soloGame;
@@ -95,7 +95,7 @@ export function renderCountryGuessLobby(room,isHost) {
     ${select(animal?"Poziom trudności":"Poziom flag","flagLevel",animal?countryFlagLevels.map(([id,label])=>[id,id==="all"?"Wszystkie":id==="easy"?"Łatwy":id==="medium"?"Średni":"Trudny"]):countryFlagLevels)}
     ${select("Liczba rund","rounds",countryGuessRounds.map(value=>[value,value]))}
     ${select("Czas na odpowiedź","flagSeconds",countryGuessTimes.map(value=>[value,`${value} s`]))}
-    ${animal?`<p class="animal-difficulty-note">Na trudnych zdjęciach dokładna nazwa daje 1 pkt. Ogólna nazwa, np. „słoń”, może otworzyć wybór gatunków za 0,5 pkt. Drobne literówki są akceptowane.</p>`:`<label class="country-territories">
+    ${animal?`<p class="animal-difficulty-note">Na średnim działają też potoczne nazwy, np. „sowa” dla płomykówki. Na trudnych zdjęciach dokładna nazwa daje 1 pkt. Ogólna nazwa, np. „słoń”, może otworzyć wybór gatunków za 0,5 pkt. Drobne literówki są akceptowane.</p>`:`<label class="country-territories">
       <input type="checkbox" name="includeTerritories" data-country-setting="includeTerritories"
         ${settings.includeTerritories?"checked":""} ${isHost && allowsTerritoryFlags(settings.flagLevel)?"":"disabled"}>
       <span><b>Flagi terytoriów</b><small>Grenlandia, Hongkong, Portoryko i inne. Dostępne przy poziomie Trudne lub Wszystkie.</small></span>

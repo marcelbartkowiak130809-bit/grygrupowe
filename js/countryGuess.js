@@ -1,5 +1,5 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
-import { animalPhotos } from "./animalGuessData.js?v=20261215-3";
+import { animalPhotos } from "./animalGuessData.js?v=20261215-7";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
@@ -160,6 +160,85 @@ function matchesCountry(country,raw,answerOwners) {
   return true;
 }
 
+// Common names that are precise enough for the medium photo pool.
+const mediumAnimalAliases = new Map(Object.entries({
+  "Panda mała":["panda","panda ruda","panda mniejsza"],
+  "Ryś euroazjatycki":["ryś zwyczajny","ryś europejski"],
+  "Lemur katta":["katta"],
+  "Maskonur":["maskonur zwyczajny","atlantic puffin"],
+  "Kakadu":["papuga kakadu"],
+  "Kobra indyjska":["okularnik","indian cobra","spectacled cobra"],
+  "Manta":["płaszczka manta","manta ray"],
+  "Humbak":["wieloryb","długopłetwiec oceaniczny"],
+  "Płomykówka":["sowa","sowa płomykówka","płomykówka zwyczajna","owl"],
+  "Ararauna":["papuga ara","macaw"],
+  "Muflon kanadyjski":["owca kanadyjska","muflon"],
+  "Ropucha paskówka":["ropucha","toad"],
+  "Żółw błotny":["żółw","turtle","pond turtle"],
+  "Rozgwiazda słoneczna":["rozgwiazda","sunstar","starfish","sea star"],
+  "Ustnik cesarski":["ustnik","emperor angel"],
+  "Czapla siwa":["grey heron","gray heron"],
+  "Pliszka siwa":["pliszka biała"],
+  "Jelonek rogacz":["rogacz","chrząszcz jelonek"],
+  "Skakun arlekinowy":["pająk skakun","jumping spider"],
+  "Nimfa":["papuga","papuga nimfa","kakadu nimfa"],
+  "Agama brodata":["smok brodaty"],
+}).map(([name, aliases]) => [name, aliases.map(normalizeCountry)]));
+
+function mediumAnimalForms(animal) {
+  const aliases = [...animal.answers, ...(mediumAnimalAliases.get(animal.name) || [])];
+  const forms = new Set(aliases);
+  for (const alias of aliases) {
+    const words = alias.split(" ");
+    if (words.length === 2) forms.add(words.reverse().join(" "));
+  }
+  return forms;
+}
+const mediumForms = new Map([...animals.values()].filter(animal => animal.level === "medium")
+  .map(animal => [animal.code, mediumAnimalForms(animal)]));
+const mediumOwners = indexAnswers(new Map([...mediumForms].map(([code, answers]) => [code,{code,answers}])));
+
+function mediumTypoDistance(guess, answer) {
+  if (guess === answer) return 0;
+  if (oneTypo(guess,answer,3)) return 1;
+  if (Math.min(guess.length,answer.length) < 7 || Math.abs(guess.length-answer.length) > 2) return Infinity;
+  const rows = [Array.from({length:answer.length+1},(_,index) => index)];
+  for (let i=1;i<=guess.length;i++) {
+    rows[i] = [i];
+    for (let j=1;j<=answer.length;j++) {
+      const row = rows[i];
+      row[j] = Math.min(row[j-1]+1,rows[i-1][j]+1,rows[i-1][j-1]+Number(guess[i-1]!==answer[j-1]));
+      if (i>1 && j>1 && guess[i-1]===answer[j-2] && guess[i-2]===answer[j-1]) {
+        row[j] = Math.min(row[j],rows[i-2][j-2]+1);
+      }
+    }
+  }
+  return rows[guess.length][answer.length] <= 2 ? 2 : Infinity;
+}
+
+function matchesMediumAnimal(animal,raw) {
+  const guess = normalizeCountry(raw);
+  if (!/^[a-z ]{3,80}$/.test(guess)) return false;
+  const forms = mediumForms.get(animal.code);
+  if (forms.has(guess)) return true;
+  if (animalAnswerOwners.has(guess) || mediumOwners.has(guess)) return false;
+  const words = guess.split(" ");
+  const distance = answer => {
+    const parts = answer.split(" ");
+    if (parts.length !== words.length) return Infinity;
+    return parts.reduce((total,part,index) => total + mediumTypoDistance(words[index],part),0);
+  };
+  const best = Math.min(...[...forms].map(distance));
+  if (best > 2) return false;
+  for (const [answer,owners] of mediumOwners) {
+    if ((owners.size > 1 || !owners.has(animal.code)) && distance(answer) <= best) return false;
+  }
+  for (const [answer,owners] of animalAnswerOwners) {
+    if (!owners.has(animal.code) && distance(answer) < best) return false;
+  }
+  return true;
+}
+
 export function countryGuessSettings(raw = {}) {
   const rounds = Number(raw.rounds);
   const flagSeconds = Number(raw.flagSeconds);
@@ -264,7 +343,9 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
       if (hint) return "Wybierz gatunek z podpowiedzi.";
       game.animalHints={...game.animalHints,[uid]:"offered"};
       return;
-    } else if (!matchesCountry(country,raw,animal ? animalAnswerOwners : countryAnswerOwners)) {
+    } else if (!(animal && country.level === "medium" && game.flagLevel !== "hard"
+      ? matchesMediumAnimal(country,raw)
+      : matchesCountry(country,raw,animal ? animalAnswerOwners : countryAnswerOwners))) {
       return animal ? "To inne zwierzę. Spróbuj jeszcze raz!" : "To inny kraj. Spróbuj jeszcze raz!";
     }
     if (hint==="offered") points=.5;

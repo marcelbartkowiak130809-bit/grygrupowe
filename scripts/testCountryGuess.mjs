@@ -27,6 +27,26 @@ test("animal games draw available photos without repeats and score their names",
   }
 });
 
+test("medium animals accept common names, spelling slips and reversed names", () => {
+  const cases = [
+    ["Płomykówka", ["sowa", "plomykowak", "plomkowa"], ["sokoł"]],
+    ["Humbak", ["wieloryb", "humbka"], ["orka"]],
+    ["Czapla siwa", ["czapla", "czpala", "siwa czapla"], ["bocian"]],
+    ["Ryś euroazjatycki", ["ryś", "rys europejski"], ["ryś kanadyjski"]],
+    ["Kobra indyjska", ["kobra", "okularnik", "indyjska kobrra"], ["żmija"]],
+  ];
+  for (const [name, accepted, rejected] of cases) {
+    const [code] = animalPhotos.find(([,label]) => label === name);
+    const game = {...gameWithFlags([code]),mode:animalGuessMode,flagLevel:"medium"};
+    for (const answer of accepted) {
+      assert.equal(applyCountryGuessAction(structuredClone(game),"a","guess",answer,players,start),undefined,answer);
+    }
+    for (const answer of rejected) {
+      assert.ok(applyCountryGuessAction(structuredClone(game),"a","guess",answer,players,start),answer);
+    }
+  }
+});
+
 test("a hard animal requires the specific kind and accepts small typos",()=>{
   const elephant = animalPhotos.find(([,name])=>name==="Słoń azjatycki");
   assert.ok(elephant, "the hard pool includes Asian elephant");
