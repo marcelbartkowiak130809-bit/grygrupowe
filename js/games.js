@@ -10,6 +10,8 @@ import { bombDefaults, renderBombGame } from "./bomb.js?v=20261213-3";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261214-5";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261214-4";
 import { renderPriceGuessGame } from "./priceGuessView.js?v=20261214-4";
+import { arenaDefaults, arenaMode, arenaSoloMode } from "./arena.js?v=20261215-2";
+import { renderArenaRoom } from "./arenaView.js?v=20261215-2";
 import { animalGuessMode, animalGuessSoloMode, countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261215-1";
 import { renderCountryGuessGame } from "./countryGuessView.js?v=20261215-1";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261213-3";
@@ -272,6 +274,17 @@ export const gamesRegistry = {
   [countryGuessSoloMode]: {
     id:countryGuessSoloMode,name:"Guess the Country · Solo",players:"Tryb solo",minPlayers:1,maxPlayers:1,
     supportsLobby:false,supportsSolo:true,hiddenFromLibrary:true,symbol:"🌍",audience:"knowledge",defaultSettings:countryGuessDefaults,
+  },
+  [arenaMode]: {
+    id:arenaMode,name:"Arena obrazów",description:"Rozpoznawaj zdjęcia na zmianę z rywalem. Wygraj pojedynek i przejmij jego pola. Solo sprawdź, ile znanych twarzy rozpoznasz.",
+    help:["Przed każdym pojedynkiem losuje się kategorię.","Każdy gracz ma własny zegar. Trafienie oddaje kolej rywalowi, a pominięcie kosztuje 2,2 sekundy.","Gdy skończy Ci się czas, rywal przejmuje Twoje pola. Wygrywa gracz, który zbierze wszystkie."],
+    players:"2–6 osób",minPlayers:2,maxPlayers:6,supportsLobby:true,supportsSolo:true,soloModeId:arenaSoloMode,
+    supportsBots:false,standardRoomOnly:true,symbol:"📸",art:"image-arena",audience:"knowledge",releasedAt:"2026-12-15",
+    render:renderArenaRoom,defaultSettings:arenaDefaults,
+  },
+  [arenaSoloMode]: {
+    id:arenaSoloMode,name:"Arena obrazów · Solo",players:"Tryb solo",minPlayers:1,maxPlayers:1,
+    supportsLobby:false,supportsSolo:true,hiddenFromLibrary:true,symbol:"📸",audience:"knowledge",defaultSettings:arenaDefaults,
   },
   [animalGuessMode]: {
     id:animalGuessMode,name:"Zgadnij zwierzę",description:"Rozpoznawaj zwierzęta na zdjęciach. Pierwsza poprawna odpowiedź zdobywa punkt.",
