@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
+import { logoGuessEntries } from "../js/logoGuessData.js";
 import { animalPhotos } from "../js/animalGuessData.js";
-import { animalGuessMode, animalHintOptions, animalPool, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "../js/countryGuess.js";
+import { animalGuessMode, animalHintOptions, animalPool, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, logoGuessMode, rememberPhotoRounds, territoryFlagCodes } from "../js/countryGuess.js";
 
 const players = ["a","b"];
 const start = 10_000;
@@ -96,7 +97,7 @@ test("medium animal replays prioritize unseen pictures before the oldest ones",(
       assert.ok(!drawn.has(code));
       drawn.add(code);
     }
-    history=rememberAnimalRounds({...game,round:30,phase:"result"},history);
+    history=rememberPhotoRounds({...game,round:30,phase:"result"},history);
   }
   assert.equal(history.length,60);
   const game=createCountryGuessGame(players,{rounds:30,flagLevel:"medium",animalRecent:history},start,animalGuessMode);
@@ -220,4 +221,27 @@ test("expiry reveals the answer, advances after the reveal and counts only winni
   assert.equal(applyCountryGuessAction(game,"b","tick",null,players,27_500),undefined);
   assert.equal(game.finished,true);
   assert.deepEqual(game.winners,["a"]);
+});
+
+
+test("logo rounds have local artwork, difficulty pools and flexible brand answers", () => {
+  assert.ok(logoGuessEntries.length >= 200);
+  assert.equal(new Set(logoGuessEntries.map(([code]) => code)).size, logoGuessEntries.length);
+  for (const [code,name] of logoGuessEntries) {
+    assert.ok(existsSync(new URL(`../assets/logo-guess/${code}.webp`,import.meta.url)),name);
+    const game = {...gameWithFlags([code]),mode:logoGuessMode};
+    assert.equal(applyCountryGuessAction(game,"a","guess",name,players,start),undefined,name);
+  }
+  for (const level of ["easy","medium","hard"]) {
+    const game = createCountryGuessGame(players,{rounds:30,flagLevel:level},start,logoGuessMode);
+    assert.equal(new Set(game.flagCodes).size,30);
+    assert.equal(currentCountry(game).level,level);
+    const recent = rememberPhotoRounds({...game,round:30,phase:"result"});
+    const replay = createCountryGuessGame(players,{rounds:3,flagLevel:level,logoRecent:recent},start,logoGuessMode);
+    assert.ok(replay.flagCodes.every(code=>!recent.includes(code)));
+  }
+  const [code] = logoGuessEntries.find(([,name])=>name==="Google Chrome");
+  const game = {...gameWithFlags([code]),mode:logoGuessMode};
+  assert.match(applyCountryGuessAction(game,"a","guess","Google",players,start),/inna marka/);
+  assert.equal(applyCountryGuessAction(game,"a","guess","Chorme",players,start),undefined);
 });

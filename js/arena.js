@@ -1,5 +1,5 @@
 import { animalPhotos } from "./animalGuessData.js?v=20261217-1";
-import { countryFlagCodes, currentCountry } from "./countryGuess.js?v=20261217-1";
+import { countryFlagCodes, currentCountry } from "./countryGuess.js?v=20261217-2";
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
 import { arenaPhotos } from "./arenaPhotos.js?v=20261215-2";
 

@@ -1,22 +1,22 @@
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import { serverNow } from "./firebase.js?v=20261213-11";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { allowsTerritoryFlags, animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "./countryGuess.js?v=20261217-1";
+import { allowsTerritoryFlags, animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, logoGuessMode, rememberPhotoRounds, territoryFlagCodes } from "./countryGuess.js?v=20261217-2";
 
 let timer;
 let soloGame;
 const flagImages = new WeakMap();
-const animalHistoryKey = "grygrupowe-animal-recent";
+const photoHistoryKey = mode => mode===logoGuessMode ? "grygrupowe-logo-recent" : "grygrupowe-animal-recent";
 const formatPoints = value => String(value).replace(".",",");
 
-function readAnimalHistory() {
-  try { return JSON.parse(localStorage.getItem(animalHistoryKey)); } catch { return []; }
+function readPhotoHistory(mode) {
+  try { return JSON.parse(localStorage.getItem(photoHistoryKey(mode))); } catch { return []; }
 }
-function saveAnimalHistory(game) {
-  try { localStorage.setItem(animalHistoryKey,JSON.stringify(rememberAnimalRounds(game,readAnimalHistory()))); } catch {}
+function savePhotoHistory(game) {
+  try { localStorage.setItem(photoHistoryKey(game.mode),JSON.stringify(rememberPhotoRounds(game,readPhotoHistory(game.mode)))); } catch {}
 }
 
-const pictureSrc = code => code.startsWith("a") && code.length>2 ? `/assets/animal-guess/${code}.webp` : `/assets/country-flags/${code}.svg`;
+const pictureSrc = code => code.startsWith("l") && code.length>2 ? `/assets/logo-guess/${code}.webp` : code.startsWith("a") && code.length>2 ? `/assets/animal-guess/${code}.webp` : `/assets/country-flags/${code}.svg`;
 
 function prepareFlag(document, code, priority) {
   const image = document.createElement("img");
@@ -32,7 +32,7 @@ function showFlag(root, country, nextCode, guessing) {
   const current = [previous?.current,previous?.next].find(flag=>flag?.code===country.code)
     || prepareFlag(root.ownerDocument,country.code,"high");
   const {image} = current;
-  image.alt = guessing ? (country.photoId ? "Zwierzę do rozpoznania" : "Flaga do odgadnięcia") : country.name;
+  image.alt = guessing ? (country.source ? "Logo do rozpoznania" : country.photoId ? "Zwierzę do rozpoznania" : "Flaga do odgadnięcia") : country.name;
   image.fetchPriority = "high";
   if (image.parentElement!==stage) {
     const updateLoading = ()=>stage.toggleAttribute("data-loading",!image.complete);
@@ -46,9 +46,10 @@ function showFlag(root, country, nextCode, guessing) {
 
 function renderFlagSummary({mode,flagCodes,roundResults},currentUser,solo) {
   const animal = mode===animalGuessMode;
-  const title = animal ? "Zwierzęta z tej gry" : "Flagi z tej gry";
-  const positive = solo ? (animal ? "Odgadnięte" : "Odgadnięta") : "Twój punkt";
-  const negative = solo ? (animal ? "Nieodgadnięte" : "Nieodgadnięta") : "Bez punktu";
+  const logo = mode===logoGuessMode;
+  const title = mode===logoGuessMode ? "Logotypy z tej gry" : animal ? "Zwierzęta z tej gry" : "Flagi z tej gry";
+  const positive = solo ? (animal || logo ? "Odgadnięte" : "Odgadnięta") : "Twój punkt";
+  const negative = solo ? (animal || logo ? "Nieodgadnięte" : "Nieodgadnięta") : "Bez punktu";
   const entries = flagCodes.map((_,index)=>currentCountry({mode,flagCodes,round:index+1}));
   const usedHint = Object.values(roundResults || {}).some(result=>result.winnerUid===currentUser && result.points===.5);
   return `<section class="country-summary" aria-label="${title}">
@@ -68,6 +69,9 @@ function renderFlagSummary({mode,flagCodes,roundResults},currentUser,solo) {
       </li>`;
     }).join("")}</ol>
     ${animal?`<details class="animal-photo-sources"><summary>Źródła zdjęć</summary>${entries.filter(entry=>entry?.photoId).map(entry=>`<div><b>${escapeHtml(entry.name)}</b>${photoCredit(entry)}</div>`).join("")}</details>`:""}
+    ${logo ? `<details class="animal-photo-sources"><summary>Źródła logotypów</summary>
+      <p>Ikony z <a href="https://simpleicons.org/" target="_blank" rel="noopener">Simple Icons</a>.</p>
+      ${entries.filter(entry=>entry?.source).map(entry=>`<div><a href="${escapeHtml(entry.source)}" target="_blank" rel="noopener">${escapeHtml(entry.name)}</a></div>`).join("")}</details>` : ""}
   </section>`;
 }
 
@@ -86,16 +90,17 @@ export function stopCountryGuessTimer() {
 
 export function renderCountryGuessLobby(room,isHost) {
   const animal = room.gameMode===animalGuessMode;
+  const logo = room.gameMode===logoGuessMode;
   const settings = countryGuessSettings(room.settings);
   const select = (label,key,options) => `<label>${label}
     <select name="${key}" data-country-setting="${key}" ${isHost?"":"disabled"}>
       ${options.map(([value,title])=>`<option value="${value}" ${value===settings[key]?"selected":""}>${title}</option>`).join("")}
     </select></label>`;
   return `<div class="impostor-settings-grid">
-    ${select(animal?"Poziom trudności":"Poziom flag","flagLevel",animal?countryFlagLevels.map(([id,label])=>[id,id==="all"?"Wszystkie":id==="easy"?"Łatwy":id==="medium"?"Średni":"Trudny"]):countryFlagLevels)}
+    ${select(animal || logo?"Poziom trudności":"Poziom flag","flagLevel",animal || logo?countryFlagLevels.map(([id,label])=>[id,id==="all"?"Wszystkie":id==="easy"?"Łatwy":id==="medium"?"Średni":"Trudny"]):countryFlagLevels)}
     ${select("Liczba rund","rounds",countryGuessRounds.map(value=>[value,value]))}
     ${select("Czas na odpowiedź","flagSeconds",countryGuessTimes.map(value=>[value,`${value} s`]))}
-    ${animal?`<p class="animal-difficulty-note">Na średnim działają też potoczne nazwy, np. „sowa” dla płomykówki. Na trudnych zdjęciach dokładna nazwa daje 1 pkt. Ogólna nazwa, np. „słoń”, może otworzyć wybór gatunków za 0,5 pkt. Drobne literówki są akceptowane.</p>`:`<label class="country-territories">
+    ${animal?`<p class="animal-difficulty-note">Na średnim działają też potoczne nazwy, np. „sowa” dla płomykówki. Na trudnych zdjęciach dokładna nazwa daje 1 pkt. Ogólna nazwa, np. „słoń”, może otworzyć wybór gatunków za 0,5 pkt. Drobne literówki są akceptowane.</p>`:logo?"":`<label class="country-territories">
       <input type="checkbox" name="includeTerritories" data-country-setting="includeTerritories"
         ${settings.includeTerritories?"checked":""} ${isHost && allowsTerritoryFlags(settings.flagLevel)?"":"disabled"}>
       <span><b>Flagi terytoriów</b><small>Grenlandia, Hongkong, Portoryko i inne. Dostępne przy poziomie Trudne lub Wszystkie.</small></span>
@@ -107,13 +112,14 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
   stopCountryGuessTimer();
   const game = room.game;
   const animal = game.mode===animalGuessMode;
-  const title = animal ? "ZGADNIJ ZWIERZĘ" : "GUESS THE COUNTRY";
+  const logo = game.mode===logoGuessMode;
+  const title = logo ? "GUESS THE LOGO" : animal ? "ZGADNIJ ZWIERZĘ" : "GUESS THE COUNTRY";
   const profiles = {...room.playerProfiles,...accounts};
   const nick = uid => escapeHtml(profiles[uid]?.nick || "Gracz");
   const country = currentCountry(game);
   const isTerritory = territoryFlagCodes.includes(country?.code);
-  const question = animal ? "Co to za zwierzę?" : isTerritory ? "Co to za terytorium lub wyspa?" : "Co to za kraj?";
-  const answerLabel = animal ? "Nazwa zwierzęcia" : isTerritory ? "Nazwa terytorium lub wyspy" : "Nazwa kraju";
+  const question = logo ? "Co to za marka?" : animal ? "Co to za zwierzę?" : isTerritory ? "Co to za terytorium lub wyspa?" : "Co to za kraj?";
+  const answerLabel = logo ? "Nazwa marki" : animal ? "Nazwa zwierzęcia" : isTerritory ? "Nazwa terytorium lub wyspy" : "Nazwa kraju";
   const guessing = game.phase==="country-guess";
   const hint = guessing && animal ? game.animalHints?.[currentUser] : null;
   const done = game.phase==="result";
@@ -124,7 +130,7 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
   const scores = `<ol class="country-scores" aria-label="Punkty">${countryGuessRanking(game,room.players).map(({uid,score})=>`<li>
     ${resultPlayerMiniHtml(profiles[uid] || {nick:"Gracz"},(done ? game.winners?.includes(uid) : uid===game.roundWinner)?"win":"")}
     <b>${formatPoints(score)} pkt</b></li>`).join("")}</ol>`;
-  patchRoomView(root,key,`<main class="page country-game${animal?" animal-guess-game":""}" data-country-game>
+  patchRoomView(root,key,`<main class="page country-game${logo?" logo-guess-game":animal?" animal-guess-game":""}" data-country-game>
     <section class="country-panel">
       <header class="country-heading">
         <p class="eyebrow">${title}${solo?" · SOLO":""} · ${game.round}/${game.flagCodes.length}</p>
@@ -134,15 +140,15 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
         ${solo?"":scores}
         ${room.hostUid===currentUser?`<button type="button" class="primary" data-country-lobby>${solo?"Zagraj jeszcze raz":"Wróć do pokoju"}</button>`:""}
         ${renderFlagSummary(game,currentUser,solo)}`
-      : !country ? `<h1>${animal?"Zdjęcie niedostępne":"Flaga niedostępna"}</h1>` : `
+      : !country ? `<h1>${logo?"Logo niedostępne":animal?"Zdjęcie niedostępne":"Flaga niedostępna"}</h1>` : `
         <h1>${guessing ? question : escapeHtml(country.name)}</h1>
         ${guessing && animal && (country.level==="hard" || game.flagLevel==="hard") ? '<p class="animal-round-note">Podaj dokładną nazwę zwierzęcia.</p>' : ""}
         <div class="country-stage" data-loading></div>
         <div class="country-controls">
           ${guessing ? `${hint==="offered"?`<section class="animal-hint"><p role="status">Wybierz gatunek · jedna próba za 0,5 pkt</p><div>${animalHintOptions(game,currentUser).map(({code,name})=>`<button type="button" class="ghost" data-animal-choice="${code}">${escapeHtml(name)}</button>`).join("")}</div></section>`:hint==="missed"?'<p class="country-feedback" role="status">Nietrafiony wybór. W tej rundzie wykorzystano podpowiedź.</p>':`<form class="country-form" data-country-form>
-            <input id="${escapeHtml(inputId)}" name="country" aria-label="${answerLabel}" placeholder="${animal || isTerritory ? "Wpisz nazwę" : "Wpisz nazwę kraju"}" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
+            <input id="${escapeHtml(inputId)}" name="country" aria-label="${answerLabel}" placeholder="${logo || animal || isTerritory ? "Wpisz nazwę" : "Wpisz nazwę kraju"}" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" required>
             <button type="submit" class="primary">Zgadnij</button>
-          </form>`}${solo?`<button type="button" class="ghost country-skip" data-country-skip>${animal?"Pomiń zdjęcie":"Pomiń flagę"}</button><p class="country-feedback" data-country-feedback role="status"></p>`:""}` : `<p class="country-reveal" role="status">${game.roundWinner ? `${nick(game.roundWinner)} · +${formatPoints(game.roundResults?.[game.round]?.points || 1)} pkt` : animal?"Zwierzę nieodgadnięte":solo?"Flaga nieodgadnięta":"Nikt nie odgadł flagi"}</p>`}
+          </form>`}${solo?`<button type="button" class="ghost country-skip" data-country-skip>${logo?"Pomiń logo":animal?"Pomiń zdjęcie":"Pomiń flagę"}</button><p class="country-feedback" data-country-feedback role="status"></p>`:""}` : `<p class="country-reveal" role="status">${game.roundWinner ? `${nick(game.roundWinner)} · +${formatPoints(game.roundResults?.[game.round]?.points || 1)} pkt` : logo?"Marka nieodgadnięta":animal?"Zwierzę nieodgadnięte":solo?"Flaga nieodgadnięta":"Nikt nie odgadł flagi"}</p>`}
         </div>
         ${scores}`}
     </section>
@@ -186,7 +192,7 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
   let retryAt = 0;
   const tick = async ()=>{
     const remaining = Math.max(0,Math.ceil((game.phaseEndsAt-serverNow())/1000));
-    const text = guessing ? `${remaining} s` : game.round===game.flagCodes.length ? "Wyniki" : animal?"Następne zdjęcie":"Następna flaga";
+    const text = guessing ? `${remaining} s` : game.round===game.flagCodes.length ? "Wyniki" : logo?"Następne logo":animal?"Następne zdjęcie":"Następna flaga";
     if (clock.textContent!==text) clock.textContent = text;
     clock.dataset.urgent = String(guessing && remaining<=5);
     if (remaining || pending || Date.now()<retryAt) return;
@@ -201,12 +207,13 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
 
 export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuessMode}) {
   const animal = mode===animalGuessMode;
+  const logo = mode===logoGuessMode;
   const player = "solo";
   const draw = ()=>{
     if (soloGame?.mode!==mode) {
       stopCountryGuessTimer();
       root.innerHTML = `<main class="page country-game" data-country-game><section class="country-panel">
-        <p class="eyebrow">${animal?"ZGADNIJ ZWIERZĘ":"GUESS THE COUNTRY"} · SOLO</p><h1>${animal?"Zgadnij zwierzę":"Zgadnij flagę"}</h1>
+        <p class="eyebrow">${logo?"GUESS THE LOGO":animal?"ZGADNIJ ZWIERZĘ":"GUESS THE COUNTRY"} · SOLO</p><h1>${logo?"Guess the Logo":animal?"Zgadnij zwierzę":"Zgadnij flagę"}</h1>
         <form class="country-setup" data-country-setup>${renderCountryGuessLobby({gameMode:mode},true)}
           <button type="submit" class="primary">Zagraj solo</button>
         </form></section><button type="button" class="ghost leave-game" data-country-leave>Wróć do Wiedzy</button></main>`;
@@ -220,7 +227,7 @@ export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuess
       setup.onsubmit = event=>{
         event.preventDefault();
         const settings=Object.fromEntries(new FormData(event.currentTarget));
-        if(animal) settings.animalRecent=readAnimalHistory();
+        if (animal || logo) settings[logo?"logoRecent":"animalRecent"]=readPhotoHistory(mode);
         soloGame=createCountryGuessGame([player],settings,serverNow(),mode);
         soloGame.siteGameId=crypto.randomUUID();
         soloGame.startedAt=serverNow();
@@ -243,7 +250,7 @@ export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuess
           if (kind==="guess" && feedback) feedback.textContent = error;
           return false;
         }
-        if (animal && game.phase==="country-reveal") saveAnimalHistory(game);
+        if ((animal || logo) && game.phase==="country-reveal") savePhotoHistory(game);
         if (game.finished) finish(game);
         draw();
         return true;

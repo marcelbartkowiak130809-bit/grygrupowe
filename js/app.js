@@ -1,8 +1,8 @@
 import { accountModal, authModal } from "./auth.js?v=20261210-9";
 import { Audio } from "./audio.js?v=20261213-3";
 import { changelogEntries, latestChangelog } from "./changelog.js?v=20261214-2";
-import { arenaMode, arenaSoloMode, applyArena, createArena, arenaSettings } from "./arena.js?v=20261217-1";
-import { renderArenaSolo, closeArenaSolo, stopArenaClock } from "./arenaView.js?v=20261217-1";
+import { arenaMode, arenaSoloMode, applyArena, createArena, arenaSettings } from "./arena.js?v=20261217-2";
+import { renderArenaSolo, closeArenaSolo, stopArenaClock } from "./arenaView.js?v=20261217-2";
 import {claimSoloCompletion, claimSoloReward, completedSoloReward, gameplayLengthBonus} from './soloRewards.js?v=20261215-1';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js?v=20261213-3";
@@ -24,7 +24,7 @@ import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=2026121
 import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadOutgoingFriendRequests, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, publishFriendIdentity, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncFriendRoster, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261213-11";
 import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261213-11";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261215-6";
-import { gamesList, getGameMode } from "./games.js?v=20261217-1";
+import { gamesList, getGameMode } from "./games.js?v=20261217-2";
 import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261213-1";
 import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261213-11";
 import { loadImpostorPairFeedback } from "./firebase.js?v=20261213-11";
@@ -40,8 +40,8 @@ import { createBombGame, BombEngine, sanitizeBombSettings, stopBombTimer } from 
 import { createClosestTruthGame, closestTruthRevealMs, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261214-5";
 import { applyPriceGuessAction, createPriceGuessGame, priceGuessMode, priceGuessSeenItems, priceGuessSettings } from "./priceGuess.js?v=20261215-6";
 import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261215-6";
-import { animalGuessMode, animalGuessSoloMode, applyCountryGuessAction, countryGuessMode, countryGuessSettings, countryGuessSoloMode, createCountryGuessGame, isPhotoGuessMode, rememberAnimalRounds } from "./countryGuess.js?v=20261217-1";
-import { closeCountryGuessSolo, renderCountryGuessSolo, stopCountryGuessTimer } from "./countryGuessView.js?v=20261217-1";
+import { animalGuessMode, animalGuessSoloMode, applyCountryGuessAction, countryGuessMode, countryGuessSettings, countryGuessSoloMode, createCountryGuessGame, isPhotoGuessMode, logoGuessMode, logoGuessSoloMode, rememberPhotoRounds } from "./countryGuess.js?v=20261217-2";
+import { closeCountryGuessSolo, renderCountryGuessSolo, stopCountryGuessTimer } from "./countryGuessView.js?v=20261217-2";
 import { createRankingGame, RankingEngine, sanitizeRankingSettings } from "./ranking.js?v=20261213-3";
 import { createFiveSecondsGame, FiveSecondsEngine, sanitizeFiveSecondsSettings, stopFiveSecondsTimer } from "./fiveSeconds.js?v=20261213-3";
 import { createClockGame, ClockEngine, sanitizeClockSettings, stopClockTimer } from "./clock.js?v=20261213-3";
@@ -82,21 +82,21 @@ import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderB
 import { harborMode } from "./harborMystery.js?v=20261214-1";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
 import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261213-1";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261217-1";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261217-1";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261217-2";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261217-2";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261217-1";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261217-2";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261215-6";
-import { playerMini, renderRoom, renderSoloPracticeSettings } from "./room.js?v=20261217-1";
+import { playerMini, renderRoom, renderSoloPracticeSettings } from "./room.js?v=20261217-2";
 import { renderShop, stopShopTimer } from "./shop.js?v=20261213-1";
 import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261210-9";
 import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261210-9";
 import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261210-9";
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261213-11";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261217-1";
+import { scheduleBot } from "./botController.js?v=20261217-2";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261213-1";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261210-9";
 import { potionPackById } from "./potionPacks.js?v=20261210-9";
@@ -1194,6 +1194,7 @@ const additionalModeRewardConfig = Object.freeze({
   [priceGuessMode]: {point:5,scoreCap:12,winner:20,xp:35},
   [countryGuessMode]: {participation:12,point:5,scoreCap:12,winner:20,xp:35},
   [animalGuessMode]: {participation:12,point:5,scoreCap:12,winner:20,xp:35},
+  [logoGuessMode]: {participation:12,point:5,scoreCap:12,winner:20,xp:35},
   "board-cztery": { participation:50, point:12, scoreCap:8, winner:70, xp:60 },
   "board-memory": { participation:45, point:10, scoreCap:8, winner:65, xp:55 },
   "board-weze-drabiny": { participation:45, point:9, scoreCap:1, winner:65, xp:55 },
@@ -1548,7 +1549,7 @@ function routeFromUrlIfNeeded() {
     if (initialUrlRoute.solo && supportsSoloPractice(mode)) { void actions.selectSoloGame(mode.id); return true; }
     state.selectedGameMode = initialUrlRoute.mode; persistSession(); setModeUrl(state.selectedGameMode);
     const destination = mode.supportsSolo && !mode.supportsLobby ? "solo" : "lobby";
-    if (["minecraft-journey",chartForecastSoloMode,countryGuessSoloMode,animalGuessSoloMode,arenaSoloMode,musicReflexSoloMode,"co-wolisz","idealne-kolo","znajdz-roznice"].includes(mode.id)) { Router.go("solo"); return true; }
+    if (["minecraft-journey",chartForecastSoloMode,countryGuessSoloMode,animalGuessSoloMode,logoGuessSoloMode,arenaSoloMode,musicReflexSoloMode,"co-wolisz","idealne-kolo","znajdz-roznice"].includes(mode.id)) { Router.go("solo"); return true; }
     if (profile()) Router.go(destination);
     else if (!state.inviteAuthPrompted && !document.querySelector(".auth-modal")) { state.inviteAuthPrompted = true; state.afterLogin = destination; actions.openAuth({ title:`Zaloguj się, aby zagrać w ${mode.name}` }); }
     return true;
@@ -3317,8 +3318,9 @@ function finishTopbarModal(modal, id, request = topbarModalRequest) {
     if (room.gameMode === priceGuessMode) {
       room.settings = {...room.settings,priceSeenItems:priceGuessSeenItems(room.game,room.settings?.priceSeenItems)};
     }
-    if (room.gameMode===animalGuessMode && room.game) {
-      room.settings={...room.settings,animalRecent:rememberAnimalRounds(room.game,room.settings?.animalRecent)};
+    if ((room.gameMode===animalGuessMode || room.gameMode===logoGuessMode) && room.game) {
+      const key = room.gameMode===logoGuessMode ? "logoRecent" : "animalRecent";
+      room.settings={...room.settings,[key]:rememberPhotoRounds(room.game,room.settings?.[key])};
     }
     if (room.gameMode === "pokemon-type-draw" && Array.isArray(room.game?.usedRacePokemonIds)) {
       room.settings = {...room.settings,usedRacePokemonIds:room.game.usedRacePokemonIds};
@@ -4436,8 +4438,9 @@ function renderNow(options = {}) {
   const arenaSolo = screen==="solo" && state.selectedGameMode===arenaSoloMode;
   if(!arenaSolo) closeArenaSolo();
   if(!arenaSolo && !(screen==="game" && gameplayRoom?.gameMode===arenaMode)) stopArenaClock();
-  const countryGuessSolo = screen === "solo" && [countryGuessSoloMode,animalGuessSoloMode].includes(state.selectedGameMode);
-  const photoSoloMode = state.selectedGameMode===animalGuessSoloMode ? animalGuessMode : countryGuessMode;
+  const countryGuessSolo = screen === "solo" && [countryGuessSoloMode,animalGuessSoloMode,logoGuessSoloMode].includes(state.selectedGameMode);
+  const photoSoloMode = state.selectedGameMode===logoGuessSoloMode ? logoGuessMode
+    : state.selectedGameMode===animalGuessSoloMode ? animalGuessMode : countryGuessMode;
   const chartForecast = chartForecastSolo || (screen === "game" && gameplayRoom?.gameMode === chartForecastMode);
   const preserveChartForecast = softRender && chartForecast && oldView?.querySelector("[data-chart-forecast]");
   const perfectCircle = screen === "solo" && state.selectedGameMode === "idealne-kolo";
@@ -4979,7 +4982,7 @@ const entryMode = initialUrlRoute.mode && getGameMode(initialUrlRoute.mode);
 const launchSoloPractice = !initialUrlRoute.room && !state.activeRoomId && initialUrlRoute.solo && supportsSoloPractice(entryMode);
 const launchLocalSolo = !initialUrlRoute.room && !state.activeRoomId && entryMode?.supportsSolo &&
   !isModeLocked(entryMode.id) && (entryMode.id===harborMode&&initialUrlRoute.solo ||
-  !entryMode.supportsLobby && (profile() || ["minecraft-journey",chartForecastSoloMode,countryGuessSoloMode,animalGuessSoloMode,arenaSoloMode,musicReflexSoloMode,"co-wolisz","idealne-kolo","znajdz-roznice"].includes(entryMode.id)));
+  !entryMode.supportsLobby && (profile() || ["minecraft-journey",chartForecastSoloMode,countryGuessSoloMode,animalGuessSoloMode,logoGuessSoloMode,arenaSoloMode,musicReflexSoloMode,"co-wolisz","idealne-kolo","znajdz-roznice"].includes(entryMode.id)));
 let onlineServicesReady;
 function startOnlineServices() {
   onlineServicesReady ??= initFirebaseAuth().catch(() => false).then(online => {

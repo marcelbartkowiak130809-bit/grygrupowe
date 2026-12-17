@@ -73,7 +73,7 @@ test('new follows the three latest releases while popular counts logged solo and
  assert.deepEqual([...libraryBadgeRanks(gamesList,launch).popular],[]);
 });
 test('Udowodnij comes first in Wiedza and the category is available as a direct route',()=>{
- const expected=['udowodnij','dorysuj-wykres','zgadnij-cene','guess-the-country','arena-obrazow','zgadnij-zwierze','najblizej-prawdy','quiz','mathematics','family'];
+ const expected=['udowodnij','dorysuj-wykres','zgadnij-cene','guess-the-country','arena-obrazow','zgadnij-zwierze','guess-the-logo','najblizej-prawdy','quiz','mathematics','family'];
  const modes=libraryModesFor(gamesList,'knowledge');
  assert.deepEqual(modes.map(mode=>mode.id),expected);
  assert.equal(Router.appScreenFromPath('/wiedza'),'knowledge-select');

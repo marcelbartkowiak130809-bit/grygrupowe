@@ -10,10 +10,10 @@ import { bombDefaults, renderBombGame } from "./bomb.js?v=20261213-3";
 import { closestTruthDefaults, renderClosestTruthGame } from "./closestTruth.js?v=20261214-5";
 import { priceGuessMode, priceGuessDefaults } from "./priceGuess.js?v=20261215-6";
 import { renderPriceGuessGame } from "./priceGuessView.js?v=20261215-6";
-import { arenaDefaults, arenaMode, arenaSoloMode } from "./arena.js?v=20261217-1";
-import { renderArenaRoom } from "./arenaView.js?v=20261217-1";
-import { animalGuessMode, animalGuessSoloMode, countryGuessDefaults, countryGuessMode, countryGuessSoloMode } from "./countryGuess.js?v=20261217-1";
-import { renderCountryGuessGame } from "./countryGuessView.js?v=20261217-1";
+import { arenaDefaults, arenaMode, arenaSoloMode } from "./arena.js?v=20261217-2";
+import { renderArenaRoom } from "./arenaView.js?v=20261217-2";
+import { animalGuessMode, animalGuessSoloMode, countryGuessDefaults, countryGuessMode, countryGuessSoloMode, logoGuessMode, logoGuessSoloMode } from "./countryGuess.js?v=20261217-2";
+import { renderCountryGuessGame } from "./countryGuessView.js?v=20261217-2";
 import { rankingDefaults, renderRankingGame } from "./ranking.js?v=20261213-3";
 import { fiveSecondsDefaults, renderFiveSecondsGame } from "./fiveSeconds.js?v=20261213-3";
 import { clockDefaults, renderClockGame } from "./clock.js?v=20261213-3";
@@ -295,6 +295,17 @@ export const gamesRegistry = {
   [animalGuessSoloMode]: {
     id:animalGuessSoloMode,name:"Zgadnij zwierzę · Solo",players:"Tryb solo",minPlayers:1,maxPlayers:1,
     supportsLobby:false,supportsSolo:true,hiddenFromLibrary:true,symbol:"🐾",audience:"knowledge",defaultSettings:countryGuessDefaults,
+  },
+  [logoGuessMode]: {
+    id:logoGuessMode,name:"Guess the Logo",description:"Rozpoznawaj marki po logotypach. Pierwsza poprawna odpowiedź zdobywa punkt.",
+    help:["Wpisz nazwę marki. Popularne skróty i drobne literówki są akceptowane.","Wybierz jeden z trzech poziomów trudności lub zagraj ze wszystkimi logotypami.","Po partii zobaczysz, które logotypy udało Ci się rozpoznać."],
+    players:"2–8 osób",minPlayers:2,maxPlayers:8,supportsLobby:true,supportsSolo:true,soloModeId:logoGuessSoloMode,
+    supportsBots:true,symbol:"🔍",art:"logo-guess",audience:"knowledge",releasedAt:"2026-12-17",
+    render:renderCountryGuessGame,defaultSettings:countryGuessDefaults,
+  },
+  [logoGuessSoloMode]: {
+    id:logoGuessSoloMode,name:"Guess the Logo · Solo",players:"Tryb solo",minPlayers:1,maxPlayers:1,
+    supportsLobby:false,supportsSolo:true,hiddenFromLibrary:true,symbol:"🔍",audience:"knowledge",defaultSettings:countryGuessDefaults,
   },
   "najblizej-prawdy": {
     id: "najblizej-prawdy",
