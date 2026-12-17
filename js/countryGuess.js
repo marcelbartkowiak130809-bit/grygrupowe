@@ -1,5 +1,5 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
-import { animalPhotos } from "./animalGuessData.js?v=20261215-7";
+import { animalPhotos } from "./animalGuessData.js?v=20261215-8";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
@@ -81,7 +81,16 @@ const countries = new Map([...countryFlagCodes,...territoryFlagCodes].map(code=>
 const animals = new Map(animalPhotos.map(([code,name,level,aliases,photoId,attribution,license])=>[
   code,{code,name,level,photoId,attribution,license,answers:new Set([name,...aliases].map(normalizeCountry))},
 ]));
-const animalPool = level => animalPhotos.filter(([code,,difficulty])=>level==="all" || difficulty===level || (level==="hard"&&hardAnimalCodes.has(code))).map(([code])=>code);
+// Familiar animals can add variety to medium without leaving the easy pool.
+const mediumAnimalCodes = new Set([
+  "a010","a011","a012","a020","a022","a026","a027","a028","a029","a036","a037",
+  "a082","a083","a084","a085","a113","a154","a156","a157","a213","a214","a217",
+  "a226","a231","a232","a239","a362",
+]);
+export const animalPool = level => animalPhotos
+  .filter(([code,,difficulty]) => level === "all" || difficulty === level ||
+    (level === "medium" && mediumAnimalCodes.has(code)) || (level === "hard" && hardAnimalCodes.has(code)))
+  .map(([code]) => code);
 const animalFamilies = [
   [["słoń","elephant"],"a008 a180 a181"],
   [["lis","fox"],"a017 a186 a187"],
@@ -162,6 +171,12 @@ function matchesCountry(country,raw,answerOwners) {
 
 // Common names that are precise enough for the medium photo pool.
 const mediumAnimalAliases = new Map(Object.entries({
+  "Fenek":["lis pustynny"],
+  "Manul":["kot Pallasa"],
+  "Kuoka":["kuoka krótkoogonowa","kangur quokka"],
+  "Foka szara":["foka","seal"],
+  "Uchatka kalifornijska":["uchatka","sea lion"],
+  "Rekin młot wielki":["rekin młot","młot","hammerhead shark","hammerhead"],
   "Panda mała":["panda","panda ruda","panda mniejsza"],
   "Ryś euroazjatycki":["ryś zwyczajny","ryś europejski"],
   "Lemur katta":["katta"],
@@ -194,7 +209,7 @@ function mediumAnimalForms(animal) {
   }
   return forms;
 }
-const mediumForms = new Map([...animals.values()].filter(animal => animal.level === "medium")
+const mediumForms = new Map([...animals.values()].filter(animal => animal.level === "medium" || mediumAnimalCodes.has(animal.code))
   .map(animal => [animal.code, mediumAnimalForms(animal)]));
 const mediumOwners = indexAnswers(new Map([...mediumForms].map(([code, answers]) => [code,{code,answers}])));
 
@@ -343,7 +358,7 @@ export function applyCountryGuessAction(game,uid,kind,raw,players,now = Date.now
       if (hint) return "Wybierz gatunek z podpowiedzi.";
       game.animalHints={...game.animalHints,[uid]:"offered"};
       return;
-    } else if (!(animal && country.level === "medium" && game.flagLevel !== "hard"
+    } else if (!(animal && mediumForms.has(country.code) && (country.level === "medium" || game.flagLevel === "medium")
       ? matchesMediumAnimal(country,raw)
       : matchesCountry(country,raw,animal ? animalAnswerOwners : countryAnswerOwners))) {
       return animal ? "To inne zwierzę. Spróbuj jeszcze raz!" : "To inny kraj. Spróbuj jeszcze raz!";

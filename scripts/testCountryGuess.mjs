@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { animalPhotos } from "../js/animalGuessData.js";
-import { animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "../js/countryGuess.js";
+import { animalGuessMode, animalHintOptions, animalPool, applyCountryGuessAction, countryFlagCodes, countryFlagPool, countryGuessBotPlan, countryGuessSettings, createCountryGuessGame, currentCountry, rememberAnimalRounds, territoryFlagCodes } from "../js/countryGuess.js";
 
 const players = ["a","b"];
 const start = 10_000;
@@ -23,7 +23,7 @@ test("animal games draw available photos without repeats and score their names",
   for (const flagLevel of ["all","easy","medium","hard"]) {
     const game = createCountryGuessGame(players,{rounds:30,flagLevel},start,animalGuessMode);
     assert.equal(new Set(game.flagCodes).size,30);
-    assert.ok(game.flagCodes.every(code=>animalPhotos.some(row=>row[0]===code && (flagLevel==="all" || row[2]===flagLevel || (flagLevel==="hard"&&code==="a008")))));
+    assert.ok(game.flagCodes.every(code => animalPool(flagLevel).includes(code)));
   }
 });
 
@@ -45,6 +45,16 @@ test("medium animals accept common names, spelling slips and reversed names", ()
       assert.ok(applyCountryGuessAction(structuredClone(game),"a","guess",answer,players,start),answer);
     }
   }
+});
+
+test("familiar animals appear in medium and accept common names", () => {
+  for (const [code, answer] of [["a012","kapibara wielka"], ["a500","platypus"], ["a213","foka"]]) {
+    assert.ok(animalPool("medium").includes(code), code);
+    const game = {...gameWithFlags([code]),mode:animalGuessMode,flagLevel:"medium"};
+    assert.equal(applyCountryGuessAction(game,"a","guess",answer,players,start),undefined,answer);
+  }
+  assert.ok(animalPool("easy").includes("a012"));
+  assert.ok(animalPool("hard").includes("a213"));
 });
 
 test("a hard animal requires the specific kind and accepts small typos",()=>{
@@ -91,7 +101,7 @@ test("medium animal replays prioritize unseen pictures before the oldest ones",(
   assert.equal(history.length,60);
   const game=createCountryGuessGame(players,{rounds:30,flagLevel:"medium",animalRecent:history},start,animalGuessMode);
   assert.equal(new Set(game.flagCodes).size,30);
-  const recycled = Math.max(0,90-animalPhotos.filter(row=>row[2]==="medium").length);
+  const recycled = Math.max(0,90-animalPool("medium").length);
   assert.deepEqual(game.flagCodes.slice(30-recycled),history.slice(60-recycled).reverse());
 });
 
