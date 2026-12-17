@@ -191,7 +191,8 @@ export function renderCountryGuessGame(root,{room,accounts,currentUser,solo=fals
   let pending = false;
   let retryAt = 0;
   const tick = async ()=>{
-    const remaining = Math.max(0,Math.ceil((game.phaseEndsAt-serverNow())/1000));
+    const now = solo ? Date.now() : serverNow();
+    const remaining = Math.max(0,Math.ceil((game.phaseEndsAt-now)/1000));
     const text = guessing ? `${remaining} s` : game.round===game.flagCodes.length ? "Wyniki" : logo?"Następne logo":animal?"Następne zdjęcie":"Następna flaga";
     if (clock.textContent!==text) clock.textContent = text;
     clock.dataset.urgent = String(guessing && remaining<=5);
@@ -228,9 +229,9 @@ export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuess
         event.preventDefault();
         const settings=Object.fromEntries(new FormData(event.currentTarget));
         if (animal || logo) settings[logo?"logoRecent":"animalRecent"]=readPhotoHistory(mode);
-        soloGame=createCountryGuessGame([player],settings,serverNow(),mode);
+        soloGame=createCountryGuessGame([player],settings,Date.now(),mode);
         soloGame.siteGameId=crypto.randomUUID();
-        soloGame.startedAt=serverNow();
+        soloGame.startedAt=Date.now();
         start();
         draw();
       };
@@ -243,7 +244,7 @@ export function renderCountryGuessSolo(root,{exit,start,finish,mode=countryGuess
       returnToRoom:()=>{closeCountryGuessSolo();draw();},
       countryGuessAction(kind,value,{round,phase}) {
         if (soloGame!==game || !root.isConnected || game.round!==round || game.phase!==phase) return false;
-        const error = applyCountryGuessAction(game,player,kind,value,room.players,serverNow());
+        const error = applyCountryGuessAction(game,player,kind,value,room.players,Date.now());
         if (kind==="guess" && (!error || error.startsWith("To "))) game.soloAttempts={...game.soloAttempts,[round]:true};
         if (error) {
           const feedback = root.querySelector("[data-country-feedback]");
