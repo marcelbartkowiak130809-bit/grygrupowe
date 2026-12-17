@@ -16,7 +16,7 @@ export function musicModeReady(mode) {
 
 export function loadMusicMode(mode) {
   if ([musicReflexMode,musicReflexSoloMode].includes(mode)) {
-    const path = "./musicReflexView.js?v=20261215-4";
+    const path = "./musicReflexView.js?v=20261217-4";
     reflexRequest ||= import(reflexRetries ? `${path}&retry=${reflexRetries}` : path)
       .then(module => { reflex = module; })
       .catch(error => { reflexRequest = null; reflexRetries++; throw error; });
@@ -53,6 +53,7 @@ export const stopSongSpotSharing = () => songSpot?.stopSongSpotSharing();
 export const renderPlaylistTournament = (...args) => cup.renderPlaylistTournament(...args);
 export const stopPlaylistTournament = () => cup?.stopPlaylistTournament();
 export const createMusicReflexGame = (...args) => reflex.createMusicReflexGame(...args);
+export const rememberMusicReflexRounds = (...args) => reflex.rememberMusicReflexRounds(...args);
 export const applyMusicReflexAction = (...args) => reflex.applyMusicReflexAction(...args);
 export const renderMusicReflexLobby = (...args) => reflex.renderMusicReflexLobby(...args);
 export const renderMusicReflexGame = (root, context, actions) => reflex.renderMusicReflexGame(root,context,{

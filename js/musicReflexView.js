@@ -4,10 +4,10 @@ import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
 import {
   applyMusicReflexAction, createMusicReflexGame, musicReflexMaxPoints, musicReflexMode, musicReflexRegions, musicReflexRevealMs,
-  musicReflexRounds, musicReflexSettings, musicReflexTimes, reflexRound, reflexTrack,
-} from "./musicReflex.js?v=20261215-4";
+  musicReflexRounds, musicReflexSettings, musicReflexTimes, reflexRound, reflexTrack, rememberMusicReflexRounds,
+} from "./musicReflex.js?v=20261217-4";
 
-export { applyMusicReflexAction, createMusicReflexGame };
+export { applyMusicReflexAction, createMusicReflexGame, rememberMusicReflexRounds };
 
 const soloPlayer="solo";
 const wave=[16,27,42,29,53,70,44,77,59,86,47,63,38,53,29,19];
@@ -17,6 +17,11 @@ const elapsedFormat=new Intl.NumberFormat("pl-PL",{minimumFractionDigits:1,maxim
 const pts=value=>`${number.format(value||0)} pkt`;
 let audioBinding;
 let soloGame;
+const soloHistoryKey = "grygrupowe-reflex-recent";
+
+function readSoloHistory() {
+  try { return JSON.parse(localStorage.getItem(soloHistoryKey)); } catch { return []; }
+}
 
 export function stopMusicReflexView() {
   if (!audioBinding) return;
@@ -56,13 +61,13 @@ function standings(players,game,accounts,results) {
   }).join("")}</ol>`;
 }
 
-function setupAudio(binding,track,key,output,playButton) {
+function setupAudio(binding,track,key,output,playButton,clockNow) {
   const audio=binding.audio;
   audio.src=track.previewUrl;
   Audio.bindTrackAudio(audio,key);
   playButton.onclick=()=>binding.tryPlay();
   audio.onplaying=()=>{
-    if (serverNow()>=binding.phaseEndsAt || !binding.canListen) { audio.pause(); return; }
+    if (clockNow()>=binding.phaseEndsAt || !binding.canListen) { audio.pause(); return; }
     binding.heard=true;
     output.textContent="Wybierz utwór";
     playButton.hidden=true;
@@ -72,18 +77,18 @@ function setupAudio(binding,track,key,output,playButton) {
   audio.onwaiting=()=>{ if (binding.heard) output.textContent="Wczytuję dalszy fragment…"; };
   audio.onpause=()=>binding.panel.classList.remove("is-playing");
   audio.onerror=()=>{
-    if (!binding.canListen || serverNow()>=binding.phaseEndsAt) return;
+    if (!binding.canListen || clockNow()>=binding.phaseEndsAt) return;
     output.textContent="Nie udało się odtworzyć fragmentu.";
     playButton.textContent="Ponów odsłuch";
     playButton.hidden=false;
   };
   binding.tryPlay=()=>{
-    const now=serverNow();
+    const now=clockNow();
     if (!binding.canListen || now<binding.listenAt || now>=binding.phaseEndsAt || binding.pendingPlay || !audio.paused) return;
     binding.pendingPlay=true;
     if (audio.error) audio.load();
     audio.play().catch(()=>{
-      if (!audio.isConnected || !binding.canListen || serverNow()>=binding.phaseEndsAt) return;
+      if (!audio.isConnected || !binding.canListen || clockNow()>=binding.phaseEndsAt) return;
       output.textContent=audio.error?"Nie udało się odtworzyć fragmentu.":"Włącz dźwięk, aby usłyszeć fragment.";
       playButton.textContent=audio.error?"Ponów odsłuch":"Włącz dźwięk";
       playButton.hidden=false;
@@ -93,6 +98,7 @@ function setupAudio(binding,track,key,output,playButton) {
 
 export function renderMusicReflexGame(root,{room,accounts,currentUser,solo=false},actions) {
   const game=room.game;
+  const clockNow = solo ? Date.now : serverNow;
   const round=reflexRound(game);
   const track=reflexTrack(round?.trackId);
   const listening=game.phase==="reflex-listen", revealed=game.phase==="reflex-reveal", finished=game.phase==="result";
@@ -145,7 +151,7 @@ export function renderMusicReflexGame(root,{room,accounts,currentUser,solo=false
   Audio.bindTrackVolumeControls(panel);
   binding.update=()=>{
     if (!panel.isConnected) { if (audioBinding===binding) stopMusicReflexView(); return; }
-    const now=serverNow(), remaining=Math.max(0,game.phaseEndsAt-now);
+    const now=clockNow(), remaining=Math.max(0,game.phaseEndsAt-now);
     const countdown=listening && now<game.listenAt;
     const timeLabel=`${Math.ceil((countdown?game.listenAt-now:remaining)/1000)} s`;
     if (clock.textContent!==timeLabel) clock.textContent=timeLabel;
@@ -167,7 +173,7 @@ export function renderMusicReflexGame(root,{room,accounts,currentUser,solo=false
       void submit("advance");
     }
   };
-  if (!old && audio && track && !answer) setupAudio(binding,track,key,status,play);
+  if (!old && audio && track && !answer) setupAudio(binding,track,key,status,play,clockNow);
   binding.timer=setInterval(binding.update,100);
   binding.update();
 }
@@ -183,9 +189,10 @@ export function renderMusicReflexSolo(root,actions) {
       root.querySelector("[data-reflex-back]").onclick=actions.exit;
       root.querySelector("[data-reflex-setup]").onsubmit=event=>{
         event.preventDefault();
-        soloGame=createMusicReflexGame([soloPlayer],Object.fromEntries(new FormData(event.currentTarget)),serverNow());
+        const settings = Object.fromEntries(new FormData(event.currentTarget));
+        soloGame=createMusicReflexGame([soloPlayer],{...settings,reflexRecent:readSoloHistory()},Date.now());
         soloGame.siteGameId=crypto.randomUUID();
-        soloGame.startedAt=serverNow();
+        soloGame.startedAt=Date.now();
         actions.start?.();
         draw();
       };
@@ -198,7 +205,10 @@ export function renderMusicReflexSolo(root,actions) {
       reflexAction(action,choice,expected) {
         const game=soloGame;
         if (!game || !root.isConnected || game.siteGameId!==expected.match || game.round!==expected.round || game.phase!==expected.phase) return false;
-        if (applyMusicReflexAction(game,soloPlayer,action,choice,room.players,serverNow())) return false;
+        if (applyMusicReflexAction(game,soloPlayer,action,choice,room.players,Date.now())) return false;
+        if (game.phase==="reflex-reveal") {
+          try { localStorage.setItem(soloHistoryKey,JSON.stringify(rememberMusicReflexRounds(game,readSoloHistory()))); } catch {}
+        }
         if (game.finished) actions.finish?.(game);
         draw();
         return true;

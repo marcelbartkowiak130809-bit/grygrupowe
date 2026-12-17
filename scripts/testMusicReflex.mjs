@@ -4,7 +4,7 @@ import { decemberChartTracks } from "../js/decemberChartMusic.js";
 import { musicCatalogForRegion } from "../js/music.js";
 import { popularityTracks } from "../js/popularity.js";
 import {
-  applyMusicReflexAction, createMusicReflexGame, reflexRound, reflexTrack,
+  applyMusicReflexAction, createMusicReflexGame, reflexRound, reflexTrack, rememberMusicReflexRounds,
 } from "../js/musicReflex.js";
 
 test("the December charts extend both audio catalogues and verified popularity comparisons",()=>{
@@ -34,6 +34,24 @@ test("each room deck keeps the same four distinct choices after serialization",(
       assert.ok(tracks.every(track=>region==="all"||track.region===region));
     }
   }
+});
+
+test("new rounds draw fresh choices within a game and after a replay", () => {
+  const players = ["a","b"];
+  const settings = {region:"polish",rounds:30};
+  const fixedRandom = () => .42;
+  const first = createMusicReflexGame(players,settings,10000,fixedRandom);
+  const firstIds = first.deck.flatMap(round => round.choices);
+  assert.equal(firstIds.length,120);
+  assert.equal(new Set(firstIds).size,120);
+
+  const partiallyPlayed = {...first,history:[{trackId:first.deck[0].trackId}]};
+  assert.deepEqual(new Set(rememberMusicReflexRounds(partiallyPlayed,["unknown"])),new Set(first.deck[0].choices));
+  const recent = rememberMusicReflexRounds({...first,history:first.deck});
+  const replay = createMusicReflexGame(players,{...settings,reflexRecent:recent},20000,fixedRandom);
+  const replayIds = replay.deck.flatMap(round => round.choices);
+  assert.equal(new Set(replayIds).size,120);
+  assert.ok(replayIds.every(id=>!recent.includes(id)));
 });
 
 test("room scoring uses time of choice, rejects duplicates, and shows the last reveal before results",()=>{

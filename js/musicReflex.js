@@ -1,9 +1,9 @@
 import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261215-4";
 import { cupTrackKey } from "./tournamentMusicKey.js?v=20261117-10";
-import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261215-4";
+import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261217-4";
 
 export { musicReflexMode, musicReflexDefaults };
-export const musicReflexRounds = [5,7,10,15];
+export const musicReflexRounds = [5,7,10,15,20,30];
 export const musicReflexTimes = [10,15,20];
 export const musicReflexRegions = [["global","Globalne"],["polish","Polskie"],["all","Mieszane"]];
 export const musicReflexMaxPoints = 1000;
@@ -35,28 +35,43 @@ function shuffle(items, random) {
   return result;
 }
 
-function choicesFor(track, pool, random) {
+const recentLimit = 120;
+
+export function rememberMusicReflexRounds(game, previous) {
+  const shown = (game?.deck || []).slice(0, game?.history?.length || 0).reverse();
+  const earlier = Array.isArray(previous) ? previous : [];
+  return [...new Set([...shown.flatMap(round => [round.trackId, ...round.choices]), ...earlier])]
+    .filter(id => catalogById.has(id)).slice(0,recentLimit);
+}
+
+function choicesFor(track, pool, usedTitles, recentTitles, random) {
   const year = Number(track.originalReleaseYear || track.year);
   const genre = normalize(track.genre);
-  const eligible = shuffle(pool,random).filter(item=>titleKey(item)!==titleKey(track));
-  const relevance = item => {
-    const otherYear=Number(item.originalReleaseYear || item.year);
-    return Number(Boolean(genre) && normalize(item.genre)===genre)*2 +
+  const titles = new Set([titleKey(track)]);
+  const artists = new Set([normalize(track.artist)]);
+  const distractors = [];
+  const weight = item => {
+    const otherYear = Number(item.originalReleaseYear || item.year);
+    return 1 + Number(Boolean(genre) && normalize(item.genre)===genre) +
       Number(Boolean(year && otherYear) && Math.abs(otherYear-year)<=5);
   };
-  eligible.sort((a,b)=>relevance(b)-relevance(a));
-  const distractors=[];
-  const titles=new Set([titleKey(track)]);
-  const artists=new Set([normalize(track.artist)]);
-  for (const item of eligible) {
-    const title=titleKey(item), artist=normalize(item.artist);
+  const eligible = pool.map(item => {
+    const title = titleKey(item);
+    const reuse = usedTitles.has(title) ? 2 : recentTitles.has(title) ? 1 : 0;
+    // Weighted random order gives similar songs a slight edge while every song can appear.
+    const draw = -Math.log(1-random()) / weight(item);
+    return {item,title,reuse,draw};
+  }).sort((a,b) => a.reuse-b.reuse || a.draw-b.draw);
+  for (const {item,title} of eligible) {
+    const artist = normalize(item.artist);
     if (titles.has(title) || artists.has(artist)) continue;
     titles.add(title);
     artists.add(artist);
     distractors.push(item.id);
-    if (distractors.length===3) break;
+    usedTitles.add(title);
+    if (distractors.length===3) return shuffle([track.id,...distractors],random);
   }
-  return distractors.length===3?shuffle([track.id,...distractors],random):null;
+  return null;
 }
 
 function startRound(game, now) {
@@ -71,16 +86,28 @@ function startRound(game, now) {
 export function createMusicReflexGame(players, raw, now, random = Math.random) {
   const settings=musicReflexSettings(raw);
   const pool=(settings.region==="all"?tournamentMusicCatalog:tournamentCatalogForRegion(settings.region)).filter(playable);
+  const recent = rememberMusicReflexRounds(null,raw?.reflexRecent);
+  const recentTitles = new Set(recent.map(id=>titleKey(reflexTrack(id))));
+  const shuffled = shuffle(pool,random);
+  const ordered = [...shuffled.filter(track=>!recentTitles.has(titleKey(track))),
+    ...shuffled.filter(track=>recentTitles.has(titleKey(track)))];
+  const correctTracks = [];
+  const usedTitles = new Set();
+  const artists = new Set();
+  for (const allowArtistsToRepeat of [false,true]) {
+    for (const track of ordered) {
+      if (correctTracks.length===settings.rounds) break;
+      const title = titleKey(track), artist = normalize(track.artist);
+      if (usedTitles.has(title) || (!allowArtistsToRepeat && artists.has(artist))) continue;
+      correctTracks.push(track);
+      usedTitles.add(title);
+      artists.add(artist);
+    }
+  }
   const deck=[];
-  const playedTitles=new Set();
-  for (const track of shuffle(pool,random)) {
-    const title=titleKey(track);
-    if (playedTitles.has(title)) continue;
-    const choices=choicesFor(track,pool,random);
-    if (!choices) continue;
-    deck.push({ trackId:track.id, choices });
-    playedTitles.add(title);
-    if (deck.length===settings.rounds) break;
+  for (const track of correctTracks) {
+    const choices = choicesFor(track,pool,usedTitles,recentTitles,random);
+    if (choices) deck.push({trackId:track.id,choices});
   }
   if (!deck.length) throw new Error("Brakuje utworów do przygotowania rundy.");
   const game={mode:musicReflexMode,players:[...new Set(players)],deck,round:1,...settings,totalRounds:deck.length,
