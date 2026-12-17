@@ -48,7 +48,7 @@ test("medium animals accept common names, spelling slips and reversed names", ()
 });
 
 test("familiar animals appear in medium and accept common names", () => {
-  for (const [code, answer] of [["a012","kapibara wielka"], ["a500","platypus"], ["a213","foka"]]) {
+  for (const [code, answer] of [["a012","kapibara wielka"], ["a500","platypus"], ["a213","foka"], ["a600","axolotl"], ["a601","alpaca"], ["a602","chinchilla"], ["a603","kawia domowa"]]) {
     assert.ok(animalPool("medium").includes(code), code);
     const game = {...gameWithFlags([code]),mode:animalGuessMode,flagLevel:"medium"};
     assert.equal(applyCountryGuessAction(game,"a","guess",answer,players,start),undefined,answer);

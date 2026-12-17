@@ -1,5 +1,5 @@
 import { normalizeAnswer } from "./utils.js?v=20261210-9";
-import { animalPhotos } from "./animalGuessData.js?v=20261215-8";
+import { animalPhotos } from "./animalGuessData.js?v=20261217-1";
 
 export const countryGuessMode = "guess-the-country";
 export const countryGuessSoloMode = "guess-the-country-solo";
@@ -83,9 +83,11 @@ const animals = new Map(animalPhotos.map(([code,name,level,aliases,photoId,attri
 ]));
 // Familiar animals can add variety to medium without leaving the easy pool.
 const mediumAnimalCodes = new Set([
-  "a010","a011","a012","a020","a022","a026","a027","a028","a029","a036","a037",
-  "a082","a083","a084","a085","a113","a154","a156","a157","a213","a214","a217",
-  "a226","a231","a232","a239","a362",
+  "a003","a005","a006","a007","a009","a010","a011","a012","a014","a015","a018",
+  "a020","a022","a026","a027","a028","a029","a036","a037","a082","a083","a084",
+  "a085","a094","a098","a103","a105","a113","a132","a154","a156","a157","a213",
+  "a214","a217","a218","a226","a227","a231","a232","a238","a239","a244","a249",
+  "a362","a503","a509","a608",
 ]);
 export const animalPool = level => animalPhotos
   .filter(([code,,difficulty]) => level === "all" || difficulty === level ||
@@ -172,6 +174,10 @@ function matchesCountry(country,raw,answerOwners) {
 // Common names that are precise enough for the medium photo pool.
 const mediumAnimalAliases = new Map(Object.entries({
   "Fenek":["lis pustynny"],
+  "Paź królowej":["paź","motyl paź","swallowtail"],
+  "Płaszczka niebieskoplama":["płaszczka","stingray"],
+  "Bawół afrykański":["bawół"],
+  "Kudu wielkie":["kudu"],
   "Manul":["kot Pallasa"],
   "Kuoka":["kuoka krótkoogonowa","kangur quokka"],
   "Foka szara":["foka","seal"],
