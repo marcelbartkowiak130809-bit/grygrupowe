@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { applyArena, arenaPackSizes, arenaPicture, createArena } from "../js/arena.js";
+import { applyArena, arenaPackSizes, arenaPicture, createArena, rememberArenaPictures } from "../js/arena.js";
 import { arenaPhotos } from "../js/arenaPhotos.js";
 
 const start=123000;
@@ -65,4 +65,27 @@ test("a departing duelist cannot leave the remaining players stuck",()=>{
   applyArena(game,"b","tick",null,["b"],start+20);
   assert.ok(game.finished);
   assert.equal(game.winner,"b");
+});
+
+test("selected categories work solo and in rooms and keep recently seen pictures out of the opening",()=>{
+  assert.equal(arenaPackSizes().logos,257);
+  assert.ok(arenaPackSizes().space>=20);
+  const solo=["solo"];
+  const settings={arenaCategories:["space","space","invalid"],arenaDuels:8};
+  const game=createArena(solo,settings,start,()=>.9999);
+  assert.deepEqual(game.schedule,["space"]);
+  assert.equal(game.settings.arenaDuels,8);
+  tick(game,solo);
+  const image=arenaPicture(game);
+  tick(game,solo);
+  assert.equal(game.duelHistory[0].category,"space");
+  assert.equal(Object.values(game.history)[0].expired,true);
+  const recent=rememberArenaPictures(game);
+  assert.deepEqual(recent,[`space|${image.id}`]);
+  const replay=createArena(solo,{...settings,arenaRecent:recent},start,()=>.9999);
+  assert.notEqual(arenaPicture(replay).id,image.id);
+  const room=createArena(["a","b"],{arenaCategories:["logos"]},start);
+  assert.deepEqual(room.schedule,["logos"]);
+  tick(room,["a","b"]);
+  assert.equal(applyArena(room,room.active,"guess",arenaPicture(room).name,["a","b"],room.phaseEndsAt-1000),undefined);
 });

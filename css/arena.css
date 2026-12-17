@@ -79,3 +79,9 @@
  .arena-tiles span { transition:background .3s,border-color .3s; }
 }
 @media(max-width:480px) { .arena-answer-area form { grid-template-columns:minmax(0,1fr) auto; } .arena-answer-area [data-arena-skip] { justify-self:start;grid-column:1/-1; } }
+
+.arena-category-settings { grid-column:1/-1;min-width:0;margin:0;padding:9px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;border:1px solid var(--line);border-radius:11px; }
+.arena-category-settings legend { padding-inline:5px;font-weight:800; }
+.arena-category-settings .category-chip { min-width:0;justify-content:flex-start; }
+.arena-frame[data-category="logos"] { background:#ecf4ff; }
+.arena-frame[data-category="logos"] img { max-width:min(70%,245px);max-height:76%; }

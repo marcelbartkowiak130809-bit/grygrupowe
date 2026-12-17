@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261210-9";
-import { getGameMode } from "./games.js?v=20261217-4";
+import { getGameMode } from "./games.js?v=20261217-5";
 import { soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261215-6";
@@ -16,8 +16,8 @@ import { renderBombLobbySettings } from "./bomb.js?v=20261213-3";
 import { renderClosestTruthLobbySettings } from "./closestTruth.js?v=20261214-5";
 import { priceGuessMode } from "./priceGuess.js?v=20261215-6";
 import { renderPriceGuessLobby } from "./priceGuessView.js?v=20261215-6";
-import { arenaMode } from "./arena.js?v=20261217-2";
-import { arenaLobby } from "./arenaView.js?v=20261217-2";
+import { arenaMode } from "./arena.js?v=20261217-5";
+import { arenaLobby } from "./arenaView.js?v=20261217-5";
 import { isPhotoGuessMode } from "./countryGuess.js?v=20261217-2";
 import { renderCountryGuessLobby } from "./countryGuessView.js?v=20261217-3";
 import { renderRankingLobbySettings } from "./ranking.js?v=20261213-3";
@@ -42,7 +42,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261210-9";
 import { renderLiarLobbySettings } from "./liar.js?v=20261213-1";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261213-1";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261213-1";
-import { adSenseBlock } from "./publicPages.js?v=20261217-4";
+import { adSenseBlock } from "./publicPages.js?v=20261217-5";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261213-1";
@@ -189,6 +189,9 @@ function bindRoomSettings(root, actions) {
   root.querySelectorAll("[data-bomb-category]").forEach(input => { input.onchange = () => actions.setBombCategories([...root.querySelectorAll("[data-bomb-category]:checked")].map(item => item.dataset.bombCategory)); });
   root.querySelectorAll("[data-truth-setting]").forEach(input => { input.onchange = () => actions.setModeSetting(input.dataset.truthSetting, input.type === "checkbox" ? input.checked : input.value); });
   root.querySelectorAll("[data-price-setting]").forEach(input=>{ input.onchange=()=>actions.setModeSetting(input.dataset.priceSetting,Number(input.value)); });
+  root.querySelectorAll("[data-arena-category]").forEach(input=>{
+    input.onchange=()=>actions.setModeSetting("arenaCategories",[...root.querySelectorAll("[data-arena-category]:checked")].map(item=>item.value));
+  });
   root.querySelectorAll("[data-arena-setting]").forEach(input=>{input.onchange=()=>actions.setModeSetting(input.dataset.arenaSetting,input.value);});
   root.querySelectorAll("[data-country-setting]").forEach(input=>{
     input.onchange=()=>actions.setModeSetting(input.dataset.countrySetting,input.type==="checkbox" ? input.checked : input.value);
