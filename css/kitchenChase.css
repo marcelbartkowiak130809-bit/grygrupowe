@@ -87,3 +87,16 @@
   :hover > .game-visual-kitchen-chase .kitchen-cover b { animation:kc-dash 1.2s ease both }
 }
 @keyframes kc-dash { 35% { translate:0 0 } 70% { translate:80% -15% } 100% { translate:0 0 } }
+
+[data-solo-settings-mode="board-kuchenny-poscig"] > .lobby-settings {
+  margin-block-start:16px;
+  padding:clamp(14px,2vw,22px);
+}
+
+[data-solo-settings-mode="board-kuchenny-poscig"] .board-lobby-settings {
+  margin-block:14px 18px;
+}
+
+@media (max-width:560px) {
+  [data-solo-settings-mode="board-kuchenny-poscig"] [data-start-practice] { width:100%; }
+}

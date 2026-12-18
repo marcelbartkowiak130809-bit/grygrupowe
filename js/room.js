@@ -268,7 +268,7 @@ function roomPlayerRow(uid, room, accounts, currentUser, isHost, canReport) {
 
 export function renderSoloPracticeSettings(root, room, actions) {
   const mode = getGameMode(room.gameMode);
-  patchRoomView(root, room.roomId, `<main class="page room-page compact-room enter">
+  patchRoomView(root, room.roomId, `<main class="page room-page compact-room enter" data-solo-settings-mode="${escapeHtml(mode.id)}">
     <section class="panel room-header">
       <div class="room-heading"><p class="eyebrow">TRYB SOLO</p><h1>${escapeHtml(mode.name)}</h1></div>
       <button class="ghost" type="button" data-exit-practice>Wróć do biblioteki</button>
