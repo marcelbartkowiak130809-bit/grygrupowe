@@ -1,3 +1,5 @@
+import { createKitchenGame, kitchenAction, kitchenDefaults, kitchenInfo, kitchenMode, kitchenTargets, kitchenTimes, sanitizeKitchenSettings } from "./kitchenChase.js?v=20261217-12";
+import { renderKitchenChase } from "./kitchenChaseView.js?v=20261217-12";
 import { cosmeticSelection } from "./cosmetics.js?v=20261217-10";
 import { Audio } from "./audio.js?v=20261213-3";
 import { Effects } from "./effects.js?v=20261213-3";
@@ -50,6 +52,7 @@ export const boardModeDefinitions = [
   foldedStoryInfo,
   missingDeskInfo,
   snakesInfo,
+  kitchenInfo,
   bluffInfo,
   flashSketchInfo,
   districtsInfo,
@@ -78,6 +81,7 @@ export const boardModeDefaults = {
   [foldedStoryMode]:foldedStoryDefaults,
   [missingDeskMode]:missingDeskDefaults,
   [snakesMode]:snakesDefaults,
+  [kitchenMode]:kitchenDefaults,
   [bluffMode]:bluffDefaults,
   [flashSketchMode]:flashSketchDefaults,
   [districtsMode]:districtsDefaults,
@@ -103,6 +107,7 @@ const scoreObject = players => Object.fromEntries(players.map(uid => [uid, 0]));
 const boardInfo = id => boardModeDefinitions.find(item => item.id === id) || boardModeDefinitions[0];
 
 export function sanitizeBoardSettings(raw = {}, modeId = "") {
+  if (modeId === kitchenMode) return sanitizeKitchenSettings(objectOrEmpty(raw));
   if (modeId === chessMode) return { ...objectOrEmpty(raw), ...chessSettings(objectOrEmpty(raw)) };
   if (modeId === GUESS_PEOPLE_MODE) return sanitizeGuessPeopleSettings(raw);
   if (modeId === bluffMode) return sanitizeBluffSettings(objectOrEmpty(raw));
@@ -241,6 +246,7 @@ export function createBoardGame(modeId, players, rawSettings = {}) {
   else if(modeId === noYesMode) game=createNoYesGame(playersFor(players,6),settings,serverNow());
   else if(modeId === foldedStoryMode) game=createFoldedStory(playersFor(players,8),settings,serverNow());
   else if(modeId === missingDeskMode) game=createMissingDesk(playersFor(players,8),settings,serverNow());
+  else if(modeId === kitchenMode) game=createKitchenGame(playersFor(players,4),settings,serverNow());
   else if(modeId === snakesMode) game=createSnakesGame(playersFor(players,4),settings,serverNow());
   else if(modeId === bluffMode) game=createBluffGame(playersFor(players,2),settings,serverNow());
   else if(modeId === flashSketchMode) game=createFlashSketch(playersFor(players,2),settings,serverNow());
@@ -728,6 +734,7 @@ export const BoardEngine = {
   action(game, uid, action, payload, players, rawSettings = {}) {
     const settings=sanitizeBoardSettings(rawSettings,game.boardMode);
     if(game.boardMode===districtsMode) return districtsAction(game,uid,action,payload,playersFor(players,4),serverNow());
+    if(game.boardMode===kitchenMode) return kitchenAction(game,uid,action,payload,playersFor(players,4),settings,serverNow(),finishGame);
     if(game.boardMode===studioMode) return studioAction(game,uid,action,payload,playersFor(players,5),serverNow());
     if(game.boardMode===harborMode) return harborAction(game,uid,action,payload,playersFor(players,4));
     if (game.boardMode === GUESS_PEOPLE_MODE) {
@@ -801,8 +808,12 @@ export function renderBoardLobbySettings(room, isHost) {
     ["harborGuidance","Podpowiedzi",guidanceOptions],
   ].map(([key,label,options])=>`<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>
     ${options.map(([id,text])=>`<option value="${id}" ${s[key]===id?"selected":""}>${text}</option>`).join("")}</select></label>`).join("")}</div>`;
-  if ([cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode,bluffMode,flashSketchMode,districtsMode,studioMode].includes(mode)) {
+  if ([cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode,bluffMode,flashSketchMode,districtsMode,studioMode,kitchenMode].includes(mode)) {
     const select = (key,label,options) => `<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>${options.map(([value,name])=>`<option value="${value}" ${s[key]===value?"selected":""}>${name}</option>`).join("")}</select></label>`;
+    if (mode===kitchenMode) return `<div class="board-lobby-settings">
+      ${select("targetScore","Punkty do zwycięstwa",kitchenTargets.map(points=>[points,points]))}
+      ${select("turnTime","Czas na ruch",kitchenTimes.map(time=>[time,`${time} s`]))}
+    </div>`;
     if (mode===studioMode) return `<div class="board-lobby-settings">
       ${select("studioRounds","Liczba haseł",studioRounds.map(count=>[count,count]))}
       ${select("studioSeconds","Czas na decyzję",studioTimes.map(time=>[time,`${time} s`]))}
@@ -1071,6 +1082,21 @@ function renderBoardResult(game,accounts){
 
 export function renderBoardGame(root,{room,accounts,currentUser},actions){
   stopBoardGameTimer();
+  if (room.gameMode === kitchenMode) {
+    const game = room.game;
+    const tick = renderKitchenChase(root,{room,accounts,currentUser},actions,serverNow);
+    if (!game.finished) {
+      const expected = {phase:game.phase,phaseEndsAt:game.phaseEndsAt,kitchenMove:game.moveCount};
+      const advance = () => {
+        if (!tick()) return;
+        stopBoardGameTimer();
+        void actions.boardAction("timeout","",expected);
+      };
+      boardTimerId = window.setInterval(advance,100);
+      advance();
+    }
+    return;
+  }
   if(room.gameMode===studioMode) {
     const tick=renderWordStudio(root,{room,accounts,currentUser},actions,serverNow);
     if(!room.game.finished&&!tick()) boardTimerId=window.setInterval(()=>{if(tick()) stopBoardGameTimer();},100);

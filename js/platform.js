@@ -1,4 +1,4 @@
-import { gamesList } from "./games.js?v=20261217-10";
+import { gamesList } from "./games.js?v=20261217-12";
 import { libraryCover, rollLibraryCover } from "./libraryCovers.js?v=20261217-10";
 import { gameCategory, filterLibraryGames, libraryBadgeRanks, libraryCategories, libraryGameBadges, libraryGameTags, libraryModesFor, libraryModeCategory, soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { homeMusicFeatureHtml, homeModePicks, bindHomeMenu, categoryTilesHtml } from './homeMenu.js?v=20261215-6';
@@ -6,10 +6,10 @@ import {frontsTileHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
 import { activePoll, countdownText, formatPollTime, latestPoll, pollState, pollStateOnline, votePoll } from "./polls.js?v=20261217-10";
 import { weeklyUnlockSnapshot } from "./weeklyUnlocks.js?v=20261210-9";
-import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261217-10";
+import { activatePublicAds, bindPublicLinks, homeInfoHtml } from "./publicPages.js?v=20261217-12";
 import { escapeHtml, icon } from "./utils.js?v=20261217-10";
 import { formatUnlockDate, formatUnlockTime, isModeLocked, isUnlockDay, modeUnlockInfo } from "./upcomingModes.js?v=20261210-9";
-import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261217-10";
+import { animateGlobalStats, globalStatsHtml } from "./globalStats.js?v=20261217-12";
 import { minecraftModeIcons } from "./minecraft.js?v=20261217-10";
 import { categorySeoMetadata } from "./seoMetadata.js?v=20261127-1";
 
@@ -311,6 +311,7 @@ function gameCardArtwork(mode, showArtwork, context) {
     <div class="cover-memory" aria-hidden="true"><i class="cover-memory-hidden">?</i><i class="cover-memory-pair">✦</i><i class="cover-memory-pair">✦</i></div>`;
   if (mode.art === "city-country") return `<div class="cover-city-map" aria-hidden="true"></div>
     <div class="cover-city" aria-hidden="true"><i class="cover-city-pin"></i><i class="cover-city-letter">M</i><i class="cover-city-pin"></i></div>`;
+  if (mode.art === "kitchen-chase") return '<div class="kitchen-cover" aria-hidden="true"><i></i><i></i><i></i><b>🪳</b></div>';
   if (mode.art === "logo-guess") return '<div class="logo-library-cover" aria-hidden="true"><i>✦</i><i>?</i><i>◆</i></div>';
   return libraryCover(mode, context) || `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
 }

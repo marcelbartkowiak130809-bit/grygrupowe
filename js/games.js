@@ -1,3 +1,4 @@
+import { kitchenInfo, kitchenMode } from "./kitchenChase.js?v=20261217-12";
 import { renderGame } from "./game.js?v=20261217-10";
 import { impostorDefaults, renderImpostorGameStable as renderImpostorGame } from "./impostor.js?v=20261217-10";
 import { identityDefaults, renderIdentityGame } from "./identity.js?v=20261217-10";
@@ -38,7 +39,7 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261217-10";
 import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261217-10";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-10";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-12";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-10";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";
@@ -543,6 +544,12 @@ id: "marker", name: "Marker", description: "Rysuj krzyżyki, zanim przeciwnik zn
     ...bluffInfo, help:bluffInfo.rules, symbol:bluffInfo.icon, audience:"board",
     releasedAt:"2026-12-09T00:19:00+01:00",
     standardRoomOnly:true, allowReports:true, supportsLobby:true, supportsSolo:false, render:renderBoardGame, defaultSettings:boardModeDefaults[bluffMode],
+  },
+  [kitchenMode]: {
+    ...kitchenInfo, help:kitchenInfo.rules, symbol:kitchenInfo.icon, audience:"board",
+    releasedAt:"2026-12-17T00:00:00+01:00", standardRoomOnly:true, allowReports:true,
+    supportsLobby:true, supportsSolo:false, soloPractice:true, supportsBots:true,
+    render:renderBoardGame, defaultSettings:boardModeDefaults[kitchenMode],
   },
   [snakesMode]: {
     ...snakesInfo, help:snakesInfo.rules, symbol:snakesInfo.icon, audience:"board",

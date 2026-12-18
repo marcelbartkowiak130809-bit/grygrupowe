@@ -1,3 +1,4 @@
+import { kitchenBotMove, kitchenMode } from "./kitchenChase.js?v=20261217-12";
 import { botDelay, botDifficulty, botIds, botShouldBeCorrect, isBotId } from "./bots.js?v=20261121-8";
 import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261210-3";
 import { nextCityBotMove } from "./cityCountryBot.js?v=20261210-3";
@@ -41,7 +42,7 @@ import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261217-10";
 import { LyricsEngine } from "./lyrics.js?v=20261217-10";
 import { PopularityEngine } from "./popularity.js?v=20261217-10";
 import { SongSpotEngine } from "./deferredMusicModes.js?v=20261217-10";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261217-10";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261217-12";
 import { cupTossBotAction, cupTossMode } from "./cupToss.js?v=20261217-10";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";
@@ -537,6 +538,11 @@ export function botMutation(room) {
   }
   const settings = room.settings || {};
   const correct = () => botShouldBeCorrect(room, bot);
+  if (room.gameMode===kitchenMode) {
+    if (!bot || serverNow() >= game.phaseEndsAt) return null;
+    const decision = kitchenBotMove(game,bot,botDifficulty(room,bot).id);
+    return decision ? g => BoardEngine.action(g,bot,decision.action,decision.payload,players,settings) : null;
+  }
   if (room.gameMode===studioMode) {
     if(!bot||serverNow()>=game.phaseEndsAt||!planStudioBot(game,botDifficulty(room,bot).id)) return null;
     return g=>{
@@ -889,6 +895,7 @@ export function scheduleBot(room, { mutate, onDone }) {
   const chart = room.gameMode === chartForecastMode;
   const chess = room.gameMode === chessMode;
   const cups = room.gameMode === cupTossMode;
+  const kitchen = room.gameMode === kitchenMode;
   const bidding = room.gameMode === "pokemon-auction" && room.game.phase === "auction";
   if (!chart && !chess && !botMutation(room)) return false;
   const actor = botActor(room);
@@ -897,12 +904,12 @@ export function scheduleBot(room, { mutate, onDone }) {
   const moment = gameMomentKey(room.game), hostUid = room.hostUid, mode = room.gameMode;
   const {currentBid,highestBidder} = room.game;
   const drawOffer = room.game.chessDrawOffer || "";
-  const key = chart || bidding || chess || cups ? JSON.stringify([room.roomId,hostUid,moment,actor,currentBid,highestBidder,drawOffer]) : mode==='marker'
+  const key = chart || bidding || chess || cups || kitchen ? JSON.stringify([room.roomId,hostUid,moment,actor,currentBid,highestBidder,drawOffer]) : mode==='marker'
     ? `${room.roomId}:marker:${room.game.turn}:${room.game.phase}:${scheduledActor}:${room.game.phaseEndsAt||0}:${scheduledActor===room.game.drawerUid?Object.keys(room.game.coverage?.[scheduledActor]||{}).length:0}`
     : `${room.roomId}:${room.updatedAt}:${room.game.phase}:${room.game.turnIndex || 0}:${room.game.turnUid || ""}:${room.game.phaseEndsAt || ""}`;
   const deadline = room.game.variant === "full-test" ? room.game.testEndsAt
     : room.game.guessEndsAt || (room.game.phase === "create" ? room.game.createEndsAt : room.game.phaseEndsAt);
-  const timeLeft = Number(deadline || 0) - (chess || ["pokemon-auction","pokemon-type-draw"].includes(room.gameMode) ? serverNow() : Date.now());
+  const timeLeft = Number(deadline || 0) - (chess || kitchen || ["pokemon-auction","pokemon-type-draw"].includes(room.gameMode) ? serverNow() : Date.now());
   const baseDelay = bidding ? (currentBid ? 600 : 850)+Math.round(Math.random()*450)
     : chess ? 650+Math.round(Math.random()*650) : botDelay(room, "answer", scheduledActor);
   const think = room.gameMode==="pokemon-type-draw" ? Math.max(2500,baseDelay) : baseDelay;
