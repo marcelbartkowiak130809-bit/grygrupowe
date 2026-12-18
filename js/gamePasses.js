@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261217-7";
+import { escapeHtml } from "./utils.js?v=20261217-10";
 
 const money = value => `${Number(value || 0).toLocaleString("pl-PL")}$`;
 export const pokemonBattleScoutPass = "pokemon-battle-scout";

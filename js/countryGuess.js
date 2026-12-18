@@ -1,4 +1,4 @@
-import { normalizeAnswer } from "./utils.js?v=20261217-7";
+import { normalizeAnswer } from "./utils.js?v=20261217-10";
 import { animalPhotos } from "./animalGuessData.js?v=20261217-1";
 
 import { logoGuessEntries } from "./logoGuessData.js?v=20261217-2";

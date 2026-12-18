@@ -1,4 +1,4 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-10";
 
 export const uniqueAnswerDefaults = { lives: 3, answerTime: 30, hostQuestionMode: false };
 

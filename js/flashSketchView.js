@@ -1,5 +1,5 @@
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261217-7";
+import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261217-10";
 import { Audio } from "./audio.js?v=20261213-3";
 import { alternativeSketchSuggestion, openSketch, reviewDrawing, sketchInkLimits, sketchSuggestion } from "./flashSketch.js?v=20261209-5";
 

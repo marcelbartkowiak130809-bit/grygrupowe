@@ -1,7 +1,7 @@
-import { cosmeticPreview, cosmeticCatalog, cosmeticSelection, getShopRotation, ownsCosmetic, rarityLabels, sortCosmeticsByRarity } from "./cosmetics.js?v=20261217-7";
-import { gamePassShopHtml, hasGamePass } from "./gamePasses.js?v=20261217-7";
-import { potionPackShopHtml } from "./potionPacks.js?v=20261217-7";
-import { $, formatClock, icon } from "./utils.js?v=20261217-7";
+import { cosmeticPreview, cosmeticCatalog, cosmeticSelection, getShopRotation, ownsCosmetic, rarityLabels, sortCosmeticsByRarity } from "./cosmetics.js?v=20261217-10";
+import { gamePassShopHtml, hasGamePass } from "./gamePasses.js?v=20261217-10";
+import { potionPackShopHtml } from "./potionPacks.js?v=20261217-10";
+import { $, formatClock, icon } from "./utils.js?v=20261217-10";
 
 let shopTimer;
 export function stopShopTimer() { clearInterval(shopTimer); shopTimer = null; }

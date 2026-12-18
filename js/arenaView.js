@@ -1,7 +1,7 @@
-import { arenaAvailableCategories, arenaCategories, arenaDefaults, arenaDuels, arenaMode, arenaPicture, arenaPictureById, arenaSeconds, arenaSettings, applyArena, createArena, rememberArenaPictures } from "./arena.js?v=20261217-7";
+import { arenaAvailableCategories, arenaCategories, arenaDefaults, arenaDuels, arenaMode, arenaPicture, arenaPictureById, arenaSeconds, arenaSettings, applyArena, createArena, rememberArenaPictures } from "./arena.js?v=20261217-10";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { escapeHtml } from "./utils.js?v=20261217-7";
-import { serverNow } from "./firebase.js?v=20261217-9";
+import { escapeHtml } from "./utils.js?v=20261217-10";
+import { serverNow } from "./firebase.js?v=20261217-10";
 
 let clock;
 let soloGame;

@@ -1,5 +1,5 @@
-import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
-import { isMusicTrackInRegion, musicCategories, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261217-7";
+import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-10";
+import { isMusicTrackInRegion, musicCategories, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261217-10";
 import { Audio } from "./audio.js?v=20261213-3";
 
 import { lyricsPreviewSync } from '../content/lyricsPreviewSync.js?v=20261214-8';

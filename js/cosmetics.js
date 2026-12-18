@@ -352,9 +352,12 @@ export function cosmeticPreview(item, profile = {}, options = {}) {
   }
   if (item.type === "board-memory") {
     return `<div class="cosmetic-preview ${options.compact ? "compact-preview" : ""} preview-board-memory">
-      <div class="board-cosmetic-preview board-memory-mini board-memory-skin-${item.id}">${Array.from({length:8},(_,index)=>`<i class="${index%3===0?"is-open":""}">${index%3===0?"✦":"?"}</i>`).join("")}</div>
-      <span class="nick">${escapeAttr(item.name)}</span>
-      ${options.hideType ? "" : '<small class="preview-type">MEMORY</small>'}
+      <div class="board-cosmetic-preview board-memory-mini board-memory-skin-${item.id}" aria-hidden="true">
+        <i>?</i><i class="is-open">✦</i><i>?</i>
+        <i>?</i><i>?</i><i class="is-open">✦</i>
+      </div>
+      ${options.compact ? "" : `<span class="nick">${escapeAttr(item.name)}</span>`}
+      ${options.compact || options.hideType ? "" : '<small class="preview-type">MEMORY</small>'}
     </div>`;
   }
   if (["idle","win","lose"].includes(item.type)) {

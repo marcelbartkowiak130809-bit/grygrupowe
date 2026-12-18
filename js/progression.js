@@ -1,4 +1,4 @@
-import { cosmeticPreview, cosmetics } from "./cosmetics.js?v=20261217-7";
+import { cosmeticPreview, cosmetics } from "./cosmetics.js?v=20261217-10";
 import { botTooltip } from "./bots.js?v=20261121-8";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 

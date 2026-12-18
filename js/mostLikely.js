@@ -1,5 +1,5 @@
 import { mostLikelyCategories, mostLikelyPrompts } from "../content/kto-najpredzej/prompts.js?v=20260604-2";
-import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
+import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-10";
 import { Audio } from "./audio.js?v=20261213-3";
 import { Effects } from "./effects.js?v=20261213-3";
 

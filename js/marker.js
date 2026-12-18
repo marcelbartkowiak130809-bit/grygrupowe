@@ -1,5 +1,5 @@
-import { cosmeticSelection } from "./cosmetics.js?v=20261217-7";
-import { escapeHtml, resultPlayerMiniHtml } from './utils.js?v=20261217-7';
+import { cosmeticSelection } from "./cosmetics.js?v=20261217-10";
+import { escapeHtml, resultPlayerMiniHtml } from './utils.js?v=20261217-10';
 import { markerCrossValid, markerCellAt } from './markerDrawing.js?v=20261117-10';
 export const markerDefaults={boardSize:8,numberMax:50,markerSkin:'defaultMarker'};
 const sizes=[8,10,12],ranges=[20,30,40,50,60,70,80,90,100];

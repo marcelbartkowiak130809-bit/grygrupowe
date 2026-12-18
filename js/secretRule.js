@@ -1,5 +1,5 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
-import { hasGamePass } from "./gamePasses.js?v=20261217-7";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-10";
+import { hasGamePass } from "./gamePasses.js?v=20261217-10";
 
 export const secretRuleDefaults = {
   category: "random",

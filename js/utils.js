@@ -1,4 +1,4 @@
-import { levelBadgeHtml } from "./progression.js?v=20261217-7";
+import { levelBadgeHtml } from "./progression.js?v=20261217-10";
 import { adventAvatarDecoration } from "./advent.js?v=20261201-1";
 import { escapeHtml, nickScatterHtml, pixelPortraitHtml, playerFxMarkup, resultPortraitLayers } from "./cosmeticEffects.js?v=20261217-7";
 

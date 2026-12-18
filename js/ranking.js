@@ -1,4 +1,4 @@
-import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
+import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-10";
 import { Effects } from "./effects.js?v=20261213-3";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || min));
