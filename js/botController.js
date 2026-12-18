@@ -1,4 +1,4 @@
-import { kitchenBotMove, kitchenMode } from "./kitchenChase.js?v=20261217-12";
+import { kitchenBotMove, kitchenMode } from "./kitchenChase.js?v=20261217-14";
 import { botDelay, botDifficulty, botIds, botShouldBeCorrect, isBotId } from "./bots.js?v=20261121-8";
 import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261210-3";
 import { nextCityBotMove } from "./cityCountryBot.js?v=20261210-3";
@@ -42,7 +42,7 @@ import { MusicDuelEngine, MusicArenaEngine } from "./music.js?v=20261217-10";
 import { LyricsEngine } from "./lyrics.js?v=20261217-10";
 import { PopularityEngine } from "./popularity.js?v=20261217-10";
 import { SongSpotEngine } from "./deferredMusicModes.js?v=20261217-10";
-import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261217-12";
+import { BoardEngine, boardBotAction } from "./boardGames.js?v=20261217-14";
 import { cupTossBotAction, cupTossMode } from "./cupToss.js?v=20261217-10";
 import { chessMode } from "./chessGame.js?v=20261121-8";
 import { chessBotAction } from "./chessBot.js?v=20261202-6";

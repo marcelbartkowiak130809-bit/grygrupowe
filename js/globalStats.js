@@ -1,5 +1,5 @@
 import { escapeHtml } from "./utils.js?v=20261217-10";
-import { getGameMode } from "./games.js?v=20261217-12";
+import { getGameMode } from "./games.js?v=20261217-14";
 
 export const emptyGlobalStats = { gamesPlayed:0, roomsCreated:0, registeredUsers:0, coinsEarned:0, playedMinutes:0, peakOnline:0, modeCounts:{} };
 

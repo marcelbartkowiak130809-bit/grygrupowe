@@ -44,3 +44,38 @@ test("a full part with bots terminates, with all moves accepted through the room
   }
 });
 
+
+test("snack grants two points to the trap owner, including after another player's move", () => {
+  const settings = { ...kitchenDefaults, kitchenVariant:"snacks" };
+  const game = createKitchenGame(players,settings,1000);
+  assert.ok(game.snackCell >= 0);
+  game.heading = 4;
+  assert.equal(kitchenAction(game,players[0],"kitchen-rotate","18",players,settings,1300,finish),undefined);
+  assert.equal(game.lastMove.snack,true);
+  assert.equal(game.lastMove.scorer,players[1]);
+  assert.equal(game.lastMove.points,2);
+  assert.equal(game.scores[players[1]],2);
+  assert.equal(game.snackCell,-1);
+});
+
+test("trap carousel permutes ownership after three turns and keeps each player one trap", () => {
+  const settings = { ...kitchenDefaults, kitchenVariant:"swap" };
+  const seats = ["a","b","c","d"];
+  const game = createKitchenGame(seats,settings,1000);
+  for (let turn=0;turn<3;turn+=1) {
+    assert.equal(kitchenAction(game,game.currentUid,"timeout","",seats,settings,game.phaseEndsAt,finish),undefined);
+  }
+  assert.equal(game.lastMove.swap,true);
+  assert.deepEqual(game.exits.map(exit=>exit.owner),["d","a","b","c"]);
+});
+
+test("counterclockwise rotation consumes only that player's charge", () => {
+  const settings = { ...kitchenDefaults, kitchenReverse:1,kitchenStall:6 };
+  const game = createKitchenGame(players,settings,1000);
+  const old = game.grid[0];
+  assert.equal(kitchenAction(game,players[0],"kitchen-reverse","0",players,settings,1001,finish),undefined);
+  assert.equal(game.grid[0],(old >> 1)|((old&1)<<3));
+  assert.deepEqual(game.reverseLeft,{[players[0]]:0,[players[1]]:1});
+  assert.equal(game.lastMove.reverse,true);
+  assert.equal(game.kitchenRules.kitchenStall,6);
+});

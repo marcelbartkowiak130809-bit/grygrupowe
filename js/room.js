@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261217-10";
-import { getGameMode } from "./games.js?v=20261217-12";
+import { getGameMode } from "./games.js?v=20261217-14";
 import { soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261217-10";
@@ -42,7 +42,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261217-10";
 import { renderLiarLobbySettings } from "./liar.js?v=20261217-10";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261217-10";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261217-10";
-import { adSenseBlock } from "./publicPages.js?v=20261217-12";
+import { adSenseBlock } from "./publicPages.js?v=20261217-14";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261217-10";
@@ -50,7 +50,7 @@ import { renderMusicDuelLobbySettings, renderMusicArenaLobbySettings } from "./m
 import { renderLyricsLobbySettings } from "./lyrics.js?v=20261217-10";
 import { renderPopularityLobbySettings } from "./popularity.js?v=20261217-10";
 import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261217-10";
-import { renderBoardLobbySettings } from "./boardGames.js?v=20261217-12";
+import { renderBoardLobbySettings } from "./boardGames.js?v=20261217-14";
 import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261217-10";
 
 const pokemonCardIds = { "pokemon-dex":25, "pokemon-last-letter":133, "pokemon-evolution":1, "pokemon-auction":149, "pokemon-types":7, "pokemon-match-type":4 };

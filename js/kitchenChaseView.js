@@ -1,3 +1,4 @@
+import { kitchenDefaults, kitchenVariants, previewKitchenMove } from "./kitchenChase.js?v=20261217-14";
 import { createKitchenMusic } from "./kitchenChaseMusic.js?v=20261217-12";
 import { escapeHtml } from "./utils.js?v=20261217-10";
 
@@ -15,11 +16,18 @@ function mount(root, key) {
         <div class="kc-board">
           <div class="kc-grid">${Array.from({length:25}, (_,i)=>`<button class="kc-tile" data-cell="${i}"></button>`).join("")}</div>
           <div class="kc-gates"></div>
+          <div class="kc-snack" aria-hidden="true" hidden><span>✦</span></div>
           <div class="kc-bug" aria-hidden="true"><div><i></i><i></i><i></i><b></b></div></div>
         </div>
       </div>
       <div class="kc-info"><div class="kc-scores"></div>
-        <p>Obróć kafelek o 90° w prawo. Połącz ścieżki, żeby karaluch trafił do pułapki z Twoim numerem.</p>
+        <p class="kc-rule"></p>
+        <p class="kc-event" aria-live="polite"></p>
+        <div class="kc-tools">
+          <button type="button" class="kc-reverse" aria-pressed="false" hidden>↶ Obróć w lewo</button>
+          <button type="button" class="kc-preview" aria-pressed="false" hidden>Podgląd trasy</button>
+          <button type="button" class="primary kc-move" hidden>Wykonaj ruch</button>
+        </div>
         <button class="kc-back" type="button">Do pokoju</button>
         <button class="kc-leave" type="button">Wyjdź</button>
       </div>
@@ -63,11 +71,18 @@ function moveBug(view, game, animate) {
 
 export function renderKitchenChase(root, {room, accounts, currentUser}, actions, now = Date.now) {
   const game = room.game;
+  const rules = game.kitchenRules || kitchenDefaults;
   const profiles = {...room.playerProfiles, ...accounts};
   const key = JSON.stringify([room.roomId, currentUser]);
   let view = views.get(root);
   if (!view || view.key !== key || !root.contains(view.panel)) view = mount(root, key);
   const {panel, tiles} = view;
+  const turnKey = JSON.stringify([game.siteGameId,game.round,game.moveCount,game.currentUid]);
+  if (view.turnKey !== turnKey) {
+    view.turnKey = turnKey;
+    view.reverse = false;
+    view.previewCell = null;
+  }
   const get = selector => panel.querySelector(selector);
   const name = uid => escapeHtml(profiles[uid]?.nick || "Gracz");
   const number = uid => game.players.indexOf(uid)+1;
@@ -80,7 +95,7 @@ export function renderKitchenChase(root, {room, accounts, currentUser}, actions,
   const animate = view.move + 1 === game.moveCount && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const last = game.lastMove;
   let title = mine ? "Twój ruch" : "Ruch gracza " + name(game.currentUid);
-  if (game.phase === "intermission") title = last?.scorer ? "Punkt zdobywa " + name(last.scorer) : "Pat! Zmiana planszy";
+  if (game.phase === "intermission") title = last?.scorer ? (last.points > 1 ? "Dwa punkty zdobywa " : "Punkt zdobywa ") + name(last.scorer) : "Zmiana planszy";
   if (done) title = game.winners?.length === 1 ? "Wygrywa " + name(game.winner) : "Remis";
   get(".kc-status").innerHTML = `<div><small>Runda ${Number(game.round)} · Cel ${Number(game.targetScore||3)} pkt · Ruchy ${Number(game.moveCount)}/${Number(game.turnLimit)}</small><strong>${title}</strong></div>${done ? "" : "<time></time>"}`;
   get(".kc-scores").innerHTML = game.players.map(uid=>`<div class="${uid===game.currentUid && !done ? "active" : ""}">${badge(uid)}<span>${name(uid)}${uid===currentUser ? " (Ty)" : ""}</span><strong>${Number(game.scores?.[uid]||0)}</strong></div>`).join("");
@@ -88,7 +103,58 @@ export function renderKitchenChase(root, {room, accounts, currentUser}, actions,
   get(".kc-back").textContent = room.soloPractice ? "Zagraj ponownie" : "Do pokoju";
   get(".kc-leave").onclick = () => actions.leaveRoom();
   get(".kc-back").onclick = () => actions.returnToRoom();
-  get(".kc-gates").innerHTML = game.exits.map(({cell,dir,owner})=>`<div class="kc-gate kc-d${Number(dir)}" style="transform:${position(Number(cell))}">${badge(owner)}</div>`).join("");
+  const gates = get(".kc-gates");
+  const gateMarkup = game.exits.map(({cell,dir,owner})=>`<div class="kc-gate kc-d${Number(dir)}" style="transform:${position(Number(cell))}" title="Pułapka gracza ${name(owner)}">${badge(owner)}</div>`).join("");
+  if (view.gateMarkup !== gateMarkup) {
+    gates.innerHTML = gateMarkup;
+    view.gateMarkup = gateMarkup;
+  }
+  gates.classList.toggle("kc-gates-swapped",Boolean(last?.swap));
+  const snack = get(".kc-snack");
+  snack.hidden = !Number.isInteger(game.snackCell) || game.snackCell < 0;
+  if (!snack.hidden) snack.style.transform = position(game.snackCell);
+  const eventText = last?.swap ? "Pułapki zmieniły właścicieli." : game.hasSnack ? "Karaluch niesie okruszek. Złapanie daje 2 pkt."
+    : rules.kitchenVariant === "swap" && mine ? `Zmiana właścicieli za ${3 - (game.stageTurns || 0) % 3} ruchy.` : "";
+  const event = get(".kc-event");
+  if (event.textContent !== eventText) event.textContent = eventText;
+  const variant = kitchenVariants[rules.kitchenVariant] || kitchenVariants.classic;
+  get(".kc-rule").textContent = variant.label + " · " + variant.description;
+
+  const reverseButton = get(".kc-reverse");
+  const previewButton = get(".kc-preview");
+  const moveButton = get(".kc-move");
+  const reverseLeft = Number(game.reverseLeft?.[currentUser]) || 0;
+  reverseButton.hidden = !rules.kitchenReverse;
+  reverseButton.disabled = !mine || !reverseLeft;
+  reverseButton.textContent = `↶ W lewo · ${reverseLeft}`;
+  previewButton.hidden = rules.kitchenPreview !== "on" || !mine;
+  const move = cell => actions.boardAction(view.reverse ? "kitchen-reverse" : "kitchen-rotate", String(cell), {
+    phase:game.phase,phaseEndsAt:game.phaseEndsAt,kitchenMove:game.moveCount,
+  });
+  const repaintPreview = () => {
+    const active = !previewButton.hidden && view.previewCell !== null && mine && !expired();
+    const planned = active ? previewKitchenMove(game,view.previewCell,view.reverse) : null;
+    const visible = new Set(planned?.trail.slice(1));
+    for (const [index,tile] of tiles.entries()) {
+      tile.classList.toggle("kc-route-preview",visible.has(index));
+      tile.classList.toggle("kc-preview-selected",active && index === view.previewCell);
+    }
+    reverseButton.setAttribute("aria-pressed",String(view.reverse));
+    previewButton.setAttribute("aria-pressed",String(Boolean(view.preview)));
+    moveButton.hidden = !active;
+  };
+  reverseButton.onclick = () => {
+    view.reverse = !view.reverse;
+    repaintPreview();
+  };
+  moveButton.onclick = () => {
+    if (mine && view.previewCell !== null && !expired()) void move(view.previewCell);
+  };
+  previewButton.onclick = () => {
+    view.preview = !view.preview;
+    view.previewCell = null;
+    repaintPreview();
+  };
   tiles.forEach((tile,i)=>{
     const mask = game.grid[i];
     tile.disabled = !mine || i === game.roach || expired();
@@ -97,12 +163,19 @@ export function renderKitchenChase(root, {room, accounts, currentUser}, actions,
     if (tile.dataset.mask !== String(mask)) {
       tile.dataset.mask = String(mask);
       tile.innerHTML = `<span>${directions.map((d,j)=> mask&d ? `<i style="transform:rotate(${90*j}deg)"></i>` : "").join("")}</span>`;
-      if (animate && last?.cell===i) tile.firstChild.animate([{transform:"rotate(-90deg)"},{transform:"rotate(0deg)"}], {duration:210,easing:"ease-out"});
+      if (animate && last?.cell===i) tile.firstChild.animate([{transform:last.reverse ? "rotate(90deg)" : "rotate(-90deg)"},{transform:"rotate(0deg)"}], {duration:210,easing:"ease-out"});
     }
     tile.onclick = () => {
-      if (mine && i !== game.roach && !expired()) actions.boardAction("kitchen-rotate", String(i), {phase:game.phase,phaseEndsAt:game.phaseEndsAt,kitchenMove:game.moveCount});
+      if (!mine || i === game.roach || expired()) return;
+      if (!previewButton.hidden && view.preview) {
+        view.previewCell = i;
+        repaintPreview();
+        return;
+      }
+      void move(i);
     };
   });
+  repaintPreview();
   if (view.move !== game.moveCount || view.cell !== game.roach) moveBug(view, game, animate);
   const timer = get("time");
   function tick() {

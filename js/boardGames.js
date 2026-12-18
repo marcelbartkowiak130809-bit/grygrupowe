@@ -1,5 +1,5 @@
-import { createKitchenGame, kitchenAction, kitchenDefaults, kitchenInfo, kitchenMode, kitchenTargets, kitchenTimes, sanitizeKitchenSettings } from "./kitchenChase.js?v=20261217-12";
-import { renderKitchenChase } from "./kitchenChaseView.js?v=20261217-12";
+import { createKitchenGame, kitchenAction, kitchenBotOptions, kitchenDefaults, kitchenInfo, kitchenMode, kitchenReverseOptions, kitchenStallOptions, kitchenTargets, kitchenTimes, kitchenVariants, sanitizeKitchenSettings } from "./kitchenChase.js?v=20261217-14";
+import { renderKitchenChase } from "./kitchenChaseView.js?v=20261217-14";
 import { cosmeticSelection } from "./cosmetics.js?v=20261217-10";
 import { Audio } from "./audio.js?v=20261213-3";
 import { Effects } from "./effects.js?v=20261213-3";
@@ -811,8 +811,14 @@ export function renderBoardLobbySettings(room, isHost) {
   if ([cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode,bluffMode,flashSketchMode,districtsMode,studioMode,kitchenMode].includes(mode)) {
     const select = (key,label,options) => `<label class="setting-row">${label}<select data-board-setting="${key}" ${isHost?"":"disabled"}>${options.map(([value,name])=>`<option value="${value}" ${s[key]===value?"selected":""}>${name}</option>`).join("")}</select></label>`;
     if (mode===kitchenMode) return `<div class="board-lobby-settings">
+      ${select("kitchenVariant","Wariant gry",Object.entries(kitchenVariants).map(([id,variant])=>[id,variant.label]))}
+      <p class="kc-setting-description">${kitchenVariants[s.kitchenVariant].description}</p>
       ${select("targetScore","Punkty do zwycięstwa",kitchenTargets.map(points=>[points,points]))}
       ${select("turnTime","Czas na ruch",kitchenTimes.map(time=>[time,`${time} s`]))}
+      ${select("kitchenStall","Zmiana planszy bez punktu",kitchenStallOptions.map(turns=>[turns,`Po ${turns} ruchach`]))}
+      ${select("kitchenReverse","Obroty w lewo na gracza",kitchenReverseOptions.map(count=>[count,count ? `${count} na rundę` : "Wyłączone"]))}
+      ${select("kitchenPreview","Podgląd trasy przed ruchem",[["off","Wyłączony"],["on","Włączony"]])}
+      ${room.soloPractice ? select("kitchenBot","Poziom bota",Object.entries(kitchenBotOptions)) : ""}
     </div>`;
     if (mode===studioMode) return `<div class="board-lobby-settings">
       ${select("studioRounds","Liczba haseł",studioRounds.map(count=>[count,count]))}

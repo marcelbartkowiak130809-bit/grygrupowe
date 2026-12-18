@@ -1,4 +1,4 @@
-import { kitchenInfo, kitchenMode } from "./kitchenChase.js?v=20261217-12";
+import { kitchenInfo, kitchenMode } from "./kitchenChase.js?v=20261217-14";
 import { renderGame } from "./game.js?v=20261217-10";
 import { impostorDefaults, renderImpostorGameStable as renderImpostorGame } from "./impostor.js?v=20261217-10";
 import { identityDefaults, renderIdentityGame } from "./identity.js?v=20261217-10";
@@ -39,7 +39,7 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261217-10";
 import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261217-10";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-12";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-14";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-10";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";

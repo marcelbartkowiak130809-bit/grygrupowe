@@ -1,7 +1,15 @@
 export const kitchenMode = "board-kuchenny-poscig";
-export const kitchenTimes = [15, 25, 40];
-export const kitchenTargets = [2, 3, 5];
-export const kitchenDefaults = { turnTime:25, targetScore:3 };
+export const kitchenTimes = [10, 15, 25, 40, 60];
+export const kitchenTargets = [2, 3, 5, 7];
+export const kitchenVariants = {
+  classic:{ label:"Klasyczny", description:"Pokieruj karaluchem do swojej pułapki. Każde złapanie to 1 punkt." },
+  snacks:{ label:"Wyścig po okruszek", description:"Karaluch zbiera okruszek po drodze. Następna pułapka, do której wpadnie, daje 2 punkty." },
+  swap:{ label:"Karuzela pułapek", description:"Co 3 ruchy bez punktu pułapki zmieniają właścicieli. Pilnuj swojego numeru i koloru." },
+};
+export const kitchenDefaults = { turnTime:25, targetScore:3, kitchenVariant:"classic", kitchenStall:10, kitchenReverse:0, kitchenPreview:"off", kitchenBot:"normal" };
+export const kitchenStallOptions = [6, 10, 15];
+export const kitchenReverseOptions = [0, 1, 2];
+export const kitchenBotOptions = { easy:"Spokojny", normal:"Średni", hard:"Trudny", expert:"Ekspert" };
 export const kitchenInfo = {
   id:kitchenMode, name:"Kuchenny pościg", icon:"🪳", art:"kitchen-chase",
   minPlayers:2, maxPlayers:4, players:"2–4 osoby", description:"Przekręcaj sztućce i zmieniaj drogę uciekającego karalucha. Każdy punkt otwiera nowy układ kuchni.",
@@ -23,8 +31,15 @@ const opposite = bit => directions[(directions.indexOf(bit) + 2) % 4];
 export function sanitizeKitchenSettings(raw = {}) {
   const turnTime = Number(raw.turnTime);
   const targetScore = Number(raw.targetScore);
+  const variant = Object.hasOwn(kitchenVariants, raw.kitchenVariant) ? raw.kitchenVariant : kitchenDefaults.kitchenVariant;
+  const stall = Number(raw.kitchenStall);
+  const reverse = Number(raw.kitchenReverse);
   return { ...raw, turnTime:kitchenTimes.includes(turnTime) ? turnTime : kitchenDefaults.turnTime,
-    targetScore:kitchenTargets.includes(targetScore) ? targetScore : kitchenDefaults.targetScore };
+    targetScore:kitchenTargets.includes(targetScore) ? targetScore : kitchenDefaults.targetScore,
+    kitchenVariant:variant, kitchenStall:kitchenStallOptions.includes(stall) ? stall : kitchenDefaults.kitchenStall,
+    kitchenReverse:kitchenReverseOptions.includes(reverse) ? reverse : kitchenDefaults.kitchenReverse,
+    kitchenPreview:raw.kitchenPreview === "on" ? "on" : "off",
+    kitchenBot:Object.hasOwn(kitchenBotOptions,raw.kitchenBot) ? raw.kitchenBot : kitchenDefaults.kitchenBot };
 }
 
 function neighbor(cell, bit) {
@@ -47,7 +62,7 @@ const exitPaths = [
   { cell:10, dir:8, path:[12, 11, 16, 15, 10] },
 ];
 
-function openStage(players, round, seed) {
+function openStage(players, round, seed, options) {
   let randomState = (seed + Math.imul(round, 0x9e3779b9)) >>> 0;
   const randomShape = shapes => {
     randomState = (Math.imul(randomState,1664525) + 1013904223) >>> 0;
@@ -70,7 +85,10 @@ function openStage(players, round, seed) {
     return { cell, dir, owner };
   });
   grid[center] = 15;
-  return { grid, exits, roach:center, heading:directions[offset], stageTurns:0 };
+  const lane = exitPaths.find(path => path.cell === exits[round % exits.length]?.cell);
+  const snackCell = options.kitchenVariant === "snacks" && lane ? lane.path[2] : -1;
+  return { grid, exits, roach:center, heading:directions[offset], stageTurns:0, snackCell, hasSnack:false,
+    reverseLeft:Object.fromEntries(players.map(uid => [uid,options.kitchenReverse])) };
 }
 
 export function createKitchenGame(players, rawSettings, now) {
@@ -79,14 +97,20 @@ export function createKitchenGame(players, rawSettings, now) {
   return {
     boardMode:kitchenMode, players, currentUid:players[0] || "", scores:Object.fromEntries(players.map(uid => [uid, 0])),
     phase:"playing", phaseEndsAt:now + settings.turnTime * 1000, finished:false, round:1, moveCount:0,
-    turnLimit:settings.targetScore * 14, targetScore:settings.targetScore, seed,
-    trail:[center], lastMove:{}, ...openStage(players,1,seed),
+    turnLimit:settings.targetScore * 14, targetScore:settings.targetScore, seed, kitchenRules:settingsForMatch(settings),
+    trail:[center], lastMove:{}, ...openStage(players,1,seed,settings),
   };
 }
 
-function simulate(game, cell) {
+function settingsForMatch(settings) {
+  const { kitchenVariant, kitchenStall, kitchenReverse, kitchenPreview } = settings;
+  return { kitchenVariant, kitchenStall, kitchenReverse, kitchenPreview };
+}
+
+export function previewKitchenMove(game, cell, reverse = false) {
   const grid = [...game.grid];
-  grid[cell] = rotate(grid[cell]);
+  const mask = grid[cell];
+  grid[cell] = reverse ? ((mask >> 1) | ((mask & 1) << 3)) : rotate(mask);
   let at = game.roach;
   let heading = Math.max(0, directions.indexOf(game.heading));
   const trail = [at];
@@ -134,7 +158,8 @@ export function kitchenAction(game, uid, action, payload, players, settings, now
   if (game.phase === "intermission") {
     if (action !== "timeout") return "Poczekaj na następny układ.";
     const round = game.round + 1;
-    Object.assign(game, openStage(active,round,game.seed || 0), { players:active, phase:"playing", round, trail:[center], lastMove:{}, phaseEndsAt:now + settings.turnTime * 1000 });
+    const options = game.kitchenRules || kitchenDefaults;
+    Object.assign(game, openStage(active,round,game.seed || 0,options), { players:active, phase:"playing", round, trail:[center], lastMove:{}, phaseEndsAt:now + settings.turnTime * 1000 });
     if (!active.includes(game.currentUid)) game.currentUid = active[0];
     return;
   }
@@ -152,9 +177,12 @@ export function kitchenAction(game, uid, action, payload, players, settings, now
     game.phaseEndsAt += 15000;
     return;
   }
-  if (action !== "timeout" && (action !== "kitchen-rotate" || uid !== game.currentUid || expired)) return "Ruch jest już nieaktualny.";
+  const reverse = action === "kitchen-reverse";
+  const options = game.kitchenRules || kitchenDefaults;
+  if (action !== "timeout" && ((!reverse && action !== "kitchen-rotate") || uid !== game.currentUid || expired)) return "Ruch jest już nieaktualny.";
   let cell = -1;
-  if (action === "kitchen-rotate") {
+  if (action !== "timeout") {
+    if (reverse && !game.reverseLeft?.[uid]) return "Nie masz już obrotu w lewo w tej rundzie.";
     cell = typeof payload === "string" && /^\d{1,2}$/.test(payload) ? Number(payload) : -1;
     if (cell < 0 || cell >= game.grid.length || cell === game.roach) return "Wybierz pole, na którym nie stoi karaluch.";
   }
@@ -163,11 +191,21 @@ export function kitchenAction(game, uid, action, payload, players, settings, now
   game.lastMove = { cell, uid:game.currentUid };
   game.trail = [game.roach];
   if (cell >= 0) {
-    const { exit, ...position } = simulate(game, cell);
+    const { exit, ...position } = previewKitchenMove(game, cell, reverse);
     Object.assign(game,position);
+    if (reverse) {
+      game.reverseLeft[uid] -= 1;
+      game.lastMove.reverse = true;
+    }
+    if (game.snackCell >= 0 && game.trail.includes(game.snackCell)) {
+      game.snackCell = -1;
+      game.hasSnack = true;
+      game.lastMove.snack = true;
+    }
     if (exit) {
-      game.scores[exit.owner] += 1;
-      Object.assign(game.lastMove,{ exit, scorer:exit.owner });
+      const points = game.hasSnack ? 2 : 1;
+      game.scores[exit.owner] += points;
+      Object.assign(game.lastMove,{ exit, scorer:exit.owner, points });
     }
   }
   game.moveCount += 1;
@@ -177,10 +215,15 @@ export function kitchenAction(game, uid, action, payload, players, settings, now
     return;
   }
   game.currentUid = nextUid;
-  if (game.lastMove.scorer || game.stageTurns >= turnsWithoutScore) {
+  if (game.lastMove.scorer || game.stageTurns >= (options.kitchenStall || turnsWithoutScore)) {
     game.phase = "intermission";
     game.phaseEndsAt = now + pauseMs;
     return;
+  }
+  if (options.kitchenVariant === "swap" && game.stageTurns % 3 === 0) {
+    const owners = game.exits.map(exit => exit.owner);
+    game.exits = game.exits.map((exit,index) => ({ ...exit, owner:owners[(index + owners.length - 1) % owners.length] }));
+    game.lastMove.swap = true;
   }
   game.phaseEndsAt = now + settings.turnTime * 1000;
 }
@@ -190,16 +233,19 @@ export function kitchenBotMove(game, uid, difficulty) {
   const ownExit = game.exits.find(exit => exit.owner === uid);
   const candidates = game.grid.flatMap((mask,cell) => {
     if (cell === game.roach) return [];
-    const movement = simulate(game,cell);
-    const distance = ownExit ? Math.abs(movement.roach % size - ownExit.cell % size) +
-      Math.abs(Math.floor(movement.roach / size) - Math.floor(ownExit.cell / size)) : 0;
-    const value = movement.exit ? (movement.exit.owner === uid ? 40 : -28) : 9 - distance * 2 +
-      (movement.trail.length > 1 ? 2 : -1) + (rotate(mask) !== mask ? .25 : 0);
-    return [{ cell, value }];
+    return (game.reverseLeft?.[uid] && difficulty !== "easy" ? [false,true] : [false]).map(reverse => {
+      const movement = previewKitchenMove(game,cell,reverse);
+      const distance = ownExit ? Math.abs(movement.roach % size - ownExit.cell % size) +
+        Math.abs(Math.floor(movement.roach / size) - Math.floor(ownExit.cell / size)) : 0;
+      const value = movement.exit ? (movement.exit.owner === uid ? 40 : -28) : 9 - distance * 2 +
+        (movement.trail.length > 1 ? 2 : -1) + (rotate(mask) !== mask ? .25 : 0);
+      const snack = game.snackCell >= 0 && movement.trail.includes(game.snackCell) && !movement.exit ? 3 : 0;
+      return { cell, reverse, value:value + snack - (reverse ? 1 : 0) };
+    });
   }).sort((a,b) => b.value - a.value);
   const skill = { easy:8, normal:4, hard:2, expert:1 }[difficulty] || 4;
   const uniqueBest = candidates.filter(item => item.value >= 40);
   const options = uniqueBest.length && difficulty !== "easy" ? uniqueBest : candidates.slice(0,skill);
   const move = options[Math.floor(Math.random() * options.length)];
-  return move ? { action:"kitchen-rotate", payload:String(move.cell) } : null;
+  return move ? { action:move.reverse ? "kitchen-reverse" : "kitchen-rotate", payload:String(move.cell) } : null;
 }
