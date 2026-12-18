@@ -903,11 +903,15 @@ export async function claimLuckySpinDatabase(uid, proposal) {
       const windowActive = current && Number(current.nextSpinAt) > now;
       const currentUsed = windowActive ? (Number(current.spinsUsed) || (current.lastSpinAt ? 1 : 0)) : 0;
       const proposalLimit = Math.max(1, Math.min(2, Number(proposal.spinLimit) || 1));
-      if (windowActive && currentUsed >= proposalLimit) return;
+      if (windowActive && (currentUsed >= proposalLimit || proposal.spinsUsed !== currentUsed + 1
+        || proposal.nextSpinAt !== Number(current.nextSpinAt))) return;
+      // A cold transaction cache may initially return null. Let Firebase
+      // retry with the stored claim before rejecting a second spin.
+      if (current && !windowActive && proposal.spinsUsed !== 1) return;
       return proposal;
     }, { applyLocally:false });
     const state = result.snapshot.val() || {};
-    if (state.claimId !== proposal.claimId) return { ok:false, code:"functions/resource-exhausted", error:"Spin będzie dostępny ponownie później.", nextSpinAt:Number(state.nextSpinAt) || 0, spinsRemaining:Number(state.spinLimit) > Number(state.spinsUsed) ? Number(state.spinLimit) - Number(state.spinsUsed) : 0 };
+    if (state.claimId !== proposal.claimId) return { ok:false, code:"functions/resource-exhausted", error:"Spin będzie dostępny ponownie później.", nextSpinAt:Number(state.nextSpinAt) || 0, spinsUsed:Number(state.spinsUsed) || (state.lastSpinAt ? 1 : 0), spinsRemaining:Number(state.spinLimit) > Number(state.spinsUsed) ? Number(state.spinLimit) - Number(state.spinsUsed) : 0 };
     return { ok:true, state };
   } catch (error) {
     return { ok:false, code:error?.code || "database/error", error:error?.message || "Nie udało się zarezerwować spinu." };

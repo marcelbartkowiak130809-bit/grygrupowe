@@ -137,14 +137,23 @@ function updateButtonState(modal, profile = {}, clockOffset = 0) {
   return available;
 }
 
+export function luckyWheelTarget(rotation, rewardIndex) {
+  const fullTurn = 360;
+  const segment = fullTurn / REWARD_ORDER.length;
+  const landing = fullTurn - (rewardIndex + .5) * segment;
+  const remainingAngle = (landing - rotation % fullTurn + fullTurn) % fullTurn;
+  return rotation + 6 * fullTurn + remainingAngle;
+}
+
 export function luckySpinModal({ profile = {}, claimSpin, closeAction, onProfileUpdated } = {}) {
   let currentProfile = { ...profile };
   let clockOffset = 0;
+  let rotation = 0;
   const modal = document.createElement("div");
   modal.className = "modal-backdrop";
   modal.innerHTML = `<section class="modal lucky-spin-modal enter" role="dialog" aria-modal="true" aria-labelledby="lucky-spin-title">
     <div class="modal-title"><div><p class="eyebrow">NAGRODY</p><h2 id="lucky-spin-title">Lucky Spin</h2></div><button class="icon-btn" data-close aria-label="Zamknij">×</button></div>
-    <p class="muted lucky-spin-intro">Raz dziennie możesz zakręcić kołem i wygrać monety, XP, potki albo wyjątkową nagrodę.</p>
+    <p class="muted lucky-spin-intro">Zakręć kołem i wygraj monety, XP, potki albo wyjątkową nagrodę. Gamepass daje drugi obrót w tym samym oknie.</p>
     <div class="lucky-wheel-area">
       <div class="lucky-wheel-pointer" aria-hidden="true">▼</div>
       <div class="lucky-wheel" data-lucky-wheel style="--lucky-segments:${REWARD_ORDER.length}" aria-label="Koło nagród">${REWARD_ORDER.map((item, index) => `<span class="lucky-wheel-label tier-${item.tier}" style="--lucky-index:${index}" title="${escapeHtml(`${item.label} — ${formatChance(item.probability)}`)}"><b>${item.emoji}</b><small>${escapeHtml(item.short)}</small><em>${formatChance(item.probability)}</em></span>`).join("")}<i class="lucky-wheel-center">★</i></div>
@@ -191,16 +200,16 @@ export function luckySpinModal({ profile = {}, claimSpin, closeAction, onProfile
     clockOffset = Number(response.serverNow) ? Number(response.serverNow) - Date.now() : 0;
     const nextSpinAt = Number(response.nextSpinAt) || (Date.now() + clockOffset + LUCKY_SPIN_WINDOW_MS);
     const reward = response.reward || {};
-    const rewardIndex = Number.isInteger(reward.wheelIndex) ? reward.wheelIndex : Math.max(0, REWARD_ORDER.findIndex(item => item.id === reward.id));
-    const segmentAngle = 360 / REWARD_ORDER.length;
-    const targetRotation = 360 * 6 + (360 - rewardIndex * segmentAngle - segmentAngle / 2);
+    const rewardIndex = Number.isInteger(reward.wheelIndex) && REWARD_ORDER[reward.wheelIndex] ? reward.wheelIndex : Math.max(0, REWARD_ORDER.findIndex(item => item.id === reward.id));
+    const targetRotation = luckyWheelTarget(rotation, rewardIndex);
     wheel.classList.add("is-spinning");
     wheel.style.setProperty("--lucky-rotation", `${targetRotation}deg`);
     await new Promise(resolve => window.setTimeout(resolve, 5600));
     wheel.classList.remove("is-spinning");
     // Keep the wheel on the awarded segment after the transition instead of
     // snapping back to its initial position when the animation class is removed.
-    wheel.style.setProperty("--lucky-wheel-rotation", `${targetRotation}deg`);
+    rotation = targetRotation;
+    wheel.style.setProperty("--lucky-wheel-rotation", `${rotation}deg`);
     const updated = { ...currentProfile, ...(response.profile || {}), luckySpin:{ ...(currentProfile.luckySpin || {}), ...(response.profile?.luckySpin || {}), nextSpinAt, spinsUsed:Number(response.spinsUsed) || Number(response.profile?.luckySpin?.spinsUsed) || 1, spinLimit:Number(response.spinLimit) || Number(response.profile?.luckySpin?.spinLimit) || luckySpinStatus(currentProfile).spinLimit } };
     currentProfile = updated;
     onProfileUpdated?.(updated);
