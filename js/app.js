@@ -4443,6 +4443,7 @@ function renderNow(options = {}) {
   if (!preserveMusicReflex) stopMusicReflexView();
   if (!musicReflexSolo) closeMusicReflexSolo();
   const preservePopularity = softRender && popularityView && oldView?.querySelector(".popularity-page");
+  const preserveShop = previousScope === scope && screen === "shop" && oldView?.querySelector(".shop-page");
   const preserveRoom = softRender && screen === "room" && oldView?.querySelector(".compact-room");
   const preserveQuizCasual = softRender && screen === "game" && markerRoom?.gameMode === "quiz" && markerRoom.game?.variant === "casual" && oldView?.dataset.quizCasualStage === quizCasualStageKey(markerRoom) && oldView?.querySelector(".quiz-page.quiz-casual");
   const typeRace = screen === "game" && markerRoom?.gameMode === "pokemon-type-draw" ? markerRoom.game : null;
@@ -4499,7 +4500,7 @@ function renderNow(options = {}) {
   const preservePriceGuess = previousScope===scope && screen==="game" && markerRoom?.gameMode===priceGuessMode && oldView?.querySelector("[data-price-game]");
   const preserveCountryGuess = previousScope===scope && (countryGuessSolo || arenaSolo || (screen==="game" && (isPhotoGuessMode(markerRoom?.gameMode) || markerRoom?.gameMode===arenaMode))) && oldView?.querySelector("[data-country-game],[data-arena-game]");
   const preserveMix = softRender && screen === "game" && markerRoom?.gameMode === mixMode && oldView?.querySelector(".mix-page");
-  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preservePatchedBoard || preserveHangman || preserveCityCountry || preserveChartForecast || preservePerfectCircle || preserveSpotDifferences || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveSongSpot || preserveMusicReflex || preserveMix || preserveHarbor ? oldView : document.createElement("div");
+  const view = preserveCup ? cupView : preserveJourney ? journeyView : preserveFronts || preserveAuction || preserveShop || preserveRoom || preserveQuizCasual || preserveTypeRace || preserveChess || preservePatchedBoard || preserveHangman || preserveCityCountry || preserveChartForecast || preservePerfectCircle || preserveSpotDifferences || preservePriceGuess || preserveCountryGuess || preserveLetterTable || preserveWouldYouRather || preservePopularity || preserveSongSpot || preserveMusicReflex || preserveMix || preserveHarbor ? oldView : document.createElement("div");
   if (oldView !== view) {
     if (oldView) oldView.replaceWith(view);
     else root.append(view);

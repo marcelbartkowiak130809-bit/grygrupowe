@@ -246,6 +246,8 @@ body{background:radial-gradient(circle at 10% 8%,rgba(20,184,166,.11),transparen
 .route-shop{animation-name:routeShopReveal!important}
 .route-solo{animation-name:routeSoftReveal!important}
 .route-view:not(.route-game) .panel,.route-view:not(.route-game) .platform-poll,.route-view:not(.route-game) .platform-share-panel,.route-view:not(.route-game) .games-section{backface-visibility:hidden}
+/* The shop restores scroll explicitly when a profile update refreshes its cards. */
+body:has(.route-shop) { overflow-anchor:none; }
 .route-shop .shop-page>.room-header{animation:shopHeaderDrop .48s cubic-bezier(.16,1,.3,1) both}
 .route-shop .shop-grid .shop-item{animation:shopCardDeal .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--shop-delay,0) * .06s)}
 .route-shop .shop-grid .shop-item:nth-child(1){--shop-delay:1}.route-shop .shop-grid .shop-item:nth-child(2){--shop-delay:2}.route-shop .shop-grid .shop-item:nth-child(3){--shop-delay:3}
