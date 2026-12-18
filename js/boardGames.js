@@ -1,41 +1,41 @@
-import { cosmeticSelection } from "./cosmetics.js?v=20261217-6";
+import { cosmeticSelection } from "./cosmetics.js?v=20261217-7";
 import { Audio } from "./audio.js?v=20261213-3";
 import { Effects } from "./effects.js?v=20261213-3";
-import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261217-6";
-import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261217-6";
-import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
-import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-6";
-import { serverNow } from "./firebase.js?v=20261217-6";
+import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261217-7";
+import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261217-7";
+import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
+import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-7";
+import { serverNow } from "./firebase.js?v=20261217-7";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
-import { renderChessGame } from "./chessView.js?v=20261217-6";
+import { renderChessGame } from "./chessView.js?v=20261217-7";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { renderLetterTable } from "./letterTableView.js?v=20261217-6";
+import { renderLetterTable } from "./letterTableView.js?v=20261217-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261217-6";
+import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261217-7";
 
-import { createDotsGame, dotsAction, dotsDefaults, dotsInfo, dotsMode, dotsSizes, renderDotsBoard } from "./dots.js?v=20261217-6";
+import { createDotsGame, dotsAction, dotsDefaults, dotsInfo, dotsMode, dotsSizes, renderDotsBoard } from "./dots.js?v=20261217-7";
 
-import { createTicTacToe, renderTicTacToe, ticTacToeAction, ticTacToeDefaults, ticTacToeInfo, ticTacToeMode, ticTacToeSizes } from "./ticTacToe.js?v=20261217-6";
+import { createTicTacToe, renderTicTacToe, ticTacToeAction, ticTacToeDefaults, ticTacToeInfo, ticTacToeMode, ticTacToeSizes } from "./ticTacToe.js?v=20261217-7";
 
-import { bindCaps, capsAction, capsDefaults, capsInfo, capsMode, capsTracks, createCapsGame, renderCaps } from "./caps.js?v=20261217-6";
+import { bindCaps, capsAction, capsDefaults, capsInfo, capsMode, capsTracks, createCapsGame, renderCaps } from "./caps.js?v=20261217-7";
 
-import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261217-6";
+import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261217-7";
 
-import { createNoYesGame, noYesAction, noYesDefaults, noYesInfo, noYesMode, noYesRounds, noYesTimes, reconcileNoYes, renderNoYes } from "./noYes.js?v=20261217-6";
+import { createNoYesGame, noYesAction, noYesDefaults, noYesInfo, noYesMode, noYesRounds, noYesTimes, reconcileNoYes, renderNoYes } from "./noYes.js?v=20261217-7";
 
-import { bindStoryCopy, createFoldedStory, foldedStoryAction, foldedStoryDefaults, foldedStoryInfo, foldedStoryMode, foldedStoryThemes, renderFoldedStory } from "./foldedStory.js?v=20261217-6";
+import { bindStoryCopy, createFoldedStory, foldedStoryAction, foldedStoryDefaults, foldedStoryInfo, foldedStoryMode, foldedStoryThemes, renderFoldedStory } from "./foldedStory.js?v=20261217-7";
 
-import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261217-6";
+import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261217-7";
 
-import { bindSnakesGame, createSnakesGame, renderSnakesGame, snakesAction, snakesBoards, snakesDefaults, snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-6";
+import { bindSnakesGame, createSnakesGame, renderSnakesGame, snakesAction, snakesBoards, snakesDefaults, snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-7";
 import { bluffAction, bluffConversationOptions, bluffDefaults, bluffInfo, bluffMode, createBluffGame, sanitizeBluffSettings } from "./objectBluff.js?v=20261209-4";
-import { renderObjectBluff } from "./objectBluffView.js?v=20261217-6";
+import { renderObjectBluff } from "./objectBluffView.js?v=20261217-7";
 import { createFlashSketch, flashSketchAction, flashSketchDefaults, flashSketchInfo, flashSketchMode, sanitizeSketchSettings, sketchCounts, sketchStyles, sketchTimes } from "./flashSketch.js?v=20261209-5";
-import { renderFlashSketch } from "./flashSketchView.js?v=20261217-6";
+import { renderFlashSketch } from "./flashSketchView.js?v=20261217-7";
 import { createDistricts, districtsAction, districtsDefaults, districtsInfo, districtsMode, districtsRounds, districtsTimes, sanitizeDistricts } from "./districts.js?v=20261213-7";
-import { renderDistricts } from "./districtsView.js?v=20261217-6";
+import { renderDistricts } from "./districtsView.js?v=20261217-7";
 import { createStudio, studioAction, studioDefaults, studioInfo, studioMode, studioRounds, studioTimes, sanitizeStudio } from "./wordStudio.js?v=20261210-11";
-import { renderWordStudio } from "./wordStudioView.js?v=20261217-6";
+import { renderWordStudio } from "./wordStudioView.js?v=20261217-7";
 import { createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborInfo, harborMode, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261214-1";
 
 export const boardModeDefinitions = [

@@ -2979,3 +2979,146 @@ body:has(.impostor-round-header.is-timed) { overflow-x: clip; }
   50% { transform:translate(var(--dx),var(--dy)) scale(.9); opacity:1; }
   63%, 100% { transform:translate(calc(var(--dx) * 1.24),calc(var(--dy) * 1.24 + 8px)) scale(.35); opacity:0; }
 }
+
+/* These effects animate the portrait itself. Only the catalog preview repeats. */
+.avatar-result-layers {
+  position:absolute;
+  inset:0;
+  display:none;
+  pointer-events:none;
+  perspective:140px;
+}
+.avatar-result-layer {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  border-radius:inherit;
+  background:#243050;
+  box-shadow:inset 0 0 0 1px #89a7cb;
+  opacity:0;
+}
+.avatar-result-layers .avatar-result-layer > img { border-radius:inherit; }
+.avatar > .avatar-result-layers { border-radius:inherit; }
+.loseAvatarFold > .avatar > .avatar-result-layers { z-index:1; }
+.loseAvatarFold > .avatar > .avatar-result-layers > .fold-left { clip-path:inset(0 50% 0 0); }
+.loseAvatarFold > .avatar > .avatar-result-layers > .fold-right { clip-path:inset(0 0 0 50%); }
+.cosmetic-animation-preview:is(.winAvatarMedal,.winAvatarBloom,.winAvatarEcho,.loseAvatarMelt,.loseAvatarErase,.loseAvatarFold)::after,
+.result-player-win:is(.winAvatarMedal,.winAvatarBloom,.winAvatarEcho)::after,
+.result-player-lose:is(.loseAvatarMelt,.loseAvatarErase,.loseAvatarFold)::after {
+  content:none;
+}
+.catalog-animations-off .avatar-result-layers { display:none!important; }
+.cosmetic-animation-preview.winAvatarEcho { flex-direction:column; gap:5px; }
+.cosmetic-animation-preview.winAvatarEcho > .nick { position:relative; z-index:2; }
+
+@media (prefers-reduced-motion:no-preference) {
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarMedal > .avatar {
+    animation:portraitMedal 2.85s cubic-bezier(.36,.03,.24,1) var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarBloom > .avatar {
+    animation:portraitBloom 2.75s ease-in-out var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarBloom > .avatar > img {
+    animation:portraitBloomRadius 2.75s ease-in-out var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarEcho > .avatar > .avatar-result-layers,
+  :is(.cosmetic-animation-preview,.result-player-lose).loseAvatarFold > .avatar > .avatar-result-layers {
+    display:block;
+  }
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarEcho > .avatar > .avatar-result-layers {
+    z-index:-1;
+  }
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarEcho > .avatar {
+    isolation:isolate;
+    animation:portraitEchoCenter 2.7s ease-in-out var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-win).winAvatarEcho .avatar-result-layer {
+    animation:portraitEchoSide 2.7s ease-in-out var(--cosmetic-replays, 1);
+  }
+  .echo-left { --echo-x:-70%; --echo-angle:-17deg; --echo-light:#76e9ef; }
+  .echo-right { --echo-x:63%; --echo-angle:17deg; --echo-light:#dd9aff; }
+  :is(.cosmetic-animation-preview,.result-player-lose).loseAvatarMelt > .avatar {
+    transform-origin:50% 100%;
+    animation:portraitMelt 2.9s cubic-bezier(.45,.06,.36,1) var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-lose).loseAvatarErase > .avatar {
+    animation:portraitErase 2.85s steps(9,jump-none) var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-lose).loseAvatarFold > .avatar {
+    animation:portraitFoldShell 2.85s linear var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-lose).loseAvatarFold > .avatar > :is(img,.avatar-original-initial) {
+    animation:portraitFoldOriginal 2.85s linear var(--cosmetic-replays, 1);
+  }
+  :is(.cosmetic-animation-preview,.result-player-lose).loseAvatarFold .avatar-result-layer {
+    animation:portraitFoldHalf 2.85s ease-in-out var(--cosmetic-replays, 1);
+    backface-visibility:hidden;
+  }
+  .fold-left { --fold-angle:72deg; --fold-brightness:.72; }
+  .fold-right { --fold-angle:-85deg; --fold-brightness:.48; }
+  .catalog-animations-off :is(.winAvatarMedal,.winAvatarBloom,.winAvatarEcho,.loseAvatarMelt,.loseAvatarErase,.loseAvatarFold) * {
+    animation:none!important;
+  }
+}
+
+@keyframes portraitMedal {
+  0%, 12%, 100% { transform:none; filter:none; }
+  26% { transform:perspective(140px) translateY(-13%) rotateY(0) scale(1.13); }
+  34%, 70% { filter:sepia(1) saturate(2.2) brightness(1.25) drop-shadow(0 0 7px #f7bd4d); border-color:#ffe6a1; }
+  59% { transform:perspective(140px) translateY(-18%) rotateY(360deg) scale(1.18); }
+  76% { transform:perspective(140px) translateY(3%) rotateY(360deg) scale(.96); }
+  84% { transform:perspective(140px) rotateY(360deg) scale(1.04); }
+}
+@keyframes portraitBloom {
+  0%, 16%, 89%, 100% {
+    transform:none;
+    clip-path:polygon(50% -6%,83% 5%,105% 32%,105% 68%,83% 95%,50% 106%,17% 95%,-5% 68%,-5% 32%,17% 5%);
+  }
+  37%, 67% {
+    transform:translateY(-13%) rotate(-7deg) scale(1.43);
+    clip-path:polygon(50% 0%,64% 30%,100% 34%,74% 58%,82% 94%,50% 76%,18% 94%,26% 58%,0% 34%,36% 30%);
+    background:#eebd57;
+    color:#301b31;
+    filter:brightness(1.2) saturate(1.2);
+  }
+}
+@keyframes portraitBloomRadius {
+  0%, 16%, 89%, 100% { border-radius:50%; }
+  37%, 67% { border-radius:0; }
+}
+@keyframes portraitEchoCenter {
+  0%, 12%, 84%, 100% { transform:none; }
+  35%, 62% { transform:translateY(-12%) scale(1.12); }
+  74% { transform:scale(.94); }
+}
+@keyframes portraitEchoSide {
+  0%, 17%, 85%, 100% { opacity:0; transform:scale(.7); }
+  35%, 61% { opacity:1; transform:translate(var(--echo-x),-28%) rotate(var(--echo-angle)) scale(.78); filter:drop-shadow(0 0 4px var(--echo-light)); }
+  77% { opacity:.9; transform:scale(.87); }
+}
+@keyframes portraitMelt {
+  0%, 15%, 90%, 100% { transform:none; border-radius:50%; }
+  35% { transform:translateY(12%) skewX(-11deg) scale(.92,1.14); border-radius:45% 50% 38% 52%; }
+  55%, 62% { transform:translateY(20%) scale(1.32,.16); border-radius:53% 44% 56% 41%; }
+  78% { transform:translateY(7%) scale(.91,1.13); }
+}
+@keyframes portraitErase {
+  0%, 16%, 86%, 100% { clip-path:inset(0); }
+  46% { clip-path:inset(100% 0 0); }
+  47%, 55% { clip-path:inset(0 0 100%); }
+}
+@keyframes portraitFoldShell {
+  0%, 17%, 84%, 100% { opacity:1; }
+  18%, 83% { background:transparent; border-color:transparent; box-shadow:none; }
+}
+@keyframes portraitFoldOriginal {
+  0%, 17%, 84%, 100% { opacity:1; }
+  18%, 83% { opacity:0; }
+}
+@keyframes portraitFoldHalf {
+  0%, 17%, 84%, 100% { opacity:0; transform:none; }
+  18%, 83% { opacity:1; }
+  47%, 57% { opacity:1; transform:rotateY(var(--fold-angle)); filter:brightness(var(--fold-brightness)); }
+  76% { opacity:1; transform:rotateY(-7deg); }
+}

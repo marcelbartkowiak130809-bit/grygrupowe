@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261217-6";
+import { escapeHtml } from "./utils.js?v=20261217-7";
 
 export const squaresMode = "board-kwadraty";
 export const squaresInfo = {

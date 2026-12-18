@@ -1,6 +1,6 @@
 import { adventDay, adventDoors, adventStatus, adventDecorationById } from "./advent.js?v=20261206-1";
-import { cosmeticPreview } from "./cosmetics.js?v=20261217-6";
-import { equipmentById } from "./equipment.js?v=20261217-6";
+import { cosmeticPreview } from "./cosmetics.js?v=20261217-7";
+import { equipmentById } from "./equipment.js?v=20261217-7";
 
 const number = new Intl.NumberFormat("pl-PL");
 const gift = '<span class="advent-gift" aria-hidden="true"><i></i><b></b><em></em></span>';

@@ -1,109 +1,109 @@
-import { accountModal, authModal } from "./auth.js?v=20261217-6";
+import { accountModal, authModal } from "./auth.js?v=20261217-7";
 import { Audio } from "./audio.js?v=20261213-3";
 import { changelogEntries, latestChangelog } from "./changelog.js?v=20261214-2";
-import { arenaMode, arenaSoloMode, applyArena, createArena, arenaSettings, rememberArenaPictures } from "./arena.js?v=20261217-6";
-import { renderArenaSolo, closeArenaSolo, stopArenaClock } from "./arenaView.js?v=20261217-6";
+import { arenaMode, arenaSoloMode, applyArena, createArena, arenaSettings, rememberArenaPictures } from "./arena.js?v=20261217-7";
+import { renderArenaSolo, closeArenaSolo, stopArenaClock } from "./arenaView.js?v=20261217-7";
 import {claimSoloCompletion, claimSoloReward, completedSoloReward, gameplayLengthBonus} from './soloRewards.js?v=20261215-1';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js?v=20261213-3";
 import { decorateChristmasHeader, getSnowLevel, setSnowLevel, snowLevels, updateChristmas } from "./christmas.js?v=20261207-1";
 import { presenceActivity } from "./presenceActivity.js?v=20261202-5";
-import { minecraftHintPurchase } from './minecraftHints.js?v=20261217-6';
-import { renderLastBackpack } from './lastBackpack.js?v=20261217-6';
-import { renderAlexJourney } from './alexJourney.js?v=20261217-6';
+import { minecraftHintPurchase } from './minecraftHints.js?v=20261217-7';
+import { renderLastBackpack } from './lastBackpack.js?v=20261217-7';
+import { renderAlexJourney } from './alexJourney.js?v=20261217-7';
 import { gameMomentKey, roundAdvanceDeadline } from "./roomLifecycle.js";
-import { advanceMix, createMixGame, filterMixBallot, mixBallot, mixCategoryOptions, mixMinCategories, mixMode, mixRosterChanged, mixRoundRoom, settleMixRound, voteMix } from "./mixGames.js?v=20261217-6";
-import { createMixMiniGame, isMixMiniGame, mixMiniGames, renderMixMiniGame, submitMixMiniMove } from "./mixMiniGames.js?v=20261217-6";
+import { advanceMix, createMixGame, filterMixBallot, mixBallot, mixCategoryOptions, mixMinCategories, mixMode, mixRosterChanged, mixRoundRoom, settleMixRound, voteMix } from "./mixGames.js?v=20261217-7";
+import { createMixMiniGame, isMixMiniGame, mixMiniGames, renderMixMiniGame, submitMixMiniMove } from "./mixMiniGames.js?v=20261217-7";
 import { applyCityCountryAction, cityCategoryName, cityCountryDefaults, cityCountryMode, cityCountrySettings, cityCustomCategoryLimit, createCityCountryGame } from "./cityCountry.js?v=20261210-3";
 import { cityAiAnswerHint, cityAiCandidates } from "./cityCountryHints.js?v=20261210-6";
 
-import { GUESS_PEOPLE_MODE, reconcileGuessPeople } from "./guessPeople.js?v=20261217-6";
-import { cosmetics, equipCosmeticPatch } from "./cosmetics.js?v=20261217-6";
+import { GUESS_PEOPLE_MODE, reconcileGuessPeople } from "./guessPeople.js?v=20261217-7";
+import { cosmetics, equipCosmeticPatch } from "./cosmetics.js?v=20261217-7";
 import { adventDay, adventDoors, adventStatus, grantAdventDoor } from "./advent.js?v=20261206-1";
-import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=20261217-6";
-import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadOutgoingFriendRequests, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, publishFriendIdentity, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncFriendRoster, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261217-6";
-import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261217-6";
+import { claimAdventDatabase, getFirebaseIdToken } from "./firebase.js?v=20261217-7";
+import { alexRankStatus, alexRankMove, alexRankLeaders, acknowledgeRemoteImpostorRole, authenticateGuest, authenticateNick, upgradeGuestAuth, saveGuestUpgrade, buyPotionPack as buyPotionPackRemote, buyPotionPackDatabase, claimLuckySpin as claimLuckySpinRemote, claimLuckySpinDatabase, clearSession, getFirebaseSession, syncFigureRecords, hashRoomPassword, hasOnlineBackend, initFirebaseAuth, loadAccounts, loadFriendRequest, loadOutgoingFriendRequests, loadHonorCounts, loadSongSpotLeaderboard, saveSongSpotLeaderboard, loadLyricsSoloLeaderboard, loadModerationBans, loadModerationReports, loadInboxForNick, loadPopularitySoloLeaderboard, loadPublicProfiles, loadRemoteProfile, loadRemoteProfileState, loadRemoteRoom, loadSession, loadSiteStats, recordSoloSiteEvent, logoutAuth, mutateRemoteRoomGame, nickToEmail, publishFriendIdentity, recordSiteEvent, removeRemoteRoom, saveAccounts, saveLyricsSoloLeaderboard, savePopularitySoloLeaderboard, saveSession, sendInboxMessageToNick, saveModerationBan, setFriendRequest, setRemoteBirthDateForNick, serverNow, startPresence, startRoomPresence, submitHonor as submitHonorRemote, submitModerationReport, subscribeFriendRequests, subscribeOnlineCount, subscribeRemoteRooms, subscribeSiteStats, syncFriendRoster, syncPlayerProfile, syncRoomState, updateAuthPassword, updateFriendRequest, updateRemoteProfileFields, usePotionDatabase, voteWouldYouRather } from "./firebase.js?v=20261217-7";
+import { answerList, createNewRound, evaluateAnswer, nextProvePlayer, provePhaseEnd, proveSummaryMs, stopGameTimer } from "./game.js?v=20261217-7";
 import { gameCategory, libraryCategories, soloEntryId, supportsSoloPractice } from "./gameCategories.js?v=20261215-6";
-import { gamesList, getGameMode } from "./games.js?v=20261217-6";
-import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261217-6";
-import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261217-6";
-import { loadImpostorPairFeedback } from "./firebase.js?v=20261217-6";
+import { gamesList, getGameMode } from "./games.js?v=20261217-7";
+import { defaultCommercePreferences, gamePassById, gamePassState, hasGamePass, inGamePurchaseById, normalizeCommerceSettings } from "./gamePasses.js?v=20261217-7";
+import { createImpostorGame, ImpostorEngine, sanitizeImpostorSettings, stopImpostorTimer } from "./impostor.js?v=20261217-7";
+import { loadImpostorPairFeedback } from "./firebase.js?v=20261217-7";
 import { pairFeedbackReasons, summarizeImpostorPairFeedback } from "./impostorPairFeedback.js?v=20261121-14";
-import { createIdentityGame, IdentityEngine, stopIdentityTimer, updateIdentityVoiceControls } from "./identity.js?v=20261217-6";
-import { createIdentityVoiceChat } from "./identityVoiceChat.js?v=20261217-6";
-import { createOtherQuestionGame, OtherQuestionEngine, stopOtherQuestionTimer } from "./otherQuestion.js?v=20261217-6";
-import { currentWouldYouRather, renderWouldYouRather, setWouldYouRatherVote, stopWouldYouRather, wouldYouRatherPlayerKey } from "./wouldYouRather.js?v=20261217-6";
-import { createMostLikelyGame, MostLikelyEngine, stopMostLikelyTimer } from "./mostLikely.js?v=20261217-6";
-import { createFriendshipTestGame, FriendshipTestEngine, stopFriendshipTimer } from "./friendshipTest.js?v=20261217-6";
-import { createPoisonCandyGame, PoisonCandyEngine, sanitizePoisonCandySettings, stopPoisonCandyTimer } from "./poisonCandy.js?v=20261217-6";
-import { createBombGame, BombEngine, sanitizeBombSettings, stopBombTimer } from "./bomb.js?v=20261217-6";
-import { createClosestTruthGame, closestTruthRevealMs, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261217-6";
+import { createIdentityGame, IdentityEngine, stopIdentityTimer, updateIdentityVoiceControls } from "./identity.js?v=20261217-7";
+import { createIdentityVoiceChat } from "./identityVoiceChat.js?v=20261217-7";
+import { createOtherQuestionGame, OtherQuestionEngine, stopOtherQuestionTimer } from "./otherQuestion.js?v=20261217-7";
+import { currentWouldYouRather, renderWouldYouRather, setWouldYouRatherVote, stopWouldYouRather, wouldYouRatherPlayerKey } from "./wouldYouRather.js?v=20261217-7";
+import { createMostLikelyGame, MostLikelyEngine, stopMostLikelyTimer } from "./mostLikely.js?v=20261217-7";
+import { createFriendshipTestGame, FriendshipTestEngine, stopFriendshipTimer } from "./friendshipTest.js?v=20261217-7";
+import { createPoisonCandyGame, PoisonCandyEngine, sanitizePoisonCandySettings, stopPoisonCandyTimer } from "./poisonCandy.js?v=20261217-7";
+import { createBombGame, BombEngine, sanitizeBombSettings, stopBombTimer } from "./bomb.js?v=20261217-7";
+import { createClosestTruthGame, closestTruthRevealMs, ClosestTruthEngine, sanitizeClosestTruthSettings } from "./closestTruth.js?v=20261217-7";
 import { applyPriceGuessAction, createPriceGuessGame, priceGuessMode, priceGuessSeenItems, priceGuessSettings } from "./priceGuess.js?v=20261215-6";
-import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261217-6";
-import { animalGuessMode, animalGuessSoloMode, applyCountryGuessAction, countryGuessMode, countryGuessSettings, countryGuessSoloMode, createCountryGuessGame, isPhotoGuessMode, logoGuessMode, logoGuessSoloMode, rememberPhotoRounds } from "./countryGuess.js?v=20261217-6";
-import { closeCountryGuessSolo, renderCountryGuessSolo, stopCountryGuessTimer } from "./countryGuessView.js?v=20261217-6";
-import { createRankingGame, RankingEngine, sanitizeRankingSettings } from "./ranking.js?v=20261217-6";
-import { createFiveSecondsGame, FiveSecondsEngine, sanitizeFiveSecondsSettings, stopFiveSecondsTimer } from "./fiveSeconds.js?v=20261217-6";
-import { createClockGame, ClockEngine, sanitizeClockSettings, stopClockTimer } from "./clock.js?v=20261217-6";
-import { canStartPokemonAuction, createPokemonGame, PokemonEngine, repairPokemonAuctionClock, stopPokemonTimer, typeRaceRounds } from "./pokemon.js?v=20261217-6";
+import { stopPriceGuessTimer } from "./priceGuessView.js?v=20261217-7";
+import { animalGuessMode, animalGuessSoloMode, applyCountryGuessAction, countryGuessMode, countryGuessSettings, countryGuessSoloMode, createCountryGuessGame, isPhotoGuessMode, logoGuessMode, logoGuessSoloMode, rememberPhotoRounds } from "./countryGuess.js?v=20261217-7";
+import { closeCountryGuessSolo, renderCountryGuessSolo, stopCountryGuessTimer } from "./countryGuessView.js?v=20261217-7";
+import { createRankingGame, RankingEngine, sanitizeRankingSettings } from "./ranking.js?v=20261217-7";
+import { createFiveSecondsGame, FiveSecondsEngine, sanitizeFiveSecondsSettings, stopFiveSecondsTimer } from "./fiveSeconds.js?v=20261217-7";
+import { createClockGame, ClockEngine, sanitizeClockSettings, stopClockTimer } from "./clock.js?v=20261217-7";
+import { canStartPokemonAuction, createPokemonGame, PokemonEngine, repairPokemonAuctionClock, stopPokemonTimer, typeRaceRounds } from "./pokemon.js?v=20261217-7";
 import { auctionBattleAttack, auctionBattleDefaults, auctionBattlePhases, auctionBattlePrep, auctionBattleSurrender, sanitizeAuctionBattleRules } from "./pokemonAuctionBattle.js?v=20261123-10";
 import { auctionDuelAction } from "./pokemonAuctionDuel.js?v=20261123-10";
 import { auctionCommandContext, clearAuctionCommand, readAuctionCommand, saveAuctionCommand } from "./pokemonAuctionCommitments.js?v=20261122-1";
-import { createWavelengthGame, WavelengthEngine, stopWavelengthTimer } from "./wavelength.js?v=20261217-6";
+import { createWavelengthGame, WavelengthEngine, stopWavelengthTimer } from "./wavelength.js?v=20261217-7";
 import { applyChartForecastAction, chartForecastMode, chartForecastSeen, createChartForecastGame } from "./chartForecast.js?v=20261214-6";
-import { chartForecastSoloMode, renderChartForecastSolo, stopChartForecastTimer, stopChartForecastView } from "./chartForecastView.js?v=20261217-6";
-import { collectQuizQuestionUsage, createQuizGame, QuizEngine, quizCasualStageKey, renderQuizSelect, stopQuizTimer } from "./quiz.js?v=20261217-6";
-import { createMathematicsGame, MathematicsEngine, stopMathematicsTimer } from "./mathematics.js?v=20261217-6";
-import { createMarkerGame, MarkerEngine, stopMarkerTimer, renderMarkerGame, markerViewKey, ensureMarkerState } from "./marker.js?v=20261217-6";
+import { chartForecastSoloMode, renderChartForecastSolo, stopChartForecastTimer, stopChartForecastView } from "./chartForecastView.js?v=20261217-7";
+import { collectQuizQuestionUsage, createQuizGame, QuizEngine, quizCasualStageKey, renderQuizSelect, stopQuizTimer } from "./quiz.js?v=20261217-7";
+import { createMathematicsGame, MathematicsEngine, stopMathematicsTimer } from "./mathematics.js?v=20261217-7";
+import { createMarkerGame, MarkerEngine, stopMarkerTimer, renderMarkerGame, markerViewKey, ensureMarkerState } from "./marker.js?v=20261217-7";
 import { markerActionMatches } from './markerDrawing.js?v=20261117-10';
-import { createSequenceGame, SequenceEngine, markSequenceReady, timeoutSequenceCreation, stopSequenceTimer } from "./sequence.js?v=20261217-6";
-import { createFamilyGame, FamilyEngine, stopFamilyTimer } from "./family.js?v=20261217-6";
-import { createWordChainGame, WordChainEngine, stopWordChainTimer } from "./wordChain.js?v=20261217-6";
-import { createCharadesGame, CharadesEngine, stopCharadesTimer } from "./charades.js?v=20261217-6";
-import { createHangmanGame, HangmanEngine, stopHangmanTimer } from "./hangman.js?v=20261217-6";
-import { createNumberMysteryGame, NumberMysteryEngine, stopNumberMysteryTimer } from "./numberMystery.js?v=20261217-6";
-import { createUniqueAnswerGame, UniqueAnswerEngine, stopUniqueAnswerTimer, sanitizeUniqueAnswerSettings } from "./uniqueAnswer.js?v=20261217-6";
-import { createConnectGame, ConnectEngine, stopConnectTimer } from "./connect.js?v=20261217-6";
-import { createLiarGame, LiarEngine, sanitizeLiarSettings, stopLiarTimer } from "./liar.js?v=20261217-6";
-import { createFalseMessageGame, FalseMessageEngine, sanitizeFalseMessageSettings, stopFalseMessageTimer } from "./falseMessage.js?v=20261217-6";
-import { createSecretRuleGame, SecretRuleEngine, sanitizeSecretRuleSettings, secretRuleCategories, stopSecretRuleTimer } from "./secretRule.js?v=20261217-6";
-import { createMusicDuelGame, createMusicArenaGame, MusicDuelEngine, MusicArenaEngine, searchMusicTracks, stopMusicTimer } from "./music.js?v=20261217-6";
-import { createLyricsGame, LyricsEngine, LyricsSoloEngine, renderLyricsSolo, sanitizeLyricsSettings, stopLyricsSoloTimer, stopLyricsTimer } from "./lyrics.js?v=20261217-6";
-import { PopularityEngine, PopularitySoloEngine, createPopularityGame, popularityArtists, popularityTracks, renderPopularitySolo, sanitizePopularitySettings, stopPopularityTimer } from "./popularity.js?v=20261217-6";
-import { SongSpotEngine, SongSpotSoloEngine, createSongSpotGame, renderSongSpotGame, renderSongSpotSolo, sanitizeSongSpotSettings, stopSongSpotGameTimer, stopSongSpotTimer, stopSongSpotSharing, renderPlaylistTournament, stopPlaylistTournament, loadMusicMode, musicModeReady } from "./deferredMusicModes.js?v=20261217-6";
-import { applyMusicReflexAction, closeMusicReflexSolo, createMusicReflexGame, musicReflexMode, musicReflexSoloMode, rememberMusicReflexRounds, renderMusicReflexSolo, stopMusicReflexView } from "./deferredMusicModes.js?v=20261217-6";
+import { createSequenceGame, SequenceEngine, markSequenceReady, timeoutSequenceCreation, stopSequenceTimer } from "./sequence.js?v=20261217-7";
+import { createFamilyGame, FamilyEngine, stopFamilyTimer } from "./family.js?v=20261217-7";
+import { createWordChainGame, WordChainEngine, stopWordChainTimer } from "./wordChain.js?v=20261217-7";
+import { createCharadesGame, CharadesEngine, stopCharadesTimer } from "./charades.js?v=20261217-7";
+import { createHangmanGame, HangmanEngine, stopHangmanTimer } from "./hangman.js?v=20261217-7";
+import { createNumberMysteryGame, NumberMysteryEngine, stopNumberMysteryTimer } from "./numberMystery.js?v=20261217-7";
+import { createUniqueAnswerGame, UniqueAnswerEngine, stopUniqueAnswerTimer, sanitizeUniqueAnswerSettings } from "./uniqueAnswer.js?v=20261217-7";
+import { createConnectGame, ConnectEngine, stopConnectTimer } from "./connect.js?v=20261217-7";
+import { createLiarGame, LiarEngine, sanitizeLiarSettings, stopLiarTimer } from "./liar.js?v=20261217-7";
+import { createFalseMessageGame, FalseMessageEngine, sanitizeFalseMessageSettings, stopFalseMessageTimer } from "./falseMessage.js?v=20261217-7";
+import { createSecretRuleGame, SecretRuleEngine, sanitizeSecretRuleSettings, secretRuleCategories, stopSecretRuleTimer } from "./secretRule.js?v=20261217-7";
+import { createMusicDuelGame, createMusicArenaGame, MusicDuelEngine, MusicArenaEngine, searchMusicTracks, stopMusicTimer } from "./music.js?v=20261217-7";
+import { createLyricsGame, LyricsEngine, LyricsSoloEngine, renderLyricsSolo, sanitizeLyricsSettings, stopLyricsSoloTimer, stopLyricsTimer } from "./lyrics.js?v=20261217-7";
+import { PopularityEngine, PopularitySoloEngine, createPopularityGame, popularityArtists, popularityTracks, renderPopularitySolo, sanitizePopularitySettings, stopPopularityTimer } from "./popularity.js?v=20261217-7";
+import { SongSpotEngine, SongSpotSoloEngine, createSongSpotGame, renderSongSpotGame, renderSongSpotSolo, sanitizeSongSpotSettings, stopSongSpotGameTimer, stopSongSpotTimer, stopSongSpotSharing, renderPlaylistTournament, stopPlaylistTournament, loadMusicMode, musicModeReady } from "./deferredMusicModes.js?v=20261217-7";
+import { applyMusicReflexAction, closeMusicReflexSolo, createMusicReflexGame, musicReflexMode, musicReflexSoloMode, rememberMusicReflexRounds, renderMusicReflexSolo, stopMusicReflexView } from "./deferredMusicModes.js?v=20261217-7";
 
 import { bindMobileHeader } from "./mobileHeader.js?v=20261012-7";
 let stopMobileHeader = () => {};
 let stopTopbarDock = () => {};
 let stopOnlineCountTooltip = () => {};
 let renderedTopBar = "";
-import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261217-6";
+import { BoardEngine, createBoardGame, memoryMomentKey, renderBoardGame, renderBoardLobbySettings, sanitizeBoardSettings, stopBoardGameTimer } from "./boardGames.js?v=20261217-7";
 import { harborMode } from "./harborMystery.js?v=20261214-1";
 import { letterTableMode, prepareLetterDictionary } from "./letterTable.js?v=20261123-21";
-import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261217-6";
-import { createRoomModal, renderLobby } from "./lobby.js?v=20261217-6";
-import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261217-6";
+import { createMinecraftGame, MinecraftEngine, sanitizeMinecraftSettings, stopMinecraftTimer } from "./minecraft.js?v=20261217-7";
+import { createRoomModal, renderLobby } from "./lobby.js?v=20261217-7";
+import { renderCollectionModes, renderPlatform, updatePlatformActivity } from "./platform.js?v=20261217-7";
 import {frontsLaunchState} from './fronts/launch.mjs?v=2';
 import {frontsTeaserHtml,watchFrontsLaunch} from './fronts/launchView.mjs?v=2';
-import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261217-6";
+import { activatePublicAds, adSenseBlock, deactivatePublicAds, renderPublicPage } from "./publicPages.js?v=20261217-7";
 import { categorySeoMetadata, homeSeoMetadata, publicSeoMetadata } from "./seoMetadata.js?v=20261127-1";
 import { Router } from "./router.js?v=20261215-6";
-import { playerMini, renderRoom, renderSoloPracticeSettings } from "./room.js?v=20261217-6";
-import { renderShop, stopShopTimer } from "./shop.js?v=20261217-6";
-import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261217-6";
-import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261217-6";
+import { playerMini, renderRoom, renderSoloPracticeSettings } from "./room.js?v=20261217-7";
+import { renderShop, stopShopTimer } from "./shop.js?v=20261217-7";
+import { $, avatarHtml, escapeHtml, icon, normalizeNick, randomGuestNick, uid } from "./utils.js?v=20261217-7";
+import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, noteQuestEvent, progressionModal, questNotificationKey } from "./progression.js?v=20261217-7";
 import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261210-9";
-import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261217-6";
+import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261217-7";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261217-6";
-import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261217-6";
-import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261217-6";
-import { potionPackById } from "./potionPacks.js?v=20261217-6";
-import { honorModal } from "./honor.js?v=20261217-6";
-import { clearQuickReactions, QUICK_REACTIONS, renderQuickReactions } from "./quickReactions.js?v=20261217-6";
-import { HOST_ANNOUNCEMENTS, renderHostAnnouncements } from "./quickAnnouncements.js?v=20261217-6";
-import { createHappyHourBanner, happyHourMultiplier } from "./happyHour.js?v=20261217-6";
+import { scheduleBot } from "./botController.js?v=20261217-7";
+import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261217-7";
+import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261217-7";
+import { potionPackById } from "./potionPacks.js?v=20261217-7";
+import { honorModal } from "./honor.js?v=20261217-7";
+import { clearQuickReactions, QUICK_REACTIONS, renderQuickReactions } from "./quickReactions.js?v=20261217-7";
+import { HOST_ANNOUNCEMENTS, renderHostAnnouncements } from "./quickAnnouncements.js?v=20261217-7";
+import { createHappyHourBanner, happyHourMultiplier } from "./happyHour.js?v=20261217-7";
 
 const root = $("#app");
 let deferredPwaInstallPrompt = null;
@@ -768,7 +768,7 @@ function updateAdventProfile(uid, remote) {
 }
 
 async function showAdvent() {
-  const { openAdventCalendar } = await import("./adventView.js?v=20261217-6");
+  const { openAdventCalendar } = await import("./adventView.js?v=20261217-7");
   openAdventCalendar({
     getProfile:profile,
     now:serverNow,
@@ -4588,7 +4588,7 @@ function renderNow(options = {}) {
   }
   if (harborSolo) {
     if(preserveHarbor) return finish();
-    return finish(import("./harborView.js?v=20261217-6").then(({renderHarbor})=>{
+    return finish(import("./harborView.js?v=20261217-7").then(({renderHarbor})=>{
       if(view.isConnected) renderHarbor(view,{},actions);
     }).catch(error=>{ if(view.isConnected) renderGameError(view,null,error); }));
   }
@@ -4687,7 +4687,7 @@ function renderNow(options = {}) {
       settleAllResults(room); trackFinishedGame(room); recordCurrentUserGameHistory(room); scheduleRoomBot(room); lastRenderedScreenSignature=currentScreenSignature();
       const customPhaseFeedback=["impostor","quiz","udowodnij"].includes(mode.id);
       const finalOutcome=customPhaseFeedback ? "" : finalGameOutcome(room); if (!customPhaseFeedback && !activeAuctionLots && !popularityRoom && !cityCountry) markGamePhaseTransition(view,room); window.__gameFinalAudio=finalOutcome; window.__lastFinalEffect=false;
-      const rendered=harborShared?import("./harborView.js?v=20261217-6").then(({renderHarbor})=>{
+      const rendered=harborShared?import("./harborView.js?v=20261217-7").then(({renderHarbor})=>{
         if(view.isConnected&&activeRoom()?.roomId===room.roomId) renderHarbor(view,{room:activeRoom(),accounts:state.accounts,currentUser:state.currentUser},actions);
       }).catch(error=>{if(view.isConnected) renderGameError(view,room,error);}):mode.render(view,{room,accounts:state.accounts,currentUser:state.currentUser,mode},actions);
       if(finalOutcome&&!window.__lastFinalEffect) Effects.play(finalOutcome,`${room.roomId}:final:${room.game.phase||""}:${room.game.round||0}:${room.game.finishedAt||""}`);

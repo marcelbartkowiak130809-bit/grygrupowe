@@ -1,6 +1,6 @@
-import { levelBadgeHtml } from "./progression.js?v=20261217-6";
+import { levelBadgeHtml } from "./progression.js?v=20261217-7";
 import { adventAvatarDecoration } from "./advent.js?v=20261201-1";
-import { escapeHtml, nickScatterHtml, pixelPortraitHtml, playerFxMarkup } from "./cosmeticEffects.js?v=20261217-6";
+import { escapeHtml, nickScatterHtml, pixelPortraitHtml, playerFxMarkup, resultPortraitLayers } from "./cosmeticEffects.js?v=20261217-7";
 
 export { escapeHtml };
 
@@ -16,8 +16,8 @@ export function avatarHtml(profile = {}, className = "", options = {}) {
   const initial = escapeHtml(Array.from(profile.nick || "?")[0].toUpperCase());
   const content = profile.avatarImage
     ? `<img src="${escapeHtml(profile.avatarImage)}" alt="" loading="lazy" decoding="async">`
-    : options.pixelBreak ? `<span class="avatar-original-initial">${initial}</span>` : initial;
-  return `<div class="${classes}">${content}${options.pixelBreak ? pixelPortraitHtml(profile, initial) : ""}${adventAvatarDecoration(profile.selectedAvatarFrame)}</div>`;
+    : options.pixelBreak || options.resultEffect === "loseAvatarFold" ? `<span class="avatar-original-initial">${initial}</span>` : initial;
+  return `<div class="${classes}">${content}${options.pixelBreak ? pixelPortraitHtml(profile, initial) : ""}${resultPortraitLayers(profile, initial, options.resultEffect)}${adventAvatarDecoration(profile.selectedAvatarFrame)}</div>`;
 }
 
 function playerFxHtml(profile = {}, effectType = null) {
@@ -35,7 +35,7 @@ export function playerMiniHtml(profile = {}, className = "", options = {}) {
   const lose = !options.effectType || options.effectType === "lose" ? profile.selectedLoseAnimation : "";
   const nick = profile.nick || "Gracz";
   const nickText = lose === "loseLetters" ? nickScatterHtml(nick) : escapeHtml(nick);
-  return `<div class="mini-player ${safeCosmeticClass(win)} ${safeCosmeticClass(lose)} ${safeCosmeticClassList(className)}">${playerFxHtml(profile, options.effectType)}${avatarHtml(profile, "", { ...options, pixelBreak: lose === "losePixelBreak" })}<span class="nick ${safeCosmeticClass(profile.selectedNickEffect) || "defaultNick"}">${nickText}</span>${levelBadgeHtml(profile)}</div>`;
+  return `<div class="mini-player ${safeCosmeticClass(win)} ${safeCosmeticClass(lose)} ${safeCosmeticClassList(className)}">${playerFxHtml(profile, options.effectType)}${avatarHtml(profile, "", { ...options, pixelBreak: lose === "losePixelBreak", resultEffect: options.effectType === "win" ? win : lose })}<span class="nick ${safeCosmeticClass(profile.selectedNickEffect) || "defaultNick"}">${nickText}</span>${levelBadgeHtml(profile)}</div>`;
 }
 
 export function resultPlayerMiniHtml(profile = {}, outcome = "lose", className = "") {

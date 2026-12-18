@@ -1,7 +1,7 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
-import { serverNow } from "./firebase.js?v=20261217-6";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
+import { serverNow } from "./firebase.js?v=20261217-7";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { allowsTerritoryFlags, animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, logoGuessMode, rememberPhotoRounds, territoryFlagCodes } from "./countryGuess.js?v=20261217-6";
+import { allowsTerritoryFlags, animalGuessMode, animalHintOptions, applyCountryGuessAction, countryFlagLevels, countryGuessMode, countryGuessRanking, countryGuessRounds, countryGuessSettings, countryGuessTimes, createCountryGuessGame, currentCountry, logoGuessMode, rememberPhotoRounds, territoryFlagCodes } from "./countryGuess.js?v=20261217-7";
 
 let timer;
 let soloGame;

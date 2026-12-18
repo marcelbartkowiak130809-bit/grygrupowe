@@ -1,6 +1,6 @@
 import { wouldYouRatherCategories, wouldYouRatherQuestions } from "../content/co-wolisz/questions.js?v=20260602-11";
-import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261217-6";
-import { getLocalWouldYouRatherAnswers, getWouldYouRatherAnswer, loadWouldYouRatherHistory, subscribeWouldYouRatherVotes } from "./firebase.js?v=20261217-6";
+import { escapeHtml, playerMiniHtml } from "./utils.js?v=20261217-7";
+import { getLocalWouldYouRatherAnswers, getWouldYouRatherAnswer, loadWouldYouRatherHistory, subscribeWouldYouRatherVotes } from "./firebase.js?v=20261217-7";
 
 let state={category:"Losowe"};
 let unsubscribe=()=>{};

@@ -1,4 +1,4 @@
-import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
+import { $, boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
 import { Effects } from "./effects.js?v=20261213-3";
 import { extraTruthQuestions } from "./closestTruthQuestions.js?v=20261214-5";
 

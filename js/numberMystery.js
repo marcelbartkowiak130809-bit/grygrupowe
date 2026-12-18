@@ -1,5 +1,5 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
-import { hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-6";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-7";
+import { hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-7";
 
 export const numberMysteryDefaults = {
   communicationMode: "hybrid",

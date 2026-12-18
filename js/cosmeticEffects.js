@@ -27,6 +27,22 @@ export function pixelPortraitHtml(profile, initial) {
   return `<span class="avatar-pixel-portrait${image ? "" : " has-initial"}" style="--portrait:${escapeHtml(paint)}" aria-hidden="true">${portraitTiles.map(tile => `${tile}${image ? "" : `<span>${initial}</span>`}</i>`).join("")}</span>`;
 }
 
+const layeredPortraits = {
+  winAvatarEcho:["echo-left", "echo-right"],
+  loseAvatarFold:["fold-left", "fold-right"],
+};
+
+export function resultPortraitLayers(profile, initial, effect) {
+  const layers = Object.hasOwn(layeredPortraits, effect) ? layeredPortraits[effect] : null;
+  if (!layers) return "";
+  const portrait = profile.avatarImage
+    ? `<img src="${escapeHtml(profile.avatarImage)}" alt="" loading="lazy" decoding="async">`
+    : `<span>${initial}</span>`;
+  return `<span class="avatar-result-layers" aria-hidden="true">${layers.map(layer =>
+    `<span class="avatar-result-layer ${layer}">${portrait}</span>`
+  ).join("")}</span>`;
+}
+
 export function nickScatterHtml(nick) {
   const letters = Array.from(nick);
   const fragments = letters.map((letter, index) => {

@@ -1,4 +1,4 @@
-import { avatarHtml, escapeHtml, icon } from "./utils.js?v=20261217-6";
+import { avatarHtml, escapeHtml, icon } from "./utils.js?v=20261217-7";
 
 const incomingRequests = account => account?.friendRequests?.incoming || {};
 const outgoingRequests = account => account?.friendRequests?.outgoing || {};

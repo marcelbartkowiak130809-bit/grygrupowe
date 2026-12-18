@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261217-6";
+import { escapeHtml } from "./utils.js?v=20261217-7";
 
 export const HOST_ANNOUNCEMENTS = [
   { id:"startingSoon", text:"📢 Gra startuje za chwilę" },

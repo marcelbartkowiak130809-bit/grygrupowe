@@ -1,5 +1,5 @@
 import { adventAvatarDecoration, adventDecorations } from "./advent.js?v=20261201-1";
-import { escapeHtml as escapeAttr, nickScatterHtml, pixelPortraitHtml, playerFxMarkup } from "./cosmeticEffects.js?v=20261217-6";
+import { escapeHtml as escapeAttr, nickScatterHtml, pixelPortraitHtml, playerFxMarkup, resultPortraitLayers } from "./cosmeticEffects.js?v=20261217-7";
 
 const item = (id, type, name, price, rarity, description, options = {}) => ({ id, type, name, price, rarity, description, ...options });
 export const rarityLabels = { common:"Common", rare:"Rare", epic:"Epic", legendary:"Legendary", mythic:"Mythic" };
@@ -206,6 +206,10 @@ export const cosmetics = [
   item("winAscend","win","Wygrana: ascend",6800,"mythic","Profilowe unosi sie jak legenda."),
   item("winDemonKing","win","Wygrana: demon king",7200,"mythic","Rogi, tron i czerwony smiech zwyciezcy."),
 
+  item("winAvatarMedal","win","Wygrana: złoty medal",3200,"epic","Profilowe staje się złotym medalem i obraca się w 3D, łapiąc refleks światła."),
+  item("winAvatarBloom","win","Wygrana: gwiazda wieczoru",4500,"legendary","Profilowe rozrasta się w świecącą gwiazdę, nadal z twoim zdjęciem w środku."),
+  item("winAvatarEcho","win","Wygrana: potrójne wejście",5900,"mythic","Dwie kopie profilowego wysuwają się po bokach, obracają w przeciwnych kierunkach i wskakują na miejsce."),
+
   item("loseFall","lose","Przegrana: przewrotka",1200,"common","Profilowe traci rownowage i przewraca sie po porazce."),
   item("loseBonk","lose","Przegrana: bonk",1400,"common","Młotek spada z góry, wali w avatar i spłaszcza go na chwilę."),
   item("loseDust","lose","Przegrana: kurz",1600,"rare","Profilowe znika w chmurce kurzu."),
@@ -221,6 +225,10 @@ export const cosmetics = [
   item("loseDemonLaugh","lose","Przegrana: demoniczny smiech",5900,"mythic","Czerwony cien smieje sie za profilem."),
   item("loseBlackHole","lose","Przegrana: czarna dziura",6500,"mythic","Profilowe i nick sa wciagane do rosnacej czarnej dziury."),
   item("loseCrownDrop","lose","Przegrana: spadajaca korona",6900,"mythic","Korona zsuwa sie z profilowego i spada obok przegranego."),
+
+  item("loseAvatarMelt","lose","Przegrana: roztopione profilowe",3300,"epic","Zdjęcie osuwa się w dół, rozpływa w kałużę i z powrotem nabiera kształtu."),
+  item("loseAvatarErase","lose","Przegrana: wymazanie",4400,"legendary","Linia wymazuje zdjęcie pas po pasie, a po chwili odsłania je od dołu."),
+  item("loseAvatarFold","lose","Przegrana: złożone na pół",5300,"legendary","Profilowe składa się wzdłuż zagięcia jak kartka, po czym rozprostowuje się sprężystym ruchem."),
 
   item("premiumPrismBomb","bomb","Prism core",12500,"mythic","Premium bomba z pryzmatycznym rdzeniem i wielokolorowym wybuchem.",{premiumShop:true}),
   item("premiumChronoClock","clock","Chrono pulse",12500,"mythic","Premium zegar z pulsującym pierścieniem czasu.",{premiumShop:true}),
@@ -356,13 +364,13 @@ export function cosmeticPreview(item, profile = {}, options = {}) {
     const initial = escapeAttr(Array.from(nick)[0].toUpperCase());
     const pixelBreak = item.id === "losePixelBreak";
     const avatar = profile.avatarImage ? `<img src="${escapeAttr(profile.avatarImage)}" alt="" loading="lazy">`
-      : pixelBreak ? `<span class="avatar-original-initial">${initial}</span>` : initial;
+      : pixelBreak || item.id === "loseAvatarFold" ? `<span class="avatar-original-initial">${initial}</span>` : initial;
     const effect = playerFxMarkup(item.id);
     return `<div class="cosmetic-preview ${options.compact ? "compact-preview" : ""} preview-${item.type} ${stateClass}">
       <span class="preview-glow"></span>
       <div class="mini-player cosmetic-animation-preview ${item.id}">
         ${!effect ? "" : `<span class="cosmetic-fx-group cosmetic-fx-${item.type} ${item.id}" aria-hidden="true">${effect}</span>`}
-        <div class="preview-avatar avatar defaultFrame noAura ${item.type === "idle" ? item.id : ""}">${avatar}${pixelBreak ? pixelPortraitHtml(profile, initial) : ""}</div>
+        <div class="preview-avatar avatar defaultFrame noAura ${item.type === "idle" ? item.id : ""}">${avatar}${pixelBreak ? pixelPortraitHtml(profile, initial) : ""}${resultPortraitLayers(profile, initial, item.id)}</div>
         <span class="nick defaultNick">${item.id === "loseLetters" ? nickScatterHtml(nick) : escapeAttr(nick)}</span>
       </div>
       ${options.hideType ? "" : `<small class="preview-type">${kind}</small>`}
