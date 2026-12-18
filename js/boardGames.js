@@ -1,40 +1,41 @@
+import { cosmeticSelection } from "./cosmetics.js?v=20261217-6";
 import { Audio } from "./audio.js?v=20261213-3";
 import { Effects } from "./effects.js?v=20261213-3";
-import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261210-9";
-import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261210-9";
-import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261213-1";
-import { serverNow } from "./firebase.js?v=20261213-11";
+import { guessPeopleBotAction } from "./guessPeopleBot.js?v=20261217-6";
+import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, createGuessPeopleGame, reconcileGuessPeople, guessPeopleAction, renderGuessPeopleGame } from "./guessPeople.js?v=20261217-6";
+import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
+import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-6";
+import { serverNow } from "./firebase.js?v=20261217-6";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
-import { renderChessGame } from "./chessView.js?v=20261213-11";
+import { renderChessGame } from "./chessView.js?v=20261217-6";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
-import { renderLetterTable } from "./letterTableView.js?v=20261213-11";
+import { renderLetterTable } from "./letterTableView.js?v=20261217-6";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261210-9";
+import { createSquaresGame, renderSquaresBoard, squaresAction, squaresDefaults, squaresInfo, squaresMode, squaresSizes } from "./squares.js?v=20261217-6";
 
-import { createDotsGame, dotsAction, dotsDefaults, dotsInfo, dotsMode, dotsSizes, renderDotsBoard } from "./dots.js?v=20261210-9";
+import { createDotsGame, dotsAction, dotsDefaults, dotsInfo, dotsMode, dotsSizes, renderDotsBoard } from "./dots.js?v=20261217-6";
 
-import { createTicTacToe, renderTicTacToe, ticTacToeAction, ticTacToeDefaults, ticTacToeInfo, ticTacToeMode, ticTacToeSizes } from "./ticTacToe.js?v=20261210-9";
+import { createTicTacToe, renderTicTacToe, ticTacToeAction, ticTacToeDefaults, ticTacToeInfo, ticTacToeMode, ticTacToeSizes } from "./ticTacToe.js?v=20261217-6";
 
-import { bindCaps, capsAction, capsDefaults, capsInfo, capsMode, capsTracks, createCapsGame, renderCaps } from "./caps.js?v=20261210-9";
+import { bindCaps, capsAction, capsDefaults, capsInfo, capsMode, capsTracks, createCapsGame, renderCaps } from "./caps.js?v=20261217-6";
 
-import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261210-9";
+import { bindCupToss, createCupToss, cupLayouts, cupTossAction, cupTossDefaults, cupTossInfo, cupTossMode, cupTossRounds, renderCupToss } from "./cupToss.js?v=20261217-6";
 
-import { createNoYesGame, noYesAction, noYesDefaults, noYesInfo, noYesMode, noYesRounds, noYesTimes, reconcileNoYes, renderNoYes } from "./noYes.js?v=20261210-9";
+import { createNoYesGame, noYesAction, noYesDefaults, noYesInfo, noYesMode, noYesRounds, noYesTimes, reconcileNoYes, renderNoYes } from "./noYes.js?v=20261217-6";
 
-import { bindStoryCopy, createFoldedStory, foldedStoryAction, foldedStoryDefaults, foldedStoryInfo, foldedStoryMode, foldedStoryThemes, renderFoldedStory } from "./foldedStory.js?v=20261210-9";
+import { bindStoryCopy, createFoldedStory, foldedStoryAction, foldedStoryDefaults, foldedStoryInfo, foldedStoryMode, foldedStoryThemes, renderFoldedStory } from "./foldedStory.js?v=20261217-6";
 
-import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261210-9";
+import { createMissingDesk, missingDeskAction, missingDeskDefaults, missingDeskInfo, missingDeskMode, renderMissingDesk } from "./missingDesk.js?v=20261217-6";
 
-import { bindSnakesGame, createSnakesGame, renderSnakesGame, snakesAction, snakesBoards, snakesDefaults, snakesInfo, snakesMode } from "./snakesLadders.js?v=20261210-9";
+import { bindSnakesGame, createSnakesGame, renderSnakesGame, snakesAction, snakesBoards, snakesDefaults, snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-6";
 import { bluffAction, bluffConversationOptions, bluffDefaults, bluffInfo, bluffMode, createBluffGame, sanitizeBluffSettings } from "./objectBluff.js?v=20261209-4";
-import { renderObjectBluff } from "./objectBluffView.js?v=20261213-3";
+import { renderObjectBluff } from "./objectBluffView.js?v=20261217-6";
 import { createFlashSketch, flashSketchAction, flashSketchDefaults, flashSketchInfo, flashSketchMode, sanitizeSketchSettings, sketchCounts, sketchStyles, sketchTimes } from "./flashSketch.js?v=20261209-5";
-import { renderFlashSketch } from "./flashSketchView.js?v=20261213-3";
+import { renderFlashSketch } from "./flashSketchView.js?v=20261217-6";
 import { createDistricts, districtsAction, districtsDefaults, districtsInfo, districtsMode, districtsRounds, districtsTimes, sanitizeDistricts } from "./districts.js?v=20261213-7";
-import { renderDistricts } from "./districtsView.js?v=20261213-7";
+import { renderDistricts } from "./districtsView.js?v=20261217-6";
 import { createStudio, studioAction, studioDefaults, studioInfo, studioMode, studioRounds, studioTimes, sanitizeStudio } from "./wordStudio.js?v=20261210-11";
-import { renderWordStudio } from "./wordStudioView.js?v=20261213-3";
+import { renderWordStudio } from "./wordStudioView.js?v=20261217-6";
 import { createHarbor, depthOptions, guidanceOptions, harborAction, harborDefaults, harborInfo, harborMode, sanitizeHarbor, storyOptions } from "./harborMystery.js?v=20261214-1";
 
 export const boardModeDefinitions = [
@@ -923,7 +924,7 @@ function playBoardAudioTransitions(game,room,currentUser){
 }
 
 function renderLudo(game,accounts,currentUser){
-  const boardSkin=accounts?.[currentUser]?.selectedBoardLudoSkin==="neonLudoBoard"?"neonLudoBoard":"defaultLudoBoard";
+  const boardSkin=cosmeticSelection(accounts?.[currentUser], "board-ludo");
   const tokenAt=position=>game.players.flatMap(uid=>(game.pieces?.[uid]||[]).map((piece,index)=>ludoAbsolute(game,uid,piece)===position?{uid,index}:null)).filter(Boolean);
   return `<section class="board-stage board-ludo-stage"><div class="board-stage-title"><div><p class="eyebrow">CHIŃCZYK</p><h1>Wyrzuć wszystkie pionki</h1></div>${boardTimer(game)}</div><div class="ludo-board board-ludo-skin-${boardSkin}"><div class="ludo-track">${Array.from({length:40},(_,index)=>`<div class="ludo-cell ludo-cell-${index%4}"><small>${index+1}</small>${tokenAt(index).map(token=>{const canMove=token.uid===currentUser&&game.currentUid===currentUser&&game.roll!=null&&ludoLegalMoves(game,token.uid).includes(token.index);return canMove?`<button class="ludo-token ludo-token-button token-${game.players.indexOf(token.uid)}" title="Przesuń pionek" data-board-action="ludo-move" data-board-payload="${token.index}">${indexOfToken(game,token.uid,token.index)}</button>`:`<span class="ludo-token token-${game.players.indexOf(token.uid)}">${indexOfToken(game,token.uid,token.index)}</span>`;}).join("")}</div>`).join("")}</div><div class="ludo-home-grid">${game.players.map((uid,playerIndex)=>`<article class="ludo-home home-${playerIndex}"><div>${playerMiniHtml(accounts[uid])}</div><div class="ludo-home-pieces">${(game.pieces?.[uid]||[]).map((position,index)=>`<button class="ludo-home-token ${position<0?"at-home":""} ${uid===currentUser&&game.currentUid===uid&&game.roll!=null&&ludoLegalMoves(game,uid).includes(index)?"can-move":""}" data-board-action="ludo-move" data-board-payload="${index}" ${uid!==currentUser||game.currentUid!==currentUser||game.roll==null||!ludoLegalMoves(game,uid).includes(index)?"disabled":""}>${position<0?"●":position>=40?"✓":position}</button>`).join("")}</div></article>`).join("")}</div></div><div class="board-turn-banner"><b>${game.phase==="result"?"Koniec gry":game.currentUid===currentUser?"TWÓJ RUCH":"RUCH: "+safeName(accounts,game.currentUid)}</b>${game.roll!=null?`<span class="dice-result">Wyrzucono <strong>${game.roll}</strong></span>`:""}${game.currentUid===currentUser&&game.roll==null?boardButton("ludo-roll","","🎲 Rzuć kostką"):""}</div></section>`;
 }
@@ -1010,7 +1011,7 @@ function renderConnect(game,accounts,currentUser){
 
 function renderMemory(game,accounts,currentUser){
   const isMine=game.currentUid===currentUser;
-  const boardSkin=accounts?.[currentUser]?.selectedBoardMemorySkin==="holoMemoryBoard"?"holoMemoryBoard":"defaultMemoryBoard";
+  const boardSkin=cosmeticSelection(accounts?.[currentUser], "board-memory");
   const cards=arrayOrEmpty(game.cards),flipped=arrayOrEmpty(game.flipped);
   return `<section class="board-stage board-memory-stage"><div class="board-stage-title"><div><p class="eyebrow">MEMORY · ${game.pairs} PAR</p><h1>Znajdź pary</h1><p class="muted">Zapamiętaj odkryte karty. Trafiona para daje punkt i dodatkową kolejkę.</p></div>${boardTimer(game)}</div>
     <div class="memory-board board-memory-skin-${boardSkin}">${cards.map((card, index) => {

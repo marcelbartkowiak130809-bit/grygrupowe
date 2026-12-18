@@ -1,11 +1,11 @@
 import { Audio } from "./audio.js?v=20261213-3";
-import { serverNow } from "./firebase.js?v=20261213-11";
+import { serverNow } from "./firebase.js?v=20261217-6";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
 import {
   applyMusicReflexAction, createMusicReflexGame, musicReflexMaxPoints, musicReflexMode, musicReflexRegions, musicReflexRevealMs,
   musicReflexRounds, musicReflexSettings, musicReflexTimes, reflexRound, reflexTrack, rememberMusicReflexRounds,
-} from "./musicReflex.js?v=20261217-4";
+} from "./musicReflex.js?v=20261217-6";
 
 export { applyMusicReflexAction, createMusicReflexGame, rememberMusicReflexRounds };
 

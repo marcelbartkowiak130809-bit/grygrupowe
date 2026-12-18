@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261210-9";
+import { escapeHtml } from "./utils.js?v=20261217-6";
 
 export const mixMiniGames = {
   "mix-reflex": { name:"Refleks", symbol:"⚡", description:"Poczekaj na zielony sygnał. Liczą się trafienia i czas z trzech prób." },

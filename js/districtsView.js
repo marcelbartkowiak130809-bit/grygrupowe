@@ -1,5 +1,5 @@
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
-import { escapeHtml } from "./utils.js?v=20261210-9";
+import { escapeHtml } from "./utils.js?v=20261217-6";
 import { districtParkArt, districtTileArt } from "./districtsBoardArt.js?v=20261213-6";
 import { districtProjects, districtsBid, districtsBoardTiles, districtsGroups, districtsInfo, districtsLots, districtsRent, districtsSale, districtsUpgradeCost, districtsWorth, ownsDistrict } from "./districts.js?v=20261213-7";
 

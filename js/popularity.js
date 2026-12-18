@@ -1,7 +1,7 @@
-import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
-import { inGamePurchaseById } from "./gamePasses.js?v=20261213-1";
+import { avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
+import { inGamePurchaseById } from "./gamePasses.js?v=20261217-6";
 import { Audio } from "./audio.js?v=20261213-3";
-import { musicCatalogForRegion, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261215-4";
+import { musicCatalogForRegion, musicPreviewCatalog, musicRegionLabel, musicRegionOptions, musicRegionPicker } from "./music.js?v=20261217-6";
 import { popularityViewSnapshots, popularityViewAuditMeta } from "./popularityViewSnapshots.js?v=20260903-audit4";
 import { SPOTIFY_MONTHLY_LISTENERS_AUDIT_DATE, spotifyMonthlyListenerSnapshots } from "./spotifyListenerSnapshots.js?v=20260904-1";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";

@@ -1,4 +1,4 @@
-import { escapeHtml, icon } from "./utils.js?v=20261210-9";
+import { escapeHtml, icon } from "./utils.js?v=20261217-6";
 
 export const HONOR_TYPES = [
   { id:"nicePlayer", label:"Miły gracz", emoji:"👍" },

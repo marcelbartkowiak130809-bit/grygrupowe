@@ -1,11 +1,11 @@
-import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261215-4";
-import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261215-4';
+import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261217-6";
+import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261217-6';
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
 import { Audio } from "./audio.js?v=20261213-3";
 import { bindSongSpotSharing } from './songSpotShare.js?v=20261013-1';
 let disposeSongSpotSharing = () => {};
 export function stopSongSpotSharing() { disposeSongSpotSharing(); disposeSongSpotSharing = () => {}; }
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
 import { songSpotEras, songSpotGenres, normalizeSongSpotFilters, songSpotRanked, filterSongSpotTracks, songSpotArtistOptions, songSpotTrackMetadata, artistIdentity } from './songSpotFilters.js?v=20261117-10';
 import { songSpotLevels, songSpotTier, songSpotRoundTier, songSpotTrackLinks } from './songSpotLibrary.js?v=20261117-10';
 

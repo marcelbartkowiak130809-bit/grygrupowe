@@ -1,6 +1,6 @@
-import { escapeHtml } from './utils.js?v=20261210-9';
+import { escapeHtml } from './utils.js?v=20261217-6';
 import { Audio } from './audio.js?v=20261213-3';
-import { tournamentMusicCatalog, tournamentCatalogForRegion } from './tournamentMusic.js?v=20261215-4';
+import { tournamentMusicCatalog, tournamentCatalogForRegion } from './tournamentMusic.js?v=20261217-6';
 import { songSpotTrackLinks } from './songSpotLibrary.js?v=20261117-10';
 import { PlaylistTournamentEngine as engine, tournamentMatchKey, tournamentPair, tournamentDuration } from './playlistTournamentEngine.js?v=20261117-10';
 import { bindTournamentSharing, formatTournamentDuration } from './tournamentShare.js?v=20261117-10';

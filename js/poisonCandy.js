@@ -1,7 +1,7 @@
-import { $, avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261210-9";
+import { $, avatarHtml, escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-6";
 import { Effects } from "./effects.js?v=20261213-3";
 import { Audio } from "./audio.js?v=20261213-3";
-import { hasGamePass } from "./gamePasses.js?v=20261213-1";
+import { hasGamePass } from "./gamePasses.js?v=20261217-6";
 
 let timerId;
 const shuffle = items => [...items].sort(() => Math.random() - .5);

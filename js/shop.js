@@ -1,7 +1,7 @@
-import { cosmeticPreview, cosmetics, getShopRotation, rarityLabels, sortCosmeticsByRarity } from "./cosmetics.js?v=20261201-1";
-import { gamePassShopHtml, hasGamePass } from "./gamePasses.js?v=20261213-1";
-import { potionPackShopHtml } from "./potionPacks.js?v=20261210-9";
-import { $, formatClock, icon } from "./utils.js?v=20261210-9";
+import { cosmeticPreview, cosmeticCatalog, cosmeticSelection, getShopRotation, ownsCosmetic, rarityLabels, sortCosmeticsByRarity } from "./cosmetics.js?v=20261217-6";
+import { gamePassShopHtml, hasGamePass } from "./gamePasses.js?v=20261217-6";
+import { potionPackShopHtml } from "./potionPacks.js?v=20261217-6";
+import { $, formatClock, icon } from "./utils.js?v=20261217-6";
 
 let shopTimer;
 export function stopShopTimer() { clearInterval(shopTimer); shopTimer = null; }
@@ -14,21 +14,7 @@ const shopTabs = [
 ];
 const activeShopTabs = new WeakMap();
 
-const equipped = (profile, id) => [
-  profile.selectedNickEffect,
-  profile.selectedAvatarFrame,
-  profile.selectedAura,
-  profile.selectedCandySkin,
-  profile.selectedBombSkin,
-  profile.selectedClockSkin,
-  profile.selectedMarkerSkin,
-  profile.selectedSequenceSkin,
-  profile.selectedBoardLudoSkin,
-  profile.selectedBoardMemorySkin,
-  profile.selectedIdleAnimation,
-  profile.selectedWinAnimation,
-  profile.selectedLoseAnimation,
-].includes(id);
+const equipped = (profile, item) => cosmeticSelection(profile, item.type) === item.id;
 
 const groups = [
   { type:"nick", title:"Nicki" },
@@ -46,26 +32,6 @@ const groups = [
   { type:"board-memory", title:"Memory" },
 ];
 
-const defaultCosmetics = {
-  marker:{ id:"defaultMarker", type:"marker", name:"Czarny marker", rarity:"common", description:"Domyślny marker do trybu MARKER.", defaultOnly:true },
-  sequence:{ id:"defaultSequence", type:"sequence", name:"Klasyczne pola", rarity:"common", description:"Domyślne pola sekwencji.", defaultOnly:true },
-  "board-ludo":{ id:"defaultLudoBoard", type:"board-ludo", name:"Klasyczny stół", rarity:"common", description:"Domyślna oprawa planszy do Chińczyka.", defaultOnly:true },
-  "board-memory":{ id:"defaultMemoryBoard", type:"board-memory", name:"Klasyczne karty", rarity:"common", description:"Domyślne karty do Memory.", defaultOnly:true },
-  idle:{ id:"defaultIdle", type:"idle", name:"Zwykłe idle", rarity:"common", description:"Bez dodatkowej animacji idle.", defaultOnly:true },
-  win:{ id:"defaultWin", type:"win", name:"Zwykła wygrana", rarity:"common", description:"Bez dodatkowej animacji wygranej.", defaultOnly:true },
-  lose:{ id:"defaultLose", type:"lose", name:"Zwykła przegrana", rarity:"common", description:"Bez dodatkowej animacji przegranej.", defaultOnly:true },
-};
-
-const defaultSelections = {
-  marker:{ key:"selectedMarkerSkin", value:"defaultMarker" },
-  sequence:{ key:"selectedSequenceSkin", value:"defaultSequence" },
-  "board-ludo":{ key:"selectedBoardLudoSkin", value:"defaultLudoBoard" },
-  "board-memory":{ key:"selectedBoardMemorySkin", value:"defaultMemoryBoard" },
-  idle:{ key:"selectedIdleAnimation", value:"" },
-  win:{ key:"selectedWinAnimation", value:"" },
-  lose:{ key:"selectedLoseAnimation", value:"" },
-};
-
 const rail = (id, content, count, side = "owned") => `<div class="cosmetic-carousel ${count > 7 ? "has-carousel-arrows" : "no-carousel-arrows"} ${side === "catalog" ? "catalog-carousel" : "owned-carousel"}">
   <button class="carousel-arrow" data-scroll-cosmetics="${id}" data-dir="-1" aria-label="Przewin w lewo">‹</button>
   <div class="cosmetic-list cosmetic-rail" id="${id}">${content}</div>
@@ -73,14 +39,11 @@ const rail = (id, content, count, side = "owned") => `<div class="cosmetic-carou
 </div>`;
 
 function cosmeticCard(item, profile, { catalog = false } = {}) {
-  const owned = item.defaultOnly || Boolean(profile.ownedCosmetics?.[item.id]);
-  const defaultSelection = defaultSelections[item.type];
-  const active = item.defaultOnly
-    ? Boolean(defaultSelection && (profile[defaultSelection.key] || defaultSelection.value) === defaultSelection.value)
-    : equipped(profile, item.id);
-  const disabled = catalog ? !owned : false;
-  const action = item.defaultOnly ? `data-equip="${item.id}"` : owned ? `data-equip="${item.id}"` : "";
-  const label = active ? "ZALOZONE" : owned ? catalog ? "POSIADANY" : rarityLabels[item.rarity] : rarityLabels[item.rarity];
+  const owned = ownsCosmetic(profile, item);
+  const active = equipped(profile, item);
+  const disabled = catalog && !owned;
+  const action = owned ? `data-equip="${item.id}"` : "";
+  const label = active ? "ZAŁOŻONY" : owned ? catalog ? "POSIADANY" : rarityLabels[item.rarity] : rarityLabels[item.rarity];
   return `<button ${action} class="owned-cosmetic-card ${catalog ? "catalog-card" : ""} rarity-${item.rarity} ${owned ? "owned-catalog-card" : "locked-catalog-card"} ${active ? "equipped-cosmetic" : ""}" ${disabled ? "disabled" : ""}>
     ${cosmeticPreview(item, profile, { compact:true })}
     <span class="owned-cosmetic-copy"><b>${item.name}</b><small>${label}</small></span>
@@ -88,9 +51,7 @@ function cosmeticCard(item, profile, { catalog = false } = {}) {
 }
 
 function groupSection(group, items, profile, idPrefix, options = {}) {
-  const defaultItem = defaultCosmetics[group.type];
-  const source = defaultItem ? [defaultItem, ...items] : items;
-  const filtered = source.filter((item, index, all) => item.type === group.type && all.findIndex(candidate => candidate.id === item.id) === index);
+  const filtered = items.filter(item => item.type === group.type);
   const sorted = sortCosmeticsByRarity(filtered, { rareFirst:idPrefix !== "owned" });
   const content = sorted.map(item => cosmeticCard(item, profile, options)).join("");
   return `<div class="wardrobe-category">
@@ -101,12 +62,15 @@ function groupSection(group, items, profile, idPrefix, options = {}) {
 
 export function renderShop(root, { profile }, actions) {
   stopShopTimer();
+  const previousRails = new Map([...root.querySelectorAll(".cosmetic-rail")].map(rail => [rail.id, rail.scrollLeft]));
+  const focusedCosmetic = root.contains(document.activeElement) ? document.activeElement?.dataset.equip : null;
+  const focusedRail = focusedCosmetic ? document.activeElement.closest(".cosmetic-rail")?.id : null;
   const premiumRotation = hasGamePass(profile, "premium-rotation");
   const rotation = getShopRotation(undefined, { premium:premiumRotation });
   const animationsOn = catalogAnimationsEnabled();
-  const ownedItems = sortCosmeticsByRarity(cosmetics.filter(item => profile.ownedCosmetics?.[item.id]), { rareFirst:true });
+  const ownedItems = sortCosmeticsByRarity(cosmeticCatalog.filter(item => ownsCosmetic(profile, item)), { rareFirst:true });
   const wardrobeHtml = groups.map(group => groupSection(group, ownedItems, profile, "owned")).join("");
-  const catalogHtml = groups.map(group => groupSection(group, cosmetics, profile, "catalog", { catalog:true })).join("");
+  const catalogHtml = groups.map(group => groupSection(group, cosmeticCatalog, profile, "catalog", { catalog:true })).join("");
   const activeTab = activeShopTabs.get(root) || shopTabs[0].id;
 
   root.innerHTML = `<main class="page shop-page enter">
@@ -116,7 +80,7 @@ export function renderShop(root, { profile }, actions) {
     </section>
     ${profile.nickOnly ? '<section class="warning">Grasz tylko po nicku. Coiny sesyjne i sklep sa wyszarzone. Zaloguj sie na nick + haslo, zeby zapisywac i wydawac.</section>' : ""}
     <section class="shop-grid ${profile.nickOnly ? "disabled-shop" : ""}">${rotation.items.map(item => {
-      const owned = profile.ownedCosmetics?.[item.id], active = equipped(profile, item.id);
+      const owned = ownsCosmetic(profile, item), active = equipped(profile, item);
       return `<article class="shop-item rarity-${item.rarity}">
         <div class="shop-item-head"><span class="rarity">${rarityLabels[item.rarity]}</span>${icon("sparkles", 22)}</div>
         ${cosmeticPreview(item, profile)}
@@ -125,7 +89,7 @@ export function renderShop(root, { profile }, actions) {
       </article>`;
     }).join("")}</section>
     ${premiumRotation ? `<section class="premium-rotation-panel"><div class="section-heading"><div><p class="eyebrow">✦ PREMIUM ROTACJA</p><h2>Dodatkowe przedmioty</h2></div><span class="badge">3</span></div><p class="muted">Dzięki gamepassowi Premium rotacja masz trzy kolejne, ekskluzywne przedmioty co 15 minut.</p><div class="shop-grid premium-shop-grid">${rotation.premiumItems.map(item => {
-      const owned = profile.ownedCosmetics?.[item.id], active = equipped(profile, item.id);
+      const owned = ownsCosmetic(profile, item), active = equipped(profile, item);
       return `<article class="shop-item premium-shop-item rarity-${item.rarity}">
         <div class="shop-item-head"><span class="rarity">PREMIUM · ${rarityLabels[item.rarity]}</span>${icon("sparkles", 22)}</div>
         ${cosmeticPreview(item, profile)}
@@ -146,11 +110,18 @@ export function renderShop(root, { profile }, actions) {
       </section>
     </div>
     <div class="shop-tab-panel" role="tabpanel" id="shop-panel-catalog" aria-labelledby="shop-tab-catalog" ${activeTab === "catalog" ? "" : "hidden"}>
-      <section class="panel owned-cosmetics-panel cosmetic-catalog ${animationsOn ? "" : "catalog-animations-off"}" id="cosmetic-catalog"><div class="section-heading"><div><p class="eyebrow">KATALOG</p><h2>Wszystkie kosmetyki</h2></div><div class="catalog-tools"><button class="catalog-animation-toggle ${animationsOn ? "is-on" : ""}" id="catalog-animation-toggle" type="button" aria-pressed="${animationsOn}"><span></span><b>${animationsOn ? "Animacje wlaczone" : "Animacje wylaczone"}</b></button><span class="badge">${cosmetics.length}</span></div></div><p class="muted">Najrzadsze sa po prawej stronie karuzeli. Posiadany kosmetyk mozesz zalozyc z katalogu.</p>
+      <section class="panel owned-cosmetics-panel cosmetic-catalog ${animationsOn ? "" : "catalog-animations-off"}" id="cosmetic-catalog"><div class="section-heading"><div><p class="eyebrow">KATALOG</p><h2>Wszystkie kosmetyki</h2></div><div class="catalog-tools"><button class="catalog-animation-toggle ${animationsOn ? "is-on" : ""}" id="catalog-animation-toggle" type="button" aria-pressed="${animationsOn}"><span></span><b>${animationsOn ? "Animacje włączone" : "Animacje wyłączone"}</b></button><span class="badge">${cosmeticCatalog.length}</span></div></div><p class="muted">Najrzadsze sa po prawej stronie karuzeli. Posiadany kosmetyk mozesz zalozyc z katalogu.</p>
         <div class="wardrobe-sections">${catalogHtml}</div>
       </section>
     </div>
   </main>`;
+
+  for (const rail of root.querySelectorAll(".cosmetic-rail")) {
+    if (previousRails.has(rail.id)) rail.scrollTo({ left:previousRails.get(rail.id), behavior:"instant" });
+    if (rail.id === focusedRail) {
+      [...rail.querySelectorAll("[data-equip]")].find(button => button.dataset.equip === focusedCosmetic)?.focus({ preventScroll:true });
+    }
+  }
 
   const updateTimer = () => $("#shop-timer") && ($("#shop-timer").textContent = formatClock(Math.ceil((rotation.endsAt - Date.now()) / 1000)));
   updateTimer();
@@ -185,7 +156,7 @@ export function renderShop(root, { profile }, actions) {
     event.currentTarget.classList.toggle("is-on", enabled);
     event.currentTarget.setAttribute("aria-pressed", String(enabled));
     const label = event.currentTarget.querySelector("b");
-    if (label) label.textContent = enabled ? "Animacje wlaczone" : "Animacje wylaczone";
+    if (label) label.textContent = enabled ? "Animacje włączone" : "Animacje wyłączone";
   });
   root.querySelectorAll("[data-scroll-cosmetics]").forEach(button => button.addEventListener("click", () => {
     const target = $(`#${button.dataset.scrollCosmetics}`, root);

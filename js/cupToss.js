@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261210-9";
+import { escapeHtml } from "./utils.js?v=20261217-6";
 
 export const cupTossMode = "board-kubki";
 export const cupTossInfo = {

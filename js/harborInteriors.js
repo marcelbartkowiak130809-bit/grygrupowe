@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261210-9";
+import { escapeHtml } from "./utils.js?v=20261217-6";
 import { harborFurnitureArt, harborRoomArt } from "./harborScenes.js?v=20261214-11";
 
 const fixtures={
