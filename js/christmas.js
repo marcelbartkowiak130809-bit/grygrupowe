@@ -68,7 +68,7 @@ export function decorateChristmasHeader(header, enabled = Boolean(document.body.
 
 export function updateChristmas(screen, now) {
   const playing = ["game", "solo", "three-fronts"].includes(screen);
-  const enabled = monthInPoland.format(now) === "12" && screen !== "shop" && !screen.startsWith("public:");
+  const enabled = monthInPoland.format(now) === "12" && !screen.startsWith("public:");
   decorateChristmasHeader(document.querySelector(".topbar"), enabled);
   if (!enabled) {
     layer?.remove();

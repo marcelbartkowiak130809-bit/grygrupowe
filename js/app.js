@@ -6,7 +6,7 @@ import { renderArenaSolo, closeArenaSolo, stopArenaClock } from "./arenaView.js?
 import {claimSoloCompletion, claimSoloReward, completedSoloReward, gameplayLengthBonus} from './soloRewards.js?v=20261215-1';
 import {newSoloRun, soloGameEvent} from './soloSiteStats.js?v=20261119-10';
 import { Effects } from "./effects.js?v=20261213-3";
-import { decorateChristmasHeader, getSnowLevel, setSnowLevel, snowLevels, updateChristmas } from "./christmas.js?v=20261207-1";
+import { decorateChristmasHeader, getSnowLevel, setSnowLevel, snowLevels, updateChristmas } from "./christmas.js?v=20261217-11";
 import { presenceActivity } from "./presenceActivity.js?v=20261202-5";
 import { minecraftHintPurchase } from './minecraftHints.js?v=20261217-10';
 import { renderLastBackpack } from './lastBackpack.js?v=20261217-10';
