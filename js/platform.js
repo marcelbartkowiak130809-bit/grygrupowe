@@ -312,7 +312,21 @@ function gameCardArtwork(mode, showArtwork, context) {
   if (mode.art === "city-country") return `<div class="cover-city-map" aria-hidden="true"></div>
     <div class="cover-city" aria-hidden="true"><i class="cover-city-pin"></i><i class="cover-city-letter">M</i><i class="cover-city-pin"></i></div>`;
   if (mode.art === "kitchen-chase") return '<div class="kitchen-cover" aria-hidden="true"><i></i><i></i><i></i><b>🪳</b></div>';
-  if (mode.art === "logo-guess") return '<div class="logo-library-cover" aria-hidden="true"><i>✦</i><i>?</i><i>◆</i></div>';
+  if (mode.art === "image-arena") return `<div class="arena-library-cover" aria-hidden="true">
+    <i class="arena-cover-floor"></i>
+    <div class="arena-cover-photo arena-cover-left"><img src="/assets/animal-guess/a042.webp" alt="" loading="lazy" decoding="async"><b>✓</b></div>
+    <div class="arena-cover-photo arena-cover-right"><img src="/assets/country-flags/jp.svg" alt="" loading="lazy" decoding="async"><b>?</b></div>
+    <div class="arena-cover-clock">⏱<i></i></div>
+  </div>`;
+  if (mode.art === "logo-guess") return `<div class="logo-library-cover" aria-hidden="true">
+    <i class="logo-cover-trail"></i>
+    <div class="logo-cover-tile logo-cover-left"><img src="/assets/logo-guess/l015.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="logo-cover-tile logo-cover-right"><img src="/assets/logo-guess/l031.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="logo-cover-flip">
+      <div class="logo-cover-tile logo-cover-hidden">?</div>
+      <div class="logo-cover-tile logo-cover-answer"><img src="/assets/logo-guess/l023.webp" alt="" loading="lazy" decoding="async"><b>✓</b></div>
+    </div>
+  </div>`;
   return libraryCover(mode, context) || `<span class="cover-symbol" aria-hidden="true">${visualSymbol(mode)}</span>`;
 }
 

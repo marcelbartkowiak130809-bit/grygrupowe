@@ -8269,21 +8269,48 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
 
 
 /* source: countryGuess.css */
+.game-visual-logo-guess,.game-visual-image-arena { container-type:size; user-select:none; }
+.logo-library-cover,.arena-library-cover { position:absolute; inset:0; pointer-events:none; }
 .game-visual-logo-guess {
-  background: radial-gradient(ellipse at 50% 70%, #335686, transparent 70%), linear-gradient(145deg,#353060,#18365d);
+  background:radial-gradient(ellipse at 50% 70%,#1d6f70,transparent 70%),linear-gradient(125deg,#142447,#172e4b 52%,#202458);
 }
-.logo-library-cover { display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:100%; }
-.logo-library-cover i {
-  display:grid;place-items:center;width:clamp(42px,14%,64px);aspect-ratio:1;border:1px solid #c0d8ff80;
-  border-radius:15px;background:#1f3158;color:#def5ff;box-shadow:0 6px 12px #11223d80;
-  font-size:clamp(25px,3vw,36px);font-style:normal;transform:rotate(-9deg);
+.logo-cover-trail {
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 32px,#92ffdb21 33px 34px,transparent 35px 62px),
+    linear-gradient(transparent 48%,#8fead044 49% 50%,transparent 51%);
+  mask-image:radial-gradient(ellipse 75% 65%,#000,transparent);
 }
-.logo-library-cover i:nth-child(2) { background:#e9f4ff;color:#324889;transform:translateY(-8px); }
-.logo-library-cover i:nth-child(3) { transform:rotate(9deg); }
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .game-card:hover .logo-library-cover i:nth-child(2) { animation:logo-cover-focus .55s ease-out both; }
+.logo-cover-tile,.logo-cover-flip {
+  position:absolute; top:50%; left:50%;
+  width:min(73px,24cqw,63cqh); aspect-ratio:1;
+  translate:-50% -50%;
 }
-@keyframes logo-cover-focus { 50% { transform:translateY(-13px) scale(1.15); } }
+.logo-cover-tile {
+  display:grid;place-items:center; box-sizing:border-box; border:1px solid #fff9;
+  border-radius:20%; background:linear-gradient(145deg,#fff,#d5e5f8);
+  box-shadow:0 4px #8397b3,0 11px 20px #0006;
+}
+.logo-cover-tile img { width:64%;height:64%;object-fit:contain; }
+.logo-cover-left { translate:-146% -46%; rotate:-13deg; background:linear-gradient(145deg,#ffdfb2,#ffb888); }
+.logo-cover-right { translate:46% -48%;rotate:13deg;background:linear-gradient(145deg,#ffd9ef,#f4a1bf); }
+.logo-cover-flip { perspective:360px;transform-style:preserve-3d; z-index:1; }
+.logo-cover-flip .logo-cover-tile { width:100%;backface-visibility:hidden; }
+.logo-cover-hidden { color:#103d36;font-size:min(47px,38cqh,16cqw);font-weight:950;background:linear-gradient(145deg,#cffff1,#73d7bd); }
+.logo-cover-answer { transform:rotateY(180deg);background:#effff5; }
+.logo-cover-answer b {
+  position:absolute;right:-10%;bottom:-10%;display:grid;place-items:center;width:34%;aspect-ratio:1;
+  border:1px solid #aaffcd;border-radius:50%;color:#0a372f;background:#8df2a5;font-size:min(16px,13cqh);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .game-card:is(.is-cover-playing,:has(:focus-visible)) .logo-cover-flip { animation:logo-cover-reveal 1.65s cubic-bezier(.26,.65,.3,1) both; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .game-card:hover .logo-cover-flip { animation:logo-cover-reveal 1.65s cubic-bezier(.26,.65,.3,1) both; }
+}
+@keyframes logo-cover-reveal {
+  0%,8%,100% { transform:none; }
+  36%,77% { transform:translateY(-8%) rotateY(180deg) scale(1.09); }
+}
 .logo-guess-game .country-stage img { max-width:192px;max-height:192px;filter:none; }
 .logo-guess-game .country-summary img { background:#f5f8fc;border-radius:6px;padding:4px;filter:none; }
 .game-visual-country-guess {
@@ -8419,8 +8446,61 @@ button.lt-rack-slot[aria-pressed="true"] .lt-tile { outline:2px solid #bbffd7; o
 
 
 /* source: arena.css */
-.game-visual-image-arena { background:radial-gradient(ellipse at 50% 70%,#7662c7,#241c51 55%,#11192e); }
-.game-visual-image-arena .cover-symbol { filter:drop-shadow(0 10px 20px #0008); }
+.game-visual-image-arena {
+  background:radial-gradient(ellipse at 25% 35%,#9a4f82ae,transparent 62%),radial-gradient(ellipse at 83% 30%,#3179a6ac,transparent 62%),#1e1939;
+}
+.arena-cover-floor {
+  position:absolute;inset:30% -12% -25%;
+  background:repeating-linear-gradient(90deg,#d6efff33 0 1px,transparent 1px 35px),
+    repeating-linear-gradient(#d6efff33 0 1px,transparent 1px 17px);
+  transform:perspective(100px) rotateX(38deg);
+  mask-image:linear-gradient(transparent,#000);
+}
+.arena-cover-photo {
+  position:absolute;top:50%;left:50%;display:grid;box-sizing:border-box;
+  width:min(104px,31cqw,74cqh);aspect-ratio:1.13;
+  padding:min(5px,4cqh);border:1px solid #fef7ffbd;border-radius:12%;
+  background:#e9d8fa;box-shadow:0 5px #7f649d,0 12px 20px #0006;
+}
+.arena-cover-photo img { width:100%;height:100%;min-height:0;object-fit:cover;border-radius:8%; }
+.arena-cover-left { translate:-115% -50%;rotate:-11deg; }
+.arena-cover-right { translate:15% -50%;rotate:11deg;background:#d1f6ff;box-shadow:0 5px #5384a1,0 12px 20px #0006; }
+.arena-cover-photo b {
+  position:absolute;right:-9%;bottom:-7%;display:grid;place-items:center;width:32%;aspect-ratio:1;opacity:0;
+  border:1px solid #e4ffe5;border-radius:50%;background:#a9ffb6;color:#184230;
+  font-size:min(22px,17cqh);
+}
+.arena-cover-right b { background:#e2e8ff;color:#333d64; }
+.arena-cover-clock {
+  position:absolute;top:50%;left:50%;translate:-50% -83%;display:grid;place-items:center;
+  width:min(46px,15cqw,37cqh);aspect-ratio:1;border:1px solid #fff4ad;border-radius:50%;
+  font-size:min(26px,21cqh);background:linear-gradient(150deg,#fff1ad,#eeb65d);
+  box-shadow:0 0 18px #f4bc5788,0 6px 12px #160e308a;
+}
+.arena-cover-clock i {
+  position:absolute;top:111%;left:0;width:100%;height:3px;border-radius:3px;
+  background:#fce381;box-shadow:0 0 8px #f5bc57;transform-origin:left;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .game-card:is(.is-cover-playing,:has(:focus-visible)) .arena-library-cover { --arena-answer:arena-cover-answer; --arena-score:arena-cover-score; --arena-timer:arena-cover-timer; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .game-card:hover .arena-library-cover { --arena-answer:arena-cover-answer; --arena-score:arena-cover-score; --arena-timer:arena-cover-timer; }
+}
+.arena-cover-left { animation:1.4s ease both;animation-name:var(--arena-answer,none); }
+.arena-cover-photo b { animation:1.4s ease both;animation-name:var(--arena-score,none); }
+.arena-cover-clock i { animation:1.4s ease both;animation-name:var(--arena-timer,none); }
+@keyframes arena-cover-answer {
+  0%,28%,100% { transform:none; }
+  49%,82% { transform:translateY(-9%) scale(1.09);box-shadow:0 5px #40816f,0 0 24px #a5ffbead; }
+}
+@keyframes arena-cover-score {
+  0%,28%,100% { opacity:0;scale:.7; }
+  50%,82% { opacity:1;scale:1; }
+}
+@keyframes arena-cover-timer {
+  35%,75% { transform:scaleX(.32);background:#ff986e; }
+}
 .arena-page { max-width:1100px; }
 .arena-studio {
   --arena-panel:#111a31;--arena-copy:#f3f5ff;--arena-muted:#c6cce3;--arena-line:#515282;
