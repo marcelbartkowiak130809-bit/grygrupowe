@@ -2,3 +2,13 @@
 /firebase-functions/node_modules/
 /workers/fronts/.wrangler/
 /.wrangler/
+
+# Local instructions, launchers and debug output
+/AGENTS.md
+/INSTRUKCJE_DLA_CODEX.txt
+/JAK_URUCHOMIC.txt
+/JAK_ODPALIC.txt
+/URUCHOM_GRE.bat
+/*-debug.log*
+/Thumbs.db
+/.DS_Store

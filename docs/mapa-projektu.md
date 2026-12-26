@@ -22,7 +22,7 @@ Strona startuje z [index.html](../index.html), który ładuje moduły JavaScript
 
 ## Szybki podgląd i testy
 
-Z katalogu głównego uruchom `python scripts/serveLocal.py`. Przykładowe adresy to `http://127.0.0.1:49322/minecraft-journey` i `http://127.0.0.1:49322/playlista-cup`. Opcja `--port 8768` pozwala wybrać inny port, jeśli ten jest zajęty. Serwer obsługuje lokalnie bezpośrednie wejście na podstronę i zwraca 404 dla brakującego pliku. [JAK_URUCHOMIC.txt](../JAK_URUCHOMIC.txt) zawiera instrukcje istniejącego uruchamiania i konfiguracji gier online.
+Z katalogu głównego uruchom `python scripts/serveLocal.py`. Przykładowe adresy to `http://127.0.0.1:49322/minecraft-journey` i `http://127.0.0.1:49322/playlista-cup`. Opcja `--port 8768` pozwala wybrać inny port, jeśli ten jest zajęty. Serwer obsługuje lokalnie bezpośrednie wejście na podstronę i zwraca 404 dla brakującego pliku.
 
 | Zmiana | Test z katalogu głównego |
 | --- | --- |
