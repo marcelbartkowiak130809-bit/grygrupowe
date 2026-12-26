@@ -1,4 +1,4 @@
-import { escapeHtml } from './utils.js?v=20261217-10';
+import { escapeHtml } from './utils.js?v=20261217-16';
 import { ALEX_COOLDOWN, alexClock, alexTimeBoards, chapterClockKey } from './alexSpeedrunState.js?v=20261118-20';
 
 const controllers = new WeakMap();

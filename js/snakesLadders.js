@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261217-10";
+import { escapeHtml } from "./utils.js?v=20261217-16";
 
 export const snakesMode = "board-weze-drabiny";
 export const snakesDefaults = { snakesBoard:"garden", turnTime:30 };

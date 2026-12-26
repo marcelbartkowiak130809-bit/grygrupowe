@@ -1,6 +1,6 @@
 import { newBoardCovers } from "./newBoardCovers.js?v=20261213-9";
-import { escapeHtml } from "./utils.js?v=20261217-10";
-import { journeyPerson } from "./alexJourney.js?v=20261217-10";
+import { escapeHtml } from "./utils.js?v=20261217-16";
+import { journeyPerson } from "./alexJourney.js?v=20261217-16";
 
 // Backdrop, motion, base color, highlight, and the three pieces of artwork.
 const scenes = {

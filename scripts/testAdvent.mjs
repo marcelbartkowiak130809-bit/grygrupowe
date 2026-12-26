@@ -5,10 +5,10 @@ import { cosmetics, getShopRotation } from "../js/cosmetics.js";
 import { grantProgression } from "../js/progression.js";
 import { equipmentById } from "../js/equipment.js";
 
-test("the 24 doors follow Warsaw dates and earlier doors can be opened up to Christmas Eve", () => {
+test("the 24 doors follow Warsaw dates and stay available through December 30", () => {
   assert.equal(adventDay(adventStart - 1), 0);
   assert.equal(adventDay(Date.parse("2026-11-30T23:00:00Z")), 1);
-  assert.equal(adventDay(adventEnd - 1), 24);
+  assert.equal(adventDay(adventEnd - 1), 30);
   assert.equal(adventDay(adventEnd), 0);
   assert.equal(adventStatus(adventDoors[0], {}, adventEnd - 1).ready, false);
   assert.equal(adventStatus(adventDoors[1], {}, adventStart).locked, true);
@@ -67,7 +67,7 @@ test("the day-one cosmetic and final bundle can only be credited once", () => {
   assert.equal(grantAdventDoor(adventDoors[0], hat, adventStart + 10, grantProgression), null);
   const profile = { money:50, xp:25, potionInventory:{ "coins-iii":2 },
     gameHistory:Array.from({ length:8 }, (_, id) => ({ id:`game-${id}`, mode:"quiz", playedAt:adventStart })) };
-  assert.equal(grantAdventDoor(adventDoors[23], profile, adventEnd - 86_400_001, grantProgression), null);
+  assert.equal(grantAdventDoor(adventDoors[23], profile, Date.parse("2026-12-23T23:59:59+01:00"), grantProgression), null);
   const reward = grantAdventDoor(adventDoors[23], profile, adventEnd - 1, grantProgression);
   assert.equal(reward.xp, 1525);
   assert.ok(reward.money >= 5050);
@@ -75,4 +75,27 @@ test("the day-one cosmetic and final bundle can only be credited once", () => {
   assert.equal(reward.potionInventory["xp-iii"], 3);
   assert.equal(reward.ownedCosmetics.xmasStarAura, true);
   assert.equal(grantAdventDoor(adventDoors[23], reward, adventEnd - 1, grantProgression), null);
+});
+
+test("December 25–30 requires quests even for the final gift and credits late games", () => {
+  const cutoff = Date.parse("2026-12-31T00:00:00+01:00");
+  assert.equal(adventEnd, cutoff);
+  const last = adventDoors.at(-1);
+  const christmas = Date.parse("2026-12-25T00:00:00+01:00");
+  assert.equal(adventStatus(last, {}, christmas - 1).ready, true);
+  for (let day = 25; day <= 30; day++) {
+    const time = Date.parse(`2026-12-${day}T00:00:00+01:00`);
+    assert.equal(adventDay(time), day);
+    for (const door of adventDoors) {
+      const status = adventStatus(door, {}, time);
+      assert.equal(status.locked, false);
+      assert.equal(status.requiresQuest, true);
+      assert.equal(status.ready, false);
+    }
+  }
+  const profile = {gameHistory:Array.from({length:8},(_,id)=>({id:String(id),mode:"quiz",playedAt:cutoff-1000}))};
+  const reward = grantAdventDoor(last, profile, cutoff-1, grantProgression);
+  assert.ok(reward.ownedCosmetics.xmasStarAura);
+  assert.equal(grantAdventDoor(last, reward, cutoff-1, grantProgression), null);
+  assert.equal(grantAdventDoor(last, profile, cutoff, grantProgression), null);
 });

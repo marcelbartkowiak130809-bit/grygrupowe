@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261217-10";
+import { escapeHtml } from "./utils.js?v=20261217-16";
 
 export const capsMode = "board-kapsle";
 export const capsInfo = {

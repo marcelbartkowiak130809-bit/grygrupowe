@@ -1,4 +1,4 @@
-import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-10";
+import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-16";
 
 export const charadesDefaults = { rounds: 2, answerTime: 75, category: "all" };
 const promptBank = {

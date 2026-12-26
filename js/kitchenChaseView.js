@@ -1,6 +1,6 @@
 import { kitchenDefaults, kitchenVariants, previewKitchenMove } from "./kitchenChase.js?v=20261217-14";
 import { createKitchenMusic } from "./kitchenChaseMusic.js?v=20261217-12";
-import { escapeHtml } from "./utils.js?v=20261217-10";
+import { escapeHtml } from "./utils.js?v=20261217-16";
 
 const views = new WeakMap();
 const directions = [1, 2, 4, 8];

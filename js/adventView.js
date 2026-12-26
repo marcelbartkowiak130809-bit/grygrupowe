@@ -1,6 +1,6 @@
-import { adventDay, adventDoors, adventStatus, adventDecorationById } from "./advent.js?v=20261206-1";
-import { cosmeticPreview } from "./cosmetics.js?v=20261217-10";
-import { equipmentById } from "./equipment.js?v=20261217-10";
+import { adventDay, adventDoors, adventStatus, adventDecorationById } from "./advent.js?v=20261217-16";
+import { cosmeticPreview } from "./cosmetics.js?v=20261217-16";
+import { equipmentById } from "./equipment.js?v=20261217-16";
 
 const number = new Intl.NumberFormat("pl-PL");
 const gift = '<span class="advent-gift" aria-hidden="true"><i></i><b></b><em></em></span>';
@@ -27,11 +27,11 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
   dialog.setAttribute("aria-labelledby", "advent-title");
   dialog.innerHTML = `<div class="advent-calendar">
     <header class="advent-heading">
-      <div><p>1–24 grudnia</p><h2 id="advent-title">Kalendarz adwentowy</h2></div>
+      <div><p>1–30 grudnia</p><h2 id="advent-title">Kalendarz adwentowy</h2></div>
       <button type="button" class="advent-close" aria-label="Zamknij kalendarz">×</button>
     </header>
     <div class="advent-content">
-      <p class="advent-intro">Dzisiejszy prezent odbierzesz od razu. Zaległe odbierzesz do końca 24 grudnia po wykonaniu zadań. Ukończone w grudniu gry z botami też się liczą.</p>
+      <p class="advent-intro"></p>
       <div class="advent-grid"></div>
       <section class="advent-task"></section>
       <p class="advent-feedback" role="status"></p>
@@ -49,7 +49,11 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
   const flight = dialog.querySelector(".advent-flight");
   const prize = dialog.querySelector(".advent-prize");
   let busy = false;
-  let selected = adventDay(now()) || 1;
+  const today = adventDay(now());
+  const pending = adventDoors.filter(door => !getProfile()?.adventClaims?.[door.day]);
+  let selected = today > adventDoors.length
+    ? (pending.find(door => adventStatus(door, getProfile(), now()).ready) || pending[0])?.day || adventDoors.length
+    : today || 1;
   let openedDay = 0;
   const trigger = document.activeElement;
   const pause = ms => new Promise(resolve => setTimeout(resolve, motion.matches ? 0 : ms));
@@ -58,6 +62,10 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
   function render() {
     const activeProfile = getProfile();
     const time = now();
+    const catchUp = adventDay(time) > adventDoors.length;
+    dialog.querySelector(".advent-intro").textContent = catchUp
+      ? "Do końca 30 grudnia możesz nadrobić wszystkie 24 okienka. Wybierz prezent, żeby sprawdzić zadanie. Grudniowe gry w pokojach z botami też się liczą."
+      : "Prezent z dzisiejszego okienka odbierzesz od razu. Na zaległe masz czas do końca 30 grudnia. Liczą się też grudniowe gry w pokojach z botami.";
     grid.innerHTML = adventDoors.map(door => {
       const state = adventStatus(door, activeProfile, time);
       const label = state.claimed ? "Odebrano" : state.locked ? "Zamknięte" : state.ready ? "Do odbioru" : "Zadanie";
@@ -70,7 +78,7 @@ export function openAdventCalendar({ getProfile, now, refresh, claim, equip, sig
     const door = adventDoors[selected - 1];
     const state = adventStatus(door, activeProfile, time);
     const description = state.claimed ? "Prezent odebrany"
-      : !adventDay(time) ? "Kalendarz jest dostępny od 1 do 24 grudnia."
+      : !adventDay(time) ? "Kalendarz jest dostępny od 1 do 30 grudnia."
       : state.locked ? `Otworzy się ${selected} grudnia`
       : state.requiresQuest ? taskText[door.metric](door.target) : "Dzisiejszy prezent";
     details.innerHTML = `<div><small>${selected} grudnia</small><h3>${description}</h3>

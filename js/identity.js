@@ -1,10 +1,10 @@
 import { identityCategories, identityCategoryNames } from "../content/kim-jestem/categories.js?v=20260822-2";
-import { $, avatarHtml, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml, safeCosmeticClass } from "./utils.js?v=20261217-10";
-import { levelBadgeHtml } from "./progression.js?v=20261217-10";
+import { $, avatarHtml, escapeHtml, normalizeAnswer, playerMiniHtml, resultPlayerMiniHtml, safeCosmeticClass } from "./utils.js?v=20261217-16";
+import { levelBadgeHtml } from "./progression.js?v=20261217-16";
 import { Audio } from "./audio.js?v=20261213-3";
 import { Effects } from "./effects.js?v=20261213-3";
-import { hasGamePass } from "./gamePasses.js?v=20261217-10";
-import { identityInfoButton, bindIdentityInfo } from "./identityInfo.js?v=20261217-10";
+import { hasGamePass } from "./gamePasses.js?v=20261217-16";
+import { identityInfoButton, bindIdentityInfo } from "./identityInfo.js?v=20261217-16";
 
 let timerId, lastCountdown;
 export const identityCategoryCounts = Object.fromEntries(identityCategoryNames.map(category => [category, identityCategories[category]?.length || 0]));

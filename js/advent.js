@@ -1,6 +1,6 @@
 export const adventStart = Date.parse("2026-12-01T00:00:00+01:00");
 const dayMs = 86_400_000;
-export const adventEnd = adventStart + 24 * dayMs;
+export const adventEnd = Date.parse("2026-12-31T00:00:00+01:00");
 
 const decoration = (id, type, name, emoji, description, rarity = "epic") =>
   ({ id, type, name, emoji, description, rarity, price:0, exclusive:true, source:"advent" });

@@ -1,5 +1,5 @@
-import { adventAvatarDecoration, adventDecorations } from "./advent.js?v=20261201-1";
-import { escapeHtml as escapeAttr, nickScatterHtml, pixelPortraitHtml, playerFxMarkup, resultPortraitLayers } from "./cosmeticEffects.js?v=20261217-7";
+import { adventAvatarDecoration, adventDecorations } from "./advent.js?v=20261217-16";
+import { escapeHtml as escapeAttr, nickScatterHtml, pixelPortraitHtml, playerFxMarkup, resultPortraitLayers } from "./cosmeticEffects.js?v=20261217-16";
 
 const item = (id, type, name, price, rarity, description, options = {}) => ({ id, type, name, price, rarity, description, ...options });
 export const rarityLabels = { common:"Common", rare:"Rare", epic:"Epic", legendary:"Legendary", mythic:"Mythic" };

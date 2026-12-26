@@ -1,4 +1,4 @@
-import { escapeHtml } from "./utils.js?v=20261217-10";
+import { escapeHtml } from "./utils.js?v=20261217-16";
 
 export const ticTacToeMode = "board-kolko-krzyzyk";
 export const ticTacToeDefaults = { boardSize:11, turnTime:30 };

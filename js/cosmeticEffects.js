@@ -1,4 +1,4 @@
-import { adventResultDecoration } from "./advent.js?v=20261201-1";
+import { adventResultDecoration } from "./advent.js?v=20261217-16";
 
 export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
