@@ -6,7 +6,10 @@ test('compact popularity layout is confined to solo on phones',()=>{
   assert.match(css,/@media\(max-width:720px\)/);
   const selectors=css.slice(css.indexOf('@media')).split('\n').filter(line=>line.includes('.popularity-'));
   assert.ok(selectors.every(line=>line.includes('.popularity-solo-page')));
-  assert.match(readFileSync(new URL('../index.html',import.meta.url),'utf8'),/popularitySoloMobile.css\?v=/);
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(html,/rel="stylesheet" href="\.\/css\/app\.css\?v=/);
+  const bundle=readFileSync(new URL('../css/app.css',import.meta.url),'utf8');
+  assert.ok(bundle.replaceAll('\r\n','\n').includes(css.trim().replaceAll('\r\n','\n')));
 });
 test('both choices share a row and next action precedes result details',()=>{
   assert.match(css,/grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);

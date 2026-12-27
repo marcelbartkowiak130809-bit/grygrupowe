@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {novemberTrendTracks} from '../js/novemberTrendMusic.js';
 import {americanRapTracks} from '../js/americanRapMusic.js';
+import {decemberChartTracks} from '../js/decemberChartMusic.js';
 import {tournamentMusicCatalog} from '../js/tournamentMusic.js';
 import {cupTrackKey} from '../js/tournamentMusicKey.js';
 import {songSpotTrackMetadata} from '../js/songSpotFilters.js';
@@ -21,9 +22,14 @@ test('both full current Top 100 lists are covered, including alternate release t
  }
 });
 test('27 valid additions retain the existing 1485 tracks without duplicates',()=>{
- const priorPool=tournamentMusicCatalog.filter(t=>!americanRapTracks.some(track=>track.id===t.id));
- assert.equal(novemberTrendTracks.length,27);assert.equal(priorPool.length,1512);
- assert.equal(new Set(priorPool.map(cupTrackKey)).size,1512);assert.equal(new Set(priorPool.map(t=>t.id)).size,1512);
+ const laterIds=new Set([...americanRapTracks,...decemberChartTracks].map(t=>t.id));
+ laterIds.add('sophie-ponyboy');
+ const novemberIds=new Set(tournamentMusicCatalog.filter(t=>!laterIds.has(t.id)).map(t=>t.id));
+ assert.equal(novemberTrendTracks.length,27);
+ assert.equal(novemberIds.size,1485+27);
+ for(const track of novemberTrendTracks) assert.ok(novemberIds.has(track.id),track.id);
+ assert.equal(new Set(tournamentMusicCatalog.map(cupTrackKey)).size,tournamentMusicCatalog.length);
+ assert.equal(new Set(tournamentMusicCatalog.map(t=>t.id)).size,tournamentMusicCatalog.length);
  assert.equal(novemberTrendTracks.filter(t=>t.region==='polish').length,5);
  for(const t of novemberTrendTracks){const meta=songSpotTrackMetadata(t);assert.ok(meta.year>=1900&&meta.year<=2026);assert.ok(meta.artists.length&&meta.genres.length&&meta.source);assert.match(t.coverUrl,/600x600bb/);assert.match(t.previewUrl,/^https:\/\/audio-ssl\.itunes\.apple\.com\//);}
 });

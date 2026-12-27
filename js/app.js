@@ -97,7 +97,7 @@ import { claimCompletedQuestRewards, grantProgression, levelProgressButtonHtml, 
 import { isModeLocked, lockedModeMessage } from "./upcomingModes.js?v=20261210-9";
 import { friendRequestCount, friendsModal, showFriendNotification } from "./friends.js?v=20261217-16";
 import { BOT_DIFFICULTIES, botCount, botDelay, botIds, botName, botProfile, botRewardMultiplier, botShouldBeCorrect, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
-import { scheduleBot } from "./botController.js?v=20261217-16";
+import { scheduleBot } from "./botController.js?v=20261217-17";
 import { drawLocalLuckySpin, isLuckySpinAvailable, luckySpinModal } from "./luckySpin.js?v=20261217-16";
 import { consumePotion, equipmentById, equipmentModal } from "./equipment.js?v=20261217-16";
 import { potionPackById } from "./potionPacks.js?v=20261217-16";

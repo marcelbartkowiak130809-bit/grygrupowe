@@ -824,13 +824,13 @@ export function botMutation(room) {
       case "minecraft-truth":
         if (game.phase === "question" && isMissing(game.answers, bot)) return g => MinecraftEngine.answer(g, bot, minecraftBotAnswer(g, room, bot, correct(), botDifficulty(room, bot).id), players, settings);
         break;
-      case GUESS_PEOPLE_MODE:
       case chessMode:
         if (bot && game.phase==="playing" && !game.finished) return g => {
           const action=chessBotAction(g,bot,botDifficulty(room,bot).id,g.phaseEndsAt-serverNow());
           if (action) return BoardEngine.action(g,bot,action.action,action.payload,players,settings);
         };
         break;
+      case GUESS_PEOPLE_MODE:
       case "board-chinczyk":
       case "board-slowotwor":
       case "board-statki":
