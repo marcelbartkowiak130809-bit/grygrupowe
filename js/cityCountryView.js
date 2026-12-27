@@ -1,15 +1,15 @@
 import { Audio } from "./audio.js?v=20261213-3";
-import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261210-3";
+import { activeCityCategories, availableCityCategories, cityAnswerIssue, cityClock, cityCountrySettings, cityCustomCategoryLimit, cityLetters, cityRoundOptions, cityStopMode, cityStopModes, cityStopUnlockAt, citySubmitGraceMs, cityTimeOptions } from "./cityCountry.js?v=20261217-18";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { avatarHtml, escapeHtml } from "./utils.js?v=20261217-16";
 import { botDifficulty, botIds, isBotId } from "./bots.js?v=20261121-8";
-import { cityBotWriting } from "./cityCountryBot.js?v=20261210-3";
-import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261210-6";
+import { cityBotWriting } from "./cityCountryBot.js?v=20261217-18";
+import { cityAiAnswerHint, cityAnswerHint } from "./cityCountryHints.js?v=20261217-18";
 
 export const cityStopOptions = [
   ["Wyłączony","Każdy może oddać odpowiedzi. STOP nie skraca rundy."],
   ["Czas ×2","Po naciśnięciu STOP pozostały czas płynie dwa razy szybciej."],
-  ["3 sekundy","Po naciśnięciu STOP pozostali mają najwyżej 3 sekundy."],
+  ["STOP + 10 sekund","Po naciśnięciu STOP pozostali mają maksymalnie 10 sekund na dokończenie odpowiedzi."],
   ["Od razu","STOP zamyka rundę i zapisuje to, co pozostali zdążyli wpisać."],
 ];
 

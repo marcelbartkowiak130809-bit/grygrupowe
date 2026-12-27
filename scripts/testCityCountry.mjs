@@ -120,10 +120,10 @@ test("STOP settings apply once, preserve drafts at the deadline, and migrate old
   assert.equal(cityCountrySettings({cityStop:false}).cityStopMode,0);
   assert.equal(cityCountrySettings({cityStop:true}).cityStopMode,1);
   assert.equal(cityCountrySettings({cityStop:true,cityStopMode:0}).cityStopMode,0);
-  for (const [mode,expected] of [[0,10000],[1,5000],[2,3000],[3,0]]) {
+  for (const [mode,expected] of [[0,14000],[1,7000],[2,10000],[3,0]]) {
     const game=createCityCountryGame(players,{...config,citySeconds:45,cityStopMode:mode},100,()=>0.999);
     run(game,"ala","advance",null,game.phaseEndsAt);
-    const stopAt=game.phaseEndsAt-10000;
+    const stopAt=game.phaseEndsAt-14000;
     assert.ok(run(game,"bartek","stop",{city:"Ateny"},game.phaseStartedAt+29999));
     assert.equal(game.answers.bartek,undefined);
     assert.equal(run(game,"ala","stop",answers,stopAt)===undefined,mode!==0);

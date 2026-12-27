@@ -202,7 +202,7 @@ export function applyCityCountryAction(game, players, uid, action, payload, now)
     if (submitted(game,players)) return beginReview(game,players,now);
     if (wantsStop) {
       const timeLeft = mode===cityStopModes.double ? Math.ceil(remaining/2)
-        : mode===cityStopModes.countdown ? Math.min(3000,remaining) : 0;
+        : mode===cityStopModes.countdown ? Math.min(10000,remaining) : 0;
       Object.assign(game,{stoppedBy:uid,cityStopStartedAt:now,phaseEndsAt:now+timeLeft});
     }
     return;

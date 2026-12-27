@@ -1,7 +1,7 @@
 import { kitchenBotMove, kitchenMode } from "./kitchenChase.js?v=20261217-14";
 import { botDelay, botDifficulty, botIds, botShouldBeCorrect, isBotId } from "./bots.js?v=20261121-8";
-import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261210-3";
-import { nextCityBotMove } from "./cityCountryBot.js?v=20261210-3";
+import { applyCityCountryAction, cityCountryMode } from "./cityCountry.js?v=20261217-18";
+import { nextCityBotMove } from "./cityCountryBot.js?v=20261217-18";
 import { categories } from "./categories.js?v=20261127-10";
 import { normalizeAnswer } from "./utils.js?v=20261217-16";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
