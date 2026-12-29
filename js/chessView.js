@@ -1,4 +1,4 @@
-import { bindChessArrows } from "./chessArrows.js?v=20261217-21";
+import { bindChessArrows } from "./chessArrows.js?v=20261217-22";
 import { attackers, legalFour, localSquare } from "./fourChess.js?v=20261217-20";
 import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261217-20";
 import { serverNow } from "./firebase.js?v=20261217-16";
@@ -371,7 +371,7 @@ function renderFour(root,{room,accounts,currentUser},actions){
     <aside class="fc-side">${g.teams?`<section class="fc-panel fc-team-list">
       ${[seat%2,1-seat%2].map((first,i)=>`<h3>${i?"Rywale":"Twoja drużyna"}${winners.includes(ids[first])?" 🏆":""}</h3>
       ${[first,first+2].map(s=>`<div class="fc-row fc-${s}"><span class="chess-piece">♚︎</span><b>${name(s)}</b><small>${exits[g.out?.[s]]||sides[s]}</small></div>`).join("")}`).join("")}
-      ${arrows?'<p data-arrow-hint>Przeciągnij prawym przyciskiem, by podpowiedzieć ruch. Twoje strzałki są złote, partnera turkusowe. Prawy klik usuwa Twoje strzałki.</p>':""}
+      ${arrows?'<p data-arrow-hint><span class="fc-mouse-tip">Przeciągnij prawym przyciskiem. Prawy klik usuwa Twoje strzałki.</span><span class="fc-touch-tip">Przytrzymaj pole do pojawienia się obręczy i przeciągnij palcem. Przytrzymaj bez ruchu, by usunąć swoje strzałki.</span> Twoje strzałki są złote, partnera turkusowe.</p>':""}
       </section>
       <details class="fc-panel"><summary>Zasady gry w parach</summary>
       <p>Grasz z osobą naprzeciwko. Każdy rusza swoimi figurami. Nie możesz zbić figur partnera, a jego figury nie szachują Twojego króla.</p>
@@ -402,7 +402,7 @@ function renderFour(root,{room,accounts,currentUser},actions){
   function move(from,to,moves){
     if(moves.some(m=>m.to===to))send("chess-move",from+"|"+to);
   }
-  bindChessArrows(el,room,currentUser);
+  bindChessArrows(el,room,currentUser,()=>clearDrag(v));
   bindChessDrag(el,v,{moves:({square})=>bySource(square)},move);
   el.onclick=e=>{
     const sq=e.target.closest("[data-chess-square]")?.dataset.chessSquare;

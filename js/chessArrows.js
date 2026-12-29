@@ -34,7 +34,7 @@ function draw(layer,cells,list,kind){
 }
 
 // Coordinates stay in the shared board notation. Each client rotates them locally.
-export function bindChessArrows(board,room,uid){
+export function bindChessArrows(board,room,uid,cancelPiece){
   const g=room.game, seat=g.chessSeats.indexOf(uid),partner=g.chessSeats[(seat+2)%4];
   if(!g.teams||g.finished||seat<0||!partner||partner.startsWith("bot:"))return stopChessArrows();
   const key=JSON.stringify([room.roomId,g.siteGameId,uid,partner]);
@@ -45,9 +45,11 @@ export function bindChessArrows(board,room,uid){
   const cells=new Map([...board.querySelectorAll("[data-chess-square]")].map(el=>
     [el.dataset.chessSquare,[Number(el.style.gridColumnStart)-.5,Number(el.style.gridRowStart)-.5]]));
   const events=new AbortController();
-  let own=[],drag,localTimer,remoteTimer,unsubscribe,write,timestamp,disconnect,closed=false;
+  let own=[],drag,hold,ignoreTap=false,localTimer,remoteTimer,unsubscribe,write,timestamp,disconnect,closed=false;
   active={key,board,dispose(){
     closed=true;
+    clearHold();
+    board.removeAttribute("data-arrow-start");
     events.abort();
     clearTimeout(localTimer);
     clearTimeout(remoteTimer);
@@ -91,12 +93,51 @@ export function bindChessArrows(board,room,uid){
     if(own.length)publish();
   }
   connect().catch(error);
-  const on=(type,fn)=>board.addEventListener(type,fn,{signal:events.signal});
+  const on=(type,fn,options={})=>board.addEventListener(type,fn,{signal:events.signal,...options});
   const square=event=>{
     const el=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-chess-square]");
     return board.contains(el)?el.dataset.chessSquare:"";
   };
   on("contextmenu",event=>event.preventDefault());
+  function clearHold(){
+    clearTimeout(hold?.timer);
+    hold=null;
+  }
+  // Until the hold completes, leave ordinary taps, scrolling and piece drags alone.
+  on("pointerdown",event=>{
+    clearHold();
+    ignoreTap=false;
+    if(event.pointerType!=="touch"||!event.isPrimary||drag)return;
+    const from=square(event);
+    if(!from)return;
+    const id=event.pointerId;
+    hold={id,x:event.clientX,y:event.clientY,timer:setTimeout(()=>{
+      hold=null;
+      if(!board.isConnected||!board.hasPointerCapture(id)&&!event.target.hasPointerCapture(id))return;
+      cancelPiece();
+      drag={from,id,touch:true};
+      board.setPointerCapture(id);
+      board.setAttribute("data-arrow-start",from);
+      const [cx,cy]=cells.get(from);
+      const ring=document.createElementNS(layer.namespaceURI,"circle");
+      ring.setAttribute("cx",cx);
+      ring.setAttribute("cy",cy);
+      ring.setAttribute("r",".43");
+      layer.append(ring);
+    },430)};
+  },{capture:true});
+  on("pointermove",event=>{
+    if(hold?.id===event.pointerId&&Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>=6)clearHold();
+  },{capture:true});
+  on("touchmove",event=>{
+    if(drag?.touch&&event.cancelable)event.preventDefault();
+  },{passive:false});
+  on("click",event=>{
+    if(!ignoreTap||event.detail===0)return;
+    ignoreTap=false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },{capture:true});
   on("pointerdown",event=>{
     if(event.button!==2||event.buttons!==2||drag)return;
     const from=square(event);
@@ -109,17 +150,24 @@ export function bindChessArrows(board,room,uid){
     if(drag?.id===event.pointerId)draw(layer,cells,[drag.from+"-"+square(event)],"fc-preview");
   });
   function cancel(event){
+    if(hold?.id===event.pointerId)clearHold();
     if(drag?.id!==event.pointerId)return;
+    if(drag.touch){
+      ignoreTap=true;
+      board.removeAttribute("data-arrow-start");
+      layer.querySelector("circle")?.remove();
+    }
     drag=null;
     draw(layer,cells,[],"fc-preview");
   }
   on("pointercancel",cancel);
-  on("lostpointercapture",cancel);
+  on("lostpointercapture",event=>{if(event.target===board)cancel(event);});
   on("pointerup",event=>{
+    if(hold?.id===event.pointerId)clearHold();
     if(drag?.id!==event.pointerId)return;
-    const {from}=drag,to=square(event);
+    const {from,touch}=drag,to=square(event);
     cancel(event);
-    if(!to||event.button!==2)return;
+    if(!to||(!touch&&event.button!==2))return;
     const line=from+"-"+to;
     update(from===to?[]:own.includes(line)?own.filter(v=>v!==line):[...own,line].slice(-8));
   });

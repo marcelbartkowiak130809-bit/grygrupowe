@@ -7889,6 +7889,13 @@ body:has(.home-menu-page,.route-three-fronts) {
 .fc-partner { fill:#37f7e0; }
 .fc-preview { fill:#fff1b8; }
 .fc-team-list [data-arrow-hint] { margin:10px 0 0; font-size:12px; color:var(--chess-muted); }
+.fc-arrows circle { fill:#ffbd4233; stroke:#ffcd55; stroke-width:.09; filter:drop-shadow(0 1px 2px #24192b); }
+.fc-touch-tip { display:none; }
+@media(pointer:coarse){
+  .fc-touch-tip { display:inline; }
+  .fc-mouse-tip { display:none; }
+  .fc-board:has(.fc-arrows) .chess-cell { -webkit-touch-callout:none; -webkit-user-select:none; }
+}
 
 
 /* source: letterTable.css */
