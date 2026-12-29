@@ -1,4 +1,5 @@
-import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261121-8";
+import { attackers, legalFour, localSquare } from "./fourChess.js?v=20261217-19";
+import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261217-19";
 import { serverNow } from "./firebase.js?v=20261217-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261121-7";
 import { escapeHtml } from "./utils.js?v=20261217-16";
@@ -155,7 +156,7 @@ function startReview(root,view,game,log) {
     if(root.isConnected&&positions.get(root)===view&&root.querySelector(".chess-review"))view.draw();
   };
   try {
-    const worker=new Worker(new URL("./chessReviewWorker.js?v=20261202-6",import.meta.url),{type:"module"});
+    const worker=new Worker(new URL("./chessReviewWorker.js?v=20261217-19",import.meta.url),{type:"module"});
     view.reviewWorker=worker;
     worker.onmessage=({data})=>{
       if(!data.reviews)return fail();
@@ -172,6 +173,7 @@ function startReview(root,view,game,log) {
 }
 
 export function renderChessGame(root, {room,accounts,currentUser}, actions) {
+  if(room.game.fourChess)return renderFour(root,{room,accounts,currentUser},actions);
   const game=room.game, profiles={...room.playerProfiles,...accounts}, log=chessMoveLog(game);
   const key=JSON.stringify([room.roomId,currentUser,game.siteGameId||game.chessStartedAt]);
   let view=positions.get(root);
@@ -306,4 +308,118 @@ export function renderChessGame(root, {room,accounts,currentUser}, actions) {
       Promise.resolve(actions.boardAction("timeout","",expected)).finally(()=>{view.timeout=false;});
     }
   };
+}
+
+
+const sides=["Czerwoni","Niebiescy","Żółci","Zieloni"];
+const exits={mate:"Mat",stalemate:"Pat",time:"Koniec czasu",resign:"Poddanie",left:"Poza pokojem"};
+const fourViews=new WeakMap();
+function renderFour(root,{room,accounts,currentUser},actions){
+  const g=room.game, ids=g.chessSeats, profiles={...room.playerProfiles,...accounts};
+  const key=JSON.stringify(["four",room.roomId,currentUser,g.siteGameId,g.chessStartedAt]);
+  const name=s=>nick(profiles,ids[s]);
+  const mine=ids.indexOf(currentUser),seat=Math.max(0,mine);
+  const turn=!g.finished&&mine===g.turnIndex;
+  let v=fourViews.get(root);
+  if(v?.key!==key){
+    v={key};
+    fourViews.set(root,v);
+  }
+  const changed=v.ply!==g.moveCount;
+  const animate=changed&&v.ply!=null&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(changed||!turn){clearDrag(v);v.selected="";}
+  v.ply=g.moveCount;
+  const legal=turn?legalFour(g):[];
+  const bySource=square=>legal.filter(m=>m.from===square);
+  const check=ids.map((_,s)=>!g.out?.[s]&&attackers(g,g.board,s).length>0);
+  const last=g.lastFour;
+  const tiles=[];
+  for(let y=13;y>=0;y--)for(let x=0;x<14;x++){
+    const sq=localSquare(x,y,seat);
+    if(!sq)continue;
+    const p=g.board[sq],s=Number(p?.[0]),t=p?.[1].toLowerCase();
+    const neutral=g.out?.[s]&&!(g.ghost?.[s]&&t==="k");
+    const target=legal.find(m=>m.from===v.selected&&m.to===sq);
+    const classes=["chess-cell",(x+y)%2?"light":"dark",last&&(sq===last.from||sq===last.to)?"is-last":"",
+      t==="k"&&check[s]?"is-check":"",sq===v.selected?"is-selected":"",target?(target.captured?"can-capture":"can-move"):""].join(" ");
+    const label=p?sq+" · "+pieceNames[t]+" · "+(neutral?"neutralne":sides[s]):sq;
+    tiles.push(`<button type="button" class="${classes}" style="grid-area:${14-y}/${x+1}" data-chess-square="${sq}" aria-label="${label}" ${turn&&s===seat?"data-chess-source":""}>${p?`<span aria-hidden="true" class="chess-piece fc-${neutral?"dead":s}">${glyph[t]}︎</span>`:""}</button>`);
+  }
+  const corners=[0,1,2,3].map(i=>{
+    const s=(seat+i)%4;
+    return `<div class="fc-corner fc-${s} fc-pos${i} ${!g.finished&&g.turnIndex===s?"fc-active":""}"><b>${name(s)}${s===mine?" · Ty":""}</b>
+      <strong>${Number(g.scores[ids[s]].toFixed(1))} pkt</strong>
+      ${g.out?.[s]?`<small>${exits[g.out[s]]}</small>`:`<time data-four-clock="${s}"></time>`}</div>`;
+  }).join("");
+  const winners=g.winners||[];
+  const status=g.finished?(winners.length>1?"Remis · ":"Wygrywa ")+winners.map(id=>name(ids.indexOf(id))).join(", "):
+    (turn?"Twój ruch":"Ruch · "+name(g.turnIndex))+(check[g.turnIndex]?" · Szach!":"");
+  const history=[...(g.fourLog||[])].reverse().map((m,index)=>
+    `<li class="fc-${Number(m.seat)}"><small>${Number(g.moveCount)-index}.</small> <span class="chess-piece">${glyph[m.kind||"p"]}︎</span>
+      <b>${escapeHtml(m.from)} ${m.captured?"×":"→"} ${escapeHtml(m.to)}${m.promote?" ♛":""}</b> ${m.points?`<em>+${Number(m.points)}</em>`:""}</li>`).join("");
+  const controls=g.finished&&room.hostUid===currentUser?
+    `<button class="primary" data-fc="restart" ${room.players.length!==4?"disabled":""}>Rewanż</button><button class="ghost" data-fc="lobby">Do pokoju</button>`:
+    !g.finished&&mine>=0&&!g.out?.[mine]?'<button class="ghost" data-fc="resign">Poddaj się</button>':"";
+  patchRoomView(root,key,`<main class="page chess-page fc-page" data-chess-game>
+    <header class="chess-heading"><div><p class="eyebrow">SZACHY · 4 OSOBY</p><h1>Każdy na każdego</h1></div>
+    <div role="status">${status}<small>${g.finished?(endings[g.chessEnd]||"Koniec partii"):sides[g.turnIndex]+" · "+(g.moveCount+1)+". ruch"}</small></div></header>
+    <div class="chess-layout"><div class="chess-board fc-board">${corners}${tiles.join("")}</div>
+    <aside class="fc-side"><section class="fc-panel"><h3>${g.finished?"Wyniki":"Punkty"}</h3>
+      ${[0,1,2,3].sort((a,b)=>g.scores[ids[b]]-g.scores[ids[a]]).map(s=>`<div class="fc-row fc-${s}"><span class="chess-piece">♚︎</span><b>${name(s)}</b><small>${exits[g.out?.[s]]||sides[s]}</small><strong>${Number(g.scores[ids[s]].toFixed(1))}</strong></div>`).join("")}</section>
+      <details class="fc-panel"><summary>Zasady i punktacja</summary><p>Kolejność ruchów to czerwoni, niebiescy, żółci i zieloni. Gdy zostaje jedna osoba, wygrywa najlepszy wynik spośród całej czwórki.</p>
+      <p>Pion i promowany hetman dają 1 pkt, skoczek 3, goniec i wieża 5, hetman 9. Pion na ósmym rzędzie od własnej krawędzi staje się hetmanem.</p>
+      <p>Mat daje 20 pkt atakującym do podziału, pat 20 pkt graczowi bez ruchu. Liczy się pozycja na początku jego tury. Szach dwóch lub trzech królów jedną figurą daje 5 lub 20 pkt, hetmanem 1 lub 5 pkt.</p>
+      <p>Szare figury można zbić bez punktów. Po poddaniu, wyjściu lub upływie czasu sam król gra dalej. Ostatni gracz dostaje po 20 pkt za każdego takiego aktywnego króla.</p>
+      <p>Powtórzenie pozycji trzy razy, same króle lub 50 pełnych kolejek bez bicia i ruchu pionem dają po 10 pkt pozostałym graczom.</p></details>
+      <section class="fc-panel"><h3>Ostatnie ruchy</h3><ol>${history||"<li>Partię zaczynają czerwoni.</li>"}</ol></section>
+      <div class="fc-actions">${controls}<button class="ghost" data-fc="leave">Wyjdź</button></div>
+    </aside></div></main>`);
+  const el=root.querySelector(".fc-board");
+  const cell=sq=>el.querySelector(`[data-chess-square="${sq}"]`);
+  if(animate&&last){
+    const a=cell(last.from).getBoundingClientRect(),b=cell(last.to).getBoundingClientRect();
+    cell(last.to).querySelector("span")?.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`},{transform:"translate(0,0)"}],{duration:245,easing:"ease-out"});
+  }
+  const expected={phase:g.phase,phaseEndsAt:g.phaseEndsAt,fourPly:g.moveCount,fourStart:g.chessStartedAt};
+  async function send(action,payload=""){
+    if(v.pending)return;
+    v.pending=true;
+    try{await actions.boardAction(action,payload,expected);}finally{v.pending=false;}
+  }
+  function move(from,to,moves){
+    if(moves.some(m=>m.to===to))send("chess-move",from+"|"+to);
+  }
+  bindChessDrag(el,v,{moves:({square})=>bySource(square)},move);
+  el.onclick=e=>{
+    const sq=e.target.closest("[data-chess-square]")?.dataset.chessSquare;
+    if(!sq||!turn||v.pending)return;
+    if(bySource(v.selected).some(m=>m.to===sq))return send("chess-move",v.selected+"|"+sq);
+    v.selected=v.selected!==sq&&bySource(sq).length?sq:"";
+    for(const node of el.querySelectorAll(".chess-cell")){
+      const at=node.dataset.chessSquare;
+      node.classList.toggle("is-selected",at===v.selected);
+      node.classList.remove("can-move","can-capture");
+    }
+    for(const m of bySource(v.selected))cell(m.to).classList.add(m.captured?"can-capture":"can-move");
+  };
+  root.querySelector(".fc-actions").onclick=e=>{
+    const cmd=e.target.closest("[data-fc]")?.dataset.fc;
+    if(cmd==="restart")actions.boardRestart();
+    if(cmd==="leave")actions.leaveRoom();
+    if(cmd==="lobby")actions.returnToRoom();
+    if(cmd==="resign"&&confirm("Poddać partię? Twój król będzie poruszał się sam."))send("chess-resign");
+  };
+  function tick(){
+    const now=serverNow();
+    for(const node of el.querySelectorAll("[data-four-clock]")){
+      const s=Number(node.dataset.fourClock);
+      const ms=!g.finished&&s===g.turnIndex?Math.max(0,g.phaseEndsAt-now):g.chessClock[s];
+      const time=clockText(ms);
+      if(node.textContent!==time)node.textContent=time;
+      node.classList.toggle("is-low",ms<15000);
+    }
+    if(!g.finished&&now>=g.phaseEndsAt&&now>=(v.retry||0)){v.retry=now+2000;send("timeout");}
+  }
+  tick();
+  return tick;
 }

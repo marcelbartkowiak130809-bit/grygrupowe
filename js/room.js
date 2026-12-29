@@ -1,5 +1,5 @@
 import { escapeHtml, icon, playerMiniHtml } from "./utils.js?v=20261217-16";
-import { getGameMode } from "./games.js?v=20261217-18";
+import { getGameMode } from "./games.js?v=20261217-19";
 import { soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { mixMinCategories, mixMode } from "./mixGames.js?v=20261217-16";
@@ -42,7 +42,7 @@ import { renderConnectLobbySettings } from "./connect.js?v=20261217-16";
 import { renderLiarLobbySettings } from "./liar.js?v=20261217-16";
 import { renderFalseMessageLobbySettings } from "./falseMessage.js?v=20261217-16";
 import { renderSecretRuleLobbySettings } from "./secretRule.js?v=20261217-16";
-import { adSenseBlock } from "./publicPages.js?v=20261217-18";
+import { adSenseBlock } from "./publicPages.js?v=20261217-19";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
 import { BOT_DIFFICULTIES, botTooltip, isBotId, roomAllowsBots } from "./bots.js?v=20261121-8";
 import { commerceSummaryHtml } from "./gamePasses.js?v=20261217-16";
@@ -50,7 +50,7 @@ import { renderMusicDuelLobbySettings, renderMusicArenaLobbySettings } from "./m
 import { renderLyricsLobbySettings } from "./lyrics.js?v=20261217-16";
 import { renderPopularityLobbySettings } from "./popularity.js?v=20261217-16";
 import { renderSongSpotLobbySettings } from "./deferredMusicModes.js?v=20261217-16";
-import { renderBoardLobbySettings } from "./boardGames.js?v=20261217-16";
+import { renderBoardLobbySettings } from "./boardGames.js?v=20261217-19";
 import { minecraftModeIcons, renderMinecraftLobbySettings } from "./minecraft.js?v=20261217-16";
 
 const pokemonCardIds = { "pokemon-dex":25, "pokemon-last-letter":133, "pokemon-evolution":1, "pokemon-auction":149, "pokemon-types":7, "pokemon-match-type":4 };
@@ -292,7 +292,8 @@ export function renderRoom(root, { room, accounts, currentUser }, actions) {
   const canAddBots = roomAllowsBots(room, mode) && isHost;
   const roomCapacity = Math.max(mode.minPlayers, Math.min(mode.maxPlayers, Number(room.maxPlayers) || mode.maxPlayers));
   const hasSpace = room.status === "lobby" && room.players.length < roomCapacity;
-  const canStart = room.players.length >= mode.minPlayers;
+  const required = mode.id==="board-szachy" && roomCapacity===4 ? 4 : mode.minPlayers;
+  const canStart = room.players.length >= required;
   const soloMode = soloEntryId(mode);
   const showSolo = isHost && room.status === "lobby" && room.players.length === 1 && soloMode && !isModeLocked(soloMode);
   const activity = Array.isArray(room.activity) ? room.activity.slice().reverse() : [];
@@ -321,7 +322,7 @@ export function renderRoom(root, { room, accounts, currentUser }, actions) {
           </div>
         </div>
         <ul class="room-player-list">${room.players.map(uid => roomPlayerRow(uid, room, accounts, currentUser, isHost, canReport)).join("")}</ul>
-        <div class="compact-room-start">${isHost ? `<button class="primary" id="start-game" ${canStart ? "" : "disabled"}>${icon("play", 16)} Start gry</button>${canStart ? "" : `<small>Min. ${mode.minPlayers} graczy</small>`}` : '<small>Czekamy na hosta</small>'}</div>
+        <div class="compact-room-start">${isHost ? `<button class="primary" id="start-game" ${canStart ? "" : "disabled"}>${icon("play", 16)} Start gry</button>${canStart ? "" : `<small>Min. ${required} graczy</small>`}` : '<small>Czekamy na hosta</small>'}</div>
         ${showSolo ? '<button class="compact-room-solo" type="button" id="room-try-solo">Wypróbuj też solo ↗</button>' : ""}
       </section>
       <section class="panel lobby-settings">${roomSettingsHtml(mode, room, isHost, actions)}</section>

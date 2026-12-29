@@ -1,5 +1,5 @@
 import { Chess } from "./vendor/chess-1.4.0.js";
-import { reviewChessMove } from "./chessBot.js?v=20261202-6";
+import { reviewChessMove } from "./chessBot.js?v=20261217-19";
 
 self.onmessage = ({ data }) => {
   try {

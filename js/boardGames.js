@@ -8,8 +8,9 @@ import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, cr
 import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-16";
 import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-16";
 import { serverNow } from "./firebase.js?v=20261217-16";
-import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261121-8";
-import { renderChessGame } from "./chessView.js?v=20261217-16";
+import { createFour, fourAction, reconcileFour } from "./fourChess.js?v=20261217-19";
+import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261217-19";
+import { renderChessGame } from "./chessView.js?v=20261217-19";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { renderLetterTable } from "./letterTableView.js?v=20261217-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
@@ -154,6 +155,10 @@ function startTurn(game, index, settings) {
   game.phaseEndsAt = phaseEnd(settings.turnTime, ["board-memory",squaresMode,dotsMode,ticTacToeMode,capsMode,cupTossMode,noYesMode,foldedStoryMode,missingDeskMode,snakesMode].includes(game.boardMode) ? serverNow() : Date.now());
 }
 
+export function reconcileChessSeats(game,players,now){
+  return reconcileFour(game,players,now,finishGame);
+}
+
 function finishGame(game, winners = [], finalScores = null) {
   const cleanWinners = [...new Set(arrayOrEmpty(winners).filter(Boolean))];
   game.phase = "result";
@@ -227,6 +232,7 @@ function createDomino(players, settings) {
 
 export function createBoardGame(modeId, players, rawSettings = {}) {
   const settings=sanitizeBoardSettings(rawSettings,modeId);
+  if (modeId === chessMode && players.length===4) return createFour(players,settings,serverNow());
   if (modeId === chessMode) return createChessGame(playersFor(players,2),settings,serverNow());
   if (modeId === letterTableMode) return createLetterTable(playersFor(players,4),settings,serverNow());
   if (modeId === GUESS_PEOPLE_MODE) return createGuessPeopleGame(players,settings);
@@ -733,6 +739,7 @@ function timeoutBoard(game, uid, settings) {
 export const BoardEngine = {
   action(game, uid, action, payload, players, rawSettings = {}) {
     const settings=sanitizeBoardSettings(rawSettings,game.boardMode);
+    if(game.boardMode===chessMode && game.fourChess) return fourAction(game,uid,action,payload,players,serverNow(),finishGame);
     if(game.boardMode===districtsMode) return districtsAction(game,uid,action,payload,playersFor(players,4),serverNow());
     if(game.boardMode===kitchenMode) return kitchenAction(game,uid,action,payload,playersFor(players,4),settings,serverNow(),finishGame);
     if(game.boardMode===studioMode) return studioAction(game,uid,action,payload,playersFor(players,5),serverNow());
@@ -793,7 +800,8 @@ export const BoardEngine = {
   restart(game, players, settings) {
     const order=game.boardMode===chessMode && game.chessSeats?.length===2 && game.chessSeats.every(uid=>players.includes(uid))
       ? [...game.chessSeats].reverse() : players;
-    const seats = game.boardMode === ticTacToeMode && game.seats?.every(uid=>players.includes(uid)) ? [...game.seats].reverse() : order;
+    if(game.fourChess&&players.length!==4)return;
+    const seats = game.fourChess && game.chessSeats.every(uid=>players.includes(uid)) ? [...game.chessSeats.slice(1),game.chessSeats[0]] : game.boardMode === ticTacToeMode && game.seats?.every(uid=>players.includes(uid)) ? [...game.seats].reverse() : order;
     const fresh=createBoardGame(game.boardMode,seats,settings);
     Object.keys(game).forEach(key=>delete game[key]);
     Object.assign(game,fresh);
@@ -876,6 +884,7 @@ export function renderBoardLobbySettings(room, isHost) {
   if (mode === GUESS_PEOPLE_MODE || mode === chessMode) {
     const select = (key, label, options) => `<label class="setting-row"><span>${label}</span><select data-board-setting="${key}" ${isHost ? "" : "disabled"}>${options.map(([value, text]) => `<option value="${value}" ${s[key] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
     if (mode === chessMode) return `<div class="board-lobby-settings">
+      ${room.maxPlayers==4?"<strong>4 osoby · Każdy na każdego</strong><small>Wypełnij cztery miejsca graczami lub botami. Liczą się punkty za bicia, szachy kilku królów i maty.</small>":""}
       ${select("chessMinutes","Minuty na gracza",chessMinutes.map(minutes=>[minutes,`${minutes} min`]))}
       ${select("chessIncrement","Dodatek po ruchu",chessIncrements.map(seconds=>[seconds,`+${seconds} s`]))}
     </div>`;

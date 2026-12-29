@@ -1,4 +1,5 @@
-import { chessMoveLog, chessPosition } from "./chessGame.js?v=20261121-8";
+import { fourBot } from "./fourChess.js?v=20261217-19";
+import { chessMoveLog, chessPosition } from "./chessGame.js?v=20261217-19";
 
 const pieceValue = {p:100,n:320,b:335,r:500,q:910,k:0};
 const levels = {
@@ -78,6 +79,7 @@ function positionSearch(chess, nodeLimit, timeLimit=Infinity) {
 }
 
 export function chessBotAction(game,uid,difficulty,remaining=Infinity) {
+  if(game.fourChess)return fourBot(game,uid,difficulty);
   const chess=chessPosition(game);
   const ply=chessMoveLog(game).length;
   if(game.chessDrawOffer && game.chessDrawOffer!==uid){
