@@ -162,3 +162,20 @@ test("resignation, flag fall and leaving each award the opposite pair",()=>{
     assert.deepEqual(g.winners,["b","g"]);
   }
 });
+
+test("partner arrows reverse on the opposite board and never point at the source",async()=>{
+  const {arrowGeometry}=await import("../js/chessArrows.js");
+  const point=(sq,seat)=>{
+    for(let x=0;x<14;x++)for(let y=0;y<14;y++)if(localSquare(x,y,seat)===sq)return [x+.5,13.5-y];
+  };
+  for(const seat of [0,1]){
+    const from=point("g13",seat),to=point("g11",seat);
+    const a=arrowGeometry(from,to),b=arrowGeometry(point("g13",seat+2),point("g11",seat+2));
+    assert.equal(a.length,2);
+    assert.equal(a.length,b.length);
+    assert.equal(Math.abs(a.angle-b.angle),180);
+    assert.equal(a.x+b.x,14);
+    assert.equal(a.y+b.y,14);
+    assert.equal(arrowGeometry(from,from),"");
+  }
+});

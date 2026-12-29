@@ -1,3 +1,4 @@
+import { bindChessArrows } from "./chessArrows.js?v=20261217-21";
 import { attackers, legalFour, localSquare } from "./fourChess.js?v=20261217-20";
 import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261217-20";
 import { serverNow } from "./firebase.js?v=20261217-16";
@@ -320,6 +321,7 @@ function renderFour(root,{room,accounts,currentUser},actions){
   const name=s=>nick(profiles,ids[s]);
   const mine=ids.indexOf(currentUser),seat=Math.max(0,mine);
   const turn=!g.finished&&mine===g.turnIndex;
+  const arrows=g.teams&&!g.finished&&mine>=0&&!ids[(mine+2)%4].startsWith("bot:");
   let v=fourViews.get(root);
   if(v?.key!==key){
     v={key};
@@ -365,10 +367,11 @@ function renderFour(root,{room,accounts,currentUser},actions){
   patchRoomView(root,key,`<main class="page chess-page fc-page" data-chess-game>
     <header class="chess-heading"><div><p class="eyebrow">SZACHY · 4 OSOBY</p><h1>${g.teams?"Drużyny 2 na 2":"Każdy na każdego"}</h1></div>
     <div role="status">${status}<small>${g.finished?(endings[g.chessEnd]||"Koniec partii"):sides[g.turnIndex]+" · "+(g.moveCount+1)+". ruch"}</small></div></header>
-    <div class="chess-layout"><div class="chess-board fc-board">${corners}${tiles.join("")}</div>
+    <div class="chess-layout"><div class="chess-board fc-board">${corners}${tiles.join("")}${arrows?' <svg class="fc-arrows" aria-hidden="true" viewBox="0 0 14 14"></svg>':""}</div>
     <aside class="fc-side">${g.teams?`<section class="fc-panel fc-team-list">
       ${[seat%2,1-seat%2].map((first,i)=>`<h3>${i?"Rywale":"Twoja drużyna"}${winners.includes(ids[first])?" 🏆":""}</h3>
       ${[first,first+2].map(s=>`<div class="fc-row fc-${s}"><span class="chess-piece">♚︎</span><b>${name(s)}</b><small>${exits[g.out?.[s]]||sides[s]}</small></div>`).join("")}`).join("")}
+      ${arrows?'<p data-arrow-hint>Przeciągnij prawym przyciskiem, by podpowiedzieć ruch. Twoje strzałki są złote, partnera turkusowe. Prawy klik usuwa Twoje strzałki.</p>':""}
       </section>
       <details class="fc-panel"><summary>Zasady gry w parach</summary>
       <p>Grasz z osobą naprzeciwko. Każdy rusza swoimi figurami. Nie możesz zbić figur partnera, a jego figury nie szachują Twojego króla.</p>
@@ -399,6 +402,7 @@ function renderFour(root,{room,accounts,currentUser},actions){
   function move(from,to,moves){
     if(moves.some(m=>m.to===to))send("chess-move",from+"|"+to);
   }
+  bindChessArrows(el,room,currentUser);
   bindChessDrag(el,v,{moves:({square})=>bySource(square)},move);
   el.onclick=e=>{
     const sq=e.target.closest("[data-chess-square]")?.dataset.chessSquare;

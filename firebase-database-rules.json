@@ -95,6 +95,28 @@
         }
       }
     },
+    "chessArrows": {
+      "$roomId": {
+        "$match": {
+          "$sender": {
+            "$partner": {
+              ".read": "auth != null && (auth.uid == $partner || auth.uid == $sender) && root.child('rooms').child($roomId).child('gameState').child('siteGameId').val() == $match && root.child('rooms').child($roomId).child('gameState').child('teams').val() == true && root.child('rooms').child($roomId).child('gameState').child('phase').val() == 'playing' && ((root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('0').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('2').val() == $partner) || (root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('1').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('3').val() == $partner) || (root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('2').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('0').val() == $partner) || (root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('3').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('1').val() == $partner))",
+              ".write": "auth != null && auth.uid == $sender && (!newData.exists() || (root.child('rooms').child($roomId).child('gameState').child('siteGameId').val() == $match && root.child('rooms').child($roomId).child('gameState').child('teams').val() == true && root.child('rooms').child($roomId).child('gameState').child('phase').val() == 'playing' && ((root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('0').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('2').val() == $partner) || (root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('1').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('3').val() == $partner) || (root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('2').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('0').val() == $partner) || (root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('3').val() == $sender && root.child('rooms').child($roomId).child('gameState').child('chessSeats').child('1').val() == $partner))))",
+              ".validate": "newData.hasChildren(['lines','sentAt'])",
+              "lines": {
+                ".validate": "newData.isString() && newData.val().length <= 128"
+              },
+              "sentAt": {
+                ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 30000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
     "voiceSignaling": {
       "$roomId": {
         ".read": "auth != null && root.child('rooms').child($roomId).child('players').child(auth.uid).exists()",

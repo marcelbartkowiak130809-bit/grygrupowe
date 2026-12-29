@@ -10,7 +10,7 @@ import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v
 import { serverNow } from "./firebase.js?v=20261217-16";
 import { createFour, fourAction, reconcileFour, teamSeats } from "./fourChess.js?v=20261217-20";
 import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261217-20";
-import { renderChessGame } from "./chessView.js?v=20261217-20";
+import { renderChessGame } from "./chessView.js?v=20261217-21";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { renderLetterTable } from "./letterTableView.js?v=20261217-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
