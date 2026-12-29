@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createBoardGame,BoardEngine,reconcileChessSeats} from "../js/boardGames.js";
-import {squareAt,localSquare,legalFour,attackers} from "../js/fourChess.js";
+import {squareAt,localSquare,legalFour,attackers,teamSeats} from "../js/fourChess.js";
 import {scheduleBot} from "../js/botController.js";
 
 const ids=["r","b","y","g"];
@@ -106,4 +106,59 @@ test("returning all four knights twice awards the repetition bonus",()=>{
   assert.equal(g.chessEnd,"repetition");
   assert.deepEqual(g.winners,ids);
   assert.deepEqual(Object.values(g.scores),[10,10,10,10]);
+});
+
+const teamGame=()=>createBoardGame("board-szachy",ids,{chessVariant:"teams"});
+test("team preview and seats are stable across different roster orders",()=>{
+  const room={hostUid:"r",joinedAt:{r:1,b:2,y:3,g:4},players:["g","r","y","b"]};
+  assert.deepEqual(teamSeats(room),ids);
+  room.settings={chessPartner:"g"};
+  assert.deepEqual(teamSeats(room,[...ids].reverse()),["r","b","g","y"]);
+  assert.deepEqual(teamSeats(room,["r","b","y"]),["r","b","y",undefined]);
+});
+test("partners cannot capture, check or move one another's pieces",()=>{
+  const g=teamGame();
+  g.board={...kings,h4:"2r",g4:"0q"};
+  assert.deepEqual(attackers(g,g.board,0),[]);
+  assert.ok(BoardEngine.action(g,"r","chess-move","g4|h4",ids));
+  assert.ok(BoardEngine.action(g,"r","chess-move","h4|h3",ids));
+  assert.equal(g.moveCount,0);
+  delete g.teams;
+  assert.deepEqual(attackers(g,g.board,0),["h4"]);
+});
+test("team promotion is on rank 11, captures do not score",()=>{
+  const g=teamGame();
+  g.board={...kings,g7:"0p",d10:"0p",e11:"1b"};
+  assert.ok(!legalFour(g,0,"g7").find(m=>m.to==="g8").promote);
+  move(g,"d10|e11");
+  assert.equal(g.board.e11,"0q*");
+  assert.equal(g.scores.r,0);
+});
+test("team mate awards both partners and rematch rotates the same pairs",()=>{
+  const g=teamGame();
+  g.board={...kings,c7:"0q",c8:"2r"};
+  move(g,"c7|b8");
+  assert.equal(g.chessEnd,"mate");
+  assert.deepEqual(g.winners,["r","y"]);
+  assert.deepEqual(g.scores,{r:1,y:1,b:0,g:0});
+  BoardEngine.restart(g,ids,{chessVariant:"teams"});
+  assert.deepEqual(g.chessSeats,["b","y","g","r"]);
+  assert.equal(g.teams,true);
+});
+test("team stalemate draws the whole match",()=>{
+  const g=teamGame();
+  g.board={...kings,c7:"0r",c9:"2r",d11:"2r",b10:"0r"};
+  move(g,"b10|b11");
+  assert.equal(g.chessEnd,"stalemate");
+  assert.deepEqual(g.winners,[]);
+});
+test("resignation, flag fall and leaving each award the opposite pair",()=>{
+  for(const reason of ["resign","time","left"]){
+    const g=teamGame();
+    if(reason==="left")reconcileChessSeats(g,["b","y","g"],Date.now());
+    else if(reason==="time"){g.phaseEndsAt=1;BoardEngine.action(g,"b","timeout","",ids);}
+    else BoardEngine.action(g,"y","chess-resign","",ids);
+    assert.equal(g.chessEnd,reason);
+    assert.deepEqual(g.winners,["b","g"]);
+  }
 });

@@ -1,5 +1,5 @@
-import { fourBot } from "./fourChess.js?v=20261217-19";
-import { chessMoveLog, chessPosition } from "./chessGame.js?v=20261217-19";
+import { fourBot } from "./fourChess.js?v=20261217-20";
+import { chessMoveLog, chessPosition } from "./chessGame.js?v=20261217-20";
 
 const pieceValue = {p:100,n:320,b:335,r:500,q:910,k:0};
 const levels = {

@@ -258,3 +258,14 @@
 @media(max-width:1350px){
   body[data-christmas="game"]:has(.fc-page) :is(.christmas-swag,.christmas-snowman,.christmas-snowdrifts) { opacity:.1; }
 }
+.fc-pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; grid-column:1/-1; }
+.fc-pairs>div { display:grid; gap:5px; min-width:0; padding:12px; border-radius:14px; background:#9a8cff0d; border:1px solid #9897bb44; }
+.fc-pairs b { margin-bottom:3px; font-size:12px; }
+.fc-pairs span { display:flex; align-items:center; min-width:0; font-size:14px; overflow-wrap:anywhere; }
+.fc-pairs i { color:var(--piece); font-size:21px; font-style:normal; margin-right:6px; vertical-align:middle; }
+.fc-team-list h3:not(:first-child) { border-top:1px solid var(--chess-edge); padding-top:12px; margin-top:10px; }
+.fc-team-list .fc-row { grid-template-columns:auto minmax(0,1fr); }
+.fc-page .chess-heading [role=status] { max-width:48%; }
+@media(max-width:800px){
+  body:has(.fc-pairs) :is(.christmas-swag,.christmas-snowman,.christmas-snowdrifts) { opacity:.1; }
+}

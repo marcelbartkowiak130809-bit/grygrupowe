@@ -6,8 +6,9 @@ export const chessMinutes = [3,5,10,15];
 export const chessIncrements = [0,3,5,10];
 export const chessInfo = {
   id:chessMode, name:"Szachy", icon:"♞", players:"2 lub 4 osoby", minPlayers:2, maxPlayers:4,
-  description:"Klasyczny pojedynek lub gra w czwórkę na punkty.", art:"board-chess",
-  rules:["Wybierz 2 lub 4 miejsca przy tworzeniu pokoju. W czwórkę każdy gra na własny wynik. Mat daje 20 punktów, a po odpadnięciu trzech graczy wygrywa najwyższy wynik.",
+  description:"Klasyczny pojedynek, każdy na każdego lub drużyny 2 na 2.", art:"board-chess",
+  rules:["Wybierz 2 lub 4 miejsca przy tworzeniu pokoju. W czwórkę możesz grać na punkty lub w parach. W grze na punkty każdy gra na własny wynik. Mat daje 20 punktów, a po odpadnięciu trzech graczy wygrywa najwyższy wynik.",
+    "W grze 2 na 2 partnerzy siedzą naprzeciwko siebie. Pierwszy mat wygrywa partię dla pary, a pat oznacza remis.",
     "Klasyczna partia we dwoje. Wybierz figurę, a potem jedno z podświetlonych pól. Wygrywa mat lub poddanie rywala.",
     "Zegar odlicza czas całej partii. Po ruchu doliczane są sekundy ustawione w lobby.",
     "Klasyczna partia kończy się remisem przy pacie, braku materiału, trzykrotnym powtórzeniu pozycji, po 50 ruchach bez bicia i ruchu pionem albo po przyjęciu propozycji remisu."],

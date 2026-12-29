@@ -1,5 +1,5 @@
-import { attackers, legalFour, localSquare } from "./fourChess.js?v=20261217-19";
-import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261217-19";
+import { attackers, legalFour, localSquare } from "./fourChess.js?v=20261217-20";
+import { chessInfo, chessMoveLog, chessPosition, chessTime } from "./chessGame.js?v=20261217-20";
 import { serverNow } from "./firebase.js?v=20261217-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261121-7";
 import { escapeHtml } from "./utils.js?v=20261217-16";
@@ -7,7 +7,7 @@ import { escapeHtml } from "./utils.js?v=20261217-16";
 const glyph = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
 const pieceNames = { k:"król", q:"hetman", r:"wieża", b:"goniec", n:"skoczek", p:"pion" };
 const endings = {
-  mate:"Mat", time:"Czas minął", resign:"Poddanie", agreement:"Remis za porozumieniem",
+  mate:"Mat", time:"Czas minął", resign:"Poddanie", left:"Gracz opuścił partię", agreement:"Remis za porozumieniem",
   stalemate:"Pat", material:"Brak materiału do mata", repetition:"Trzykrotne powtórzenie", fifty:"Reguła 50 ruchów",
 };
 const positions = new WeakMap();
@@ -156,7 +156,7 @@ function startReview(root,view,game,log) {
     if(root.isConnected&&positions.get(root)===view&&root.querySelector(".chess-review"))view.draw();
   };
   try {
-    const worker=new Worker(new URL("./chessReviewWorker.js?v=20261217-19",import.meta.url),{type:"module"});
+    const worker=new Worker(new URL("./chessReviewWorker.js?v=20261217-20",import.meta.url),{type:"module"});
     view.reviewWorker=worker;
     worker.onmessage=({data})=>{
       if(!data.reviews)return fail();
@@ -348,11 +348,13 @@ function renderFour(root,{room,accounts,currentUser},actions){
   const corners=[0,1,2,3].map(i=>{
     const s=(seat+i)%4;
     return `<div class="fc-corner fc-${s} fc-pos${i} ${!g.finished&&g.turnIndex===s?"fc-active":""}"><b>${name(s)}${s===mine?" · Ty":""}</b>
-      <strong>${Number(g.scores[ids[s]].toFixed(1))} pkt</strong>
+      <strong>${g.teams?(s===mine?"Ty":s===(mine+2)%4?"Partner":"Rywal"):Number(g.scores[ids[s]].toFixed(1))+" pkt"}</strong>
       ${g.out?.[s]?`<small>${exits[g.out[s]]}</small>`:`<time data-four-clock="${s}"></time>`}</div>`;
   }).join("");
   const winners=g.winners||[];
-  const status=g.finished?(winners.length>1?"Remis · ":"Wygrywa ")+winners.map(id=>name(ids.indexOf(id))).join(", "):
+  const result=g.teams?(winners.length?"Wygrywają "+winners.map(id=>name(ids.indexOf(id))).join(" i "):"Remis"):
+    (winners.length>1?"Remis · ":"Wygrywa ")+winners.map(id=>name(ids.indexOf(id))).join(", ");
+  const status=g.finished?result:
     (turn?"Twój ruch":"Ruch · "+name(g.turnIndex))+(check[g.turnIndex]?" · Szach!":"");
   const history=[...(g.fourLog||[])].reverse().map((m,index)=>
     `<li class="fc-${Number(m.seat)}"><small>${Number(g.moveCount)-index}.</small> <span class="chess-piece">${glyph[m.kind||"p"]}︎</span>
@@ -361,16 +363,24 @@ function renderFour(root,{room,accounts,currentUser},actions){
     `<button class="primary" data-fc="restart" ${room.players.length!==4?"disabled":""}>Rewanż</button><button class="ghost" data-fc="lobby">Do pokoju</button>`:
     !g.finished&&mine>=0&&!g.out?.[mine]?'<button class="ghost" data-fc="resign">Poddaj się</button>':"";
   patchRoomView(root,key,`<main class="page chess-page fc-page" data-chess-game>
-    <header class="chess-heading"><div><p class="eyebrow">SZACHY · 4 OSOBY</p><h1>Każdy na każdego</h1></div>
+    <header class="chess-heading"><div><p class="eyebrow">SZACHY · 4 OSOBY</p><h1>${g.teams?"Drużyny 2 na 2":"Każdy na każdego"}</h1></div>
     <div role="status">${status}<small>${g.finished?(endings[g.chessEnd]||"Koniec partii"):sides[g.turnIndex]+" · "+(g.moveCount+1)+". ruch"}</small></div></header>
     <div class="chess-layout"><div class="chess-board fc-board">${corners}${tiles.join("")}</div>
-    <aside class="fc-side"><section class="fc-panel"><h3>${g.finished?"Wyniki":"Punkty"}</h3>
+    <aside class="fc-side">${g.teams?`<section class="fc-panel fc-team-list">
+      ${[seat%2,1-seat%2].map((first,i)=>`<h3>${i?"Rywale":"Twoja drużyna"}${winners.includes(ids[first])?" 🏆":""}</h3>
+      ${[first,first+2].map(s=>`<div class="fc-row fc-${s}"><span class="chess-piece">♚︎</span><b>${name(s)}</b><small>${exits[g.out?.[s]]||sides[s]}</small></div>`).join("")}`).join("")}
+      </section>
+      <details class="fc-panel"><summary>Zasady gry w parach</summary>
+      <p>Grasz z osobą naprzeciwko. Każdy rusza swoimi figurami. Nie możesz zbić figur partnera, a jego figury nie szachują Twojego króla.</p>
+      <p>Pion awansuje na hetmana na 11. rzędzie od własnej krawędzi. Pierwszy mat wygrywa partię dla pary. Mat sprawdzamy na początku tury zagrożonego gracza.</p>
+      <p>Pat oznacza remis. Poddanie, wyjście z partii lub utrata czasu oznaczają przegraną obu partnerów.</p></details>`:`
+      <section class="fc-panel"><h3>${g.finished?"Wyniki":"Punkty"}</h3>
       ${[0,1,2,3].sort((a,b)=>g.scores[ids[b]]-g.scores[ids[a]]).map(s=>`<div class="fc-row fc-${s}"><span class="chess-piece">♚︎</span><b>${name(s)}</b><small>${exits[g.out?.[s]]||sides[s]}</small><strong>${Number(g.scores[ids[s]].toFixed(1))}</strong></div>`).join("")}</section>
       <details class="fc-panel"><summary>Zasady i punktacja</summary><p>Kolejność ruchów to czerwoni, niebiescy, żółci i zieloni. Gdy zostaje jedna osoba, wygrywa najlepszy wynik spośród całej czwórki.</p>
       <p>Pion i promowany hetman dają 1 pkt, skoczek 3, goniec i wieża 5, hetman 9. Pion na ósmym rzędzie od własnej krawędzi staje się hetmanem.</p>
       <p>Mat daje 20 pkt atakującym do podziału, pat 20 pkt graczowi bez ruchu. Liczy się pozycja na początku jego tury. Szach dwóch lub trzech królów jedną figurą daje 5 lub 20 pkt, hetmanem 1 lub 5 pkt.</p>
       <p>Szare figury można zbić bez punktów. Po poddaniu, wyjściu lub upływie czasu sam król gra dalej. Ostatni gracz dostaje po 20 pkt za każdego takiego aktywnego króla.</p>
-      <p>Powtórzenie pozycji trzy razy, same króle lub 50 pełnych kolejek bez bicia i ruchu pionem dają po 10 pkt pozostałym graczom.</p></details>
+      <p>Powtórzenie pozycji trzy razy, same króle lub 50 pełnych kolejek bez bicia i ruchu pionem dają po 10 pkt pozostałym graczom.</p></details>`}
       <section class="fc-panel"><h3>Ostatnie ruchy</h3><ol>${history||"<li>Partię zaczynają czerwoni.</li>"}</ol></section>
       <div class="fc-actions">${controls}<button class="ghost" data-fc="leave">Wyjdź</button></div>
     </aside></div></main>`);
@@ -407,7 +417,7 @@ function renderFour(root,{room,accounts,currentUser},actions){
     if(cmd==="restart")actions.boardRestart();
     if(cmd==="leave")actions.leaveRoom();
     if(cmd==="lobby")actions.returnToRoom();
-    if(cmd==="resign"&&confirm("Poddać partię? Twój król będzie poruszał się sam."))send("chess-resign");
+    if(cmd==="resign"&&confirm(g.teams?"Poddać partię? Oboje przegracie.":"Poddać partię? Twój król będzie poruszał się sam."))send("chess-resign");
   };
   function tick(){
     const now=serverNow();

@@ -39,7 +39,7 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261217-16";
 import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261217-16";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-19";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-20";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-16";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";
@@ -54,7 +54,7 @@ import { capsInfo, capsMode } from "./caps.js?v=20261217-16";
 import { ticTacToeInfo, ticTacToeMode } from "./ticTacToe.js?v=20261217-16";
 import { dotsInfo, dotsMode } from "./dots.js?v=20261217-16";
 import { squaresInfo, squaresMode } from "./squares.js?v=20261217-16";
-import { chessInfo, chessMode } from "./chessGame.js?v=20261217-19";
+import { chessInfo, chessMode } from "./chessGame.js?v=20261217-20";
 import { letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { minecraftDefaults, renderMinecraftGame } from "./minecraft.js?v=20261217-16";
 import { renderLastBackpack } from './lastBackpack.js?v=20261217-16';

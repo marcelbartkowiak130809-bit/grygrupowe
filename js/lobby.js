@@ -1,5 +1,5 @@
 import { $, escapeHtml, icon } from "./utils.js?v=20261217-16";
-import { getGameMode } from "./games.js?v=20261217-19";
+import { getGameMode } from "./games.js?v=20261217-20";
 import { soloEntryId } from "./gameCategories.js?v=20261215-6";
 import { isModeLocked } from "./upcomingModes.js?v=20261210-9";
 import { pokemonDex } from "./pokemonData.js?v=20260804-2";
@@ -389,7 +389,7 @@ export function createRoomModal(mode, actions) {
     maxPlayersSelect.value = String(maxPlayers);
     maxPlayersSelect.inputMode = "numeric";
   } else {
-    maxPlayersSelect.innerHTML = chessRoom ? [2,4].map(n=>`<option value="${n}" ${n===maxPlayers?"selected":""}>${n===2?"2 osoby · Klasyczne":"4 osoby · Każdy na każdego"}</option>`).join("") : Array.from({length:Math.max(1,mode.maxPlayers-mode.minPlayers+1)},(_,index)=>mode.minPlayers+index).map(value=>`<option value="${value}" ${value===maxPlayers?"selected":""}>${value} ${value===1?"osoba":"osób"}</option>`).join("");
+    maxPlayersSelect.innerHTML = chessRoom ? [2,4].map(n=>`<option value="${n}" ${n===maxPlayers?"selected":""}>${n===2?"2 osoby · Klasyczne":"4 osoby · Indywidualnie lub 2 na 2"}</option>`).join("") : Array.from({length:Math.max(1,mode.maxPlayers-mode.minPlayers+1)},(_,index)=>mode.minPlayers+index).map(value=>`<option value="${value}" ${value===maxPlayers?"selected":""}>${value} ${value===1?"osoba":"osób"}</option>`).join("");
   }
   maxPlayersField.append(maxPlayersSelect);
   backdrop.querySelector("#room-max-slot").append(maxPlayersField);

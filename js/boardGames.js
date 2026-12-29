@@ -8,9 +8,9 @@ import { GUESS_PEOPLE_MODE, guessPeopleDefaults, sanitizeGuessPeopleSettings, cr
 import { boardPlayerStripHtml, escapeHtml, playerMiniHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-16";
 import { gamePassById, hasGamePass, inGamePurchaseById } from "./gamePasses.js?v=20261217-16";
 import { serverNow } from "./firebase.js?v=20261217-16";
-import { createFour, fourAction, reconcileFour } from "./fourChess.js?v=20261217-19";
-import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261217-19";
-import { renderChessGame } from "./chessView.js?v=20261217-19";
+import { createFour, fourAction, reconcileFour, teamSeats } from "./fourChess.js?v=20261217-20";
+import { chessMode, chessInfo, chessDefaults, chessSettings, chessMinutes, chessIncrements, createChessGame, chessGameAction } from "./chessGame.js?v=20261217-20";
+import { renderChessGame } from "./chessView.js?v=20261217-20";
 import { createLetterTable, letterTableAction, letterTableDefaults, letterTableInfo, letterTableMode } from "./letterTable.js?v=20261123-21";
 import { renderLetterTable } from "./letterTableView.js?v=20261217-16";
 import { patchRoomView } from "./roomViewPatch.js?v=20261119-15";
@@ -883,11 +883,24 @@ export function renderBoardLobbySettings(room, isHost) {
   </div>`;
   if (mode === GUESS_PEOPLE_MODE || mode === chessMode) {
     const select = (key, label, options) => `<label class="setting-row"><span>${label}</span><select data-board-setting="${key}" ${isHost ? "" : "disabled"}>${options.map(([value, text]) => `<option value="${value}" ${s[key] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
-    if (mode === chessMode) return `<div class="board-lobby-settings">
-      ${room.maxPlayers==4?"<strong>4 osoby · Każdy na każdego</strong><small>Wypełnij cztery miejsca graczami lub botami. Liczą się punkty za bicia, szachy kilku królów i maty.</small>":""}
+    if (mode === chessMode) {
+      const four=Number(room.maxPlayers)===4;
+      const teams=four&&s.chessVariant==="teams";
+      s.chessVariant=teams?"teams":"ffa";
+      const seats=teams?teamSeats(room):[];
+      const label=id=>escapeHtml(room.playerProfiles?.[id]?.nick||"Gracz");
+      const partners=seats.filter(id=>id&&id!==room.hostUid);
+      if(!partners.includes(s.chessPartner))s.chessPartner="";
+      return `<div class="board-lobby-settings">
+      ${four?select("chessVariant","Wariant gry",[["ffa","Każdy na każdego"],["teams","2 na 2 · Drużyny"]]):""}
+      ${teams?`${select("chessPartner","Partner gospodarza",[["","Automatycznie"],...partners.map(id=>[escapeHtml(id),label(id)])])}
+        <div class="fc-pairs">${[0,1].map(i=>`<div><b>Drużyna ${i+1}</b>${[i,i+2].map(j=>`<span class="fc-${j}"><i class="chess-piece">♚︎</i>${seats[j]?label(seats[j]):"Wolne miejsce"}</span>`).join("")}</div>`).join("")}</div>
+        <small>Partnerzy siedzą naprzeciwko siebie. Pierwszy mat wygrywa partię dla pary. Pat oznacza remis.</small>`:
+        four?"<small>Liczą się punkty za bicia, szachy kilku królów i maty.</small>":""}
       ${select("chessMinutes","Minuty na gracza",chessMinutes.map(minutes=>[minutes,`${minutes} min`]))}
       ${select("chessIncrement","Dodatek po ruchu",chessIncrements.map(seconds=>[seconds,`+${seconds} s`]))}
     </div>`;
+    }
     return `<div class="board-lobby-settings">
       ${select("boardSize","Rozmiar planszy",[[24,"Klasyczna · 24 osoby"],[40,"Duża · 40 osób"]])}
       ${select("targetOrder","Kogo zgadujesz?",[["clockwise","Po kolei · następna osoba w lobby"],["random","Losowo · jeden rywal dla każdego"]])}

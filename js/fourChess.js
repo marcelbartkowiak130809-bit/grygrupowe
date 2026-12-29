@@ -9,6 +9,16 @@ const knight = diagonal.flatMap(([x,y])=>[[2*x,y],[x,2*y]]);
 const values = {p:1,n:3,b:5,r:5,q:9,k:20};
 const type = piece=>piece?.[1].toLowerCase();
 const owner = piece=>Number(piece?.[0]);
+const allied = (g,a,b)=>a===b || (g.teams && a%2===b%2);
+
+// Firebase may return the lobby roster in a different key order on each device.
+export function teamSeats(room,players=room.players) {
+  const others=players.filter(id=>id!==room.hostUid).sort((a,b)=>
+    (room.joinedAt?.[a]||0)-(room.joinedAt?.[b]||0) || (a<b?-1:a>b?1:0));
+  const partner=others.includes(room.settings?.chessPartner)?room.settings.chessPartner:others[1];
+  const rivals=others.filter(id=>id!==partner);
+  return [room.hostUid,rivals[0],partner,rivals[1]];
+}
 const coords = square=>[files.indexOf(square[0]),Number(square.slice(1))-1];
 export function squareAt(x,y) {
   if(x<0||x>13||y<0||y>13||((x<3||x>10)&&(y<3||y>10)))return "";
@@ -33,7 +43,7 @@ export function createFour(players,settings,now) {
     board[localSquare(x,0,s)]=s+(s%2?"RnbKqbnR":"RnbqKbnR")[x-3];
     board[localSquare(x,1,s)]=s+"p";
   }
-  const game={boardMode:"board-szachy",fourChess:true,board,players:[...players],chessSeats:[...players],
+  const game={boardMode:"board-szachy",fourChess:true,teams:settings.chessVariant==="teams",board,players:[...players],chessSeats:[...players],
     turnIndex:0,currentUid:players[0],phase:"playing",finished:false,chessStartedAt:now,phaseEndsAt:now+time,
     chessIncrementMs:settings.chessIncrement*1000,chessClock:seats.map(()=>time),scores:Object.fromEntries(players.map(id=>[id,0])),
     quiet:0,moveCount:0};
@@ -52,7 +62,7 @@ export function attackers(g,board,s,square=king(board,s)) {
       if(!at)break;
       const p=board[at];
       if(!p){if(jump)break;continue;}
-      if(owner(p)!==s&&live(g,p)){
+      if(!allied(g,owner(p),s)&&live(g,p)){
         const t=type(p),[fx,fy]=forward[owner(p)];
         if(jump?t==="n":t==="q"||t===(dx*dy?"b":"r")||
           (d===1&&(t==="k"||(t==="p"&&dx*dy&&dx*fx+dy*fy===-1))))hits.push(at);
@@ -80,10 +90,10 @@ export function legalFour(g,s=g.turnIndex,only="") {
     function add(to,extra={}){
       if(!to)return;
       const captured=board[extra.ep||to];
-      if(captured&&(owner(captured)===s||(type(captured)==="k"&&live(g,captured))))return;
+      if(captured&&(allied(g,owner(captured),s)||(type(captured)==="k"&&live(g,captured))))return;
       const m={from,to,...extra};
       if(captured)m.captured=captured;
-      if(t==="p"&&rank(...coords(to),s)>=7)m.promote=true;
+      if(t==="p"&&rank(...coords(to),s)>=(g.teams?10:7))m.promote=true;
       if(!attackers(g,after(board,m),s,t==="k"?to:k).length)moves.push(m);
     }
     if(t==="p"){
@@ -132,8 +142,8 @@ function award(g,s,n){
 }
 function play(g,s,m){
   const piece=g.board[m.from], next=after(g.board,m);
-  let points=price(g,m.captured);
-  const checks=contenders(g).filter(i=>i!==s&&attackers(g,next,i).some(at=>at===m.to||at===m.cross)).length;
+  let points=g.teams?0:price(g,m.captured);
+  const checks=g.teams?0:contenders(g).filter(i=>i!==s&&attackers(g,next,i).some(at=>at===m.to||at===m.cross)).length;
   if(checks>=2)points+=(type(next[m.to])==="q"?[0,0,1,5]:[0,0,5,20])[checks];
   if(active(g,s))award(g,s,points);
   g.board=next;
@@ -153,7 +163,13 @@ function eliminate(g,s,reason){
   g.positions=[];
   g.quiet=0;
 }
+function teamEnd(g,reason,finish,loser=null){
+  g.chessEnd=reason;
+  const winners=loser===null?[]:g.chessSeats.filter((_,s)=>!allied(g,s,loser));
+  finish(g,winners);
+}
 function end(g,reason,finish){
+  if(g.teams)return teamEnd(g,reason,finish);
   const remaining=contenders(g);
   if(remaining.length===1)award(g,remaining[0],20*seats.filter(i=>g.ghost?.[i]).length);
   else remaining.forEach(i=>award(g,i,10));
@@ -170,6 +186,11 @@ function advance(g,now,finish){
     const moves=legalFour(g,s);
     if(!moves.length){
       const threats=attackers(g,g.board,s);
+      if(g.teams){
+        if(!threats.length)return teamEnd(g,"stalemate",finish);
+        eliminate(g,s,"mate");
+        return teamEnd(g,"mate",finish,s);
+      }
       if(threats.length){
         const by=[...new Set(threats.map(at=>owner(g.board[at])))].filter(i=>active(g,i));
         by.forEach(i=>award(g,i,20/by.length));
@@ -200,6 +221,10 @@ export function reconcileFour(g,players,now,finish){
   const missing=contenders(g).filter(s=>!players.includes(g.chessSeats[s]));
   if(!missing.length)return false;
   missing.forEach(s=>eliminate(g,s,"left"));
+  if(g.teams){
+    teamEnd(g,"left",finish,missing.every(i=>allied(g,i,missing[0]))?missing[0]:null);
+    return true;
+  }
   if(!active(g,g.turnIndex)||contenders(g).length<=1)advance(g,now,finish);
   return true;
 }
@@ -210,12 +235,14 @@ export function fourAction(g,uid,action,payload,players,now,finish){
   if(now>=g.phaseEndsAt){
     g.chessClock[s]=0;
     eliminate(g,s,"time");
+    if(g.teams)return teamEnd(g,"time",finish,s);
     return advance(g,now,finish);
   }
   if(action==="timeout")return;
   if(!active(g,seat))return "Twoja gra już się zakończyła.";
   if(action==="chess-resign"){
     eliminate(g,seat,"resign");
+    if(g.teams)return teamEnd(g,"resign",finish,seat);
     if(seat===s||contenders(g).length<=1)advance(g,now,finish);
     return;
   }
@@ -234,7 +261,7 @@ export function fourBot(g,uid,level){
   const ranked=legalFour(g).map(m=>{
     const b=after(g.board,m), p=b[m.to];
     const danger=attackers(g,b,s,m.to).length>0;
-    const checks=contenders(g).filter(i=>i!==s&&attackers(g,b,i).includes(m.to)).length;
+    const checks=contenders(g).filter(i=>!allied(g,s,i)&&attackers(g,b,i).includes(m.to)).length;
     const score=price(g,m.captured)+(m.promote?7:0)+(m.rook?1:0)+checks*1.6
       +(type(p)==="p" ? .4 : 0)-(danger?values[type(p)]*(level==="easy" ? .15 : .85):0)+Math.random()*noise;
     return {m,score};
