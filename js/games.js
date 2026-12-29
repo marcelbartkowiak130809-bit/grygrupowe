@@ -39,7 +39,7 @@ import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?
 import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261217-16";
 import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261217-16";
 
-import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-22";
+import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-23";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-16";
 import { bluffInfo, bluffMode } from "./objectBluff.js?v=20261209-4";
 import { flashSketchInfo, flashSketchMode } from "./flashSketch.js?v=20261209-5";

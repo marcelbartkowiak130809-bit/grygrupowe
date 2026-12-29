@@ -163,6 +163,14 @@ test("resignation, flag fall and leaving each award the opposite pair",()=>{
   }
 });
 
+test("team marks and arrows from the same square toggle independently",async()=>{
+  const {toggleChessHint}=await import("../js/chessArrows.js");
+  const both=toggleChessHint(["h2-h4"],"h2","h2");
+  assert.deepEqual(both,["h2-h4","h2-h2"]);
+  assert.deepEqual(toggleChessHint(both,"h2","h2"),["h2-h4"]);
+  assert.deepEqual(toggleChessHint(both,"h2","h4"),["h2-h2"]);
+});
+
 test("partner arrows reverse on the opposite board and never point at the source",async()=>{
   const {arrowGeometry}=await import("../js/chessArrows.js");
   const point=(sq,seat)=>{

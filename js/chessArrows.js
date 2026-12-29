@@ -16,12 +16,32 @@ export function arrowGeometry(from,to){
   return {angle,length,x,y};
 }
 
+// A line with identical endpoints represents a single highlighted square.
+export function toggleChessHint(lines,from,to){
+  const line=from+"-"+to;
+  return lines.includes(line)?lines.filter(v=>v!==line):[...lines,line].slice(-8);
+}
+
 function draw(layer,cells,list,kind){
   const svg="http://www.w3.org/2000/svg";
   for(const arrow of layer.querySelectorAll("."+kind))arrow.remove();
   for(const line of list){
     const [a,b]=line.split("-");
     if(!cells.has(a)||!cells.has(b))continue;
+    if(a===b){
+      if(kind==="fc-preview")continue;
+      const [x,y]=cells.get(a);
+      const mark=document.createElementNS(svg,"rect");
+      mark.setAttribute("class",kind+" fc-mark");
+      mark.setAttribute("data-square",a);
+      mark.setAttribute("x",x-.46);
+      mark.setAttribute("y",y-.46);
+      mark.setAttribute("width",".92");
+      mark.setAttribute("height",".92");
+      mark.setAttribute("rx",".07");
+      layer.prepend(mark);
+      continue;
+    }
     const geometry=arrowGeometry(cells.get(a),cells.get(b));
     if(!geometry)continue;
     const {x,y,length,angle}=geometry;
@@ -57,7 +77,7 @@ export function bindChessArrows(board,room,uid,cancelPiece){
     if(write)write(null).then(()=>disconnect?.cancel()).catch(()=>{});
     layer.replaceChildren();
   }};
-  const error=()=>{if(!closed)hint.textContent="Brak połączenia z partnerem. Strzałki widzisz tylko Ty.";};
+  const error=()=>{if(!closed)hint.textContent="Brak połączenia z partnerem. Oznaczenia widzisz tylko Ty.";};
   const publish=()=>{
     if(!write)return;
     const packet=own.length?{lines:own.join(","),sentAt:timestamp()}:null;
@@ -168,7 +188,6 @@ export function bindChessArrows(board,room,uid,cancelPiece){
     const {from,touch}=drag,to=square(event);
     cancel(event);
     if(!to||(!touch&&event.button!==2))return;
-    const line=from+"-"+to;
-    update(from===to?[]:own.includes(line)?own.filter(v=>v!==line):[...own,line].slice(-8));
+    update(toggleChessHint(own,from,to));
   });
 }
