@@ -1,5 +1,10 @@
 const calendar = new Intl.DateTimeFormat("en", {month:"numeric", day:"numeric", timeZone:"Europe/Warsaw"});
 
+export function snowSeason(now = Date.now()) {
+  const month = Number(calendar.format(now).split("/")[0]);
+  return month === 12 || month === 1;
+}
+
 export function holidaySeason(now = Date.now()) {
   const [month, day] = calendar.format(now).split("/").map(Number);
   return month === 12 || (month === 1 && day <= 6);

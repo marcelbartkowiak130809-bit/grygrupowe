@@ -16,3 +16,10 @@ test('seasonal picks preserve the pool, without duplicating songs',()=>{
   assert.deepEqual(seasonalOrder(songs,()=>0,Date.parse('2027-07-15')),songs);
   assert.equal(yearEndTracks.filter(t=>t.artist==='Doja Cat').length,20);
 });
+import {snowSeason} from '../js/holidaySeason.js';
+test('snow stays after Christmas until February in Warsaw',()=>{
+  const jan=Date.parse('2027-01-31T22:59:59Z');
+  assert.equal(holidaySeason(jan),false);
+  assert.equal(snowSeason(jan),true);
+  assert.equal(snowSeason(jan+1000),false);
+});

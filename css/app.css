@@ -14065,11 +14065,11 @@ g.snakes-slide circle.snakes-eye { fill:#fff0d4; }
 
 
 /* source: christmas.css */
-body[data-christmas]{
+body[data-snow]{
   --winter-ice:#b6eaff;
   --winter-flake:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='arm' d='M16 16V3m-4 4 4 4 4-4'/%3E%3Cuse href='%23arm' transform='rotate(60 16 16)'/%3E%3Cuse href='%23arm' transform='rotate(120 16 16)'/%3E%3Cuse href='%23arm' transform='rotate(180 16 16)'/%3E%3Cuse href='%23arm' transform='rotate(240 16 16)'/%3E%3Cuse href='%23arm' transform='rotate(300 16 16)'/%3E%3C/g%3E%3C/svg%3E");
 }
-.light-theme body[data-christmas]{--winter-ice:#3d759a}
+.light-theme body[data-snow]{--winter-ice:#3d759a}
 .christmas-decor{
   position:fixed;
   inset:0;
@@ -14160,7 +14160,7 @@ body[data-christmas]{
   animation:christmas-snow var(--fall) var(--start) linear infinite;
 }
 .christmas-snow i:nth-child(4n){opacity:.5}
-body[data-christmas] .christmas-snow i:nth-child(8n-5){
+body[data-snow] .christmas-snow i:nth-child(8n-5){
   width:calc(var(--size) + 10px);
   height:calc(var(--size) + 10px);
   border-radius:0;
@@ -14353,19 +14353,19 @@ body[data-christmas] .room-header{
   border-color:#71918465;
   background-image:linear-gradient(145deg,#ede9dc,#dce9e1);
 }
-.light-theme body[data-christmas] .christmas-decor{
+.light-theme body[data-snow] .christmas-decor{
   --pine-needle:#438366;
   --pine-stem:#2e694f;
   --festive-wire:#aa7955;
 }
-.light-theme body[data-christmas] .christmas-snow i{
+.light-theme body[data-snow] .christmas-snow i{
   background:var(--winter-ice);
   box-shadow:0 0 0 1px #e6f4f9bd,0 1px 3px #264f744d;
 }
-.light-theme body[data-christmas] .christmas-snow i:nth-child(2n){background:#f3fbff;box-shadow:0 0 0 1px #3d759a88}
-.light-theme body[data-christmas] .christmas-snow i:nth-child(8n-5){opacity:.82}
+.light-theme body[data-snow] .christmas-snow i:nth-child(2n){background:#f3fbff;box-shadow:0 0 0 1px #3d759a88}
+.light-theme body[data-snow] .christmas-snow i:nth-child(8n-5){opacity:.82}
 
-body[data-christmas="game"] .christmas-snow{
+body[data-snow="game"] .christmas-snow{
   opacity:.64;
   mask-image:linear-gradient(to right,#000 0%,#000 11%,#0002 34%,#0002 66%,#000 89%,#000 100%);
 }
@@ -14397,7 +14397,7 @@ body[data-christmas="game"] .christmas-snowman{bottom:6px;scale:.76}
   body[data-christmas="game"] .christmas-snowdrifts{height:13px}
   body[data-christmas="game"] .christmas-snowman{bottom:4px;scale:.52}
   body[data-christmas="game"] .christmas-swag-top{width:103px}
-  body[data-christmas="game"] .christmas-snow{
+  body[data-snow="game"] .christmas-snow{
     opacity:.48;
     mask-image:linear-gradient(to right,#000,transparent 11% 89%,#000);
   }

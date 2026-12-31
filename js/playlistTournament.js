@@ -1,11 +1,11 @@
 import { escapeHtml } from './utils.js?v=20261217-16';
 import { Audio } from './audio.js?v=20261213-3';
-import { tournamentMusicCatalog, tournamentCatalogForRegion } from './tournamentMusic.js?v=20261231-1';
+import { tournamentMusicCatalog, tournamentCatalogForRegion } from './tournamentMusic.js?v=20261231-2';
 import { songSpotTrackLinks } from './songSpotLibrary.js?v=20261117-10';
 import { PlaylistTournamentEngine as engine, tournamentMatchKey, tournamentPair, tournamentDuration } from './playlistTournamentEngine.js?v=20261117-10';
 import { bindTournamentSharing, formatTournamentDuration } from './tournamentShare.js?v=20261117-10';
 
-import { cupSizes, cupPreviewTimes, cupSettings, cupEstimate, randomCupTracks } from './musicCupSettings.js?v=20261231-1';
+import { cupSizes, cupPreviewTimes, cupSettings, cupEstimate, randomCupTracks } from './musicCupSettings.js?v=20261231-2';
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
 
 let cleanup = () => {};

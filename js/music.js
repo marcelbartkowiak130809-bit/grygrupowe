@@ -1,5 +1,5 @@
 import { yearEndTracks } from "./yearEndMusic.js?v=20261231-1";
-import { pickSeasonalSong } from "./holidaySeason.js?v=20261231-1";
+import { pickSeasonalSong } from "./holidaySeason.js?v=20261231-2";
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-16";
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
 import { Audio } from "./audio.js?v=20261213-3";

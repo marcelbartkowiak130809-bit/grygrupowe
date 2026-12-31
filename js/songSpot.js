@@ -1,6 +1,6 @@
-import { pickSeasonalSong } from "./holidaySeason.js?v=20261231-1";
-import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261231-1";
-import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261231-1';
+import { pickSeasonalSong } from "./holidaySeason.js?v=20261231-2";
+import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261231-2";
+import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261231-2';
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
 import { Audio } from "./audio.js?v=20261213-3";
 import { bindSongSpotSharing } from './songSpotShare.js?v=20261013-1';

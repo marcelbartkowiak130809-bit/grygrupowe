@@ -1,4 +1,4 @@
-import { holidaySeason } from "./holidaySeason.js?v=20261231-1";
+import { holidaySeason, snowSeason } from "./holidaySeason.js?v=20261231-2";
 import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261205-3";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -68,30 +68,39 @@ export function decorateChristmasHeader(header, enabled = Boolean(document.body.
 
 export function updateChristmas(screen, now) {
   const playing = ["game", "solo", "three-fronts"].includes(screen);
-  const enabled = holidaySeason(now) && !screen.startsWith("public:");
+  const snow = snowSeason(now) && !screen.startsWith("public:");
+  const enabled = snow && holidaySeason(now);
   decorateChristmasHeader(document.querySelector(".topbar"), enabled);
-  if (!enabled) {
-    layer?.remove();
-    layer = undefined;
+  const intensity = playing ? "game" : "menu";
+  const { dataset } = document.body;
+  if (enabled) {
+    if (dataset.christmas !== intensity) dataset.christmas = intensity;
+  } else {
+    delete dataset.christmas;
     sky?.remove();
     sky = undefined;
     clearInterval(flightTimer);
-    delete document.body.dataset.christmas;
+    flightTimer = undefined;
+  }
+  if (!snow) {
+    delete dataset.snow;
+    layer?.remove();
+    layer = undefined;
     return;
   }
-
-  const intensity = playing ? "game" : "menu";
-  if (document.body.dataset.christmas !== intensity) document.body.dataset.christmas = intensity;
-  if (layer) return;
-
+  if (dataset.snow !== intensity) dataset.snow = intensity;
+  if (layer && layer.dataset.festive === String(enabled)) return;
+  layer?.remove();
   layer = document.createElement("div");
+  layer.dataset.festive = String(enabled);
   layer.className = "christmas-decor";
   layer.setAttribute("aria-hidden", "true");
-  layer.innerHTML = `<div class="christmas-snow"></div>
+  layer.innerHTML = '<div class="christmas-snow"></div>' + (enabled ? `
     ${christmasCornerArt("top")}${christmasCornerArt("bottom")}
-    ${christmasSnowdriftsArt}${christmasSnowmanArt}`;
+    ${christmasSnowdriftsArt}${christmasSnowmanArt}` : "");
   syncSnow(layer.firstElementChild);
   document.body.append(layer);
+  if (!enabled) return;
   sky = document.createElement("div");
   sky.className = "christmas-sleigh-sky";
   sky.setAttribute("aria-hidden", "true");
