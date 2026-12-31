@@ -73,8 +73,10 @@ export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 
   </g>
   <g class="winter-body">
   <ellipse cx="57" cy="103" rx="44" ry="5" fill="#6c96bd" opacity=".24"/>
-  <g stroke="#96664b" stroke-width="3.8" stroke-linecap="round" fill="none">
+  <g class="winter-left-stick" stroke="#96664b" stroke-width="3.8" stroke-linecap="round" fill="none">
     <path d="M38 71 20 62 12 53m8 9-9 1"/>
+  </g>
+  <g class="winter-right-stick" stroke="#96664b" stroke-width="3.8" stroke-linecap="round" fill="none">
     <path class="christmas-arm" d="M74 71 93 58 99 45m-6 13 10-2m-10 2-1-8"/>
   </g>
   <path d="M26 87c0-17 13-27 31-27s32 11 32 27c0 12-10 17-31 17S26 99 26 87Z" fill="#e2f1ff" stroke="#73a0ca" stroke-width="1.5"/>
@@ -96,9 +98,11 @@ export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 
       <path d="M42 8q6-5 15-4" stroke="#7996b6" stroke-width="1.2" fill="none" stroke-linecap="round"/>
     </g>
   </g>
+  <g class="winter-scarf">
   <path class="christmas-scarf-tail" d="M69 62q12 4 20 1l3 9q-12 6-24-1Z" fill="#d75775" stroke="#a34364" stroke-width="1.3"/>
   <path d="M35 59q24 8 44-1l-2 10q-24 9-41-1Z" fill="#d95575" stroke="#a34364" stroke-width="1.3"/>
   <path d="M42 62l1 7m7-5 1 7m8-6 1 7m8-8 1 6" stroke="#f49bac" stroke-width="1.7"/>
+  </g>
   </g>
 </svg>`;
 function flyingReindeer(x, y, delay, lead = false) {

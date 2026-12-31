@@ -1,5 +1,5 @@
 import { holidaySeason, snowRemaining } from "./holidaySeason.js?v=20261231-3";
-import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-4";
+import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-5";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const snowStorageKey = "grygrupowe-christmas-snow";
@@ -30,12 +30,21 @@ export function setSnowLevel(level) {
 function settleAccessories() {
   const figure = layer.querySelector(".christmas-snowman");
   const head = figure.querySelector(".christmas-snowman-head");
-  for (const [part, threshold] of [["hat", .6], ["carrot", .45]]) {
+  const body = figure.querySelector(".winter-body");
+  const upper = figure.querySelector(".winter-upper");
+  for (const [part, threshold, origin] of [
+    ["hat", .6, head], ["carrot", .45, head],
+    ["left-stick", .4, body], ["right-stick", .35, body], ["scarf", .3, upper]
+  ]) {
     const item = figure.querySelector(".winter-" + part);
     const fallen = remaining <= threshold;
-    const parent = fallen ? figure : head;
+    const parent = fallen ? figure : origin;
     if (item.parentNode === parent) continue;
-    parent.append(item);
+    if (origin === body) {
+      // Keep branches behind the snow and the other fallen accessories.
+      if (fallen) figure.insertBefore(item, body);
+      else body.prepend(item);
+    } else parent.append(item);
     item.classList.remove("falling");
     if (!fallen || reducedMotion.matches) continue;
     // Play each drop once per visit, even when switching screens.

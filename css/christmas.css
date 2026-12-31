@@ -395,3 +395,35 @@ body[data-snow]:not([data-christmas]) .christmas-snowdrift{
   70%{transform:translate(21px,57px) rotate(147deg) scale(1.25)}
   83%{transform:translate(22px,53px) rotate(160deg) scale(1.25)}
 }
+
+.christmas-snowman > .winter-left-stick{
+  transform-origin:38px 71px;
+  transform:translate(-10px,27px) rotate(13deg);
+}
+.christmas-snowman > .winter-right-stick{
+  transform-origin:74px 71px;
+  transform:translate(-9px,20px) rotate(24deg);
+}
+.christmas-snowman > .winter-scarf{
+  transform-origin:57px 64px;
+  transform:translate(-12px,36px) rotate(-6deg);
+}
+.christmas-snowman > .winter-right-stick .christmas-arm,
+.christmas-snowman > .winter-scarf .christmas-scarf-tail{animation:none}
+@media (prefers-reduced-motion:no-preference){
+  .winter-left-stick.falling{animation:stick-left-drop .65s .85s ease-in both}
+  .winter-right-stick.falling{animation:stick-right-drop .68s 1.05s ease-in both}
+  .winter-scarf.falling{animation:scarf-drop .95s 1.35s ease-in-out both}
+}
+@keyframes stick-left-drop{
+  from{transform:translate(-2px,20px) rotate(-9deg)}
+  75%{transform:translate(-8px,30px) rotate(15deg)}
+}
+@keyframes stick-right-drop{
+  from{transform:translate(2px,21px) rotate(5deg)}
+  75%{transform:translate(-2px,29px) rotate(35deg)}
+}
+@keyframes scarf-drop{
+  from{transform:translate(6px,28px) rotate(17deg)}
+  52%{transform:translate(1px,26px) rotate(-15deg)}
+}
