@@ -1,5 +1,5 @@
 import { holidaySeason, snowRemaining } from "./holidaySeason.js?v=20261231-3";
-import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-5";
+import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-6";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const snowStorageKey = "grygrupowe-christmas-snow";
@@ -32,15 +32,18 @@ function settleAccessories() {
   const head = figure.querySelector(".christmas-snowman-head");
   const body = figure.querySelector(".winter-body");
   const upper = figure.querySelector(".winter-upper");
+  const eyes = head.querySelector(".christmas-eyes");
   for (const [part, threshold, origin] of [
     ["hat", .6, head], ["carrot", .45, head],
-    ["left-stick", .4, body], ["right-stick", .35, body], ["scarf", .3, upper]
+    ["left-stick", .4, body], ["right-stick", .35, body], ["scarf", .3, upper],
+    ["button-bottom", .5, body], ["button-top", .38, body],
+    ["eye-left", .25, eyes], ["eye-right", .2, eyes]
   ]) {
     const item = figure.querySelector(".winter-" + part);
     const fallen = remaining <= threshold;
     const parent = fallen ? figure : origin;
     if (item.parentNode === parent) continue;
-    if (origin === body) {
+    if (part.endsWith("-stick")) {
       // Keep branches behind the snow and the other fallen accessories.
       if (fallen) figure.insertBefore(item, body);
       else body.prepend(item);

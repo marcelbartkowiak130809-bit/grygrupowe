@@ -14418,7 +14418,7 @@ body[data-snow]:not([data-christmas]) :is(.home-music-feature,.room-header,.tf-b
 body[data-snow]:not([data-christmas]) .winter-puddle{
   opacity:min(1,calc(2 * var(--thaw)));
   transform-origin:57px 104px;
-  transform:scaleX(calc(.55 + .45 * var(--thaw)));
+  transform:scaleX(calc(.7 + 1.65 * var(--thaw)));
 }
 body[data-snow]:not([data-christmas]) .winter-body{
   transform-origin:57px 104px;
@@ -14441,11 +14441,11 @@ body[data-snow]:not([data-christmas]) .christmas-snowdrift{
 
 .christmas-snowman > .winter-hat{
   transform-origin:56px 14px;
-  transform:translate(-28px,75px) rotate(-158deg);
+  transform:translate(-69px,75px) rotate(-158deg);
 }
 .christmas-snowman > .winter-carrot{
   transform-origin:65px 45px;
-  transform:translate(23px,57px) rotate(166deg) scale(1.25);
+  transform:translate(59px,57px) rotate(166deg) scale(1.25);
 }
 @media (prefers-reduced-motion:no-preference){
   .winter-hat.falling{animation:hat-tumble .95s ease-in both}
@@ -14454,26 +14454,26 @@ body[data-snow]:not([data-christmas]) .christmas-snowdrift{
 @keyframes hat-tumble{
   from{transform:translate(12px,16px) rotate(-4deg)}
   32%{transform:translate(-11px,10px) rotate(-48deg)}
-  73%{transform:translate(-31px,74px) rotate(-151deg)}
-  84%{transform:translate(-30px,69px) rotate(-166deg)}
+  73%{transform:translate(-72px,74px) rotate(-151deg)}
+  84%{transform:translate(-71px,69px) rotate(-166deg)}
 }
 @keyframes carrot-tumble{
   from{transform:translate(9px,24px) rotate(14deg)}
-  70%{transform:translate(21px,57px) rotate(147deg) scale(1.25)}
-  83%{transform:translate(22px,53px) rotate(160deg) scale(1.25)}
+  70%{transform:translate(54px,57px) rotate(147deg) scale(1.25)}
+  83%{transform:translate(57px,53px) rotate(160deg) scale(1.25)}
 }
 
 .christmas-snowman > .winter-left-stick{
   transform-origin:38px 71px;
-  transform:translate(-10px,27px) rotate(13deg);
+  transform:translate(-75px,32px) rotate(13deg);
 }
 .christmas-snowman > .winter-right-stick{
   transform-origin:74px 71px;
-  transform:translate(-9px,20px) rotate(24deg);
+  transform:translate(70px,32px) rotate(24deg);
 }
 .christmas-snowman > .winter-scarf{
   transform-origin:57px 64px;
-  transform:translate(-12px,36px) rotate(-6deg);
+  transform:translate(-4px,35px) rotate(-6deg);
 }
 .christmas-snowman > .winter-right-stick .christmas-arm,
 .christmas-snowman > .winter-scarf .christmas-scarf-tail{animation:none}
@@ -14484,15 +14484,38 @@ body[data-snow]:not([data-christmas]) .christmas-snowdrift{
 }
 @keyframes stick-left-drop{
   from{transform:translate(-2px,20px) rotate(-9deg)}
-  75%{transform:translate(-8px,30px) rotate(15deg)}
+  75%{transform:translate(-70px,32px) rotate(15deg)}
 }
 @keyframes stick-right-drop{
   from{transform:translate(2px,21px) rotate(5deg)}
-  75%{transform:translate(-2px,29px) rotate(35deg)}
+  75%{transform:translate(65px,30px) rotate(35deg)}
 }
 @keyframes scarf-drop{
   from{transform:translate(6px,28px) rotate(17deg)}
-  52%{transform:translate(1px,26px) rotate(-15deg)}
+  52%{transform:translate(4px,26px) rotate(-15deg)}
+}
+
+.christmas-snowman{overflow:visible}
+.christmas-snowman > .winter-coal{
+  fill:#202638;
+  stroke:#b6def4;
+  stroke-width:.9;
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:translate(var(--roll),var(--drop)) scale(1.42);
+}
+.winter-button-bottom{--roll:-40px;--drop:12px;--delay:.35s}
+.winter-button-top{--roll:42px;--drop:23px;--delay:.96s}
+.winter-eye-left{--roll:-20px;--drop:56px;--delay:1.55s}
+.winter-eye-right{--roll:43px;--drop:54px;--delay:1.78s}
+@media (prefers-reduced-motion:no-preference){
+  .winter-coal.falling{animation:coal-drop .82s var(--delay) ease-in both}
+}
+@keyframes coal-drop{
+  from{transform:translate(0,calc(var(--drop) * .68))}
+  50%{transform:translate(calc(var(--roll) * .6),var(--drop)) scale(1.4)}
+  68%{transform:translate(calc(var(--roll) * .78),calc(var(--drop) - 6px)) scale(1.4)}
+  85%{transform:translate(calc(var(--roll) * .9),var(--drop)) scale(1.4)}
 }
 
 

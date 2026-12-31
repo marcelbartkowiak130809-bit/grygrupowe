@@ -81,13 +81,14 @@ export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 
   </g>
   <path d="M26 87c0-17 13-27 31-27s32 11 32 27c0 12-10 17-31 17S26 99 26 87Z" fill="#e2f1ff" stroke="#73a0ca" stroke-width="1.5"/>
   <path d="M27 89q14 14 44 5 10-4 16-11c3 15-7 21-29 21-17 0-28-3-31-15Z" fill="#bedcf3"/>
-  <g fill="#4a5876"><circle cx="55" cy="80" r="2.6"/><circle cx="56" cy="90" r="2.4"/></g>
+  <circle class="winter-button-top winter-coal" fill="#4a5876" cx="55" cy="80" r="2.6"/>
+  <circle class="winter-button-bottom winter-coal" fill="#4a5876" cx="56" cy="90" r="2.4"/>
   </g>
   <g class="winter-upper">
   <g class="christmas-snowman-head">
     <path d="M34 42c0-13 9-22 23-22s24 9 24 22c0 14-10 23-24 23S34 56 34 42Z" fill="#f3faff" stroke="#73a0ca" stroke-width="1.5"/>
     <path d="M37 48q8 11 22 9 14-2 21-11-2 18-23 19-17 0-20-17Z" fill="#bad8ef"/>
-    <g class="christmas-eyes" fill="#334668"><ellipse cx="48" cy="40" rx="2.2" ry="3"/><ellipse cx="64" cy="40" rx="2.2" ry="3"/></g>
+    <g class="christmas-eyes" fill="#334668"><ellipse class="winter-eye-left winter-coal" cx="48" cy="40" rx="2.2" ry="3"/><ellipse class="winter-eye-right winter-coal" cx="64" cy="40" rx="2.2" ry="3"/></g>
     <path d="M49 49q6 6 13 2" stroke="#52617b" stroke-width="1.7" fill="none" stroke-linecap="round"/>
     <path class="winter-carrot" d="M57 44q6-2 16 1l-14 3Z" fill="#ff985a" stroke="#c06c43" stroke-width=".8"/>
     <ellipse cx="43" cy="47" rx="4" ry="2.6" fill="#ffafba" opacity=".72"/>
