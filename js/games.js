@@ -34,10 +34,10 @@ import { connectDefaults, renderConnectGame } from "./connect.js?v=20261217-16";
 import { liarDefaults, renderLiarGame } from "./liar.js?v=20261217-16";
 import { falseMessageDefaults, renderFalseMessageGame } from "./falseMessage.js?v=20261217-16";
 import { secretRuleDefaults, renderSecretRuleGame } from "./secretRule.js?v=20261217-16";
-import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261231-2";
-import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261231-2";
-import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261231-2";
-import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261231-2";
+import { musicDuelDefaults, musicArenaDefaults, renderMusicDuelGame, renderMusicArenaGame } from "./music.js?v=20261231-3";
+import { lyricsDefaults, renderLyricsGame, renderLyricsSolo } from "./lyrics.js?v=20261231-3";
+import { popularityDefaults, renderPopularityGame, renderPopularitySolo } from "./popularity.js?v=20261231-3";
+import { musicReflexDefaults, musicReflexMode, musicReflexSoloMode, renderMusicReflexGame, renderSongSpotGame, renderSongSpotSolo, songSpotDefaults, renderPlaylistTournament } from "./deferredMusicModes.js?v=20261231-3";
 
 import { boardModeDefaults, renderBoardGame } from "./boardGames.js?v=20261217-23";
 import { snakesInfo, snakesMode } from "./snakesLadders.js?v=20261217-16";

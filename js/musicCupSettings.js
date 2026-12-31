@@ -1,4 +1,4 @@
-import { seasonalOrder } from "./holidaySeason.js?v=20261231-2";
+import { seasonalOrder } from "./holidaySeason.js?v=20261231-3";
 export const cupSizes = [8,16,32,64,128];
 export const cupPreviewTimes = [5,10,15,20,30];
 export function cupSettings(raw = {}) {

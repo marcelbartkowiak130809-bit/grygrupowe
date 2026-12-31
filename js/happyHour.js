@@ -1,4 +1,4 @@
-import { holidaySeason } from "./holidaySeason.js?v=20261231-2";
+import { holidaySeason } from "./holidaySeason.js?v=20261231-3";
 import { escapeHtml } from "./utils.js?v=20261217-16";
 
 export const HAPPY_HOUR_CONFIG = {

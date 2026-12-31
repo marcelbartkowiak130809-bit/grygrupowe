@@ -1,7 +1,7 @@
-import { seasonalOrder } from "./holidaySeason.js?v=20261231-2";
-import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261231-2";
+import { seasonalOrder } from "./holidaySeason.js?v=20261231-3";
+import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261231-3";
 import { cupTrackKey } from "./tournamentMusicKey.js?v=20261117-10";
-import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261231-2";
+import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261231-3";
 
 export { musicReflexMode, musicReflexDefaults };
 export const musicReflexRounds = [5,7,10,15,20,30];

@@ -16,21 +16,21 @@ export function musicModeReady(mode) {
 
 export function loadMusicMode(mode) {
   if ([musicReflexMode,musicReflexSoloMode].includes(mode)) {
-    const path = "./musicReflexView.js?v=20261231-2";
+    const path = "./musicReflexView.js?v=20261231-3";
     reflexRequest ||= import(reflexRetries ? `${path}&retry=${reflexRetries}` : path)
       .then(module => { reflex = module; })
       .catch(error => { reflexRequest = null; reflexRetries++; throw error; });
     return reflexRequest;
   }
   if (mode === "playlista-cup") {
-    const path = "./playlistTournament.js?v=20261231-2";
+    const path = "./playlistTournament.js?v=20261231-3";
     cupRequest ||= import(cupRetries ? `${path}&retry=${cupRetries}` : path)
       .then(module => { cup = module; })
       .catch(error => { cupRequest = null; cupRetries++; throw error; });
     return cupRequest;
   }
   if (mode === "songspot" || mode === "songspot-solo") {
-    const path = "./songSpot.js?v=20261231-2";
+    const path = "./songSpot.js?v=20261231-3";
     songSpotRequest ||= import(songSpotRetries ? `${path}&retry=${songSpotRetries}` : path)
       .then(module => {
         songSpot = module;

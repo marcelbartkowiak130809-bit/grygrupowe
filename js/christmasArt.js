@@ -67,6 +67,11 @@ export const christmasSnowdriftsArt = `<div class="christmas-snowdrifts">${snowd
   </svg>`).join("")}</div>`;
 
 export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 114 111">
+  <g class="winter-puddle">
+    <path d="M3 104Q6 98 27 99Q43 95 69 99Q106 97 111 103Q110 109 78 108Q30 113 3 104" fill="#70bbde" opacity=".58"/>
+    <path d="M13 103q9 3 24 2m42 0 16-2" stroke="#dcf7ff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="winter-body">
   <ellipse cx="57" cy="103" rx="44" ry="5" fill="#6c96bd" opacity=".24"/>
   <g stroke="#96664b" stroke-width="3.8" stroke-linecap="round" fill="none">
     <path d="M38 71 20 62 12 53m8 9-9 1"/>
@@ -75,6 +80,8 @@ export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 
   <path d="M26 87c0-17 13-27 31-27s32 11 32 27c0 12-10 17-31 17S26 99 26 87Z" fill="#e2f1ff" stroke="#73a0ca" stroke-width="1.5"/>
   <path d="M27 89q14 14 44 5 10-4 16-11c3 15-7 21-29 21-17 0-28-3-31-15Z" fill="#bedcf3"/>
   <g fill="#4a5876"><circle cx="55" cy="80" r="2.6"/><circle cx="56" cy="90" r="2.4"/></g>
+  </g>
+  <g class="winter-upper">
   <g class="christmas-snowman-head">
     <path d="M34 42c0-13 9-22 23-22s24 9 24 22c0 14-10 23-24 23S34 56 34 42Z" fill="#f3faff" stroke="#73a0ca" stroke-width="1.5"/>
     <path d="M37 48q8 11 22 9 14-2 21-11-2 18-23 19-17 0-20-17Z" fill="#bad8ef"/>
@@ -92,6 +99,7 @@ export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 
   <path class="christmas-scarf-tail" d="M69 62q12 4 20 1l3 9q-12 6-24-1Z" fill="#d75775" stroke="#a34364" stroke-width="1.3"/>
   <path d="M35 59q24 8 44-1l-2 10q-24 9-41-1Z" fill="#d95575" stroke="#a34364" stroke-width="1.3"/>
   <path d="M42 62l1 7m7-5 1 7m8-6 1 7m8-8 1 6" stroke="#f49bac" stroke-width="1.7"/>
+  </g>
 </svg>`;
 function flyingReindeer(x, y, delay, lead = false) {
   const leg = (hipX, hipY, kind, distant) => `<g transform="translate(${hipX} ${hipY})" color="${distant?"#6e413c":"#a96243"}">

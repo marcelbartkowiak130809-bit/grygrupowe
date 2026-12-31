@@ -1,5 +1,5 @@
-import { holidaySeason, snowSeason } from "./holidaySeason.js?v=20261231-2";
-import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261205-3";
+import { holidaySeason, snowRemaining } from "./holidaySeason.js?v=20261231-3";
+import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-3";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const snowStorageKey = "grygrupowe-christmas-snow";
@@ -13,6 +13,7 @@ try {
   const saved = localStorage.getItem(snowStorageKey);
   if (saved !== null && snowLevels[Number(saved)]) snowLevel = Number(saved);
 } catch {}
+let remaining = 1;
 let layer;
 let sky;
 let flightTimer;
@@ -27,7 +28,7 @@ export function setSnowLevel(level) {
 }
 
 function syncSnow(snow) {
-  const count = snowLevels[snowLevel].flakes;
+  const count = Math.round(snowLevels[snowLevel].flakes * remaining);
   snow.dataset.level = snowLevel;
   while (snow.childElementCount > count) snow.lastElementChild.remove();
   for (let index = snow.childElementCount; index < count; index++) {
@@ -68,8 +69,8 @@ export function decorateChristmasHeader(header, enabled = Boolean(document.body.
 
 export function updateChristmas(screen, now) {
   const playing = ["game", "solo", "three-fronts"].includes(screen);
-  const snow = snowSeason(now) && !screen.startsWith("public:");
-  const enabled = snow && holidaySeason(now);
+  const snow = screen.startsWith("public:") ? 0 : snowRemaining(now);
+  const enabled = Boolean(snow) && holidaySeason(now);
   decorateChristmasHeader(document.querySelector(".topbar"), enabled);
   const intensity = playing ? "game" : "menu";
   const { dataset } = document.body;
@@ -83,21 +84,27 @@ export function updateChristmas(screen, now) {
     flightTimer = undefined;
   }
   if (!snow) {
+    if (dataset.snow) document.body.style.removeProperty("--snow-left");
     delete dataset.snow;
     layer?.remove();
     layer = undefined;
     return;
   }
   if (dataset.snow !== intensity) dataset.snow = intensity;
+  if (remaining !== snow || !layer) {
+    remaining = snow;
+    document.body.style.setProperty("--snow-left", String(snow));
+    if (layer) syncSnow(layer.firstElementChild);
+  }
   if (layer && layer.dataset.festive === String(enabled)) return;
   layer?.remove();
   layer = document.createElement("div");
   layer.dataset.festive = String(enabled);
   layer.className = "christmas-decor";
   layer.setAttribute("aria-hidden", "true");
-  layer.innerHTML = '<div class="christmas-snow"></div>' + (enabled ? `
-    ${christmasCornerArt("top")}${christmasCornerArt("bottom")}
-    ${christmasSnowdriftsArt}${christmasSnowmanArt}` : "");
+  layer.innerHTML = `<div class="christmas-snow"></div>
+    ${enabled ? christmasCornerArt("top") + christmasCornerArt("bottom") : ""}
+    ${christmasSnowdriftsArt}${christmasSnowmanArt}`;
   syncSnow(layer.firstElementChild);
   document.body.append(layer);
   if (!enabled) return;

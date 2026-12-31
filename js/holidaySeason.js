@@ -1,8 +1,16 @@
-const calendar = new Intl.DateTimeFormat("en", {month:"numeric", day:"numeric", timeZone:"Europe/Warsaw"});
+const calendar = new Intl.DateTimeFormat("en", {year:"numeric", month:"numeric", day:"numeric", timeZone:"Europe/Warsaw"});
 
-export function snowSeason(now = Date.now()) {
-  const month = Number(calendar.format(now).split("/")[0]);
-  return month === 12 || month === 1;
+// Four-day steps, using local calendar dates rather than elapsed hours.
+export function snowRemaining(now = Date.now()) {
+  const [month, day, year] = calendar.format(now).split("/").map(Number);
+  if (month === 12) return 1;
+  const start = Date.UTC(year, 0, 7);
+  const end = Date.UTC(year, 2, 21);
+  const date = Date.UTC(year, month - 1, day);
+  if (date >= end) return 0;
+  if (date < start) return 1;
+  const step = 4 * 86400000;
+  return 1 - (1 + Math.floor((date - start) / step)) / (1 + Math.ceil((end - start) / step));
 }
 
 export function holidaySeason(now = Date.now()) {
