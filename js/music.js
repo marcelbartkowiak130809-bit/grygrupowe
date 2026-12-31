@@ -1,3 +1,5 @@
+import { yearEndTracks } from "./yearEndMusic.js?v=20261231-1";
+import { pickSeasonalSong } from "./holidaySeason.js?v=20261231-1";
 import { escapeHtml, resultPlayerMiniHtml } from "./utils.js?v=20261217-16";
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
 import { Audio } from "./audio.js?v=20261213-3";
@@ -168,7 +170,7 @@ const array = value => Array.isArray(value) ? value : [];
 const clamp = (value, min, max, fallback) => Math.max(min, Math.min(max, Number(value) || fallback));
 const clean = (value, max = 180) => String(value || "").trim().slice(0, max);
 const deadline = seconds => Date.now() + Math.max(5, Number(seconds) || 30) * 1000;
-const shuffled = list => [...list].sort(() => Math.random() - 0.5);
+
 const nick = (accounts, uid) => accounts?.[uid]?.nick || (String(uid).startsWith("bot:") ? "Bot" : "Gracz");
 const same = (left, right) => String(left || "").trim().toLocaleLowerCase("pl-PL") === String(right || "").trim().toLocaleLowerCase("pl-PL");
 
@@ -302,7 +304,7 @@ const globalMusicPreviewCatalog = fallbackTrackNames.map(([title, artist], index
   const [coverUrl = "", previewUrl = ""] = fallbackTrackAssets[index] || [];
   return { id:`fallback-${index}`, title, artist, region:"global", coverUrl, previewUrl, externalUrl:`https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}`, provider:"preview" };
 });
-export const musicPreviewCatalog = [...globalMusicPreviewCatalog, ...extendedGlobalMusicTracks, ...extendedGlobalMusicTracks2, ...curatedArtistMusicTracks, ...selenaGomezMusicTracks, ...polishTrackData, ...chartMusicTracks, ...artistExpansionTracks, ...polishClassicMusicTracks, ...decemberChartTracks].map(track => {
+export const musicPreviewCatalog = [...globalMusicPreviewCatalog, ...extendedGlobalMusicTracks, ...extendedGlobalMusicTracks2, ...curatedArtistMusicTracks, ...selenaGomezMusicTracks, ...polishTrackData, ...chartMusicTracks, ...artistExpansionTracks, ...polishClassicMusicTracks, ...decemberChartTracks, ...yearEndTracks].map(track => {
   const item=chartMusicUpdates[track.id]?{...track,...chartMusicUpdates[track.id]}:track;
   return {...item,coverUrl:musicArtworkUrl(item.coverUrl)};
 });
@@ -394,7 +396,7 @@ function botTrackChoice(game, difficulty = "normal") {
   const ranked = [...available].sort((first, second) => botTrackScore(second) - botTrackScore(first));
   const count = difficulty === "expert" ? 3 : difficulty === "hard" ? 5 : difficulty === "normal" ? 8 : ranked.length;
   const pool = ranked.slice(0, Math.max(1, Math.min(ranked.length, count)));
-  return trackForRound(pool[Math.floor(Math.random() * pool.length)]);
+  return trackForRound(pickSeasonalSong(pool));
 }
 
 function botVoteChoice(game, uid, difficulty = "normal", arena = false) {

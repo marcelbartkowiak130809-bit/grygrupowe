@@ -1,3 +1,4 @@
+import { holidaySeason } from "./holidaySeason.js?v=20261231-1";
 import { escapeHtml } from "./utils.js?v=20261217-16";
 
 export const HAPPY_HOUR_CONFIG = {
@@ -13,7 +14,6 @@ export const HAPPY_HOUR_CONFIG = {
   ],
 };
 
-const monthInWarsaw = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 const christmasBonuses = {
   coins50: {label:"+100% monet", coinMultiplier:2},
   xp50: {label:"+100% XP", xpMultiplier:2},
@@ -28,7 +28,7 @@ export function happyHourAt(now = Date.now()) {
   const cycle = Math.floor((now - config.startAt) / config.intervalMs), startsAt = config.startAt + cycle * config.intervalMs;
   if (now >= startsAt + config.durationMs) return null;
   const event = config.events[hash(cycle) % config.events.length];
-  const christmas = monthInWarsaw.format(startsAt) === "12";
+  const christmas = holidaySeason(startsAt);
   const mode = event.id === "modeOfDay" ? event.modes[hash(`${cycle}:mode`) % event.modes.length] : "";
   const seasonal = christmas ? { ...christmasBonuses[event.id], icon:"🎁" } : {};
   return { ...event, ...seasonal, christmas, mode, cycle, startsAt, endsAt:startsAt + config.durationMs, eventId:`happy-hour:${cycle}` };

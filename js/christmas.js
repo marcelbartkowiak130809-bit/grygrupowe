@@ -1,6 +1,6 @@
+import { holidaySeason } from "./holidaySeason.js?v=20261231-1";
 import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261205-3";
 
-const monthInPoland = new Intl.DateTimeFormat("en", {month:"numeric", timeZone:"Europe/Warsaw"});
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const snowStorageKey = "grygrupowe-christmas-snow";
 export const snowLevels = [
@@ -68,7 +68,7 @@ export function decorateChristmasHeader(header, enabled = Boolean(document.body.
 
 export function updateChristmas(screen, now) {
   const playing = ["game", "solo", "three-fronts"].includes(screen);
-  const enabled = monthInPoland.format(now) === "12" && !screen.startsWith("public:");
+  const enabled = holidaySeason(now) && !screen.startsWith("public:");
   decorateChristmasHeader(document.querySelector(".topbar"), enabled);
   if (!enabled) {
     layer?.remove();

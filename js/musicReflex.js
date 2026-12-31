@@ -1,6 +1,7 @@
-import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261217-16";
+import { seasonalOrder } from "./holidaySeason.js?v=20261231-1";
+import { tournamentCatalogForRegion, tournamentMusicCatalog } from "./tournamentMusic.js?v=20261231-1";
 import { cupTrackKey } from "./tournamentMusicKey.js?v=20261117-10";
-import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261217-16";
+import { musicReflexMode, musicReflexDefaults } from "./deferredMusicModes.js?v=20261231-1";
 
 export { musicReflexMode, musicReflexDefaults };
 export const musicReflexRounds = [5,7,10,15,20,30];
@@ -88,7 +89,7 @@ export function createMusicReflexGame(players, raw, now, random = Math.random) {
   const pool=(settings.region==="all"?tournamentMusicCatalog:tournamentCatalogForRegion(settings.region)).filter(playable);
   const recent = rememberMusicReflexRounds(null,raw?.reflexRecent);
   const recentTitles = new Set(recent.map(id=>titleKey(reflexTrack(id))));
-  const shuffled = shuffle(pool,random);
+  const shuffled = seasonalOrder(shuffle(pool,random),random);
   const ordered = [...shuffled.filter(track=>!recentTitles.has(titleKey(track))),
     ...shuffled.filter(track=>recentTitles.has(titleKey(track)))];
   const correctTracks = [];

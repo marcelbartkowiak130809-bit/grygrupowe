@@ -1,3 +1,4 @@
+import {yearEndTracks} from '../js/yearEndMusic.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ test('both full current Top 100 lists are covered, including alternate release t
  }
 });
 test('27 valid additions retain the existing 1485 tracks without duplicates',()=>{
- const laterIds=new Set([...americanRapTracks,...decemberChartTracks].map(t=>t.id));
+ const laterIds=new Set([...americanRapTracks,...decemberChartTracks,...yearEndTracks].map(t=>t.id));
  laterIds.add('sophie-ponyboy');
  const novemberIds=new Set(tournamentMusicCatalog.filter(t=>!laterIds.has(t.id)).map(t=>t.id));
  assert.equal(novemberTrendTracks.length,27);

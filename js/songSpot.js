@@ -1,5 +1,6 @@
-import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261217-16";
-import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261217-16';
+import { pickSeasonalSong } from "./holidaySeason.js?v=20261231-1";
+import { musicRegionOptions, musicRegionPicker } from "./music.js?v=20261231-1";
+import { tournamentMusicCatalog as musicPreviewCatalog, tournamentCatalogForRegion as musicCatalogForRegion } from './tournamentMusic.js?v=20261231-1';
 import { musicArtworkUrl } from './musicArtwork.js?v=20261117-10';
 import { Audio } from "./audio.js?v=20261213-3";
 import { bindSongSpotSharing } from './songSpotShare.js?v=20261013-1';
@@ -148,7 +149,7 @@ function drawTrack(pool, usedIds, recentTrackIds=usedIds) {
   const recentArtists = new Set(recentTrackIds.slice(-RECENT_ARTIST_LIMIT).map(trackById).filter(Boolean).map(primaryArtist));
   const varied = recentArtists.size ? candidates.filter(track => !recentArtists.has(primaryArtist(track))) : candidates;
   const source = varied.length ? varied : candidates;
-  return source[Math.floor(Math.random() * source.length)] || null;
+  return pickSeasonalSong(source);
 }
 
 function chooseTrack(usedIds, recentTrackIds, region, filters, tier='all') {
