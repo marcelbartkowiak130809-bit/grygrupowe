@@ -1,5 +1,5 @@
 import { holidaySeason, snowRemaining } from "./holidaySeason.js?v=20261231-3";
-import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-3";
+import { christmasCornerArt, christmasSleighArt, christmasSnowdriftsArt, christmasSnowmanArt } from "./christmasArt.js?v=20261231-4";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const snowStorageKey = "grygrupowe-christmas-snow";
@@ -27,7 +27,29 @@ export function setSnowLevel(level) {
   if (layer) syncSnow(layer.firstElementChild);
 }
 
+function settleAccessories() {
+  const figure = layer.querySelector(".christmas-snowman");
+  const head = figure.querySelector(".christmas-snowman-head");
+  for (const [part, threshold] of [["hat", .6], ["carrot", .45]]) {
+    const item = figure.querySelector(".winter-" + part);
+    const fallen = remaining <= threshold;
+    const parent = fallen ? figure : head;
+    if (item.parentNode === parent) continue;
+    parent.append(item);
+    item.classList.remove("falling");
+    if (!fallen || reducedMotion.matches) continue;
+    // Play each drop once per visit, even when switching screens.
+    const key = "winter-drop-" + part;
+    try {
+      if (sessionStorage.getItem(key)) continue;
+      sessionStorage.setItem(key, "1");
+    } catch {}
+    item.classList.add("falling");
+  }
+}
+
 function syncSnow(snow) {
+  settleAccessories();
   const count = Math.round(snowLevels[snowLevel].flakes * remaining);
   snow.dataset.level = snowLevel;
   while (snow.childElementCount > count) snow.lastElementChild.remove();

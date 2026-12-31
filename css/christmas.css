@@ -349,7 +349,7 @@ body[data-snow]:not([data-christmas]) :is(.home-music-feature,.room-header,.tf-b
 }
 .winter-puddle{opacity:0}
 body[data-snow]:not([data-christmas]) .winter-puddle{
-  opacity:min(1,calc(2 * var(--thaw)),calc(5 * var(--snow-left)));
+  opacity:min(1,calc(2 * var(--thaw)));
   transform-origin:57px 104px;
   transform:scaleX(calc(.55 + .45 * var(--thaw)));
 }
@@ -362,7 +362,7 @@ body[data-snow]:not([data-christmas]) .winter-upper{
   transform:translate(calc(9px * var(--thaw)),calc(40px * var(--thaw))) rotate(calc(24deg * var(--thaw))) scale(min(1,calc(1.6 * var(--snow-left))));
 }
 body[data-snow]:not([data-christmas]) .christmas-snowman{
-  translate:0 calc(6px * var(--thaw));
+  translate:0 calc(2px * var(--thaw));
 }
 body[data-snow]:not([data-christmas]) .christmas-snowdrift{
   transform-origin:bottom center;
@@ -371,3 +371,27 @@ body[data-snow]:not([data-christmas]) .christmas-snowdrift{
 .christmas-snowdrift:nth-child(2){--speed:1.75}
 .christmas-snowdrift:nth-child(3){--speed:1.36}
 .christmas-snowdrift:nth-child(4){--speed:1.12}
+
+.christmas-snowman > .winter-hat{
+  transform-origin:56px 14px;
+  transform:translate(-28px,75px) rotate(-158deg);
+}
+.christmas-snowman > .winter-carrot{
+  transform-origin:65px 45px;
+  transform:translate(23px,57px) rotate(166deg) scale(1.25);
+}
+@media (prefers-reduced-motion:no-preference){
+  .winter-hat.falling{animation:hat-tumble .95s ease-in both}
+  .winter-carrot.falling{animation:carrot-tumble .78s .55s ease-in both}
+}
+@keyframes hat-tumble{
+  from{transform:translate(12px,16px) rotate(-4deg)}
+  32%{transform:translate(-11px,10px) rotate(-48deg)}
+  73%{transform:translate(-31px,74px) rotate(-151deg)}
+  84%{transform:translate(-30px,69px) rotate(-166deg)}
+}
+@keyframes carrot-tumble{
+  from{transform:translate(9px,24px) rotate(14deg)}
+  70%{transform:translate(21px,57px) rotate(147deg) scale(1.25)}
+  83%{transform:translate(22px,53px) rotate(160deg) scale(1.25)}
+}

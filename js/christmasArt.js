@@ -87,9 +87,9 @@ export const christmasSnowmanArt = `<svg class="christmas-snowman" viewBox="0 0 
     <path d="M37 48q8 11 22 9 14-2 21-11-2 18-23 19-17 0-20-17Z" fill="#bad8ef"/>
     <g class="christmas-eyes" fill="#334668"><ellipse cx="48" cy="40" rx="2.2" ry="3"/><ellipse cx="64" cy="40" rx="2.2" ry="3"/></g>
     <path d="M49 49q6 6 13 2" stroke="#52617b" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-    <path d="M57 44q6-2 16 1l-14 3Z" fill="#ff985a" stroke="#c06c43" stroke-width=".8"/>
+    <path class="winter-carrot" d="M57 44q6-2 16 1l-14 3Z" fill="#ff985a" stroke="#c06c43" stroke-width=".8"/>
     <ellipse cx="43" cy="47" rx="4" ry="2.6" fill="#ffafba" opacity=".72"/>
-    <g transform="rotate(-12 56 21)">
+    <g class="winter-hat" transform="rotate(-12 56 21)">
       <path d="M39 22 41 11q2-9 14-9 12 0 15 9l2 11Z" fill="#324564" stroke="#182d46" stroke-width="1.5"/>
       <path d="M41 16h29l1 6H40Z" fill="#d35b76"/>
       <rect x="34" y="21" width="44" height="5" rx="2.5" fill="#243751"/>
